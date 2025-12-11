@@ -1,0 +1,284 @@
+<form #catalogSourcingDetailForm="ngForm" name="catalogSourcingDetailForm" id="catalogSourcingDetailForm">
+  <div class="card mt-2">
+    <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="2">
+      <div class="row">
+        <h3 class="lc-card-header-text pl-3 mt-2">
+          Sourcing Detail
+        </h3>
+        <div class="col">
+          <div class="float-right" *ngIf="showEditButton">
+            <lc-button
+              buttonId="{{inputId}}.editButton"
+              text="Edit"
+              title="Edit Sourcing Detail"
+              tooltipPlacement="bottom"
+              type="edit"
+              [isDisabled]="!hasCatalogSourcingEditPermission"
+              (click)="onEditButtonClicked()">
+            </lc-button>
+          </div>
+          <div class="float-right" *ngIf="showSaveCancelButtons">
+            <lc-button
+              buttonId="{{inputId}}.saveButton"
+              text="Save"
+              title="Save Sourcing Detail changes"
+              tooltipPlacement="bottom"
+              type="save"
+              (click)="onSaveButtonClicked()">
+            </lc-button>
+            <lc-button
+              buttonId="{{inputId}}.cancelButton"
+              text="Cancel"
+              title="Cancel Sourcing Detail changes"
+              tooltipPlacement="bottom"
+              type="cancel"
+              (click)="onCancelButtonClicked()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body" *ngIf="!isReadonly">
+      <div class="row">
+        <div class="col">
+          <div class="form-group">
+            <lc-select-supplier
+              inputId="supplier.{{inputId}}"
+              label="{{ labels.supplier }}"
+              [authorizedSellers]="authorizedSellers"
+              [(supplier)]="selectedSupplier">
+            </lc-select-supplier>
+          </div>
+        </div>
+        <div class="col">
+          <div class="form-group">
+            <lc-select-order-number-type
+              inputId="supplierItemIdentifierType"
+              label="{{ labels.supplierItemIdentifierType }}"
+              [(orderNumberType)]="catalogItemRecord.sellerProductIdentifierType">
+            </lc-select-order-number-type>
+          </div>
+        </div>
+        <div class="col">
+          <div class="form-group">
+            <lc-text-input
+              inputId="supplierItemIdentifier"
+              name="supplierItemIdentifier"
+              [(ngModel)]="catalogItemRecord.sellerProductIdentifier"
+              label="{{ labels.supplierItemIdentifier }}"
+              [charLimit]="30"
+              (callback)="onsupplierItemIdentifierChanged()"
+              (keyup)="onsupplierItemIdentifierKeyUp()"
+              [isRequired]="true">
+            </lc-text-input>
+          </div>
+
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <div class="form-group">
+            <lc-currency-input
+              inputId="price"
+              name="price"
+              [(ngModel)]="catalogItemRecord.price"
+              label="{{ labels.price }}"
+              [min]="0.01"
+              [max]="9999999999.99"
+              [isRequired]="true">
+            </lc-currency-input>
+          </div>
+        </div>
+        <div class="col">
+          <div class="form-group">
+            <lc-select-buyer-packaging
+              inputId="catalogPackaging.{{inputId}}"
+              label="{{ labels.catalogPackaging }}"
+              [catalogItemRecord]="catalogItemRecord"
+              [(buyerPackaging)]="selectedBuyerPackaging"
+              (selectionChanged)="onSelectedBuyerPackagingChanged($event)">
+            </lc-select-buyer-packaging>
+          </div>
+        </div>
+        <div class="col">
+          <div class="form-group">
+            <lc-select-supplier-packaging
+              inputId="supplierPackaging"
+              label="{{ labels.supplierPackaging }}"
+              [(supplierPackaging)]="selectedSellerPackaging">
+            </lc-select-supplier-packaging>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <div class="form-group">
+            <lc-number-input
+              inputId="leadTimeDays"
+              name="leadTimeDays"
+              [(ngModel)]="catalogItemRecord.leadTimeDays"
+              label="{{ labels.leadTimeDays }}"
+              [minimumValue]="0"
+              [maximumValue]="999"
+              [isRequired]="false">
+            </lc-number-input>
+          </div>
+          <div class="form-group">
+            <lc-text-input
+              inputId="pricingAgreementNumber"
+              name="pricingAgreementNumber"
+              [(ngModel)]="catalogItemRecord.pricingAgreementIdentifier"
+              label="{{ labels.pricingAgreementNumber }}"
+              [charLimit]="30"
+              (keyup)="onsPricingAgreementNumberKeyUp()"
+              [isRequired]="false">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="col">
+          <div class="form-group">
+            <lc-number-input
+              inputId="minimumOrderQuantity"
+              name="minimumOrderQuantity"
+              [(ngModel)]="catalogItemRecord.minimumOrderQuantity"
+              [minimumValue]="1"
+              [maximumValue]="9999"
+              label="{{ labels.minimumOrderQuantity }}"
+              [isRequired]="false">
+            </lc-number-input>
+          </div>
+          <div class="form-group">
+            <lc-number-input
+              inputId="maximumOrderQuantity"
+              name="maximumOrderQuantity"
+              [(ngModel)]="catalogItemRecord.maximumOrderQuantity"
+              [minimumValue]="1"
+              [maximumValue]="999999"
+              label="{{ labels.maximumOrderQuantity }}"
+              [isRequired]="false">
+            </lc-number-input>
+          </div>
+          <div class="form-group">
+            <lc-number-input
+              inputId="multipleOrderQuantity"
+              name="multipleOrderQuantity"
+              [(ngModel)]="catalogItemRecord.multipleOrderQuantity"
+              [minimumValue]="1"
+              [maximumValue]="9999"
+              label="{{ labels.multipleOrderQuantity }}"
+              [isRequired]="false">
+            </lc-number-input>
+          </div>
+        </div>
+        <div class="col">
+          <div class="form-group">
+            <lc-switch
+              switchId="isActive"
+              [(ngModel)]="catalogItemRecord.isActive"
+              label="{{ labels.isActive }}"
+              [isDisabled]="isActiveSwitchDisabled"
+              name="isActive">
+            </lc-switch>
+          </div>
+          <div class="form-group">
+            <lc-switch
+              switchId="isPreferredSource"
+              [(ngModel)]="catalogItemRecord.isPreferredSource"
+              label="{{ labels.isPreferredSource }}"
+              [isDisabled]="isPreferredSourceDisabled"
+              (valueChange)="onPreferredSourceChanged($event)"
+              name="isPreferredSource">
+            </lc-switch>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body" *ngIf="isReadonly">
+      <div class="row">
+        <div class="col-md-4">
+          <dl class="form-row" id="supplier-readOnly-sourcing">
+            <dt class="col-4 text-right">{{ labels.supplier }}:</dt>
+            <dd class="col-8 text-left">{{ readonlyValues.supplier }}</dd>
+          </dl>
+        </div>
+        <div class="col-md-4">
+          <dl class="form-row" id="supplierItemIdentifierType-readOnly-sourcing">
+            <dt class="col-4 text-right">{{ labels.supplierItemIdentifierType }}:</dt>
+            <dd class="col-8 text-left">{{ readonlyValues.supplierItemIdentifierType }}</dd>
+          </dl>
+        </div>
+        <div class="col-md-4">
+          <dl class="form-row" id="supplierItemIdentifier-readOnly-sourcing">
+            <dt class="col-4 text-right">{{ labels.supplierItemIdentifier }}:</dt>
+            <dd class="col-8 text-left">{{ catalogItemRecord.sellerProductIdentifier }}</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4">
+          <dl class="form-row" id="price-readOnly-sourcing">
+            <dt class="col-4 text-right">{{ labels.price }}:</dt>
+            <dd class="col-8 text-left">{{ catalogItemRecord.price | currency }}</dd>
+          </dl>
+        </div>
+        <div class="col-md-4">
+          <dl class="form-row" id="catalogPackaging-readOnly-sourcing">
+            <dt class="col-4 text-right">{{ labels.catalogPackaging }}:</dt>
+            <dd class="col-8 text-left">{{ readonlyValues.catalogPackaging }}</dd>
+          </dl>
+        </div>
+        <div class="col-md-4">
+          <dl class="form-row" id="supplierPackaging-readOnly-sourcing">
+            <dt class="col-4 text-right">{{ labels.supplierPackaging }}:</dt>
+            <dd class="col-8 text-left">{{ readonlyValues.supplierPackaging }}</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <div class="row">
+            <div class="col">
+              <dl class="form-row" id="leadTimeDays-readOnly-sourcing">
+                <dt class="col-4 text-right">{{ labels.leadTimeDays }}:</dt>
+                <dd class="col-8 text-left">{{ catalogItemRecord.leadTimeDays }}</dd>
+              </dl>
+              <dl class="form-row" id="pricingAgreementNumber-readOnly-sourcing">
+                <dt class="col-4 text-right">{{ labels.pricingAgreementNumber }}:</dt>
+                <dd class="col-8 text-left">{{ catalogItemRecord.pricingAgreementIdentifier }}</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="row">
+            <div class="col">
+              <dl class="form-row" id="minimumOrderQuantity-readOnly-sourcing">
+                <dt class="col-4 text-right">{{ labels.minimumOrderQuantity }}:</dt>
+                <dd class="col-8 text-left">{{ catalogItemRecord.minimumOrderQuantity }}</dd>
+              </dl>
+              <dl class="form-row" id="maximumOrderQuantity-readOnly-sourcing">
+                <dt class="col-4 text-right">{{ labels.maximumOrderQuantity }}:</dt>
+                <dd class="col-8 text-left">{{ catalogItemRecord.maximumOrderQuantity }}</dd>
+              </dl>
+              <dl class="form-row" id="multipleOrderQuantity-readOnly-sourcing">
+                <dt class="col-4 text-right">{{ labels.multipleOrderQuantity }}:</dt>
+                <dd class="col-8 text-left">{{ catalogItemRecord.multipleOrderQuantity }}</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <dl class="form-row" id="isActive-readOnly-sourcing">
+            <dt class="col-4 text-right">{{ labels.isActive }}:</dt>
+            <dd class="col-8 text-left">{{ readonlyValues.isActive }}</dd>
+          </dl>
+          <dl class="form-row" id="isPreferredSource-readOnly-sourcing">
+            <dt class="col-4 text-right">{{ labels.isPreferredSource }}:</dt>
+            <dd class="col-8 text-left">{{ readonlyValues.isPreferredSource }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</form>

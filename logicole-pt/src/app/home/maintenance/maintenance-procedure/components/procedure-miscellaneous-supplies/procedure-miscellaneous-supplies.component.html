@@ -1,0 +1,328 @@
+<form #newMiscellaneousSupplyForm="ngForm" id="newMiscellaneousSupplyForm"
+      name="newMiscellaneousSupplyForm"
+      *ngIf="newMiscellaneousSupply">
+  <div class="card mb-2">
+    <div class="card-header font-weight-bold">
+      Create New {{MISCELLANEOUS_SUPPLY}} and add to Maintenance Procedure
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-4">
+          <lc-text-input
+            inputId="newMiscellaneousSupplyDescription"
+            label="Description"
+            name="newMiscellaneousSupplyDescription"
+            [trim]="false"
+            [isRequired]="true"
+            [(ngModel)]="newMiscellaneousSupply.miscellaneousSupplyRef.description"></lc-text-input>
+        </div>
+        <div class="col-2 pt-3">
+          <lc-special-character-select targetId="newMiscellaneousSupplyDescription"
+                                       [(value)]="newMiscellaneousSupply.miscellaneousSupplyRef.description"
+                                       [specialCharacters]="specialCharacters$ | async"></lc-special-character-select>
+        </div>
+        <div class="col">
+          <div class="row">
+            <div class="col">
+              <lc-checkbox name="newMiscellaneousSupplyInspection"
+                           label="Inspection"
+                           checkBoxId="newMiscellaneousSupplyInspection"
+                           ariaLabel="{{MISCELLANEOUS_SUPPLY}} Inspection"
+                           title="Inspection"
+                           [(ngModel)]="newMiscellaneousSupply.inspection"></lc-checkbox>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-checkbox name="newMiscellaneousSupplyPreventativeMaintenance"
+                           label="Preventive Maintenance"
+                           checkBoxId="newMiscellaneousSupplyPreventativeMaintenance"
+                           ariaLabel="{{MISCELLANEOUS_SUPPLY}} Preventive Maintenance"
+                           title="Preventive Maintenance"
+                           [(ngModel)]="newMiscellaneousSupply.preventativeMaintenance"></lc-checkbox>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-checkbox name="newMiscellaneousSupplyAcceptance"
+                           label="Acceptance"
+                           checkBoxId="newMiscellaneousSupplyAcceptance"
+                           ariaLabel="{{MISCELLANEOUS_SUPPLY}} Acceptance"
+                           title="Acceptance"
+                           [(ngModel)]="newMiscellaneousSupply.acceptance"></lc-checkbox>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="row">
+            <div class="col">
+              <lc-checkbox name="newMiscellaneousSupplyCalibration"
+                           label="Calibration"
+                           checkBoxId="newMiscellaneousSupplyCalibration"
+                           ariaLabel="{{MISCELLANEOUS_SUPPLY}} Calibration"
+                           title="Calibration"
+                           [(ngModel)]="newMiscellaneousSupply.calibration"></lc-checkbox>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-checkbox name="newMiscellaneousSupplyScheduledPartsReplacement"
+                           label="Scheduled Parts Replacement"
+                           checkBoxId="newMiscellaneousSupplyScheduledPartsReplacement"
+                           ariaLabel="{{MISCELLANEOUS_SUPPLY}} Scheduled Parts Replacement"
+                           title="Scheduled Parts Replacement"
+                           [(ngModel)]="newMiscellaneousSupply.scheduledPartsReplacement"></lc-checkbox>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button
+        buttonId="cancelNewMiscellaneousSupply"
+        type="cancel"
+        (buttonClicked)="onCancelNew()">
+      </lc-button>
+      <lc-button
+        classes="float-right"
+        buttonId="saveNewMiscellaneousSupply"
+        type="save"
+        (buttonClicked)="onSaveNew()">
+      </lc-button>
+    </div>
+  </div>
+</form>
+
+<lc-data-wrapper *ngIf="!newMiscellaneousSupply"
+                 [settings]="miscellaneousSuppliesDataWrapperSettings"
+                 [dataList]="displaySupplies"
+                 (dataDisplayUpdated)="displaySupplies=$event">
+  <form #miscellaneousSupplyForm="ngForm" id="miscellaneousSupplyForm" name="miscellaneousSupplyForm">
+    <div class="table-responsive" tabindex="0">
+      <table id="miscellaneousSuppliesTable" class="table table-striped table-sm m-0"
+             role="table" [attr.aria-label]="MISCELLANEOUS_SUPPLY + ' Tools Table'"
+             [attr.aria-rowcount]="displaySupplies?.length">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th id="miscellaneousSupplyDescriptionHeader" role="columnheader" scope="col" style="width: 20%;">
+            Description
+          </th>
+          <th id="miscellaneousSupplyInspectionHeader" role="columnheader" scope="col" class="text-center"
+              style="width: 5%;">Inspection
+          </th>
+          <th id="miscellaneousSupplyPreventativeMaintenanceHeader" role="columnheader" scope="col" class="text-center"
+              style="width: 5%;">
+            Preventive Maintenance
+          </th>
+          <th id="miscellaneousSupplyCalibrationHeader" role="columnheader" scope="col" class="text-center"
+              style="width: 5%;">Calibration
+          </th>
+          <th id="miscellaneousSupplyScheduledPartReplacementHeader" role="columnheader" scope="col" class="text-center"
+              style="width: 5%;">Scheduled Parts Replacement
+          </th>
+          <th id="miscellaneousSupplyAcceptanceHeader" role="columnheader" scope="col" class="text-center"
+              style="width: 5%;">Acceptance
+          </th>
+          <th *ngIf="isAllowedToEdit" role="columnheader" scope="col" style="width: 5%;"><span class="sr-only">edit and delete actions</span>
+          </th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr *ngIf="miscellaneousSupply">
+          <td role="cell" id="miscellaneousSupplyDescription">
+            <lc-dropdown inputId="addMiscellaneousSupplyDescription"
+                         name="miscellaneousSupply"
+                         [label]="DESCRIPTION"
+                         [hideLabel]="true"
+                         [isRequired]="true"
+                         [searchUntilTermFound]="true"
+                         bindLabel="description"
+                         [options]="miscellaneousSupplyOptions"
+                         [(ngModel)]="miscellaneousSupply.miscellaneousSupplyRef"></lc-dropdown>
+          </td>
+          <td role="cell" class="text-center">
+            <lc-checkbox checkBoxId="addMiscellaneousSupplyInspection"
+                         name="addMiscellaneousSupplyInspection"
+                         ariaLabel="{{MISCELLANEOUS_SUPPLY}} Inspection"
+                         [(ngModel)]="miscellaneousSupply.inspection"></lc-checkbox>
+          </td>
+          <td role="cell" class="text-center">
+            <lc-checkbox checkBoxId="addMiscellaneousSupplyPreventativeMaintenance"
+                         name="addMiscellaneousSupplyPreventativeMaintenance"
+                         ariaLabel="{{MISCELLANEOUS_SUPPLY}} Preventive Maintenance"
+                         [(ngModel)]="miscellaneousSupply.preventativeMaintenance"></lc-checkbox>
+          </td>
+          <td role="cell" class="text-center">
+            <lc-checkbox checkBoxId="addMiscellaneousSupplyCalibration"
+                         name="addMiscellaneousSupplyCalibration"
+                         ariaLabel="{{MISCELLANEOUS_SUPPLY}} Calibration"
+                         [(ngModel)]="miscellaneousSupply.calibration"></lc-checkbox>
+          </td>
+          <td role="cell" class="text-center">
+            <lc-checkbox checkBoxId="addMiscellaneousSupplyScheduledPartsReplacement"
+                         name="addMiscellaneousSupplyScheduledPartsReplacement"
+                         ariaLabel="{{MISCELLANEOUS_SUPPLY}} Scheduled Parts Replacement"
+                         [(ngModel)]="miscellaneousSupply.scheduledPartsReplacement"></lc-checkbox>
+          </td>
+          <td role="cell" class="text-center">
+            <lc-checkbox checkBoxId="addMiscellaneousSupplyAcceptance"
+                         name="addMiscellaneousSupplyAcceptance"
+                         ariaLabel="{{MISCELLANEOUS_SUPPLY}} Acceptance"
+                         [(ngModel)]="miscellaneousSupply.acceptance"></lc-checkbox>
+          </td>
+          <td class="text-right">
+            <lc-button buttonId="addMiscellaneousSupplyButton"
+                       type="save" text="Add"
+                       title="Add {{MISCELLANEOUS_SUPPLY}}"
+                       (click)="onSaveAdd(miscellaneousSupply)"></lc-button>
+            <lc-button buttonId="cancelMiscellaneousSupplyButton"
+                       type="cancel"
+                       title="Cancel adding {{MISCELLANEOUS_SUPPLY}}"
+                       (click)="onCancelAdd()"></lc-button>
+          </td>
+        </tr>
+        <tr
+          *ngFor="let miscellaneousSupply of displaySupplies; index as index; trackBy: trackIndex"
+          role="row" id="miscellaneousSupplies-row{{index}}">
+          <ng-container *ngIf="!miscellaneousSupply.isMarkedForEdit" [ngTemplateOutlet]="readOnlyRowTemplate"
+                        [ngTemplateOutletContext]="{record: miscellaneousSupply, index: index}"></ng-container>
+          <ng-container *ngIf="miscellaneousSupply.isMarkedForEdit" [ngTemplateOutlet]="editRowTemplate"
+                        [ngTemplateOutletContext]="{record: miscellaneousSupply, index: index}"></ng-container>
+        </tr>
+        <tr *ngIf="displaySupplies?.length === 0 && !miscellaneousSupply" role="row">
+          <td role="cell" [attr.colspan]="isAllowedToEdit ? 7 : 6" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </form>
+</lc-data-wrapper>
+
+<ng-template #editRowTemplate let-record="record" let-index="index">
+  <td role="cell" id="miscellaneousSupplyDescription{{index}}">
+    <lc-dropdown inputId="miscellaneousSupply{{index}}"
+                 name="miscellaneousSupply{{index}}"
+                 [label]="MISCELLANEOUS_SUPPLY"
+                 [hideLabel]="true"
+                 [isRequired]="true"
+                 [searchUntilTermFound]="true"
+                 bindLabel="description"
+                 [options]="miscellaneousSupplyOptions"
+                 [(ngModel)]="record.miscellaneousSupplyRef"></lc-dropdown>
+  </td>
+  <td role="cell" class="text-center" id="miscellaneousSupplyInspection{{index}}">
+    <lc-checkbox checkBoxId="updateMiscellaneousSupplyInspection{{index}}"
+                 name="updateMiscellaneousSupplyInspection{{index}}"
+                 ariaLabel="{{MISCELLANEOUS_SUPPLY}} Inspection"
+                 [(ngModel)]="record.inspection"></lc-checkbox>
+  </td>
+  <td role="cell" class="text-center" id="preventativeMaintenance{{index}}">
+    <lc-checkbox checkBoxId="updateMiscellaneousSupplyPreventativeMaintenance{{index}}"
+                 name="updateMiscellaneousSupplyPreventativeMaintenance{{index}}"
+                 ariaLabel="{{MISCELLANEOUS_SUPPLY}} Preventive Maintenance"
+                 [(ngModel)]="record.preventativeMaintenance"></lc-checkbox>
+  </td>
+  <td role="cell" class="text-center" id="calibration{{index}}">
+    <lc-checkbox checkBoxId="updateMiscellaneousSupplyCalibration{{index}}"
+                 name="updateMiscellaneousSupplyCalibration{{index}}"
+                 ariaLabel="{{MISCELLANEOUS_SUPPLY}} Calibration"
+                 [(ngModel)]="record.calibration"></lc-checkbox>
+  </td>
+  <td role="cell" class="text-center" id="scheduledPartsReplacement{{index}}">
+    <lc-checkbox checkBoxId="updateMiscellaneousSupplyScheduledPartsReplacement{{index}}"
+                 name="updateMiscellaneousSupplyScheduledPartsReplacement{{index}}"
+                 ariaLabel="{{MISCELLANEOUS_SUPPLY}} Scheduled Parts Replacement"
+                 [(ngModel)]="record.scheduledPartsReplacement"></lc-checkbox>
+  </td>
+  <td role="cell" class="text-center" id="acceptance{{index}}">
+    <lc-checkbox checkBoxId="updateMiscellaneousSupplyAcceptance{{index}}"
+                 name="updateMiscellaneousSupplyAcceptance{{index}}"
+                 ariaLabel="{{MISCELLANEOUS_SUPPLY}} Acceptance"
+                 [(ngModel)]="record.acceptance"></lc-checkbox>
+  </td>
+  <td role="cell" class="text-right">
+    <lc-button buttonId="saveEditMiscellaneousSupply{{index}}"
+               type="save"
+               classes="btn-sm"
+               (buttonClicked)="onSaveUpdate(record)"></lc-button>
+    <lc-button buttonId="cancelEditMiscellaneousSupply{{index}}"
+               type="cancel"
+               classes="btn-sm"
+               (buttonClicked)="onCancelUpdate(record)"></lc-button>
+  </td>
+</ng-template>
+
+<ng-template #readOnlyRowTemplate let-record="record" let-index="index">
+  <td role="cell" id="miscellaneousSupplyDescriptionReadOnly{{index}}">
+    {{record.miscellaneousSupplyRef?.description}}
+  </td>
+  <td role="cell" class="text-center" id="miscellaneousSupplyInspectionReadOnly{{index}}">
+    <lc-checkbox [disabled]="true"
+                 checkBoxId="updateMiscellaneousSupplyInspection{{index}}"
+                 name="updateMiscellaneousSupplyInspection{{index}}"
+                 ariaLabel="{{MISCELLANEOUS_SUPPLY}} Inspection"
+                 [(ngModel)]="record.inspection"></lc-checkbox>
+  </td>
+  <td role="cell" class="text-center" id="miscellaneousSupplyPreventativeMaintenanceReadOnly{{index}}">
+    <lc-checkbox [disabled]="true"
+                 checkBoxId="updateMiscellaneousSupplyPreventativeMaintenance{{index}}"
+                 name="updateMiscellaneousSupplyPreventativeMaintenance{{index}}"
+                 ariaLabel="{{MISCELLANEOUS_SUPPLY}} Preventive Maintenance"
+                 [(ngModel)]="record.preventativeMaintenance"></lc-checkbox>
+  </td>
+  <td role="cell" class="text-center" id="miscellaneousSupplyCalibrationReadOnly{{index}}">
+    <lc-checkbox [disabled]="true"
+                 checkBoxId="updateMiscellaneousSupplyCalibration{{index}}"
+                 name="updateMiscellaneousSupplyCalibration{{index}}"
+                 ariaLabel="{{MISCELLANEOUS_SUPPLY}} Calibration"
+                 [(ngModel)]="record.calibration"></lc-checkbox>
+  </td>
+  <td role="cell" class="text-center" id="miscellaneousSupplyScheduledPartsReplacementReadOnly{{index}}">
+    <lc-checkbox [disabled]="true"
+                 checkBoxId="updateMiscellaneousSupplyScheduledPartsReplacement{{index}}"
+                 name="updateMiscellaneousSupplyScheduledPartsReplacement{{index}}"
+                 ariaLabel="{{MISCELLANEOUS_SUPPLY}} Scheduled Parts Replacement"
+                 [(ngModel)]="record.scheduledPartsReplacement"></lc-checkbox>
+  </td>
+  <td role="cell" class="text-center" id="miscellaneousSupplyAcceptanceReadOnly{{index}}">
+    <lc-checkbox [disabled]="true"
+                 checkBoxId="updateMiscellaneousSupplyAcceptance{{index}}"
+                 name="updateMiscellaneousSupplyAcceptance{{index}}"
+                 ariaLabel="{{MISCELLANEOUS_SUPPLY}} Acceptance"
+                 [(ngModel)]="record.acceptance"></lc-checkbox>
+  </td>
+  <td role="cell" class="text-right" *ngIf="isAllowedToEdit">
+    <ng-container *ngIf="!isEditDisabled">
+      <div *ngIf="!record.isMarkedForEdit && !record.isMarkedForDelete && !isInEdit"
+           class="btn-group center-block"
+           role="group">
+        <button class="float-right vertical-line-right pr-2 cursor-pointer btn btn-link" (click)="onEditRow(record)"
+                id="editMiscellaneousSupply{{index}}"
+                title="Edit {{MISCELLANEOUS_SUPPLY}}" tabindex="0"
+                [attr.aria-label]="'Edit ' + MISCELLANEOUS_SUPPLY + ' ' + record.miscellaneousSupplyRef?.description">
+          <i class="fas fa-edit"></i>
+        </button>
+        <button class="float-right pl-2 cursor-pointer btn btn-link" (click)="onRemove(record)"
+                id="deleteMiscellaneousSupply{{index}}" tabindex="0"
+                [attr.aria-label]="'Delete ' + MISCELLANEOUS_SUPPLY + ' ' + record.miscellaneousSupplyRef?.description">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </ng-container>
+    <div *ngIf="record.isMarkedForDelete" class="btn-group center-block" role="group"
+         aria-label="miscellaneousSupplyActions">
+      <button class="float-right vertical-line-right pr-2 cursor-pointer btn btn-link" (click)="onCancelRemove(record)"
+              title="Cancel Delete" tabindex="0"
+              id="onMiscellaneousSupplyDeleteCancel"
+              [attr.aria-label]="'Cancel removing ' + MISCELLANEOUS_SUPPLY + ' ' + record.miscellaneousSupplyRef?.description">
+        <i class="fas fa-times"></i>
+      </button>
+      <button class="float-right pl-2 cursor-pointer btn btn-link" (click)="onConfirmRemove(record)"
+              id="onMiscellaneousSupplyDeleteConfirmation{{index}}"
+              title="Confirm Delete" tabindex="0"
+              [attr.aria-label]="'Confirm removing ' + MISCELLANEOUS_SUPPLY + ' ' + record.miscellaneousSupplyRef?.description">
+        <i class="fas fa-check"></i>
+      </button>
+    </div>
+  </td>
+</ng-template>

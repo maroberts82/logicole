@@ -1,0 +1,174 @@
+<div *ngIf="medicalEquipmentService.selectedMELoan.loanToInformation?.loanToType != ''">
+  <lc-expand-collapse
+    *ngIf="!medicalEquipmentService.isMedicalEquipmentLoanNew && !isLoanFromEditing"
+    [collapsed]="collapsed"
+    [id]="'loanFromInformation'"
+    [headerTitle]="displayHeaderTitle()">
+    <div header>
+      <div class="float-right" *lcElementChecker="medicalEquipmentService.editMELoanElement">
+        <lc-button *ngIf="medicalEquipmentService.selectedMELoan.loanToInformation?.loanToType.toLowerCase() === 'government-furnished equipment'"
+                   buttonId="editLoanFromButton"
+                   type="edit"
+                   classes="btn-sm"
+                   title="Edit Loan From Information"
+                   ariaLabel="Edit Loan From Information"
+                   [isDisabled]="medicalEquipmentService.editingAnyComponent"
+                   (click)="onEditLoanFromInformation()">
+        </lc-button>
+      </div>
+    </div>
+    <div class="row p-1" section>
+      <div class="col">
+        <div class="row p-1">
+          <div class="col-3">
+            <lc-text-value label="Organization"
+                           [value]="medicalEquipmentService.selectedMELoan.loanFromInformation?.loanFromOrganizationRef?.name">
+            </lc-text-value>
+          </div>
+          <div class="col-3">
+            <lc-text-value label="Customer"
+                           [value]="medicalEquipmentService.selectedMELoan.loanFromInformation?.loanFromCustomerRef?.name">
+            </lc-text-value>
+          </div>
+          <div *ngIf="medicalEquipmentService.selectedMELoan.loanToInformation?.loanToType.toLowerCase() === 'government-furnished equipment'" class="col-3">
+            <lc-text-value label="POC First Name"
+                           [value]="medicalEquipmentService.selectedMELoan.loanFromInformation?.pocFirstName">
+            </lc-text-value>
+          </div>
+          <div *ngIf="medicalEquipmentService.selectedMELoan.loanToInformation?.loanToType.toLowerCase() === 'government-furnished equipment'" class="col-3">
+            <lc-text-value label="POC Last Name"
+                           [value]="medicalEquipmentService.selectedMELoan.loanFromInformation?.pocLastName">
+            </lc-text-value>
+          </div>
+        </div>
+      </div>
+    </div>
+  </lc-expand-collapse>
+  <lc-expand-collapse
+    *ngIf="medicalEquipmentService.isMedicalEquipmentLoanNew"
+    [collapsed]="collapsed"
+    [id]="'newLoanFromInformation'"
+    [headerTitle]="displayHeaderTitle()">
+    <div header>
+    </div>
+    <div class="row p-1" section>
+      <div class="col">
+        <form #newLoanFromInformationForm="ngForm" id="newLoanFromInformationForm" name="newLoanFromInformationForm">
+          <div class="row p-1">
+            <div class="col-3">
+              <lc-dropdown
+                inputId="newOrganizationName"
+                name="newOrganizationName"
+                label="Organization"
+                placeHolder='Select an Organization'
+                loadingText="Loading ..."
+                bindLabel="name"
+                [options]="organizationOptions$ | async"
+                [loading]="isLoadingOrganizations"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [(ngModel)]="medicalEquipmentService.selectedLoanFromOrganization"
+                (valueChange)="onOrganizationChange($event)">
+              </lc-dropdown>
+            </div>
+            <div class="col-3">
+              <lc-dropdown
+                inputId="newCustomerName"
+                name="newCustomerName"
+                label="Customer"
+                placeHolder='Select a Customer'
+                loadingText="Loading ..."
+                bindLabel="name"
+                [options]="customerOptions$ | async"
+                [loading]="isLoadingCustomers"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [disabled]="!medicalEquipmentService.selectedLoanFromOrganization"
+                [isRequired]="true"
+                [(ngModel)]="medicalEquipmentService.selectedLoanFromCustomer"
+                (valueChange)="onCustomerChange($event)">
+              </lc-dropdown>
+            </div>
+            <div *ngIf="medicalEquipmentService.selectedMELoan.loanToInformation?.loanToType.toLowerCase() === 'government-furnished equipment'" class="col-3">
+              <lc-text-input inputId="pocFirstName"
+                             label="POC First Name"
+                             name="pocFirstName"
+                             [isRequired]="true"
+                             [(ngModel)]="medicalEquipmentService.selectedMELoan.loanFromInformation.pocFirstName">
+              </lc-text-input>
+            </div>
+            <div *ngIf="medicalEquipmentService.selectedMELoan.loanToInformation?.loanToType.toLowerCase() === 'government-furnished equipment'" class="col-3">
+              <lc-text-input inputId="pocLastName"
+                             label="POC Last Name"
+                             name="pocLastName"
+                             [isRequired]="true"
+                             [(ngModel)]="medicalEquipmentService.selectedMELoan.loanFromInformation.pocLastName">
+              </lc-text-input>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </lc-expand-collapse>
+  <lc-expand-collapse
+    *ngIf="isLoanFromEditing"
+    [collapsed]="collapsed"
+    [id]="'editLoanFromInformation'"
+    [headerTitle]="displayHeaderTitle()">
+    <div header>
+      <div class="float-right" *lcElementChecker="medicalEquipmentService.editMELoanElement">
+        <lc-button *ngIf="isLoanFromEditing"
+                   buttonId="saveLoanFromInformationButton"
+                   type="save"
+                   classes="btn-sm"
+                   title="Save LoanFrom Information"
+                   ariaLabel="Save LoanFrom Information"
+                   (click)="onSaveLoanFromInformation()">
+        </lc-button>
+        <lc-button *ngIf="isLoanFromEditing"
+                   buttonId="cancelEditLoanFromButton"
+                   type="cancel"
+                   classes="btn-sm"
+                   title="Cancel Edit"
+                   ariaLabel="Cancel Edit"
+                   (click)="onCancelLoanFromEdit()">
+        </lc-button>
+      </div>
+    </div>
+    <div class="row p-1" section>
+      <div class="col">
+        <form #editLoanFromInformationForm="ngForm" id="editLoanFromInformationForm" name="editLoanFromInformationForm">
+          <div class="row p-1">
+            <div class="col-3">
+              <lc-text-value label="Organization"
+                             [value]="medicalEquipmentService.selectedMELoan.loanFromInformation?.loanFromOrganizationRef?.name">
+              </lc-text-value>
+            </div>
+            <div class="col-3">
+              <lc-text-value label="Customer"
+                             [value]="medicalEquipmentService.selectedMELoan.loanFromInformation?.loanFromCustomerRef?.name">
+              </lc-text-value>
+            </div>
+            <div *ngIf="medicalEquipmentService.selectedMELoan.loanToInformation?.loanToType.toLowerCase() === 'government-furnished equipment'" class="col-3">
+              <lc-text-input inputId="pocFirstName"
+                             label="POC First Name"
+                             name="pocFirstName"
+                             [isRequired]="true"
+                             [(ngModel)]="medicalEquipmentService.selectedMELoan.loanFromInformation.pocFirstName">
+              </lc-text-input>
+            </div>
+            <div *ngIf="medicalEquipmentService.selectedMELoan.loanToInformation?.loanToType.toLowerCase() === 'government-furnished equipment'" class="col-3">
+              <lc-text-input inputId="pocLastName"
+                             label="POC Last Name"
+                             name="pocLastName"
+                             [isRequired]="true"
+                             [(ngModel)]="medicalEquipmentService.selectedMELoan.loanFromInformation.pocLastName">
+              </lc-text-input>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </lc-expand-collapse>
+</div>

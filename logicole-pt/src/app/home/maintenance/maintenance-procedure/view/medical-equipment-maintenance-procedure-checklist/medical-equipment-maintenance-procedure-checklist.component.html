@@ -1,0 +1,127 @@
+<ng-container *ngIf="maintenanceProcedure$ | async as maintenanceProcedure">
+  <span class="sr-only" role="alert" aria-live="assertive">{{pageTitle}} loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white lc-card-header">
+      <span class="h4 lc-card-header-text" id="pageTitle">{{pageTitle}}</span>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value id="procedureTitle"
+                                   label="Procedure Title"
+                                   [value]="maintenanceProcedure.procedureTitle"></lc-readonly-label-value>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value id="procedureNumber"
+                                   label="Procedure Number"
+                                   [value]="maintenanceProcedure.procedureIdentifier"></lc-readonly-label-value>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value id="versionNumber"
+                                   label="Version Number"
+                                   [value]="maintenanceProcedure.versionNumber"></lc-readonly-label-value>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value id="versionDate"
+                                   label="Version Date"
+                                   [value]="maintenanceProcedure._metadata?.modifiedDate | dmlesDate"></lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-2">
+    <lc-tabs>
+      <lc-tab tabId="generalTab" text="General">
+        <div class="row">
+          <div class="col">
+            <lc-readonly-label-value id="precautions"
+                                     label="Precautions"
+                                     [value]="maintenanceProcedure.precautions"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-readonly-label-value id="specialTraining"
+                                     label="Special Training"
+                                     [value]="maintenanceProcedure.specialTraining"></lc-readonly-label-value>
+          </div>
+        </div>
+
+        <div class="mt-2">
+          <lc-data-wrapper [dataList]="maintenanceProcedure.catalogedParts"
+                           [settings]="catalogedPartsWrapperSettings"
+                           [useBuiltInTable]="true"></lc-data-wrapper>
+        </div>
+
+        <div class="mt-2">
+          <lc-data-wrapper [dataList]="maintenanceProcedure.genericParts"
+                           [settings]="genericPartsWrapperSettings"
+                           [useBuiltInTable]="true"></lc-data-wrapper>
+        </div>
+
+        <div class="mt-2">
+          <lc-data-wrapper [dataList]="maintenanceProcedure.testEquipmentSpecialTools"
+                           [settings]="testEquipmentSpecialToolsWrapperSettings"
+                           [useBuiltInTable]="true"></lc-data-wrapper>
+        </div>
+
+        <div class="mt-2">
+          <lc-data-wrapper [dataList]="maintenanceProcedure.miscellaneousSupplies"
+                           [settings]="miscellaneousSuppliesWrapperSettings"
+                           [useBuiltInTable]="true"></lc-data-wrapper>
+        </div>
+      </lc-tab>
+      <lc-tab tabId="inspectionTab" text="Inspection" ariaLabel="Inspection" title="Inspection"
+              *ngIf="maintenanceProcedure.inspectionTasks?.length">
+        <lc-data-wrapper [dataList]="maintenanceProcedure.inspectionTasks"
+                         [settings]="tasksWrapperSettings"
+                         [useBuiltInTable]="true"
+                         uniqueElementIndex="0"></lc-data-wrapper>
+      </lc-tab>
+      <lc-tab tabId="pmTab" text="Preventive Maintenance" ariaLabel="Preventive Maintenance"
+              title="Preventive Maintenance"
+              *ngIf="maintenanceProcedure.preventiveMaintenanceTasks?.length">
+        <lc-data-wrapper [dataList]="maintenanceProcedure.preventiveMaintenanceTasks"
+                         [settings]="tasksWrapperSettings"
+                         [useBuiltInTable]="true"
+                         uniqueElementIndex="1"></lc-data-wrapper>
+      </lc-tab>
+      <lc-tab tabId="calibrationTab" text="Calibration" ariaLabel="Calibration" title="Calibration"
+              *ngIf="maintenanceProcedure.calibrationTasks?.length">
+        <lc-data-wrapper [dataList]="calibrationTasks"
+                         [settings]="calibrationTasksWrapperSettings"
+                         [useBuiltInTable]="true"
+                         uniqueElementIndex="2"></lc-data-wrapper>
+      </lc-tab>
+      <lc-tab tabId="sprTab" text="Scheduled Parts Replacement" ariaLabel="Scheduled Parts Replacement"
+              title="Scheduled Parts Replacement"
+              *ngIf="maintenanceProcedure.scheduledPartsReplacementTasks?.length">
+        <lc-data-wrapper [dataList]="maintenanceProcedure.scheduledPartsReplacementTasks"
+                         [settings]="tasksWrapperSettings"
+                         [useBuiltInTable]="true"
+                         uniqueElementIndex="3"></lc-data-wrapper>
+      </lc-tab>
+      <lc-tab tabId="acceptanceTab" text="Acceptance" ariaLabel="Acceptance" title="Acceptance"
+              *ngIf="maintenanceProcedure.acceptanceInspectionTasks?.length || maintenanceProcedure.acceptanceCalibrationTasks?.length">
+        <lc-data-wrapper [dataList]="maintenanceProcedure.acceptanceInspectionTasks"
+                         [settings]="tasksWrapperSettings"
+                         [useBuiltInTable]="true"
+                         uniqueElementIndex="4"></lc-data-wrapper>
+
+        <div class="mt-2">
+          <lc-data-wrapper [dataList]="acceptanceCalibrationTasks"
+                           [settings]="calibrationTasksWrapperSettings"
+                           [useBuiltInTable]="true"
+                           uniqueElementIndex="5"></lc-data-wrapper>
+        </div>
+      </lc-tab>
+      <lc-tab-footer>
+        <lc-button buttonId="backButtonMaintenancePlansTab"
+                   type="back"
+                   (buttonClicked)="onBack()"
+                   ariaLabel="Back to Previous Page"></lc-button>
+      </lc-tab-footer>
+    </lc-tabs>
+  </div>
+</ng-container>

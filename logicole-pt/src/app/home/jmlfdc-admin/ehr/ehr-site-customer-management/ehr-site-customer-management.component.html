@@ -1,0 +1,71 @@
+<label class="sr-only">EHR Site Customer Management page loaded</label>
+<div class="mt-2 animated fadeIn">
+  <lc-data-wrapper
+    #ehrSiteCustomerWrapper
+    [settings]="ehrSiteCustomerWrapperSettings"
+    (dataDisplayUpdated)="siteCustomerDisplayUpdated($event)"
+    (refreshButtonClicked)="loadEhrSiteCustomers()"
+  >
+    <div class="table-responsive" tabindex="0">
+      <lc-loading-icon *ngIf="loadingEhrSiteCustomers"></lc-loading-icon>
+      <table class="table table-hover table-striped table-sm m-0"
+             *ngIf="!loadingEhrSiteCustomers"
+             [attr.aria-label]="ehrSiteCustomerWrapperSettings.title"
+             [attr.aria-rowcount]="ehrSiteCustomerWrapperComponent.recordCount + 1">
+        <thead>
+        <tr *ngIf="ehrSiteCustomers.length > 0">
+          <th scope="col">Site Name</th>
+          <th scope="col">Site Org ID</th>
+          <th scope="col">DMLSS Host</th>
+          <th scope="col">DMLSS IP</th>
+          <th scope="col">Customer Name</th>
+          <th scope="col">Customer Org ID</th>
+          <th scope="col">Send Item Catalog?</th>
+          <th scope="col">Last Item Sync</th>
+          <th scope="col">Send Equipment Catalog?</th>
+          <th scope="col">Last Equipment Sync</th>
+          <th scope="col">Customer Sync Date</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let customer of ehrSiteCustomers; trackBy: trackActiveData; index as i" id="{{'ehr-customer' + i}}">
+          <td role="cell">{{customer.siteName}}</td>
+          <td role="cell">{{customer.siteOrgId}}</td>
+          <td role="cell">{{customer.dmlssHost}}</td>
+          <td role="cell">{{customer.dmlssIp}}</td>
+          <td role="cell">{{customer.customerName}}</td>
+          <td role="cell">{{customer.customerOrgId}}</td>
+          <td role="cell" class="text-center">
+            <input type='checkbox' id="enableItem{{i}}" (click)="itemEnabledChanged(customer)"
+                   aria-label="Enable Item" [(ngModel)]="customer.sendItemCatalogEnabled">
+          </td>
+          <td role="cell" class="text-center">
+              {{customer.ehrLastItemSyncDate | dmlesDateTime}}
+              <lc-button *ngIf="customer.sendItemCatalogEnabled && customer.ehrLastItemSyncDate != null "
+                         buttonId="resetItemDate{{i}}" type="reset" title="Reset" ariaLabel="Reset Button {{i}}" [titleAsTooltip]="true"
+                         (buttonClicked)="resetItemCatalogSyncDate(i)"
+                         classes="btn-sm float-right">
+              </lc-button>
+          </td>
+          <td role="cell" class="text-center">
+            <input type='checkbox' id="enableEquipment{{i}}" (click)="equipmentEnabledChanged(customer)"
+                   aria-label="Enable Equipment" [(ngModel)]="customer.sendEquipmentCatalogEnabled">
+          </td>
+          <td role="cell" class="text-center">
+              {{customer.ehrLastEquipmentSyncDate | dmlesDateTime}}
+              <lc-button *ngIf="customer.sendEquipmentCatalogEnabled && customer.ehrLastEquipmentSyncDate != null "
+                         buttonId="resetEquipmentDate{{i}}" type="reset" ariaLabel="Reset Button {{i}}" title="Reset" [titleAsTooltip]="true"
+                         (buttonClicked)="resetEquipmenbtCatalogSyncDate(i)"
+                         classes="btn-sm float-right">
+              </lc-button>
+          </td>
+          <td role="cell">{{customer.lastDmlssSyncDate | dmlesDateTime}}</td>
+        </tr>
+        <tr *ngIf="ehrSiteCustomers == null || ehrSiteCustomers.length === 0">
+          <td role="cell" colspan="8" align="center">No EHR Site Customers found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>

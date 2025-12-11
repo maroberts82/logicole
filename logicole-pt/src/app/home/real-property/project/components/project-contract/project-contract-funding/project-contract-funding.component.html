@@ -1,0 +1,221 @@
+<lc-expand-collapse
+  [collapsed]="contractFundsCollapsed"
+  [id]="'awarded' + contract.contractType + 'Funds'"
+  headerTitle="{{contract.contractType + ' Funds Awarded'}}">
+  <div header="descriptionHeader" *ngIf="hasAwardedFundingUpdatePermission">
+    <lc-button
+      buttonId="{{'awarded' + contract.contractType + 'FundsAddButton'}}"
+      type="new"
+      title="Add Awarded Funds"
+      ariaLabel="New"
+      classes="btn-sm float-left"
+      [titleAsTooltip]="false"
+      (click)="addFundAwarded()"
+      *ngIf="editingFunds">
+    </lc-button>
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="{{'edit' + contract.contractType + 'AwardedFunds'}}"
+      title="Edit Awarded Funds"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditable"
+      (click)="editFundsAwarded()"
+      *ngIf="!editingFunds && (contract?.contractNumber || '') !== ''">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="{{'cancel' + contract.contractType + 'AwardedFunds'}}"
+      title="Cancel Edit Awarded Funds"
+      ariaLabel="Cancel"
+      (click)="cancelEditFundsAwarded()"
+      *ngIf="editingFunds">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="{{'save' + contract.contractType + 'AwardedFunds'}}"
+      title="Save Awarded Funds"
+      ariaLabel="Save"
+      (click)="saveFundsAwarded()"
+      *ngIf="editingFunds">
+    </lc-button>
+  </div>
+  <div section>
+    <div class="card-body pt-1" [hidden]="editingFunds">
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="loadingFunds"></lc-loading-icon>
+        <table role="table" class="table table-striped table-sm m-0"
+               *ngIf="!loadingFunds"
+               [attr.aria-label]="contract.contractType + ' Funds Awarded'"
+               [attr.aria-rowcount]="(funds?.length || 0) + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col">Fiscal Year</th>
+            <th scope="col">Project Center</th>
+            <th scope="col">Expense Center</th>
+            <th scope="col">Commodity Class</th>
+            <th scope="col">Organization Code</th>
+            <th scope="col">Award Amount</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr role="row" *ngFor="let fund of funds; index as i">
+            <td>{{fund.fiscalYear}}</td>
+            <td>
+              {{[fund.funding?.projectFundingNodeRef?.name, fund.funding?.projectFundingNodeRef?.description] | stringArrayConcat: ' - '}}
+              <span *ngIf="fund.funding?.projectFundingNodeRef?.name || '' !== ''" [outsideClick]="true"
+                    [popoverContext]="{fundingNodeRef: fund.funding?.projectFundingNodeRef}"
+                    [popoverTitle]="'Appropriation Information'" [popover]="sloaPopover"
+                    class="fas fa-exclamation-circle"
+                    placement="right" tabindex="0" triggers="mouseenter focus">
+              </span>
+            </td>
+            <td>{{[fund.funding?.expenseFundingNodeRef?.name, fund.funding?.expenseFundingNodeRef?.description] | stringArrayConcat: ' - '}}</td>
+            <td>{{[fund.funding?.commodityCodeRef?.code, fund.funding?.commodityCodeRef?.name] | stringArrayConcat: ' - '}}</td>
+            <td>{{[fund.organizationCodeRef?.code, fund.organizationCodeRef?.name] | stringArrayConcat: ' - '}}</td>
+            <td>{{fund.amount | currency}}</td>
+          </tr>
+          <tr *ngIf="(funds?.length || 0) > 0" role="row">
+            <td colspan="4"></td>
+            <th scope="row">Total</th>
+            <td><strong>{{totalAwardAmount | currency}}</strong></td>
+          </tr>
+          <tr *ngIf="(funds?.length || 0) < 1" role="row">
+            <td colspan="9" style="text-align: center;">No Awarded Funding Found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-body pl-0 pr-0" *ngIf="editingFunds">
+      <form id="fundsAwardedForm" name="fundsAwardedForm">
+        <div *ngIf="!loadingFunds">
+          <div *ngFor="let fund of fundsToEdit; index as i"
+               [class.striped-row]="i%2 !== 0" [class.pt-2]="i > 0" class="pb-3 pl-2 pr-2 border-bottom border-primary">
+            <ng-container [ngTemplateOutlet]="fundsLineItemPanel"
+                          [ngTemplateOutletContext]="{fund: fund, index: i}">
+            </ng-container>
+          </div>
+        </div>
+
+        <ng-template #fundsLineItemPanel let-fund="fund" let-index="index">
+          <div class="row">
+            <div class="col-11">
+
+              <div class="row">
+                <div class="col-2">
+                  <lc-dropdown (valueChange)="fiscalYearChanged($event, fund)"
+                               [(ngModel)]="fund.fiscalYear"
+                               [closeOnSelect]="true"
+                               [isRequired]="true"
+                               [multiple]="false"
+                               [options]="fiscalYearOptions"
+                               [searchUntilTermFound]="true"
+                               [virtualScroll]="true"
+                               inputId="{{'fiscalYear' + fund.id}}"
+                               label="Fiscal Year"
+                               name="{{'fiscalYear' + fund.id}}"></lc-dropdown>
+                </div>
+                <div class="col-5">
+                  <lc-dropdown (valueChange)="projectCenterChanged($event, fund)"
+                               [(ngModel)]="projectCenterSelectedOption[fund.id]"
+                               [closeOnSelect]="true"
+                               [disabled]="!fund.fiscalYear"
+                               [isRequired]="true"
+                               [multiple]="false"
+                               [options]="projectCenterOptions[fund.id]?.fundingNodeSummaries"
+                               [searchUntilTermFound]="true"
+                               [virtualScroll]="true"
+                               bindLabel="label"
+                               inputId="{{'projectCenter' + fund.id}}"
+                               label="Project Center"
+                               name="{{'projectCenter' + fund.id}}"></lc-dropdown>
+                </div>
+                <div class="col-5">
+                  <lc-dropdown (valueChange)="expenseCenterChanged($event, fund)"
+                               [(ngModel)]="expenseCenterSelectedOption[fund.id]"
+                               [closeOnSelect]="true"
+                               [disabled]="!fund.fiscalYear || !projectCenterSelectedOption[fund.id]?.id"
+                               [isRequired]="true"
+                               [multiple]="false"
+                               [options]="expenseCenterOptions[fund.id]?.fundingNodeSummaries"
+                               [searchUntilTermFound]="true"
+                               [virtualScroll]="true"
+                               bindLabel="label"
+                               inputId="{{'expenseCenter' + fund.id}}"
+                               label="Expense Center"
+                               name="{{'expenseCenter' + fund.id}}">
+                  </lc-dropdown>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-5">
+                  <lc-dropdown (valueChange)="commodityCodeChanged($event, fund)"
+                    [(ngModel)]="commodityCodeSelectedOption[fund.id]"
+                               [closeOnSelect]="true"
+                               [disabled]="!fund.fiscalYear || !projectCenterSelectedOption[fund.id]?.id || !expenseCenterSelectedOption[fund.id]?.id"
+                               [isRequired]="true"
+                               [multiple]="false"
+                               [options]="commodityCodeOptions[fund.id]?.commodityCodeRefs"
+                               [searchUntilTermFound]="true"
+                               [virtualScroll]="true"
+                               bindLabel="label"
+                               inputId="{{'commodityCode' + fund.id}}"
+                               label="Commodity Class"
+                               name="{{'commodityCode' + fund.id}}">
+                  </lc-dropdown>
+                </div>
+                <div class="col-4">
+                  <lc-dropdown [(ngModel)]="organizationCodeSelectedOption[fund.id]"
+                               [closeOnSelect]="true"
+                               [disabled]="!fund.fiscalYear || !projectCenterSelectedOption[fund.id]?.id || !expenseCenterSelectedOption[fund.id]?.id || !commodityCodeSelectedOption[fund.id]?.id"
+                               [isRequired]="true"
+                               [multiple]="false"
+                               [options]="organizationCodeOptions[fund.id]?.organizationCodeRefs"
+                               [searchUntilTermFound]="true"
+                               [virtualScroll]="true"
+                               bindLabel="label"
+                               inputId="{{'organization' + fund.id}}"
+                               label="Organization Code"
+                               name="{{'organization' + fund.id}}">
+                  </lc-dropdown>
+                </div>
+                <div class="col-3">
+                  <lc-currency-input [(ngModel)]="fund.amount"
+                                     [isRequired]="true"
+                                     [max]="9999999999999999.99"
+                                     inputId="{{'awardedFundAmount' + fund.id}}"
+                                     label="Awarded Amount"
+                                     name="{{'awardedFundAmount' + fund.id}}">
+                  </lc-currency-input>
+                </div>
+              </div>
+            </div>
+            <div class="col-1">
+              <lc-delete-button-set
+                [uniqueIdPrefix]="'awardedButtonDelete'"
+                [uniqueTextDescription]="'Awarded Fund'"
+                [recordIndex]="index"
+                [showMarkedForDeleteAndUndoButton]="fund.isMarkedForDelete"
+                (undoCallback)="fund.isMarkedForDelete = false"
+                [showDeleteButton]="!fund.isMarkedForDelete && !fund.isNew"
+                (deleteCallback)="fund.isMarkedForDelete = true"
+                [showRemoveButton]="!fund.isMarkedForDelete && fund.isNew"
+                (removeCallback)="removeAwardedFund(index)">
+              </lc-delete-button-set>
+            </div>
+          </div>
+        </ng-template>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<ng-template #sloaPopover let-fundingNodeRef="fundingNodeRef">
+  <strong>Fund ID:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.mainAccountCode}}<br/>
+  <strong>Functional Area:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.functionalArea}}<br/>
+  <strong>Fund Target:</strong> {{fundingNodeRef.target | currency}}<br/>
+  <strong>Fund Start Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].beginDate | dmlesDate}}<br/>
+  <strong>Fund End Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].endDate | dmlesDate}}
+</ng-template>
+

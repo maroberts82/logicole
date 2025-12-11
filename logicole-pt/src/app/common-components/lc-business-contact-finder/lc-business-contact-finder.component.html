@@ -1,0 +1,162 @@
+<div class="form-group row mb-2 mt-2">
+
+  <div class="col">
+    <form name="businessContactFinderForm" (submit)="onFindClick()">
+      <label [for]="inputId" class="bold mb-0">
+        <span class="text-danger" *ngIf="isRequired && !isReadOnly">*</span> {{label}}
+      </label>
+      <div *ngIf="!isReadOnly" class="input-group">
+        <div class="input-group-prepend btn-group" dropdown [insideClick]="true">
+          <button [id]="inputId + 'SearchFieldsButton'" dropdownToggle type="button" class="btn btn-primary dropdown-toggle">
+            Search Fields <span class="caret"></span>
+          </button>
+          <ul *dropdownMenu class="dropdown-menu" role="menu" style="max-height: 12em; overflow: auto; overflow-x: hidden;">
+            <li role="menuitem" *ngFor="let field of menuSelectionFields"
+                (click)="field.isSelected=!field.isSelected">
+              <a class="dropdown-item">
+                <i class="far" [ngClass]="field.isSelected ? 'fa-check-square': 'fa-square'"></i> {{field.label}}
+              </a>
+            </li>
+            <li role="menuitem">
+              <a class="dropdown-item text-center">
+                <button id="selectAllSearchFieldsButton" type="button" role="button" class="btn btn-link"
+                        (click)="onSelectAllSearchFields()" title="Click to select all">
+                  Select All
+                </button>
+                <button id="clearAllSearchFieldsButton" type="button" role="button" class="btn btn-link"
+                        (click)="onClearAllSearchFields()" title="Click to clear all">
+                  Clear All
+                </button>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <input id="searchString"
+               name="searchString"
+               class="form-control"
+               [class.is-invalid]="searchStringModel.errors?.contactNotSelected && (searchStringModel.touched || searchStringModel.dirty)"
+               type="text"
+               maxlength="120"
+               required
+               placeholder="Search for contacts"
+               aria-label="Search for contacts"
+               [(ngModel)]="selectedContact.searchString"
+               (keydown)="onSearchChange()"
+               #searchStringModel="ngModel"
+               [lcIsSelected]="selectedContact.isSelected"
+               lcContactSelectedDirective>
+
+        <div class="input-group-append">
+          <button id="findContactSearchButton"
+                  type="submit"
+                  class="btn btn-primary"
+                  [ngClass]="{ 'disabled' : isSearchDisabled }"
+                  title="Click to search contacts"
+                  aria-label="Search contacts"
+                  [disabled]="isSearchDisabled"
+                  role="button">
+            <i class="fas fa-search input-group-fa"></i>
+          </button>
+        </div>
+
+        <span class="invalid-feedback" role="alert" *ngIf="(searchStringModel.touched || searchStringModel.dirty) && searchStringModel.errors?.contactNotSelected"> <!-- Checked the errors property contains the 'phoneNumberInvalid' property or not which is returned by the validation function -->
+          Business Contact selection required
+        </span>
+
+      </div>
+
+      <div *ngIf="isReadOnly">
+        {{selectedContact.searchString}}
+        <i class="fas fa-info-circle ml-2 cursor-pointer"
+           popoverTitle="Quick Summary"
+           placement="right"
+           container="body"
+           [popover]="searchInfoTemplate"
+           triggers="hover"
+        ></i>
+      </div>
+      <ng-template #searchInfoTemplate>
+        <b>Phone:</b> {{getPrimaryContact(selectedContact).phoneNumbers[0].value}}<br>
+        <b>Address:</b> {{selectedContact.address.line1}} {{selectedContact.address.line2}} {{selectedContact.address.city}} <br>
+        {{selectedContact.address.state}} {{selectedContact.address.zip}} {{selectedContact.address.country}} <br>
+        <b>Services:</b><br>
+        <div *ngFor="let service of selectedContact.services | slice:0:4; let i=index;">
+          <div *ngIf="i<4" class="pl-1">{{service.skillRef.name}} <b>Rate:</b> {{service.defaultLaborRate | currency}}</div>
+          <small *ngIf="i==4" class="text-muted">More services on the detail page</small>
+          <div class="pl-2"><b>Personnel:</b></div>
+          <div *ngFor="let personnel of service.personnel | slice:0:4; let i=index;">
+            <div *ngIf="i<4" class="pl-3">{{personnel.contact.firstName}} {{personnel.contact.lastName}}</div>
+            <small *ngIf="i==4" class="text-muted">More personnel on the detail page</small>
+          </div>
+        </div>
+      </ng-template>
+    </form>
+  </div>
+</div>
+
+<!--<div class="validation-error" tabindex="0" role="alert"-->
+<!--*ngIf="(contactInput.invalid && (contactInput.dirty || contactInput.touched))">-->
+<!--{{errorDisplayMsg}}-->
+<!--</div>-->
+
+<div class="row mb-2" *ngIf="isFindSubmitted">
+  <div class="col">
+    <div class="card">
+      <div class="card-body" style="max-height: 15em; overflow: auto; overflow-x: hidden;">
+        <div *ngIf="contactsFound.length>0; else noContacts">
+          <ul class="list-group list-group-flush" [attr.aria-label]="'Contacts search results:' + contactsFound.length + ' returned'" role="list">
+            <li class="list-group-item list-group-item-action" tabindex="0" role="listitem" *ngFor="let contact of contactsFound | orderBy:'name'">
+              <div class="row">
+                <div class="col-8">
+                  <span class="cursor-pointer" title="Click to select the contact" (click)="onContactSelected(contact)">
+                      {{contact.name}} - {{contact.contact.firstName}} {{contact.contact.lastName}}
+                  </span>
+                    <i class="fas fa-info-circle ml-2 cursor-pointer"
+                       popoverTitle="Quick Summary"
+                       placement="right"
+                       container="body"
+                       [popover]="popTemplate"
+                       triggers="hover"
+                    ></i>
+                </div>
+                <div class="col-4">
+                  <div class="float-right">
+                    <button class="btn btn-sm btn-primary" title="View details" (click)="onViewDetails(contact.id)"><i class="fa fa-eye"></i></button>
+                  </div>
+                </div>
+              </div>
+
+              <ng-template #popTemplate let-message="message">
+                <b>Phone:</b> {{contact.contact.phoneNumbers[0].value}}<br>
+                <b>Address:</b> {{contact.address.line1}} {{contact.address.line2}} {{contact.address.city}} <br>
+                {{contact.address.state}} {{contact.address.zip}} {{contact.address.country}} <br>
+                <b>Services:</b><br>
+                <div *ngFor="let service of contact.services | slice:0:4; let i=index;">
+                  <div *ngIf="i<4" class="pl-1">{{service.skillRef.name}} <b>Rate:</b> {{service.defaultLaborRate | currency}}</div>
+                  <small *ngIf="i==4" class="text-muted">More services on the detail page</small>
+                  <div class="pl-2"><b>Personnel:</b></div>
+                  <div *ngFor="let personnel of service.personnel | slice:0:4; let i=index;">
+                    <div *ngIf="i<4" class="pl-3">{{personnel.contact.firstName}} {{personnel.contact.lastName}}</div>
+                    <small *ngIf="i==4" class="text-muted">More personnel on the detail page</small>
+                  </div>
+                </div>
+              </ng-template>
+
+            </li>
+            <li><a class="float-right text-muted pt-2" title="Close and clear results" href="javascript:void(0);" (click)="onCloseResultsClick()">Close</a></li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #noContacts>
+  <ul class="list-group list-group-flush">
+    <li class="list-group-item">
+      {{noContactsFound}}
+    </li>
+  </ul>
+</ng-template>

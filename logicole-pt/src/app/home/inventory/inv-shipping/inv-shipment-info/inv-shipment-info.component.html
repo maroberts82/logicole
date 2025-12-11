@@ -1,0 +1,303 @@
+<form #shipmentInfoForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="outShipmentInfoSection">
+      <div class="row" role="heading" aria-level="2">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseOutShipmentInfo" aria-expanded="true"
+             aria-controls="collapseOutShipmentInfo"
+             (click)="collapseOutShipmentInfoIsOpen=!collapseOutShipmentInfoIsOpen">
+            <i class="fas fa-caret-down"
+               [ngClass]="(collapseOutShipmentInfoIsOpen) ? 'fa-caret-right':'fa-caret-down'">
+            </i>
+            Shipment Information
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" [disabled]="confirmingDelete"
+                  *ngIf="isOutShipmentInfoFormEnabled && !informationSectionEditable" id="outShipmentInfoEditButton"
+                  (click)="goToInformationEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="saveInformationSection()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="outShipmentInfoSaveButton" title="Save this section">
+            <i class="fas fa-save"></i> <b>Save</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelInformationEdit()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="outShipmentInfoCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="collapseOutShipmentInfo" class="collapse show" aria-labelledby="outShipmentInfoSection"
+         data-parent="#accordion">
+      <div class="card-body">
+        <div *ngIf="!informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Tracking Number</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipment.trackingNumber}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipment Date</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipment.shipmentDate | date:'dd MMM yyyy'}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <!--
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipment.shipperName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            -->
+            <div class="col-sm-3" *ngIf="outboundShipment">
+              <ul class="list-unstyled">
+                <li><strong>Ship To</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">
+                        {{selectedShipment.shipTo}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+
+            <div class="col-sm-3" *ngIf="!outboundShipment">
+              <ul class="list-unstyled">
+                <li><strong>Ship From</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">
+                      {{selectedShipment.shipFrom}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Description</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipment.shipDesc}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipment Status</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipment.shipStatus}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3" *ngIf="outboundShipment">
+              <ul class="list-unstyled">
+                <li><strong>Shipment Type</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipment.shipType}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipment Item Count</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipment.shipCount}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class='checkbox col-sm-3 h6' *ngIf="outboundShipment">
+              <label for="outShipmentActiveCheckboxReadOnly" title="Is the outShipment currently active?">
+                <strong><input type='checkbox' id="outShipmentActiveCheckboxReadOnly"
+                               [(ngModel)]="outShipmentActive" name="checkboxShipperActive"
+                               [attr.disabled]="!informationSectionEditable?'':null"> Shipment Active</strong>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipment.trackingNumber"
+                  [inputId]="'trackingNumber'"
+                  [label]="'Tracking Number'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipment.trackingNumber = $event"
+                  (quantityChange)="verifyOutShipmentInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The tracking number of the shipment'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="shipmentDate" aria-label="Shipment Date"><span class="text-danger">*</span> Shipment Date</label>
+                <input id="shipmentDate" type="text" class="form-control" name="shipmentDate"
+                       [required]="informationSectionEditable" [readOnly]="!informationSectionEditable"
+                       #dp="bsDatepicker" bsDatepicker [(ngModel)]="bsValue">
+              </div>
+            </div>
+            <!--
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipment.shipperName"
+                  [inputId]="'outShipmentShipperName'"
+                  [label]="'Shipper Name'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipment.shipperName = $event"
+                  (quantityChange)="verifyOutShipmentInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The Shipper Name'">
+                </lc-text-input>
+              </div>
+            </div>
+            -->
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipment.shipTo"
+                  [inputId]="'outShipmentShipTo'"
+                  [label]="'Ship To'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipment.shipTo = $event"
+                  (quantityChange)="verifyOutShipmentInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'Ship To'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipment.shipDesc"
+                  [inputId]="'shipmentDesc'"
+                  [label]="'Description'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipment.shipDesc = $event"
+                  (quantityChange)="verifyOutShipmentInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'Shipment Description'">
+                </lc-text-input>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-select-input
+                  [inputId]="'shipmentStatus'"
+                  [label]="'Shipment Status'"
+                  [isRequired]="informationSectionEditable"
+                  [isDisabled]="!informationSectionEditable"
+                  [lcValue]="selectedShipment.shipStatus"
+                  (valueChange)="selectedShipment.shipStatus = $event"
+                  [options]="acceptedShipmentStatusTypes">
+                </lc-select-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipment Type</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipment.shipType}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <!-- shipment type is read-only --
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipment.shipType"
+                  [inputId]="'shipmentType'"
+                  [label]="'Shipment Type'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipment.shipType = $event"
+                  (quantityChange)="verifyOutShipmentInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'Shipment Type'">
+                </lc-text-input>
+              </div>
+            </div>
+            -->
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipment Item Count</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipment.shipCount}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <!-- shipment item count is read-only --
+            <div class="col-sm-3">
+              <div class="form-group">
+                <div class="clearfix">
+                  <span>Shipment Item Count</span>
+                  <lc-quantity-ticker
+                    [index]=1
+                    [quantity]="selectedShipment.shipCount"
+                    (quantityChange)="selectedShipment.shipCount = $event">
+                  </lc-quantity-ticker>
+                </div>
+              </div>
+            </div>
+            -->
+            <div class='checkbox col-sm-3 h6' *ngIf="outboundShipment">
+              <label for="outShipmentActiveCheckboxReadOnly" title="Is the outShipment currently active?">
+                <strong><input type='checkbox' id="outShipmentActiveCheckboxReadOnly2"
+                               [(ngModel)]="outShipmentActive" name="checkboxShipperActive"
+                               [attr.disabled]="true"> Shipment Active</strong>
+              </label>
+            </div>
+            <!-- shipment active is read-only --
+           <div class='checkbox col-sm-3 h6'>
+             <label for="outShipmentActiveCheckbox" title="Is the outShipment currently active?">
+               <input type='checkbox' id="outShipmentActiveCheckbox"
+                      name="checkboxShipperActive"
+                      [attr.disabled]="!informationSectionEditable?'':null"> Shipper Active
+             </label>
+           </div>
+           -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+

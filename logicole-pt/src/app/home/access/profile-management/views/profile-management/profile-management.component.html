@@ -1,0 +1,145 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">User Profile Management page loaded</span>
+  <div *lcElementChecker="'user-profile-create'" >
+    <div aria-label="User Profile Management Controls" role="toolbar">
+      <div class="btn-group btn-group-sm" role="group">
+        <lc-button type="new" (buttonClicked)="goToNewInvitationView()"
+                   buttonId="createNewUserProfileButton" text="New Invitation"
+                   title="Click to create a new individual invitation">
+        </lc-button>
+        <lc-button type="new" (buttonClicked)="goToNewGroupInvitationView()"
+                   buttonId="createGroupUserProfileButton" text="New Group Invitation"
+                   title="Click to create a new group invitation">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 ml-0">
+    <lc-data-wrapper #individualInvitationsWrapper [settings]="individualInvitationsWrapperSettings"
+                     (dataDisplayUpdated)="individualInvitationsDataDisplayUpdated($event)"
+                     [isLoading]="isLoadingInvitations"
+                     (refreshButtonClicked)="loadPendingUserProfiles()">
+      <div class="table-responsive">
+        <table role="table" class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="individualInvitationsWrapperSettings.title"
+               [attr.aria-rowcount]="individualInvitationsWrapperComponent.recordCount + 1">
+          <thead>
+          <tr role="row">
+            <th role="columnheader" scope="col">Profile Name</th>
+            <th role="columnheader" scope="col">Last Name</th>
+            <th role="columnheader" scope="col">First Name</th>
+            <th role="columnheader" scope="col">Email</th>
+              <th role="columnheader" scope="col">Managed By</th>
+              <th role="columnheader" scope="col">Date Sent</th>
+              <th role="columnheader" scope="col">Status</th>
+              <th role="columnheader" scope="col">Expired</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr role="row" tabindex="0" *ngFor="let profile of individualInvitations; trackBy: trackIndividualInvitation; index as i"
+                id="{{'active-invite-profile' + i}}">
+              <td role="cell"><a href="javascript:void(0);" (click)="individualInvitationSelected(profile)">{{profile.profileName}}</a></td>
+              <td role="cell">{{profile.lastName}}</td>
+              <td role="cell">{{profile.firstName}}</td>
+              <td role="cell">{{profile.email}}</td>
+              <td role="cell">{{profile.managedByNodeRefName}}</td>
+              <td role="cell"><lc-utc-date-time [dateTimeValue]="profile['invitationSentDateFormatted']"></lc-utc-date-time></td>
+              <td role="cell">{{profile['invitationStatus']}}</td>
+              <td role="cell"><span>{{profile['invitationExpired']}}</span></td>
+            </tr>
+            <tr role="row" *ngIf="individualInvitations === null || individualInvitations.length === 0">
+              <td colspan="8" class="text-center" role="cell">No records found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+
+  <div class="mt-3">
+    <lc-data-wrapper #groupInvitationsWrapper [settings]="groupInvitationsWrapperSettings"
+                     (dataDisplayUpdated)="groupInvitationsDataDisplayUpdated($event)"
+                     [isLoading]="isLoadingGroupInvite"
+                     (refreshButtonClicked)="loadGroupInvitations()">
+      <div class="table-responsive">
+        <table role="table" class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="groupInvitationsWrapperSettings.title"
+               [attr.aria-rowcount]="groupInvitationsWrapperComponent.recordCount + 1">
+          <thead>
+          <tr role="row">
+            <th role="columnheader" scope="col">Invitation Name</th>
+            <th role="columnheader" scope="col">Invitation Expiration</th>
+            <th role="columnheader" scope="col">Profile Expiration</th>
+            <th role="columnheader" scope="col">Reason</th>
+              <th role="columnheader" scope="col">Pending Count</th>
+              <th role="columnheader" scope="col">Active Count</th>
+              <th role="columnheader" scope="col" popover="Declined Count only includes Manager Declined. It does not include User Declined." placement="bottom" triggers="hover focus click">Declined Count</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr role="row" tabindex="0" *ngFor="let invitation of groupInvitations; trackBy: trackGroupInvitation; index as i"
+                id="{{'group-invitation' + i}}">
+              <td role="cell"><a href="javascript:void(0);" (click)="groupInvitationSelected(invitation)">{{invitation.name}}</a></td>
+              <td role="cell"><lc-utc-date-time [dateTimeValue]="invitation.expirationDate"></lc-utc-date-time></td>
+              <td role="cell"><lc-utc-date-time [dateTimeValue]="invitation.profileExpDate"></lc-utc-date-time></td>
+              <td role="cell">{{invitation.reason}}</td>
+              <td role="cell">{{invitation.pendingCount}}</td>
+              <td role="cell">{{invitation.activeCount}}</td>
+              <td role="cell" popover="Declined Count only includes Manager Declined. It does not include User Declined." placement="bottom" triggers="hover focus click">{{invitation.deniedCount}}</td>
+            </tr>
+            <tr role="row" *ngIf="groupInvitations === null || groupInvitations.length === 0">
+              <td role="cell" colspan="7" class="text-center">No records found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+
+  <div class="mt-3">
+    <lc-data-wrapper #profilesWrapper [settings]="profilesWrapperSettings"
+                     (dataDisplayUpdated)="profilesDataDisplayUpdated($event)"
+                     [isLoading]="isLoadingUserProfiles"
+                     [selectInputOptions]="managedSelections"
+                     [buttonGroupData]="statusSelections"
+                     (selectedInputChanged)="onManagedByChanged($event)"
+                     (buttonGroupSelectionsChanged)="onStatusChange($event)"
+                     (refreshButtonClicked)="loadApprovedUserProfiles()">
+      <div class="table-responsive" tabindex="0">
+        <table role="table" class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="profilesWrapperSettings.title"
+               [attr.aria-rowcount]="profilesWrapperComponent.recordCount + 1">
+          <thead>
+          <tr role="row">
+            <th role="columnheader" scope="col">Profile Name</th>
+            <th role="columnheader" scope="col">Last Name</th>
+            <th role="columnheader" scope="col">First Name</th>
+            <th role="columnheader" scope="col">Email</th>
+              <th role="columnheader" scope="col">Managed By</th>
+              <th role="columnheader" scope="col">Last Login</th>
+              <th role="columnheader" scope="col">Expiration</th>
+              <th role="columnheader" scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr role="row" tabindex="0" *ngFor="let profile of profiles; trackBy: trackProfiles; index as i"
+                id="{{'profile' + i}}">
+              <td role="cell"><a href="javascript:void(0);" (click)="profileSelected(profile)">{{profile.profileName}}</a></td>
+              <td role="cell">{{profile.lastName}}</td>
+              <td role="cell">{{profile.firstName}}</td>
+              <td role="cell">{{profile.email}}</td>
+              <td role="cell">{{profile.managedByNodeRefName}}</td>
+              <td role="cell"><lc-utc-date-time [dateTimeValue]="profile.lastLoginDate"></lc-utc-date-time></td>
+              <td role="cell"><lc-utc-date-time [dateTimeValue]="profile.profileExpirationDate"></lc-utc-date-time></td>
+              <td role="cell" [ngClass]="profile.userProfileStatus === 'ACTIVE' ? 'text-success' : 'text-danger'">{{profile.userProfileStatus | dmlesTitleCase}}</td>
+            </tr>
+            <tr role="row" *ngIf="profiles === null || profiles.length === 0">
+              <td role="cell" colspan="8" class="text-center">No records found </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+
+</ui-view>

@@ -1,0 +1,60 @@
+<ui-view>
+  <label class="sr-only" aria-live="polite">Technicians loaded</label>
+  <lc-left-side-panel id="maintenanceProceduresLeftSidePanel" panelWidth="400px"
+                      [isOpen]="sidePanelService.isLeftPanelShown">
+    <lc-expand-collapse [id]="'searchOptionPanel'"
+                        headerTitle="Search Options"
+                        [isPrimaryHeader]="true"
+                        [isSideNav]="true">
+      <div section>
+        <lc-team-pre-search (statusChange)="onSearch()"></lc-team-pre-search>
+      </div>
+    </lc-expand-collapse>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <div class="input-group input-group-lg">
+        <div class="input-group-prepend" *lcElementChecker="MAINTENANCE_TECHNICIAN_CREATE">
+          <lc-button buttonId="newTechnician"
+                     type="new"
+                     classes="btn-lg"
+                     ariaLabel="New Technician"
+                     (buttonClicked)="onNewTechnician()">
+          </lc-button>
+        </div>
+        <input id="technicianSearch" type="search" class="form-control" style="padding-right: 60px"
+               aria-label="Search input. Enter search criteria that describes the technician you would like to see"
+               placeholder="Enter search text by Last Name or First Name"
+               [(ngModel)]="searchInput.searchText" [ngModelOptions]="{standalone: true}"
+               (keyup.enter)="onSearch()"/>
+        <div class="input-group-append">
+          <button id="clearButton" class="btn transparent-button-with-border" role="button"
+                  *ngIf="searchInput.searchText && searchInput.searchText.length > 0"
+                  aria-label="Clear Search Criteria Button"
+                  title="Clear your search"
+                  (click)="onClearSearchInput()">
+            <em class="fas fa-times fa-lg"></em>
+          </button>
+          <button id="searchButton" class="btn btn-primary" type="submit" role="button"
+                  aria-label="Search"
+                  title="Search Technicians"
+                  (click)="onSearch()">
+            <em class="fas fa-search"></em> Search
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2" [class.invisible]="!searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage" class="mb-1">
+          <i class="fas fa-info-circle"></i> {{maxRecordInfoMessage}}
+        </p>
+        <lc-data-wrapper #technicianDataWrapper
+                         [isLoading]="isSearchLoading"
+                         [settings]="technicianDataWrapperSettings"
+                         [useBuiltInTable]="true"
+                         (refreshButtonClicked)="onSearch()"
+                         (dataDisplayUpdated)="displayTechnicians=$event"></lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

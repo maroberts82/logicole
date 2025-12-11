@@ -1,0 +1,307 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Add Item to My Catalog page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white d-flex justify-content-between" role="heading">
+      <h5 id="addItemToCatalogHeader" class="mb-0 mt-1">
+        <span></span>
+        <i class="fas fa-plus"></i> Add Item to My Catalog
+      </h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-12">
+          <form #productForm="ngForm" id="productInformationForm" name="productInformationForm">
+            <div class="card mb-1">
+              <div class="card-header" id="productSection">
+                <h5 class="float-left text-dark bold padding-top-5 no-bottom-margin" >
+                  Product Details
+                </h5>
+              </div>
+              <div class="card-body" id="productCard">
+                <div class="row">
+                  <div class="col-sm-4">
+                    <lc-text-input
+                      [name]="'manufacturer'"
+                      [(ngModel)]="newItem.manufacturer"
+                      [inputId]="'manufacturer'"
+                      [label]="'Manufacturer'"
+                      [isRequired]="true"
+                      [isReadOnly]="isFormReadOnly"
+                      [title]="'The item manufacturer'">
+                    </lc-text-input>
+                  </div>
+                  <div class='col-sm-4'>
+                    <lc-text-input
+                      [name]="'manufacturerCatalogNumber'"
+                      [(ngModel)]="newItem.manufacturerCatalogNumber"
+                      [inputId]="'manufacturerCatalogNumber'"
+                      [label]="'Manufacturer Catalog Number'"
+                      [isReadOnly]="isFormReadOnly"
+                      charLimit="32"
+                      [title]="'The item manufacturer catalog number'"
+                      (change)="buildCustomerItemIdentifier()">
+                    </lc-text-input>
+                  </div>
+                  <div class="col-sm-4">
+                    <lc-text-input
+                      [name]="'nsn'"
+                      [(ngModel)]="nsnValue"
+                      [inputId]="'nsn'"
+                      [label]="'National Stock Number'"
+                      [isRequired]="false"
+                      [isReadOnly]="isFormReadOnly"
+                      charMinimum="13"
+                      charLimit='15'
+                      [title]="'The national stock number'">
+                    </lc-text-input>
+                  </div>
+                </div>
+                <div class="row mt-1">
+                  <div class="col-4">
+                    <div class="form-group">
+                      <lc-dropdown
+                        bindLabel='name'
+                        inputId="commodityTypeDropdownInput"
+                        label="Commodity"
+                        loadingText="Loading ..."
+                        name="commodityTypeDropdownInput"
+                        [closeOnSelect]="true"
+                        [isRequired]="true"
+                        [isReadOnly]="isFormReadOnly"
+                        [multiple]="false"
+                        [options]="fundingCategoryList"
+                        [loading]="loadingCommodityTypes"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        (valueChange)="pickCommodityType($event);"
+                        [(ngModel)]="selectedFundingCategory">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class='col-sm-4'>
+                    <lc-text-input
+                      [name]="'ndc'"
+                      [(ngModel)]="newItem.ndc"
+                      [inputId]="'ndc'"
+                      [label]="'National Drug Code (NDC)'"
+                      [isRequired]="isPharmaceutical"
+                      [isReadOnly]="isFormReadOnly"
+                      pattern="^[0-9]{11}$"
+                      patternMessage="Invalid input. Value must be 11 numeric characters"
+                      [title]="'The product National Drug Code (NDC)'"
+                      (change)="buildCustomerItemIdentifier()">
+                    </lc-text-input>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-6">
+                    <lc-text-area-input
+                      [cols]="2"
+                      name="longItemDescription"
+                      [(ngModel)]="newItem.longItemDescription"
+                      inputId="longItemDescription"
+                      label="Description"
+                      [isRequired]="true"
+                      [isReadOnly]="isFormReadOnly"
+                      [title]="'A short description of the new item'">
+                    </lc-text-area-input>
+                  </div>
+                  <div class='col-sm-6'>
+                    <lc-text-area-input
+                      [cols]="3"
+                      placeholder="Color, size, weight, etc."
+                      name="otherProductInformation"
+                      [(ngModel)]="newItem.fullDescription"
+                      inputId="otherProductInformation"
+                      label="Other Product Information"
+                      [isRequired]="false"
+                      [isReadOnly]="isFormReadOnly"
+                      [title]="'Additional Details about the product'">
+                    </lc-text-area-input>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-4">
+                    <div class="form-group">
+                      <lc-dropdown
+                        bindLabel='text'
+                        inputId="brandGeneric"
+                        label="Brand Type"
+                        name="brandGeneric"
+                        [closeOnSelect]="true"
+                        [isRequired]="true"
+                        [isReadOnly]="isFormReadOnly"
+                        [multiple]="false"
+                        [options]="brandGenericTypes"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        [(ngModel)]="newItem.brandGeneric">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-sm-4">
+                    <lc-text-input
+                      [name]="'brandName'"
+                      [(ngModel)]="newItem.brandName"
+                      [inputId]="'brandName'"
+                      [label]="'Brand Name'"
+                      [isRequired]="(newItem.brandGeneric === 'Brand' ? true : false)"
+                      [isReadOnly]="isFormReadOnly"
+                      [title]="'The product brand name'">
+                    </lc-text-input>
+                  </div>
+                  <div class='col-sm-4'>
+                    <lc-text-input
+                      [name]="'genericName'"
+                      [(ngModel)]="newItem.genericName"
+                      [inputId]="'genericName'"
+                      [label]="'Generic Name'"
+                      [isRequired]="(newItem.brandGeneric === 'Generic' ? true : false)"
+                      [isReadOnly]="isFormReadOnly"
+                      [title]="'The product generic name'">
+                    </lc-text-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+          <div class="card">
+            <div class="card-header" id="orderInfoHeader" role="heading">
+              <h5 class="float-left text-dark bold padding-top-5 no-bottom-margin" >
+                Supplier Information
+              </h5>
+            </div>
+            <div class="card-body" id="orderInfo">
+              <form #supplierInfoForm="ngForm" id="supplierInfoForm" name="supplierInfoForm">
+                <div class="row align-items-end">
+                  <div class="col-4">
+                    <div class="form-group">
+                      <lc-dropdown
+                        bindLabel='sellerName'
+                        inputId="supplierDropdownInput"
+                        label="Supplier Name"
+                        loadingText="Loading ..."
+                        name="supplierDropdownInput"
+                        [closeOnSelect]="true"
+                        [isRequired]="true"
+                        [multiple]="false"
+                        [options]="sellers"
+                        [loading]="loadingSellers"
+                        [searchUntilTermFound]="true"
+                        [isReadOnly]="isFormReadOnly"
+                        [virtualScroll]="true"
+                        (valueChange)="pickSupplier($event)"
+                        [(ngModel)]="seller">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-3" *ngIf="newItem.ndc || newItem.manufacturerCatalogNumber">
+                    <lc-readonly-label-value [label]="'Customer Item Identifier'"
+                                             [value]="customerItemIdentifier"></lc-readonly-label-value>
+                  </div>
+                </div>
+                <div class="row" *ngIf="!loadingSellers">
+                  <div class="col-2">
+                    <div class="form-group">
+                      <lc-currency-input
+                        name="price"
+                        [(ngModel)]="orderPrice"
+                        inputId="price"
+                        label="Unit Price"
+                        [isRequired]="true"
+                        [isReadOnly]="isFormReadOnly"
+                        (isValueValid)="isPriceValueValid = $event"
+                        title="The price of the item">
+                      </lc-currency-input>
+                    </div>
+                  </div>
+                  <div class="col-2">
+                    <div class="form-group">
+                      <lc-dropdown
+                        bindLabel="packText"
+                        inputId="sellerPackageUnit"
+                        label="Package Unit"
+                        name="packageUnit"
+                        [closeOnSelect]="true"
+                        [isRequired]="true"
+                        [isReadOnly]="isFormReadOnly"
+                        [multiple]="false"
+                        [options]="packageUnits"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        (valueChange)="updatePackageUnit($event)"
+                        [(ngModel)]="packageInfo.packageUnit">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-2">
+                    <div *ngIf="!isFormReadOnly">
+                      <label class="bold no-bottom-margin"><span class="text-danger">*</span> Package Quantity</label>
+                      <div class="input-group">
+                        <div class="clearfix float-left">
+                          <lc-quantity-ticker
+                            [index] = "0"
+                            [customMin]=1
+                            [customMax] = "10000"
+                            [quantity] = "packageInfo.packageQuantity"
+                            (quantityChange)="updatePackageQuantity($event);"
+                          >
+                          </lc-quantity-ticker>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-2 animated fadeIn">
+                    <lc-readonly-label-value [label]="'Package Unit Description'" *ngIf="packageInfo.packageUnitDescription"
+                                             [value]="packageInfo.packageUnitDescription"></lc-readonly-label-value>
+                  </div>
+                  <div class="col-2 d-flex justify-content-end">
+                    <div *ngIf="isItemAddedToCatalog">
+                      <label class="bold no-bottom-margin"><span class="text-danger">*</span> Order Quantity</label>
+                      <div class="input-group">
+                        <lc-quantity-ticker
+                          [customMin]=1
+                          [customMax] = "10000"
+                          [quantity] = "orderQuantity"
+                          (quantityChange)="orderQuantity = $event;"
+                        >
+                        </lc-quantity-ticker>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-2 vertical-line-left" *ngIf="isItemAddedToCatalog">
+                    <lc-readonly-label-value
+                      label="Total Price" [value]="orderQuantity * orderPrice | currency">
+                    </lc-readonly-label-value>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton" type="back" ariaLabel="Back" [titleAsTooltip]="true"
+                 (buttonClicked)="goBack()"></lc-button>
+      <div class="form-inline float-right">
+        <div *ngIf="!isItemAddedToCatalog">
+          <lc-button type="add" [classes]="'btn-primary mr-2'" [buttonId]="'addItemToCatalogButton'"
+                     *lcElementChecker="'create-customer-catalog-record'"
+                     (buttonClicked)="addToCustomerCatalog()" ariaLabel="Add the item to my catalog"
+                     [titleAsTooltip]="true"
+                     [isDisabled]="isFormReadOnly"
+                     title="Add to My Catalog" text="Add to My Catalog">
+          </lc-button>
+        </div>
+        <div *ngIf="this.isItemAddedToCatalog">
+          <lc-button type="other" [classes]="'btn-primary mr-2'" [buttonId]="'saveItemButton'"
+                     (buttonClicked)="addToCart()" ariaLabel="Add Item to the cart"
+                     [titleAsTooltip]="true"
+                     title="Add item to the cart" text="Add to cart" [icon]="'fa-cart-plus'">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

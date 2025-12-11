@@ -1,0 +1,686 @@
+<form #dispositionInfoForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="dispositionInfoSection">
+      <div class="row">
+        <div class="col-md-11 col-sm-11">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseDispositionInfo" aria-expanded="true"
+             aria-controls="collapseDispositionInfo"
+             (click)="collapseDispositionInfoIsOpen=!collapseDispositionInfoIsOpen">
+            <i class="fas fa-caret-down"
+               [ngClass]="(collapseDispositionInfoIsOpen) ? 'fa-caret-right':'fa-caret-down'">
+            </i>
+            Disposition Information
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" [disabled]="confirmingDelete"
+                  *ngIf="isDispositionInfoFormEnabled && !informationSectionEditable && invReturnService.selectedReturn.returnStatusRef.name !== 'Complete'" id="dispositionInfoEditButton"
+                  (click)="goToInformationEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="saveInformationSection()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="dispositionInfoSaveButton" title="Save this section">
+            <i class="fas fa-save"></i> <b>Save</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelInformationEdit()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="dispositionInfoCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+        <div class="col-md-1 col-sm-1">
+          <button type="button" class="btn btn-primary btn-sm margin-10-w"
+                  title="Add an attachment to this section"
+                  id="{{'dispositionAttachments'}}AttachmentsButton"
+                  name="openAttachments">
+            <i class="fas fa-paperclip fa-2x"></i>
+            <i class="badge badge-notification"
+               title="There are 0 attachments for this section">
+            </i>
+            <span class="sr-only"></span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm margin-10-w" title="Create a note for this section"
+                  id="{{'dispositionAttachments'}}NotesButton"
+                  data-toggle="modal" data-target="#notesModal" name="openNotes">
+            <i class="fas fa-pencil-alt fa-rotate-270 fa-2x"></i>
+            <i class="badge badge-notification"
+               title="There are 0 notes for this section">
+            </i>
+            <span class="sr-only"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="collapseDispositionInfo" class="collapse show" aria-labelledby="dispositionInfoSection"
+         data-parent="#accordion">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-sm-2">
+            <div class="form-group">
+              <label for="dispositionType" class="bold no-bottom-margin"><span class="text-danger">*</span> Disposition Type</label>
+              <select class="form-control" id="dispositionType" name="dispositionType"
+                      [compareWith]="compareByName" [(ngModel)]="invReturnService.selectedReturn.returnTypeRef"
+                      [disabled]="!informationSectionEditable">
+                <option *ngFor="let dispositionType of dispositionTypes" [ngValue]="dispositionType">
+                  {{dispositionType.name}}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="invReturnService.selectedReturn.returnTypeRef.name === 'Prime Vendor Credit'">
+          <div *ngIf="!informationSectionEditable">
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Call Number</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.callNumber}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Reference Document</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPickup.referenceDoc}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-6">
+                <ul class="list-unstyled">
+                  <li><strong>Comments</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item"> {{invReturnService.selectedReturn.returnPrimeVendor.comments}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Prime Vendor</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPrimeVendor.primeVendorRef.sellerName}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Credit Account</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPrimeVendor.creditAccount}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Amount</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPrimeVendor.creditAmount | currency}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="informationSectionEditable">
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Call Number</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.callNumber}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Reference Document</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPickup.referenceDoc}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="invReturnService.selectedReturn.returnPrimeVendor.comments"
+                    [inputId]="'comments'"
+                    [label]="'Comments'"
+                    (callback)="invReturnService.selectedReturn.returnPrimeVendor.comments = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The comments associated with the prime vendor credit information.'">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <form name="primeVendorForm">
+                  <label for="primeVendor" class="bold no-bottom-margin"><span class="text-danger">*</span> Prime Vendor</label>
+                  <select class="form-control" id="primeVendor" name="primeVendor"
+                          [compareWith]="compareById" [(ngModel)]="invReturnService.selectedReturn.returnPrimeVendor.primeVendorRef">
+                    <option *ngFor="let primeVendor of primeVendorList" [ngValue]="primeVendor">
+                      {{primeVendor.sellerName}}
+                    </option>
+                  </select>
+                </form>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="invReturnService.selectedReturn.returnPrimeVendor.creditAccount"
+                    [inputId]="'creditAccount'"
+                    [label]="'Credit Account'"
+                    [isRequired]="informationSectionEditable"
+                    (callback)="invReturnService.selectedReturn.returnPrimeVendor.creditAccount = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The credit account associated with the returned item(s).'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-number-input
+                    [lcValue]="invReturnService.selectedReturn.returnPrimeVendor.creditAmount"
+                    [inputId]="'creditAmount'"
+                    [label]="'Amount'"
+                    [isRequired]="informationSectionEditable"
+                    (callback)="invReturnService.selectedReturn.returnPrimeVendor.creditAmount = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The credit amount associated with the returned item(s).'">
+                  </lc-number-input>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="invReturnService.selectedReturn.returnTypeRef.name === 'Credit'">
+          <div *ngIf="!informationSectionEditable">
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Call Number</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.callNumber}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Reference Document</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPickup.referenceDoc}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-6">
+                <ul class="list-unstyled">
+                  <li><strong>Comments</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item"> {{invReturnService.selectedReturn.returnVendor.comments}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Manufacturer</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.itemManufacturer}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Amount</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnVendor.creditAmount | currency}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Status</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnVendor.status}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="informationSectionEditable">
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Call Number</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.callNumber}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Reference Document</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPickup.referenceDoc}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="invReturnService.selectedReturn.returnVendor.comments"
+                    [inputId]="'comments'"
+                    [label]="'Comments'"
+                    (callback)="invReturnService.selectedReturn.returnVendor.comments = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The comments associated with the prime vendor credit information.'">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <div class='form-group'>
+                  <lc-text-input
+                    [lcValue]="invReturnService.selectedReturn.itemManufacturer"
+                    [inputId]="'manufacturer'"
+                    [label]="'Manufacturer'"
+                    [isRequired]="true"
+                    (callback)="invReturnService.selectedReturn.itemManufacturer = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The manufacturer associated with the returned item(s).'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class='form-group'>
+                  <lc-number-input
+                    [lcValue]="invReturnService.selectedReturn.returnVendor.creditAmount"
+                    [inputId]="'creditAmount'"
+                    [label]="'Amount'"
+                    [isRequired]="true"
+                    (callback)="invReturnService.selectedReturn.returnVendor.creditAmount = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The amont associated with the returned item(s).'">
+                  </lc-number-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class='form-group'>
+                  <lc-select-input
+                    [lcValue]="invReturnService.selectedReturn.returnVendor.status"
+                    [inputId]="'status'"
+                    [label]="'Status'"
+                    [isRequired]="true"
+                    (valueChange)="invReturnService.selectedReturn.returnVendor.status = $event"
+                    [options]="creditStatus">
+                  </lc-select-input>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="invReturnService.selectedReturn.returnTypeRef.name === 'Check'">
+          <div *ngIf="!informationSectionEditable">
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Call Number</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.callNumber}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Reference Document</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPickup.referenceDoc}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-6">
+                <ul class="list-unstyled">
+                  <li><strong>Comments</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item"> {{invReturnService.selectedReturn.returnCheck.comments}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Check From</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnCheck.checkFrom}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Check Number</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnCheck.checkNumber}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Amount</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnCheck.amount | currency}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="informationSectionEditable">
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Call Number</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.callNumber}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Reference Document</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPickup.referenceDoc}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="invReturnService.selectedReturn.returnCheck.comments"
+                    [inputId]="'comments'"
+                    [label]="'Comments'"
+                    (callback)="invReturnService.selectedReturn.returnCheck.comments = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The comments associated with the check information.'">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <div class='form-group'>
+                  <lc-text-input
+                    [lcValue]="invReturnService.selectedReturn.returnCheck.checkFrom"
+                    [inputId]="'checkFrom'"
+                    [label]="'Check From'"
+                    [isRequired]="true"
+                    (callback)="invReturnService.selectedReturn.returnCheck.checkFrom = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The vendor that the check is from.'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="invReturnService.selectedReturn.returnCheck.checkNumber"
+                    [inputId]="'checkNumber'"
+                    [label]="'Check Number'"
+                    [isRequired]="informationSectionEditable"
+                    (callback)="invReturnService.selectedReturn.returnCheck.checkNumber = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The check number'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-number-input
+                    [lcValue]="invReturnService.selectedReturn.returnCheck.amount"
+                    [inputId]="'checkAmount'"
+                    [label]="'Amount'"
+                    [isRequired]="informationSectionEditable"
+                    (callback)="invReturnService.selectedReturn.returnCheck.amount = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The amount the check is for.'">
+                  </lc-number-input>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="invReturnService.selectedReturn.returnTypeRef.name === 'Destroy'">
+          <div *ngIf="!informationSectionEditable">
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Call Number</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.callNumber}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Reference Document</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPickup.referenceDoc}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-6">
+                <ul class="list-unstyled">
+                  <li><strong>Comments</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item"> {{invReturnService.selectedReturn.returnDestruction.comments}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Date of Destruction</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnDestruction.destructDate | date:'dd MMM yyyy'}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Method</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnDestruction.method}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Cost</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnDestruction.cost | currency}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Status</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnDestruction.status}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="informationSectionEditable">
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Call Number</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.callNumber}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Reference Document</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{invReturnService.selectedReturn.returnPickup.referenceDoc}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="invReturnService.selectedReturn.returnDestruction.comments"
+                    [inputId]="'comments'"
+                    [label]="'Comments'"
+                    (callback)="invReturnService.selectedReturn.returnDestruction.comments = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The comments associated with the item destruction.'">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <div class='form-group'>
+                  <label for="destructDate" aria-label="Date of Destruction"><span class="text-danger">*</span> Date of Destruction</label>
+                  <input id="destructDate" type="text" class="form-control" name="pickupDate"
+                         [required]="informationSectionEditable" [readOnly]="!informationSectionEditable"
+                         #dp="bsDatepicker" bsDatepicker [(ngModel)]="bsValue">
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-select-input
+                    [inputId]="'method'"
+                    [label]="'Method'"
+                    [isRequired]="informationSectionEditable"
+                    [isDisabled]="!informationSectionEditable"
+                    [lcValue]="invReturnService.selectedReturn.returnDestruction.method"
+                    (valueChange)="invReturnService.selectedReturn.returnDestruction.method = $event"
+                    [options]="destructionMethods">
+                  </lc-select-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-number-input
+                    [lcValue]="invReturnService.selectedReturn.returnDestruction.cost"
+                    [inputId]="'cost'"
+                    [label]="'Cost'"
+                    [isRequired]="informationSectionEditable"
+                    (callback)="invReturnService.selectedReturn.returnDestruction.cost = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The cost associated with the destruction of the returned item(s).'">
+                  </lc-number-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="invReturnService.selectedReturn.returnDestruction.status"
+                    [inputId]="'status'"
+                    [label]="'Status'"
+                    [isRequired]="informationSectionEditable"
+                    (callback)="invReturnService.selectedReturn.returnDestruction.status = $event"
+                    (quantityChange)="verifyDispositionInformationForm()"
+                    [isReadOnly]="!informationSectionEditable"
+                    [title]="'The status associated with the destruction of the returned item(s).'">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,237 @@
+<form #shipmentItemForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="shipmentItemSection">
+      <div class="row">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseShipmentItem" aria-expanded="true"
+             aria-controls="collapseShipmentItem" (click)="collapseShipmentItem=!collapseShipmentItem">
+            <i class="fas" [ngClass]="(collapseShipmentItem) ? 'fa-caret-right':'fa-caret-down'"></i>
+            Items in this Shipment
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" title="Edit this section"
+                  [disabled]="confirmingDelete"
+                  *ngIf="isShipmentItemFormEnabled && !shipmentItemSectionEditable" id="shipmentItemEditButton"
+                  (click)="goToShipmentItemEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="saveShipmentItemSection()" [disabled]="confirmingDelete"
+                  *ngIf="shipmentItemSectionEditable" id="shipmentItemSaveButton" title="Save this section">
+            <i [ngClass]="!loadingShipmentItems?'fas fa-save':'fas fa-spinner fa-spin'"></i> <b>Save</b>
+          </button>
+          <button type="button" title="Add an item to the list" class="btn btn-primary btn-sm left-margin-20"
+                  onclick="this.blur()" [disabled]="confirmingDelete"
+                  (click)="addShipmentItem()" id="addShipmentItemButton"
+                  *ngIf="shipmentItemSectionEditable">
+            <i class="fas fa-plus"></i> <b>Add</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelShipmentItemEdit()"
+                  [disabled]="confirmingDelete" *ngIf="shipmentItemSectionEditable" id="shipmentItemCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="collapseShipmentItem" class="collapse show" data-parent="#accordion">
+      <div *ngIf="!shipmentItemSectionEditable">
+        <div *ngFor="let shipmentItem of shipmentItems; let i = index">
+          <div class="card-body" id="{{'shipmentItemReadOnly'+i}}">
+            <div class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-sm-2">
+                    <lc-readonly-label-value [label]="'Item ID'"
+                                             [value]="shipmentItems[i].itemId"></lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm-2">
+                    <lc-readonly-label-value [label]="'Description'"
+                                             [value]="shipmentItems[i].itemDescription"></lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm-2">
+                    <lc-readonly-label-value [label]="'Document Number'"
+                                             [value]="shipmentItems[i].documentNumber"></lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm-2">
+                    <lc-readonly-label-value [label]="'Quantity'"
+                                             [value]="shipmentItems[i].quantity"></lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm-2">
+                    <lc-readonly-label-value [label]="'Unit'"
+                                             [value]="shipmentItems[i].unitOfSale"></lc-readonly-label-value>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class='checkbox col-sm-2 h6'>
+                    <label for="{{'isHazardousReadOnly'+i}}" alt="Is this item hazardous materiel?">
+                      <strong><input type='checkbox' id="{{'isHazardousReadOnly'+i}}"
+                                     [(ngModel)]="shipmentItems[i].isHazardous" name="{{'checkboxIsHazardous'+i}}"
+                                     [disabled]="!shipmentItemSectionEditable">
+                        Is this item hazardous materiel?
+                      </strong>
+                    </label>
+                  </div>
+                  <div class='checkbox col-sm-2 h6'>
+                    <label for="{{'requiresSignatureTallyReadOnly'+i}}" alt="Does this item require a signature tally?">
+                      <strong><input type='checkbox' id="{{'requiresSignatureTallyReadOnly'+i}}"
+                                     [(ngModel)]="shipmentItems[i].requiresSignatureTally"
+                                     name="{{'checkboxRequiresSignatureTally'+i}}"
+                                     [disabled]="!shipmentItemSectionEditable">
+                        Does this item require a signature tally?
+                      </strong>
+                    </label>
+                  </div>
+                  <div class='checkbox col-sm-2 h6'>
+                    <label for="{{'isRefrigeratedReadOnly'+i}}" alt="Does this item require refrigeration?">
+                      <strong><input type='checkbox' id="{{'isRefrigeratedReadOnly'+i}}"
+                                     [(ngModel)]="shipmentItems[i].isRefrigerated" name="{{'checkboxIsRefrigerated'+i}}"
+                                     [disabled]="!shipmentItemSectionEditable">
+                        Does this item require refrigeration?
+                      </strong>
+                    </label>
+                  </div>
+                  <div class='checkbox col-sm-2 h6'>
+                    <label for="{{'isFrozenReadOnly'+i}}" alt="Does this item need to be kept frozen?">
+                      <strong><input type='checkbox' id="{{'isFrozenReadOnly'+i}}"
+                                     [(ngModel)]="shipmentItems[i].isFrozen" name="{{'checkboxIsFrozen'+i}}"
+                                     [disabled]="!shipmentItemSectionEditable">
+                        Does this item need to be kept frozen?
+                      </strong>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="shipmentItemSectionEditable">
+        <div *ngFor="let shipmentItem of shipmentItems;index as i">
+          <div class="card-body animated fadeInDown" id="{{'shipmentItem'+i}}">
+            <div class="row">
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="shipmentItems[i].itemId"
+                    [inputId]="'shipmentItemItemId'+i"
+                    [label]="'Item ID'"
+                    [isRequired]="shipmentItemSectionEditable"
+                    (callback)="shipmentItems[i].itemId = $event"
+                    (quantityChange)="verifyShipmentItemForm()"
+                    [isReadOnly]="!shipmentItemSectionEditable"
+                    [title]="'The item ID of this shipment item'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="shipmentItems[i].itemDescription"
+                    [inputId]="'shipmentItemDescription'+i"
+                    [label]="'Description'"
+                    [isRequired]="shipmentItemSectionEditable"
+                    (callback)="shipmentItems[i].itemDescription = $event"
+                    (quantityChange)="verifyShipmentItemForm()"
+                    [isReadOnly]="!shipmentItemSectionEditable"
+                    [title]="'The description to associate with this shipment item'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="shipmentItems[i].documentNumber"
+                    [inputId]="'documentNumber'+i"
+                    [label]="'Document Number'"
+                    [isRequired]="shipmentItemSectionEditable"
+                    (callback)="shipmentItems[i].documentNumber = $event"
+                    (quantityChange)="verifyShipmentItemForm()"
+                    [isReadOnly]="!shipmentItemSectionEditable"
+                    [title]="'The document number to associate with this shipment item'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="shipmentItems[i].quantity"
+                    [inputId]="'shipmentItemQuantity'+i"
+                    [label]="'Quantity'"
+                    [isRequired]="shipmentItemSectionEditable"
+                    (quantityChange)="verifyShipmentItemForm()"
+                    [isReadOnly]="!shipmentItemSectionEditable"
+                    [title]="'The quantity of this shipment item'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="shipmentItems[i].unitOfSale"
+                    [inputId]="'shipmentItemUnit'+i"
+                    [label]="'Unit'"
+                    [isRequired]="shipmentItemSectionEditable"
+                    (callback)="shipmentItems[i].unitOfSale = $event"
+                    (quantityChange)="verifyShipmentItemForm()"
+                    [isReadOnly]="!shipmentItemSectionEditable"
+                    [title]="'The unit associated with this shipment item'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-1">
+                <lc-button classes="float-right"
+                           type="delete"
+                           text=""
+                           [isDisabled]="!shipmentItemSectionEditable && !confirmingDelete"
+                           (click)="removeShipmentItem(shipmentItem)"
+                           [buttonId]="'shipmentItemRemoveButton'+i"
+                           [title]="'Remove this shipmentItem from the list'">
+
+                </lc-button>
+              </div>
+            </div>
+            <div class="row">
+              <div class='checkbox col-sm-2 h6'>
+                <label for="{{'isHazardousShipmentItem'+i}}"
+                       alt="Is this item hazardous materiel?">
+                  <input type='checkbox' id="{{'isHazardousShipmentItem'+i}}"
+                         [(ngModel)]="shipmentItem.isHazardous" name="{{'checkboxIsHazardousShipmentItem'+i}}"
+                         [disabled]="!shipmentItemSectionEditable">
+                  Is this item hazardous materiel?
+                </label>
+              </div>
+              <div class='checkbox col-sm-2 h6'>
+                <label for="{{'requiresSignatureTallyShipmentItem'+i}}"
+                       alt="Does this item require a signature tally?">
+                  <input type='checkbox' id="{{'requiresSignatureTallyShipmentItem'+i}}"
+                         [(ngModel)]="shipmentItem.requiresSignatureTally"
+                         name="{{'checkboxRequiresSignatureTallyShipmentItem'+i}}"
+                         [disabled]="!shipmentItemSectionEditable">
+                  Does this item require a signature tally?
+                </label>
+              </div>
+              <div class='checkbox col-sm-2 h6'>
+                <label for="{{'isRefrigeratedShipmentItem'+i}}"
+                       alt="Does this item require refrigeration?">
+                  <input type='checkbox' id="{{'isRefrigeratedShipmentItem'+i}}"
+                         [(ngModel)]="shipmentItem.isRefrigerated" name="{{'checkboxIsRefrigeratedShipmentItem'+i}}"
+                         [disabled]="!shipmentItemSectionEditable">
+                  Does this item require refrigeration?
+                </label>
+              </div>
+              <div class='checkbox col-sm-2 h6'>
+                <label for="{{'isFrozenShipmentItem'+i}}"
+                       alt="Does this item need to be kept frozen?">
+                  <input type='checkbox' id="{{'isFrozenShipmentItem'+i}}"
+                         [(ngModel)]="shipmentItem.isFrozen" name="{{'checkboxIsFrozenShipmentItem'+i}}"
+                         [disabled]="!shipmentItemSectionEditable">
+                  Does this item need to be kept frozen?
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

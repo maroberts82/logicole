@@ -1,0 +1,214 @@
+<ui-view>
+  <label class="sr-only">Equipment Requests page loaded</label>
+  <lc-button buttonId="createNewRequestButton" type="new" (buttonClicked)="createNewRequest()" *ngIf="showCreateRequests()"
+             text="Create a Request" [titleAsTooltip]="false" tooltipPlacement="top">
+  </lc-button>
+  <div class="float-right mb-2">
+    <div class="btn-group mr-2" role="group">
+      <button id="filterSubmittedByMeButton" type="button" class="btn btn-outline-secondary"
+              *ngIf="showCreateRequests()"
+              [class.active]="requestService.activeFilter == MY_REQUESTS"
+              (click)="onFilterClick(MY_REQUESTS)"
+              popover="View requests saved or submitted by me."
+              aria-label="View requests saved or submitted by me"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover">
+        <i class="fas fa-user-circle"></i> My Requests
+      </button>
+      <button id="filterMyActionButton" type="button" class="btn btn-outline-secondary"
+              *ngIf="showMyActionRequired()"
+              [class.active]="requestService.activeFilter == REQUESTS_ACTION"
+              (click)="onFilterClick(REQUESTS_ACTION)"
+              popover="View requests requiring my action"
+              aria-label="View requests requiring my action"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover">
+        <i class="fas fa-user-circle"></i> My Action Required
+      </button>
+      <button id="filterSubmittedByMyOrgButton" type="button" class="btn btn-outline-secondary"
+              *ngIf="showMyOrgsRequests()"
+              [class.active]="requestService.activeFilter == MY_ORGS_REQUESTS"
+              (click)="onFilterClick(MY_ORGS_REQUESTS)"
+              popover="View requests submitted by my organization."
+              aria-label="View requests submitted by my organization"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover">
+        <i class="fas fa-users"></i> My Organization's Requests
+      </button>
+      <button id="filterSubmittedByAgencyButton" type="button" class="btn btn-outline-secondary"
+              *ngIf="requestService.hasCreateEquipRequests && requestService.hasViewAgencyRequests"
+              [class.active]="requestService.activeFilter == AGENCY_REQUESTS"
+              (click)="onFilterClick(AGENCY_REQUESTS)"
+              popover="View Historical requests submitted by other organizations within my Agency."
+              aria-label="View Historical requests submitted by other organizations within my Agency"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover">
+        <i class="fas fa-users"></i> Enterprise Requests
+      </button>
+    </div>
+    <div class="btn-group" role="group">
+      <button id="filterReviewBelowButton" type="button" class="btn btn-outline-secondary"
+              *ngIf="showBelowReview()"
+              [class.active]="requestService.activeFilter == REVIEW_BELOW"
+              (click)="onFilterClick(REVIEW_BELOW)"
+              popover="View requests being reviewed by organizations below my organization."
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover">
+        <i class="fas fa-arrow-circle-down"></i> Review Below
+      </button>
+      <button id="filterReviewHereButton" type="button" class="btn btn-outline-secondary"
+              *ngIf="showReview()"
+              [class.active]="requestService.activeFilter == REVIEW_HERE"
+              (click)="onFilterClick(REVIEW_HERE)"
+              popover="View requests being reviewed by my organization."
+              aria-label="View requests being reviewed by my organization"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover">
+        <i class="fas fa-map-marker"></i> Review Here
+      </button>
+      <button id="filterReviewAboveButton" type="button" class="btn btn-outline-secondary"
+              *ngIf="showAboveReview()"
+              [class.active]="requestService.activeFilter == REVIEW_ABOVE"
+              (click)="onFilterClick(REVIEW_ABOVE)"
+              popover="View requests pushed up for further review."
+              aria-label="View requests pushed up for further review"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover">
+        <i class="fas fa-arrow-circle-up"></i> Review Above
+      </button>
+      <button id="filterReviewAllButton" type="button" class="btn btn-outline-secondary"
+              *ngIf="showAllReview()"
+              [class.active]="requestService.activeFilter == REVIEW_ALL"
+              (click)="onFilterClick(REVIEW_ALL)"
+              popover="View all requests under review."
+              aria-label="View all requests under review"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover">
+        <i class="fas fa-crosshairs"></i> Review All
+      </button>
+    </div>
+  </div>
+  <div style="clear: both">
+    <lc-data-wrapper #activeRequestsWrapper [settings]="activeRequestWrapperSettings"
+                     (refreshButtonClicked)="loadActiveRequests()"
+                     (dataDisplayUpdated)="activeDataUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped table-hover">
+          <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Device Code</th>
+            <th scope="col">Nomenclature</th>
+            <th scope="col">Number</th>
+            <th scope="col">Quantity</th>
+            <th scope="col">Total</th>
+            <th scope="col">Status</th>
+            <th scope="col">Review Status</th>
+            <th scope="col">Submission Date</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Organization</th>
+            <th scope="col">Reviewing Org</th>
+            <th scope="col">Updated Date</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let request of activeRequestsData">
+            <td role="cell">
+              <a href="javascript:void(0);"
+                 title="View Equipment Request details"
+                 (click)="viewRequest(request)">
+                {{request.title}}
+              </a>
+            </td>
+            <td>{{request.deviceCode}}</td>
+            <td>{{request.nomenclature}}</td>
+            <td>{{request.reqNumber}}</td>
+            <td>{{request.quantity}}</td>
+            <td>{{request.total | currency}}</td>
+            <td>{{request.status}}</td>
+            <td>{{request.reviewStatus}}</td>
+            <td>{{request.submissionDate | dmlesDate}}</td>
+            <td>{{request.customer}}</td>
+            <td>{{request.submittedByOrg}}</td>
+            <td>{{request.reviewerOrg}}</td>
+            <td>{{request.updatedDate | dmlesDate}}</td>
+          </tr>
+          <tr *ngIf="activeRequestsData == null || activeRequestsData.length === 0">
+            <td colspan="13" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+    <lc-data-wrapper #historicalRequestsWrapper class="d-block mt-3" [settings]="historicalRequestWrapperSettings"
+                     (refreshButtonClicked)="loadHistoricalRequests()"
+                     (dataDisplayUpdated)="historicalDataUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped table-hover">
+          <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Device Code</th>
+            <th scope="col">Nomenclature</th>
+            <th scope="col">Number</th>
+            <th scope="col">Quantity</th>
+            <th scope="col">Total</th>
+            <th scope="col">Status</th>
+            <th scope="col">Review Status</th>
+            <th scope="col">Submission Date</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Organization</th>
+            <th scope="col">Final Review By</th>
+            <th scope="col">Final Update</th>
+            <th scope="col">DMLSS Status</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let request of historicalRequestsData">
+            <td role="cell">
+              <a href="javascript:void(0);"
+                 title="View Equipment Request details"
+                 (click)="viewRequest(request)">
+                {{request.title}}
+              </a>
+            </td>
+            <td>{{request.deviceCode}}</td>
+            <td>{{request.nomenclature}}</td>
+            <td>{{request.reqNumber}}</td>
+            <td>{{request.quantity}}</td>
+            <td>{{request.total | currency}}</td>
+            <td>{{request.status}}</td>
+            <td>{{request.reviewStatus}}</td>
+            <td>{{request.submissionDate | dmlesDate}}</td>
+            <td>{{request.customer}}</td>
+            <td>{{request.submittedByOrg}}</td>
+            <td>{{request.reviewerOrg}}</td>
+            <td>{{request.updatedDate | dmlesDate}}</td>
+            <td>{{request.dmlssStatus}}</td>
+          </tr>
+          <tr
+            *ngIf="historicalRequestsData == null || historicalRequestsData.length === 0">
+            <td colspan="14" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

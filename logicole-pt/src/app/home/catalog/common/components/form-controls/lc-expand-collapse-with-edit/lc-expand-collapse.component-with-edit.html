@@ -1,0 +1,60 @@
+<div class="card mt-2">
+  <div [ngClass]="[ isPrimaryHeader ? 'bg-gradient-secondary text-white' : '']" role="heading" class="card-header"
+       attr.id="{{id}}Header" aria-level="2">
+    <div class="row">
+      <div class="col">
+        <a id="{{id}}expandCollapseLink" class="pt-1 mb-0 mr-2 float-left" [ngClass]="[ isSideNav ? '' : 'h5']"
+           (click)="collapsed = !collapsed" (keyup.enter)="collapsed = !collapsed"
+           [attr.aria-expanded]=!collapsed>
+          <i class="fas" [ngClass]="(collapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+          {{headerTitle}}
+          <!--          <button type="button" class="btn btn-primary mr-2"-->
+          <!--                  role="button" aria-label="Click for yes">-->
+          <!--            <i class="fas fa-check mr-2"></i>Yes-->
+          <!--          </button>-->
+        </a>
+      </div>
+      <div class="col">
+        <div class="float-right" *ngIf="showEditButton">
+          <lc-button
+            buttonId="{{id}}.editButton"
+            text="Edit"
+            title="edit {{ headerTitle }}"
+            tooltipPlacement="bottom"
+            type="edit"
+            [isDisabled]="expandCollapseEditService.isCardBeingEdited"
+            (click)="onEditButtonClicked()">
+          </lc-button>
+        </div>
+        <div class="float-right" *ngIf="showSaveCancelButtons">
+          <lc-button
+            buttonId="{{id}}.saveButton"
+            text="Save"
+            title="save {{ headerTitle }} changes"
+            tooltipPlacement="bottom"
+            type="save"
+            (click)="onSaveButtonClicked()">
+          </lc-button>
+          <lc-button
+            buttonId="{{id}}.cancelButton"
+            text="Cancel"
+            title="cancel {{ headerTitle }} changes"
+            tooltipPlacement="bottom"
+            type="cancel"
+            (click)="onCancelButtonClicked()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <ng-content select="[header]"></ng-content>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body collapse" [attr.id]="id" [ngClass]="(collapsed) ? '':'show'" [attr.aria-hidden]="collapsed">
+    <ng-content select="[section]"></ng-content>
+  </div>
+  <ng-content select="[footer]"></ng-content>
+</div>

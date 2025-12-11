@@ -1,0 +1,237 @@
+<ui-view>
+  <div *ngIf="approvalResult !== null">
+    <div class="alert alert-danger" role="alert" *ngIf="approvalResult.isApproved !== true">
+      <strong>The record was not approved.</strong>
+      <br/> Please correct the following issues:
+      <br/>
+      <ul>
+        <li *ngFor="let message of approvalResult.messageList; index as index" id="editStagingRecordApprovalResult{{index}}" >{{message}}</li>
+      </ul>
+      <button type="button" class="close" aria-label="Close" id="onCloseApprovalResultBtn" (click)="onCloseApprovalResult()">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  </div>
+  <div *ngIf="approvalRequestResult !== null">
+    <div class="alert alert-danger" role="alert" *ngIf="approvalRequestResult.approvalCanBeRequested !== true">
+      <strong>The record could not be updated to request approval.</strong>
+      <br/> Please correct the following issues:
+      <br/>
+      <ul>
+        <li *ngFor="let message of approvalRequestResult.messageList; index as index" id="editStagingRecordApprovalRequestResult{{index}}">{{message}}</li>
+      </ul>
+      <button type="button" class="close" aria-label="Close" id="onCloseRequestApprovalResultBtn" (click)="onCloseRequestApprovalResult()">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  </div>
+  <div *ngIf="fieldValidationsResult !== null">
+    <div class="alert alert-danger" role="alert"
+         *ngIf="fieldValidationsResult.recordHasValidationErrors === true">
+      <strong>The record cannot be saved until the following issues have been corrected:</strong>
+      <br/>
+      <ul>
+        <li *ngFor="let message of fieldValidationsResult.messageList; index as index" id="editStagingRecordFieldValidationResult{{index}}">{{message}}</li>
+      </ul>
+      <button type="button" class="close" aria-label="Close" id="onCloseFieldValidationResultsBtn" (click)="onCloseFieldValidationsResult()">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  </div>
+  <lc-abi-staging-workflow-graph
+    [wfStatus]="abiRecordNavigationService.selectedRecord.recordStatus">
+  </lc-abi-staging-workflow-graph>
+  <div class="row mb-2">
+    <div class="col">
+      <div class="form-inline float-right">
+        <lc-switch switchId="allowPublishedRecordEditingCheckbox" class="mr-2"
+                   label="Allow Published Record Editing"
+                   [(ngModel)]="abiStagingManagementService.allowPublishedRecordEditing"></lc-switch>
+        <lc-switch switchId="packagingEditModeCheckbox"
+                   label="Packaging Edit Mode"
+                   [(ngModel)]="abiStagingManagementService.packagingEditModeEnabled"></lc-switch>
+      </div>
+    </div>
+  </div>
+
+  <lc-ehr-item-warning
+    [isEhrItem]="abiRecordNavigationService.isSelectedProductEhr">
+  </lc-ehr-item-warning>
+
+  <div class="card" style="clear: both;">
+    <div class="card-header">
+      <lc-button buttonId="backButton1"
+                 type="back"
+                 (buttonClicked)="goBack()"
+                 title="Click here to cancel and return to viewing ABi Records"
+                 [titleAsTooltip]="true">
+      </lc-button>
+      <div class="float-right">
+        <pagination *ngIf="abiRecordNavigationService.getProductsData().length > 1"
+                    [totalItems]="abiRecordNavigationService.getProductsData().length"
+                    [boundaryLinks]="true"
+                    class="float-left mb-0 mr-2"
+                    previousText="&lsaquo;" nextText="&rsaquo;" firstText="&laquo;" lastText="&raquo;"
+                    [itemsPerPage]="1"
+                    [maxSize]="10"
+                    [(ngModel)]="abiRecordNavigationService.selectedRecordPage"
+                    (pageChanged)="onPageChanged($event.page)"></pagination>
+        <lc-button buttonId="requestApprovalButton1"
+                   type="other"
+                   text="Request Approval"
+                   icon="fa-check"
+                   (buttonClicked)="requestApprovalForRecord()"
+                   *ngIf="showRequestApprovalButton()"
+                   title="Click here to request approval for the record"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+        <lc-button buttonId="approveButton1"
+                   type="other"
+                   text="Approve"
+                   icon="fa-check"
+                   (buttonClicked)="approveRecord()"
+                   *ngIf="showApproveButton()"
+                   title="Click here to approve the record"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+        <lc-button buttonId="resetToPendingApprovalButton1"
+                   type="other"
+                   text="Reset to Pending Approval"
+                   icon="fa-undo"
+                   (buttonClicked)="onResetRecordToPendingApproval()"
+                   *ngIf="showResetToPendingApprovalButton()"
+                   title="Click here to request approval for the record"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+        <lc-button buttonId="resetToIncompleteButton1"
+                   type="other"
+                   text="Reset to Incomplete"
+                   icon="fa-undo"
+                   (buttonClicked)="onResetRecord()"
+                   *ngIf="showResetButton()"
+                   title="Click here to reset an approved or published record to Incomplete so it can be edited"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+        <lc-button buttonId="deleteButton1"
+                   type="delete"
+                   (buttonClicked)="onDeleteRecord()"
+                   *ngIf="showDeleteButton()"
+                   title="Click here to delete this record"
+                   [titleAsTooltip]="true">
+        </lc-button>
+        <lc-button buttonId="saveButton1"
+                   type="save"
+                   (buttonClicked)="onSaveRecord()"
+                   *ngIf="showSaveButton()"
+                   title="Click here to save your changes"
+                   [titleAsTooltip]="true"
+                   classes="btn-success"
+                   [isDisabled]="!isFormComplete()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="!packagingEditorModeIsEnabled()">
+    <div *ngIf="!showReadonlyView()">
+      <lc-abi-catalog-record-edit [abiCatalogRecordModel]="abiRecordNavigationService.selectedRecord" (filesUpdated)="filesUpdated()">
+      </lc-abi-catalog-record-edit>
+    </div>
+    <div *ngIf="showReadonlyView()">
+      <lc-abi-catalog-record-readonly
+        [abiCatalogRecordModel]="abiRecordNavigationService.selectedRecord"></lc-abi-catalog-record-readonly>
+    </div>
+  </div>
+  <div *ngIf="packagingEditorModeIsEnabled()">
+    <div *ngIf="!showReadonlyView()">
+      <lc-packaging-details></lc-packaging-details>
+    </div>
+    <div *ngIf="showReadonlyView()">
+      <lc-packaging-details-readonly></lc-packaging-details-readonly>
+    </div>
+  </div>
+  <div class="card mt-2">
+    <div class="card-header">
+      <lc-button buttonId="backButton2"
+                 type="back"
+                 (buttonClicked)="goBack()"
+                 title="Click here to cancel and return to viewing ABi Records"
+                 [titleAsTooltip]="true">
+      </lc-button>
+      <div class="float-right">
+        <lc-button buttonId="requestApprovalButton2"
+                   type="other"
+                   text="Request Approval"
+                   icon="fa-check"
+                   (buttonClicked)="requestApprovalForRecord()"
+                   *ngIf="showRequestApprovalButton()"
+                   title="Click here to request approval for the record"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+        <lc-button buttonId="approveButton2"
+                   type="other"
+                   text="Approve"
+                   icon="fa-check"
+                   (buttonClicked)="approveRecord()"
+                   *ngIf="showApproveButton()"
+                   title="Click here to approve the record"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+        <lc-button buttonId="resetToPendingApprovalButton2"
+                   type="other"
+                   text="Reset to Pending Approval"
+                   icon="fa-undo"
+                   (buttonClicked)="onResetRecordToPendingApproval()"
+                   *ngIf="showResetToPendingApprovalButton()"
+                   title="Click here to request approval for the record"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+        <lc-button buttonId="resetToIncompleteButton2"
+                   type="other"
+                   text="Reset to Incomplete"
+                   icon="fa-undo"
+                   (buttonClicked)="onResetRecord()"
+                   *ngIf="showResetButton()"
+                   title="Click here to reset an approved or published record to Incomplete so it can be edited"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+        <lc-button buttonId="deleteButton2"
+                   type="delete"
+                   (buttonClicked)="onDeleteRecord()"
+                   *ngIf="showDeleteButton()"
+                   title="Click here to delete this record"
+                   [titleAsTooltip]="true">
+        </lc-button>
+        <lc-button buttonId="saveButton2"
+                   type="save"
+                   (buttonClicked)="onSaveRecord()"
+                   *ngIf="showSaveButton()"
+                   title="Click here to save your changes"
+                   [titleAsTooltip]="true"
+                   classes="btn-success"
+                   [isDisabled]="!isFormComplete()">
+        </lc-button>
+      </div>
+      <div class="row">
+        <div class="col-sm-offset-8 col-sm-4">
+          <lc-text-input inputId="catalogSource"
+                         label="Catalog Source"
+                         [(ngModel)]="abiRecordNavigationService.selectedRecord.catalogSource"
+                         [isReadOnly]="true"></lc-text-input>
+        </div>
+      </div>
+    </div>
+  </div>
+  <lc-message-box #confirmationMessageBox messageBoxId="confirmationMessageBox"
+                  title="Confirmation"
+                  [message]="confirmMessage"
+                  [configuration]="confirmationMessageBoxConfig"
+                  (buttonClicked)="confirmationButtonClicked($event)"></lc-message-box>
+</ui-view>

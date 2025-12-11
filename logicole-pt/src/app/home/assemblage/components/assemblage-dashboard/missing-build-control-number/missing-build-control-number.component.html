@@ -1,0 +1,100 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Missing Build Control Number page loaded</span>
+  <lc-left-side-panel id="AssemblageSearchLeftSidePanel" panelWidth="400px">
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <div class="mt-2" >
+        <lc-data-wrapper
+          #assemblageSearchWrapper
+          [isLoading]="areResultsLoading"
+          [settings]="assemblageSearchWrapperSettings"
+          [pagingSelections]="assemblageSearchPagingSelections"
+          (allDataUpdated)="allDataUpdated($event)"
+          (dataDisplayUpdated)="dataDisplayUpdated($event)"
+          (refreshButtonClicked)="executeSearch()">
+          <table id="assemblageSearchResultsTable" class="table table-striped table-sm m-0" *ngIf="!areResultsLoading"
+             [attr.aria-label]="assemblageSearchWrapperSettings.title"
+             [attr.aria-rowcount]="assemblageSearchWrapper.recordCount + 1">
+            <thead>
+              <tr>
+                <th scope="col">Assemblage</th>
+                <th scope="col">Associated Organization</th>
+                <th scope="col">Build Control Number</th>
+                <th scope="col">Stock Number</th>
+                <th scope="col">Description</th>
+                <th scope="col">Type</th>
+                <th scope="col">Owner</th>
+                <th scope="col">Managed By</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="{{'section' + i}}"
+                  *ngFor="let assemblage of assemblageDashboardService.displayMissingBuildControlNumberSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+                <td>
+                  <a id="{{'assemblageName' + i}}"
+                     href="javascript:void(0);"
+                     title="View Assemblage details"
+                     (click)="onAssemblageSummaryClick(assemblage)">
+                    {{assemblage.assemblage}}
+                  </a>
+                </td>
+                <td>{{assemblage.displayAssociatedOrganization}}</td>
+                <td>
+                  <lc-text-input
+                    classes="text-uppercase"
+                    inputId="buildControlNumber{{i}}"
+                    name="buildControlNumber{{i}}"
+                    title="Enter the Build Control Number"
+                    ngDefaultControl
+                    [charLimit]="13"
+                    pattern="[a-zA-Z0-9]+"
+                    patternMessage="Build Control Number must be alphanumeric characters"
+                    [(ngModel)]="assemblage.buildControlNumber"
+                    (ngModelChange)="setDirtyRow(i)">
+                  </lc-text-input>
+                </td>
+                <td>{{assemblage.stockNumber}}</td>
+                <td>{{assemblage.description}}</td>
+                <td>{{assemblage.type}}</td>
+                <td>{{assemblage.scope}}</td>
+                <td>{{assemblage.managed}}</td>
+              </tr>
+              <tr *ngIf="assemblageDashboardService.displayMissingBuildControlNumberSearchSummaries?.length === 0">
+                <td class="text-center" colspan="8">
+                  No records found
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+      <div class="card-footer">
+        <lc-button
+          buttonId="onBackButton"
+          type="back"
+          ariaLabel="Back"
+          title="Back"
+          text="Back"
+          (click)="goBack()">
+        </lc-button>
+        <lc-button
+          buttonId="onApplyChangesButton"
+          type="save"
+          ariaLabel="Apply Changes"
+          title="Apply Changes"
+          text="Apply Changes"
+          classes="float-right"
+          [isDisabled]="dirtyRows.length == 0"
+          (click)="applyChanges()">
+        </lc-button>
+      </div>
+
+    </div>
+  </div>
+</ui-view>

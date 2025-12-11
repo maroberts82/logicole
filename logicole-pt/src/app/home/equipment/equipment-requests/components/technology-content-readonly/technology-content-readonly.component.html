@@ -1,0 +1,72 @@
+<div class="card">
+  <div class="card-header">
+    <lc-review-status-result-label [reviewName]="reviewName"></lc-review-status-result-label>
+    <div class="float-right" *ngIf="!isPrintView">
+      <lc-notes-attachments-buttons [name]="technologyContentName" [isAttachmentSectionAccumulative]="true"
+                                    [hasPermission]="requestService.hasTechnologyPermission"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <lc-review-comments [review]="requestService.reviewSelected"
+                      reviewId="techReviewComments"
+                      *ngIf="requestService.performingReview(reviewName)"></lc-review-comments>
+  <div class="table-responsive" tabindex="0">
+    <table class="table table-striped" id="technologyTable">
+      <thead>
+      <tr>
+        <th scope="col" style="width:20%">Technology</th>
+        <th scope="col">Specifications</th>
+        <th scope="col" class="text-center">Required</th>
+        <th scope="col" class="text-center">Available</th>
+        <th scope="col">Comments</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr id="technology{{index}}"
+          *ngFor="let option of requestService.request.technologyInformation.technologyRequirements; let index=index">
+        <td>{{option.name}}</td>
+        <td>{{option.specifications}}</td>
+        <td class="text-center">
+          <label title="{{option.name}} is required" [attr.aria-label]="option.name + ' is required'"
+                 *ngIf="option.required">Yes</label>
+          <label title="{{option.name}} is not required" [attr.aria-label]="option.name + ' is not required'"
+                 *ngIf="option.na">No</label>
+        </td>
+        <td class="text-center">
+          <label title="{{option.name}} is available" [attr.aria-label]="option.name + ' is available'"
+                 *ngIf="option.available">Yes</label>
+          <label title="{{option.name}} is not available" [attr.aria-label]="option.name + ' is not available'"
+                 *ngIf="!option.available && !option.availableUnknown">No</label>
+          <label title="{{option.name}} availability unknown"
+                 [attr.aria-label]="option.name + ' availability unknown'"
+                 *ngIf="option.availableUnknown">Unknown</label>
+        </td>
+        <td>{{option.comments}}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <div *ngIf="requestService.request.technologyInformation.software.length>0">
+    <h4>Software</h4>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped" id="technologySoftwareTable">
+        <thead>
+        <tr>
+          <th scope="col">Type</th>
+          <th scope="col">Title</th>
+          <th scope="col">Version</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr id="technologySoftware{{index}}"
+            *ngFor="let soft of requestService.request.technologyInformation.software; let index=index">
+          <td>{{soft.type}}</td>
+          <td>{{soft.title}}</td>
+          <td>{{soft.version}}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

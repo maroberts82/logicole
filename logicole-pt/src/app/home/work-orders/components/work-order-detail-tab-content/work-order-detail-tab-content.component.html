@@ -1,0 +1,289 @@
+<ng-container *ngIf="workOrder as workOrder">
+  <div class="card">
+    <form #workOrderDetailsEditForm="ngForm" id="workOrderEditForm" name="workOrderEditForm">
+      <div class="card-header lc-card-header">
+      <span class="h5 cursor-pointer lc-card-header-text" (click)="detailsCollapsed=!detailsCollapsed"
+            (keyup.enter)="detailsCollapsed=!detailsCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="detailsCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Details
+      </span>
+        <div *ngIf="workOrderService.isAllowedToEditWorkOrder" class="float-right">
+          <lc-button buttonId="editDetailsButton2"
+                     type="edit"
+                     title="Edit Work Order Detail Information"
+                     ariaLabel="Edit Work Order Detail Information"
+                     (buttonClicked)="onDetailsEdit()"
+                     *ngIf="!isDetailsEditMode"
+                     [isDisabled]="isEditDisabled"></lc-button>
+          <lc-button buttonId="saveDetailsButton"
+                     type="save"
+                     title="Save Work Order Detail Information"
+                     ariaLabel="Save Work Order Detail Information"
+                     (buttonClicked)="onUpdateWorkOrderDetails()"
+                     *ngIf="isDetailsEditMode" [isDisabled]="workOrderDetailsEditForm.invalid"></lc-button>
+          <lc-button buttonId="cancelDetailsButton"
+                     type="cancel"
+                     title="Cancel Work Order Detail Information Change"
+                     ariaLabel="Cancel Work Order Detail Information Change"
+                     (buttonClicked)="onCancelDetailsEdit()"
+                     *ngIf="isDetailsEditMode"></lc-button>
+        </div>
+      </div>
+      <div class="card-body" [attr.aria-expanded]="!detailsCollapsed" [collapse]="detailsCollapsed">
+        <div class="row">
+          <div class="col-md-2">
+            <lc-readonly-label-value *ngIf="!isDetailsEditMode"
+                                     label="Subject"
+                                     [value]="workOrder.subject"></lc-readonly-label-value>
+            <lc-text-input *ngIf="isDetailsEditMode"
+                           inputId="subject"
+                           name="subject"
+                           label="Subject"
+                           [isRequired]="true"
+                           [(ngModel)]="workOrderService.editWorkOrder.subject"></lc-text-input>
+          </div>
+          <div class="col-md">
+            <lc-readonly-label-value *ngIf="!isDetailsEditMode"
+                                     label="Classification"
+                                     [value]="workOrder.classificationTypeRef?.name"
+            ></lc-readonly-label-value>
+            <lc-select-input *ngIf="isDetailsEditMode"
+                             inputId="classification"
+                             name="classification"
+                             label="Classification"
+                             [options]="workOrderService.classificationTypeOptions"
+                             [optionsAsValueAndText]="true"
+                             [isRequired]="true"
+                             [(ngModel)]="workOrderService.classificationTypeIdSelected"
+                             (valueChange)="workOrderService.classificationTypeValueChanged(workOrderService.editWorkOrder, $event)"
+            ></lc-select-input>
+          </div>
+          <div class="col-md">
+            <lc-readonly-label-value *ngIf="!isDetailsEditMode"
+                                     label="Priority Group"
+                                     [value]="workOrder.priorityGroupRef?.name"
+            ></lc-readonly-label-value>
+            <lc-select-input *ngIf="isDetailsEditMode"
+                             inputId="priority"
+                             name="priority"
+                             label="Priority Group"
+                             [options]="workOrderService.priorityGroupOptions"
+                             [optionsAsValueAndText]="true"
+                             [isRequired]="true"
+                             [(ngModel)]="workOrderService.priorityGroupIdSelected"
+                             (valueChange)="workOrderService.priorityGroupValueChanged(workOrderService.editWorkOrder, $event)"
+            ></lc-select-input>
+          </div>
+          <div class="col-md">
+            <lc-readonly-label-value *ngIf="!isDetailsEditMode"
+                                     label="Severity"
+                                     [value]="workOrder.severityRef?.name"
+            ></lc-readonly-label-value>
+            <lc-select-input *ngIf="isDetailsEditMode"
+                             inputId="severity"
+                             name="severity"
+                             label="Severity"
+                             [options]="workOrderService.severityOptions"
+                             [optionsAsValueAndText]="true"
+                             [isRequired]="false"
+                             [(ngModel)]="workOrderService.severityIdSelected"
+                             (valueChange)="workOrderService.severityValueChanged(workOrderService.editWorkOrder, $event)"
+            ></lc-select-input>
+          </div>
+          <div class="col-md">
+            <lc-readonly-label-value *ngIf="!isDetailsEditMode"
+                                     label="Work Order Type"
+                                     [value]="workOrder.workOrderTypeRef?.name"></lc-readonly-label-value>
+            <lc-select-input *ngIf="isDetailsEditMode"
+                             inputId="workOrderType"
+                             name="workOrderType"
+                             label="Work Order Type"
+                             [options]="workOrderService.workOrderTypeOptions"
+                             [optionsAsValueAndText]="true"
+                             [(ngModel)]="workOrderService.workOrderTypeIdSelected"
+                             (valueChange)="workOrderService.workOrderTypeValueChanged(workOrderService.editWorkOrder, $event)"
+            ></lc-select-input>
+          </div>
+          <div class="col-md">
+            <lc-readonly-label-value label="Priority Number"
+                                     [value]="workOrder.priorityNumber"></lc-readonly-label-value>
+          </div>
+          <div class="col-md">
+            <label><b>Schedule Identifier</b></label>
+            <div>
+              <a *ngIf="hasViewSelectedSchedulesPermission" href="#" id="viewMaintenanceScheduleDetailsLink"
+                 title="Click to view maintenance schedule"
+                 (click)="onViewMaintenanceScheduleDetails($event)">{{workOrder.scheduleRef?.scheduleIdentifier}}</a>
+              <ng-container *ngIf="!hasViewSelectedSchedulesPermission">
+                {{workOrder.scheduleRef?.scheduleIdentifier}}
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-2">
+            <lc-readonly-label-value *ngIf="!isDetailsEditMode || (isDetailsEditMode && (workOrderService.editWorkOrder.workflowState?.currentStep?.name || 'Closed') === 'Closed')"
+                                     label="Estimated Start Date"
+                                     [value]="workOrder.estimatedStartDate | dmlesDate"></lc-readonly-label-value>
+            <lc-date-input inputId="estimatedStartDate"
+                           name="estimatedStartDate"
+                           label="Estimated Start Date"
+                           [isRequired]="false"
+                           [(ngModel)]="workOrderService.editWorkOrder.estimatedStartDate"
+                           *ngIf="isDetailsEditMode && (workOrderService.editWorkOrder.workflowState?.currentStep?.name || 'Closed') !== 'Closed'"></lc-date-input>
+          </div>
+          <div class="col-md-2">
+            <lc-readonly-label-value *ngIf="!isDetailsEditMode || (isDetailsEditMode && (workOrderService.editWorkOrder.workflowState?.currentStep?.name || 'Closed') === 'Closed')"
+                                     label="Estimated Completion Date"
+                                     [value]="workOrder.estimatedCompletionDate | dmlesDate"></lc-readonly-label-value>
+            <lc-date-input inputId="estimatedCompletionDate"
+                           name="estimatedCompletionDate"
+                           label="Estimated Completion Date"
+                           [isRequired]="false"
+                           [(ngModel)]="workOrderService.editWorkOrder.estimatedCompletionDate"
+                           *ngIf="isDetailsEditMode && (workOrderService.editWorkOrder.workflowState?.currentStep?.name || 'Closed') !== 'Closed'"></lc-date-input>
+          </div>
+        </div>
+        <div class="row">
+
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+            <lc-text-area-input *ngIf="!isDetailsEditMode"
+                                inputId="description"
+                                name="description"
+                                label="Description"
+                                rows="5"
+                                [isReadOnly]="true"
+                                [(ngModel)]="workOrder.description"></lc-text-area-input>
+            <lc-text-area-input *ngIf="isDetailsEditMode"
+                                inputId="description"
+                                name="description"
+                                label="Description"
+                                rows="5"
+                                [isRequired]="true"
+                                [(ngModel)]="workOrderService.editWorkOrder.description"></lc-text-area-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+            <lc-text-area-input *ngIf="!isDetailsEditMode"
+                                inputId="justification"
+                                name="justification"
+                                label="Justification"
+                                rows="3"
+                                [isReadOnly]="true"
+                                [ngStyle]="{'white-space': 'pre-wrap'}"
+                                [(ngModel)]="workOrder.justification"></lc-text-area-input>
+            <lc-text-area-input *ngIf="isDetailsEditMode"
+                                inputId="justification"
+                                name="justification"
+                                label="Justification"
+                                rows="3"
+                                [ngStyle]="{'white-space': 'pre-wrap'}"
+                                [(ngModel)]="workOrderService.editWorkOrder.justification"></lc-text-area-input>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="card mt-2">
+    <form #workOrderRequesterEditForm="ngForm" id="workOrderRequesterEditForm" name="workOrderRequesterEditForm">
+      <div class="card-header lc-card-header">
+      <span class="h5 cursor-pointer lc-card-header-text" (click)="requesterCollapsed=!requesterCollapsed"
+            (keyup.enter)="requesterCollapsed=!requesterCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="requesterCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Requester
+      </span>
+        <div class="float-right" *ngIf="isAllowedToEditRequesterElement">
+          <lc-button buttonId="editRequesterButton"
+                     type="edit"
+                     title="Edit Work Order Requester Information"
+                     ariaLabel="Edit Work Order Requester Information"
+                     (buttonClicked)="onRequesterEdit()"
+                     [isDisabled]="isEditDisabled"
+                     *ngIf="!isRequesterEditMode"></lc-button>
+          <lc-button buttonId="saveRequesterButton"
+                     type="save"
+                     title="Save Work Order Requester Information"
+                     ariaLabel="Save Work Order Requester Information"
+                     (buttonClicked)="onUpdateWorkOrderRequester()"
+                     *ngIf="isRequesterEditMode" [isDisabled]="workOrderRequesterEditForm.invalid"></lc-button>
+          <lc-button buttonId="cancelRequesterButton"
+                     type="cancel"
+                     title="Cancel Work Order Requester Information Change"
+                     ariaLabel="Cancel Work Order Requester Information Change"
+                     (buttonClicked)="onCancelRequesterEdit()"
+                     *ngIf="isRequesterEditMode"></lc-button>
+        </div>
+      </div>
+      <div class="card-body" [attr.aria-expanded]="!requesterCollapsed" [collapse]="requesterCollapsed">
+        <div class="row">
+          <div class="col-md-3">
+            <lc-readonly-label-value label="Request Date"
+                                     name="requestDate"
+                                     [value]="workOrder.requestDate | dmlesDate"
+                                     *ngIf="!isRequesterEditMode"></lc-readonly-label-value>
+            <lc-date-input inputId="requestDate"
+                           name="requestDate"
+                           label="Request Date"
+                           [isRequired]="true"
+                           [minDate]="workOrderService.minRequestDate"
+                           [maxDate]="workOrderService.maxRequestDate"
+                           [(ngModel)]="workOrderService.editWorkOrder.requestDate"
+                           *ngIf="isRequesterEditMode"></lc-date-input>
+          </div>
+          <div class="col-md-3">
+            <lc-readonly-label-value label="Requester Name"
+                                     name="requesterName"
+                                     [value]="workOrder.requesterName"
+                                     *ngIf="!isRequesterEditMode"></lc-readonly-label-value>
+            <lc-text-input inputId="requesterName"
+                           name="requesterName"
+                           label="Requester Name"
+                           [isRequired]="true"
+                           [(ngModel)]="workOrderService.editWorkOrder.requesterName"
+                           *ngIf="isRequesterEditMode"></lc-text-input>
+          </div>
+          <div class="col-md-3">
+            <lc-readonly-label-value label="Requester Contact Number"
+                                     name="requesterPhoneNumber"
+                                     [value]="workOrder.requesterContactNumber"
+                                     *ngIf="!isRequesterEditMode"></lc-readonly-label-value>
+            <lc-text-input inputId="requesterPhoneNumber"
+                           name="requesterPhoneNumber"
+                           label="Requester Contact Number"
+                           [isRequired]="true"
+                           [(ngModel)]="workOrderService.editWorkOrder.requesterContactNumber"
+                           *ngIf="isRequesterEditMode"></lc-text-input>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <lc-work-order-location [workOrder]="workOrder" [isEditDisabled]="isEditDisabled"
+                          (editTriggered)="isEditTriggered($event)"></lc-work-order-location>
+  <div class="mt-2">
+    <lc-work-order-standards [workOrder]="workOrder" [isEditDisabled]="isEditDisabled"
+                             (editTriggered)="isEditTriggered($event)"></lc-work-order-standards>
+  </div>
+  <div class="row">
+    <div class="col-6">
+      <lc-custom-field-values
+        #workOrderCustomFieldValues
+        [customFieldValues]="workOrder.customFieldValues"
+        [customFieldValuesEdit]="workOrderService.editWorkOrder?.customFieldValues"
+        [editButtonHidden]="!isAllowedToEditCustomFieldsElement"
+        [editButtonDisabled]="isEditDisabled"
+        [editCustomFieldValuesElement]="editCustomFieldsElement"
+        [(editingCustomFieldValues)]="isCustomFieldsEditMode"
+        (getAllCustomFieldValuesCallback)="getAllCustomFieldValues()"
+        (editingCustomFieldValuesChange)="setCustomFieldsEditing($event)"
+        (saveCustomFieldValuesCallback)="saveCustomFieldValues($event)"
+    ></lc-custom-field-values>
+    </div>
+    <div class="col-6">
+      <lc-work-order-tags [workOrder]="workOrder" [isEditDisabled]="isEditDisabled"
+                          (editTriggered)="isEditTriggered($event)"></lc-work-order-tags>
+    </div>
+  </div>
+</ng-container>

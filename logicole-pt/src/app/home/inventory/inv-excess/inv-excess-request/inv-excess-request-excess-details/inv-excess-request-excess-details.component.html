@@ -1,0 +1,192 @@
+<form #excessInfoForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="excessInfoSection">
+      <div class="row">
+        <div class="col-md-11 col-sm-11">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseExcessInfo" aria-expanded="true"
+             aria-controls="collapseExcessInfo"
+             (click)="collapseExcessInfoIsOpen=!collapseExcessInfoIsOpen">
+            <i class="fas fa-caret-down"
+               [ngClass]="(collapseExcessInfoIsOpen) ? 'fa-caret-right':'fa-caret-down'">
+            </i>
+            Excess Details
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" [disabled]="confirmingDelete"
+                  *ngIf="isExcessInfoFormEnabled && !informationSectionEditable" id="excessInfoEditButton"
+                  (click)="goToInformationEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="saveInformationSection()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="excessInfoSaveButton" title="Save this section">
+            <i class="fas fa-save"></i> <b>Save</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelInformationEdit()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="excessInfoCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+        <div class="col-md-1 col-sm-1">
+          <button type="button" class="btn btn-primary btn-sm margin-10-w"
+                  title="Add an attachment to this section"
+                  id="{{'storageAttachments'}}AttachmentsButton"
+                  name="openAttachments">
+            <i class="fas fa-paperclip fa-2x"></i>
+            <i class="badge badge-notification"
+               title="There are 0 attachments for this section">
+            </i>
+            <span class="sr-only"></span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm margin-10-w" title="Create a note for this section"
+                  id="{{'storageAttachments'}}NotesButton"
+                  data-toggle="modal" data-target="#notesModal" name="openNotes">
+            <i class="fas fa-pencil-alt fa-rotate-270 fa-2x"></i>
+            <i class="badge badge-notification"
+               title="There are 0 notes for this section">
+            </i>
+            <span class="sr-only"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="collapseExcessInfo" class="collapse show" aria-labelledby="excessInfoSection" data-parent="#accordion">
+
+      <div *ngIf="excessDetailsType === 'DETAILS'" class="card-body">
+        <div *ngIf="!informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Requested Excess Quantity</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedExcessRequestItem.excessRequests.length > 0 ?
+                      selectedExcessRequestItem.excessRequests[0].requestedQty : 0}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Excess Quantity Originally Offered</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedExcessRequestItem.reportedQty}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Excess Quantity Currently Available</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedExcessRequestItem.availableQty}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Requested Excess Quantity</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedExcessRequestItem.excessRequests.length > 0 ?
+                      selectedExcessRequestItem.excessRequests[0].requestedQty : 0}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <div class="clearfix">
+                  <span>Excess Quantity Originally Offered</span>
+                  <lc-quantity-ticker
+                    [index]=1
+                    [quantity]="selectedExcessRequestItem.reportedQty"
+                    (quantityChange)="selectedExcessRequestItem.reportedQty = $event">
+                  </lc-quantity-ticker>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <div class="clearfix">
+                  <span>Excess Quantity Currently Available</span>
+                  <lc-quantity-ticker
+                    [index]=1
+                    [quantity]="selectedExcessRequestItem.availableQty"
+                    (quantityChange)="selectedExcessRequestItem.availableQty = $event">
+                  </lc-quantity-ticker>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="excessDetailsType === 'STATUS'" class="card-body">
+        <div *ngIf="!informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Requested Excess Quantity</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedExcessRequestItem.excessRequests.length > 0 ?
+                      selectedExcessRequestItem.excessRequests[0].requestedQty : 0}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipping Status</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedExcessRequestItem.excessRequests[0].shippingStatus}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Requested Excess Quantity</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedExcessRequestItem.excessRequests.length > 0 ?
+                      selectedExcessRequestItem.excessRequests[0].requestedQty : 0}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipping Status</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedExcessRequestItem.excessRequests[0].shippingStatus}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</form>

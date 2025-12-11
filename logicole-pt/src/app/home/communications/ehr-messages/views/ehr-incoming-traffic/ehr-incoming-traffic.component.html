@@ -1,0 +1,77 @@
+<ui-view>
+  <label class="sr-only">EHR Incoming Traffic</label>
+  <div class="card">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-12 form-inline" *lcElementChecker="ehrViewElement">
+          <label for="startEndDateRange" class="mr-1 bold">Start/End Date:</label>
+          <lc-date-range-input
+            class="mr-2"
+            id="startEndDateRange"
+            name="startEndDateRangeSelector"
+            [hideLabel]="true"
+            [isRequired]="true"
+            placement="right"
+            [(ngModel)]="bsRangeValue"
+            (ngModelChange)="onDateRangeChange($event)">
+          </lc-date-range-input>
+          <div class="form-group mr-2">
+            <label for="responseCode" class="mr-1 bold">Http Response Code:</label>
+            <input type="number" class="form-control" id="responseCode"
+                   [(ngModel)]="selectedResponseCode" aria-label="Http Response Code">
+          </div>
+          <lc-button buttonId="searchIncomingTrafficData"
+                     title="Search Incoming Ehr Traffic Data"
+                     type="search"
+                     [titleAsTooltip]="true"
+                     (buttonClicked)="searchIncomingTraffic()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 animated fadeIn">
+    <lc-data-wrapper
+      #incomingTrafficWrapper
+      [settings]="incomingTrafficWrapperSettings"
+      (dataDisplayUpdated)="incomingTrafficDataDisplayUpdated($event)"
+      (refreshButtonClicked)="searchIncomingTraffic()"
+      [collectOrderedDataMap]="true"
+    >
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="communicationsEhrService.loadingIncomingTraffic"></lc-loading-icon>
+        <table class="table table-hover table-striped table-sm m-0 table-clickable"
+               *ngIf="!communicationsEhrService.loadingIncomingTraffic">
+          <thead>
+          <tr *ngIf="communicationsEhrService.incomingTrafficData.length > 0">
+            <th scope="col">Action Date</th>
+            <th scope="col">Request Url</th>
+            <th scope="col">PkiDn</th>
+            <th scope="col">Request Size</th>
+            <th scope="col">Request</th>
+            <th scope="col">Response Size</th>
+            <th scope="col">Response</th>
+            <th scope="col">Http Response Code</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of communicationsEhrService.incomingTrafficData; trackBy: trackActiveData"
+              (click)="activeDataSelected(data)">
+            <td>{{data.actionDateFormatted}}</td>
+            <td>{{data.requestUrl}}</td>
+            <td>{{data.pkiDn}}</td>
+            <td align="center">{{data.requestSize}}</td>
+            <td>{{data.requestTruncated}}</td>
+            <td align="center">{{data.responseSize}}</td>
+            <td>{{data.responseTruncated}}</td>
+            <td align="center">{{data.httpResponseCode}}</td>
+          </tr>
+          <tr *ngIf="communicationsEhrService.incomingTrafficData == null || communicationsEhrService.incomingTrafficData.length === 0">
+            <td colspan="8" align="center">No incoming traffic data found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

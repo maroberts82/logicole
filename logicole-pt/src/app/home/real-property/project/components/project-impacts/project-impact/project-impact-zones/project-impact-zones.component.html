@@ -1,0 +1,97 @@
+<div class="card m-2">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text pr-2">Impact Areas</span>
+    <lc-button *ngIf="zoneRefs.length > 0 && isEditing"
+               buttonId="newImpactAreaButton" type="new" (click)="onNew()"></lc-button>
+  </div>
+  <div class="card-body text-center"
+       *ngIf="zoneRefs.length == 0">
+    <div class="alert alert-warning mb-0">
+      There are no zones for the facilities associated with the project.
+    </div>
+  </div>
+  <form #impactEditZonesForm="ngForm" name="impactEditZonesForm">
+    <div class="table-responsive" tabindex="0" *ngIf="zoneRefs.length > 0 || impact?.impactAreaList?.length > 0">
+      <table id="impactAreaTable" aria-label="Impact Areas"
+             [attr.aria-rowcount]="impact.impactAreaList.length"
+             class="table table-striped mb-0">
+        <thead>
+        <tr class="d-flex">
+          <th scope="col" class="col-4"><span *ngIf="isEditing" class="text-danger">*</span> Zone
+          </th>
+          <th scope="col" class="col-4">POC</th>
+          <th scope="col" colspan="2" class="col">Date</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr class="d-flex" id="impactAreaRow{{i}}"
+            *ngFor="let impactArea of impact?.impactAreaList; index as i">
+          <ng-container *ngIf="isEditing">
+            <td role="cell" class="col-4">
+              <lc-dropdown
+                (valueChange)="zoneValueChange(impactArea, $event)"
+                [(ngModel)]="impactArea.zoneRef.id"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [options]="zoneRefs"
+                bindLabel="name"
+                bindValue="id"
+                inputId="zoneAdd{{i}}"
+                label="Zone"
+                name="zoneAdd{{i}}">
+              </lc-dropdown>
+            </td>
+            <td role="cell" class="col-4">
+              <lc-text-input
+                [(ngModel)]="impactArea.pointOfContact"
+                [hideLabel]="true"
+                inputId="poc{{i}}"
+                label="POC"
+                name="zonePoc{{i}}">
+              </lc-text-input>
+            </td>
+            <td role="cell" class="col">
+              <lc-date-input
+                [(ngModel)]="impactArea.date"
+                [hideLabel]="true"
+                inputId="areaDate{{i}}"
+                label="Impact Area Date"
+                name="areaDate{{i}}">
+              </lc-date-input>
+            </td>
+            <td role="cell" class="text-right pr-2 col">
+              <lc-delete-button-set
+                (deleteCallback)="impactArea.isMarkedForDelete = true"
+                (removeCallback)="onRemove(i)"
+                (undoCallback)="impactArea.isMarkedForDelete = false"
+                [recordIndex]="i"
+                [showDeleteButton]="!impactArea.isMarkedForDelete && !utilService.isNullOrEmpty(impactArea.id)"
+                [showMarkedForDeleteAndUndoButton]="impactArea.isMarkedForDelete"
+                [showRemoveButton]="!impactArea.isMarkedForDelete && utilService.isNullOrEmpty(impactArea.id)"
+                [uniqueIdPrefix]="'project Areas'"
+                [uniqueTextDescription]="'Project Areas'">
+              </lc-delete-button-set>
+            </td>
+          </ng-container>
+          <ng-container *ngIf="!isEditing">
+            <td role="cell" class="col-4">
+              {{impactArea.zoneRef.name}}
+            </td>
+            <td role="cell" class="col-4">
+              {{impactArea.pointOfContact}}
+            </td>
+            <td role="cell" class="col">
+              {{impactArea.date | dmlesDate}}
+            </td>
+            <td role="cell" class="text-right pr-2 col">
+            </td>
+          </ng-container>
+        </tr>
+        <tr role="row" *ngIf="impact?.impactAreaList == null || impact?.impactAreaList?.length == 0">
+          <td role="cell" colspan="4" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </form>
+</div>

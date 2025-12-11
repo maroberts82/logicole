@@ -1,0 +1,97 @@
+<div class="row align-top">
+  <div class="col-sm-4">
+    <div *ngIf="displayMode === 'add'">
+      <h5 class="title background-blue" (click)="displayMode = null">
+        <i class="fas fa-arrow-left"></i> Back to List
+      </h5>
+      <lc-attachments [showDescriptionInput]="false"
+                      [maxFileSize]="maxUploadSize"
+                      [attachments]="attachments"
+                      (addAttachment)="onUploadCompleted($event)"
+                      uploadApi="abi/staging/uploadFile"></lc-attachments>
+    </div>
+    <div *ngIf="displayMode === 'update'">
+      <div class="card">
+        <div class="card-body">
+          <div class="form-group">
+            <lc-text-input inputId="documentName{{pdlpId}}"
+                           label="Document Name"
+                           [(ngModel)]="productDocument.documentName"></lc-text-input>
+          </div>
+          <div class="form-group">
+            <lc-select-input inputId="documentType{{pdlpId}}" label="Document Type"
+                             [(ngModel)]="abiDropDownListsService.documentTypeList"
+                             [options]=""></lc-select-input>
+          </div>
+          <div class="form-group">
+            <lc-readonly-label-value label="File Name"
+                                     [value]="productDocument.fileName"></lc-readonly-label-value>
+          </div>
+          <div class="form-group">
+            <lc-readonly-label-value label="Document URL"
+                                     [value]="productDocument.documentURL"></lc-readonly-label-value>
+          </div>
+          <div class="row">
+            <div class="col-sm-12 float-right">
+              <lc-button classes="btn-sm" buttonId="confirmUpdateButton{{pdlpId}}" type="save"
+                         text="Update"
+                         (buttonClicked)="onConfirmUpdateButtonClicked()">
+              </lc-button>
+              <lc-button classes="btn-sm" buttonId="cancelUpdateButton{{pdlpId}}" type="cancel"
+                         (buttonClicked)="onCancelUpdateButtonClicked()">
+              </lc-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="((displayMode === null) || (displayMode === ''))">
+      <div class="form-group">
+        <label for="{{pdlpId}}" class="bold no-bottom-margin">{{pdlpLabel}}:</label>
+        <select id="{{pdlpId}}" size="6" multiple class="form-control" [(ngModel)]="leftSelectedItems">
+          <option *ngFor="let value of leftList; index as index" id="joinProductDocumentationListPickerLeft{{index}}" [value]="index">{{getListBoxText(value)}}</option>
+        </select>
+      </div>
+      <div class="text-right">
+        <lc-button buttonId="addButton{{pdlpId}}"
+                   type="new"
+                   classes="btn-sm"
+                   text="Add"
+                   [isDisabled]="valueToAdd === ''"
+                   (buttonClicked)="addValueToLeftList()">
+        </lc-button>
+        <lc-button buttonId="editButton{{pdlpId}}" classes="btn-sm" [isDisabled]="leftSelectedItems.length != 1"
+                   type="edit"
+                   (buttonClicked)="editSelectedLeftListValue()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-1 col-xs-1">
+    <button id="{{pdlpId}}moveRightButton" class="btn btn-primary btn-block"
+            [disabled]="(leftSelectedItems.length === 0)"
+            title="Move selected items in the left list to the right list"
+            (click)="moveSelectedRight()"><span class="bold">></span></button>
+    <br/>
+    <button id="{{pdlpId}}moveLeftButton" class="btn btn-primary btn-block"
+            [disabled]="(rightSelectedItems.length === 0)"
+            title="Move selected items in the right list to the left list"
+            (click)="moveSelectedLeft()"><span class="bold"><</span></button>
+    <br/>
+    <button id="{{pdlpId}}moveAllRightButton" class="btn btn-primary btn-block" [disabled]="(leftList.length === 0)"
+            title="Move all of the items in the left list to the right list"
+            (click)="moveAllRight()"><span class="bold">>></span></button>
+    <br/>
+    <button id="{{pdlpId}}moveAlleftButton" class="btn btn-primary btn-block" [disabled]="(rightList.length === 0)"
+            title="Move all of the items in the right list to the left list"
+            (click)="moveAllLeft()"><span class="bold"><<</span></button>
+  </div>
+  <div class="col-sm-4">
+    <div class="form-group">
+      <label for="rightListbox{{pdlpId}}" class="bold no-bottom-margin">Additional Values</label>
+      <select id="rightListbox{{pdlpId}}" size="8" multiple class="form-control" [(ngModel)]="rightSelectedItems">
+        <option *ngFor="let value of rightList; index as index" id="joinProductDocumentationListPickerRight{{index}}" [value]="index">{{getListBoxText(value)}}</option>
+      </select>
+    </div>
+  </div>
+</div>

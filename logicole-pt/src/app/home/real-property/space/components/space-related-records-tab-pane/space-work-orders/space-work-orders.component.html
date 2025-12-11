@@ -1,0 +1,44 @@
+<div class="mt-2">
+  <lc-data-wrapper #workOrdersDataWrapper
+                     [settings]="workOrdersDataWrapperSettings"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                     (refreshButtonClicked)="populateWorkOrders()">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped table-sm m-0">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Work Order Number</th>
+            <th role="columnheader" scope="col">Request Date</th>
+            <th role="columnheader" scope="col">Requester</th>
+            <th role="columnheader" scope="col">Priority</th>
+            <th role="columnheader" scope="col">Subject</th>
+            <th role="columnheader" scope="col">Classification</th>
+            <th role="columnheader" scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" *ngIf="roomWorkOrders">
+            <tr *ngFor="let workOrder of roomWorkOrders; index as i">
+              <th scope="row" class="font-weight-normal" *ngIf="canViewSelectedWorkOrders">
+                <a id="{{'workOrder' + i}}"
+                   href="javascript:void(0);"
+                   title="View work order details"
+                   (click)="selectWorkOrder(workOrder)">
+                  {{workOrder.workOrderNumber}}
+                </a>
+              </th>
+              <th scope="row" class="font-weight-normal" *ngIf="!canViewSelectedWorkOrders">{{workOrder.workOrderNumber}}</th>
+              <td role="cell">{{workOrder.requestDate | dmlesDate}}</td>
+              <td role="cell">{{workOrder.requesterName}}</td>
+              <td role="cell">{{workOrder.priorityGroupRef?.name}}</td>
+              <td role="cell">{{workOrder.subject}}</td>
+              <td role="cell">{{workOrder.classificationTypeRef?.name}}</td>
+              <td role="cell">{{workOrder.workflowState?.currentStep.name}}</td>
+            </tr>
+            <tr role="row" *ngIf="roomWorkOrders === null || roomWorkOrders.length === 0">
+              <td colspan="7" class="text-center">No work orders found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+</div>

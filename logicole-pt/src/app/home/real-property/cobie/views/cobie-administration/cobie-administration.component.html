@@ -1,0 +1,90 @@
+<ui-view>
+  <span aria-live="assertive" class="sr-only" role="alert">
+    Real Property COBie Administration page loaded
+  </span>
+
+  <lc-left-side-panel id="cobieAdministrationLeftSidePanel" panelWidth="400px">
+    <lc-search-filters
+      [facets]="searchFacets"
+      [showSearchWithinResults]="false"
+      (searchFiltersUpdated)="getSearchResults()">
+    </lc-search-filters>
+  </lc-left-side-panel>
+
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <lc-search-input
+        inputId="cobieAdministrationSearchInput"
+        inputPlaceholder="Enter search text for Facility Name, Facility Number, File Name, or Site Name"
+        [inputSearchText]="searchText"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+
+      <div class="mt-2 ml-0" *ngIf="searchText">
+        <div class="card fadeIn">
+          <div id="cobieAdministrationTabHeader"
+               class="card-header bg-gradient-secondary">
+            <ul class="nav nav-tabs card-header-tabs"
+                role="tablist"
+                aria-orientation="horizontal"
+                tabindex="0"
+                aria-label="COBie Administration tabs">
+              <li class="nav-item"
+                  role="presentation">
+                <a id="importTab"
+                   class="nav-link active"
+                   role="tab"
+                   aria-selected="true"
+                   aria-controls="importPane"
+                   data-toggle="tab"
+                   href="#importPane"
+                   (click)="selectTab('importPane')">
+                  Import
+                </a>
+              </li>
+              <li class="nav-item"
+                  role="presentation">
+                <a id="exportTab"
+                   class="nav-link"
+                   role="tab"
+                   aria-selected="false"
+                   aria-controls="exportPane"
+                   data-toggle="tab"
+                   href="#exportPane"
+                   (click)="selectTab('exportPane')">
+                  Export
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card-body tab-content p-0">
+            <div id="importPane" tabindex="0"
+                 class="tab-pane show active"
+                 role="tabpanel"
+                 aria-labelledby="importTab">
+              <p *ngIf="maxRecordInfoMessageImport.length > 0" class="mt-1 mb-1"><span class="fas fa-info-circle"></span> {{maxRecordInfoMessageImport}}</p>
+              <lc-cobie-import
+                  #cobieImportWrapper
+                  [isLoading]="isImportLoading"
+                  (refreshClicked)="executeSearch(searchText)">
+              </lc-cobie-import>
+            </div>
+            <div id="exportPane" tabindex="0"
+                 class="tab-pane"
+                 role="tabpanel"
+                 aria-labelledby="exportTab">
+              <p *ngIf="maxRecordInfoMessageExport.length > 0" class="mt-1 mb-1"><span class="fas fa-info-circle"></span> {{maxRecordInfoMessageExport}}</p>
+              <lc-cobie-export
+                  #cobieExportWrapper
+                  [isLoading]="isExportLoading"
+                  (refreshClicked)="executeSearch(searchText)">
+              </lc-cobie-export>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

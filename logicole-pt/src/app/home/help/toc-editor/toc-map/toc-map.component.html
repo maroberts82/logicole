@@ -1,0 +1,184 @@
+<div class="hc-editor-map">
+
+  <div class="card">
+
+    <div class="card-header text-white bg-gradient-secondary">
+      <span class="h4">Table of Contents</span>
+    </div>
+
+    <div class="card-body">
+      <div *ngIf="!_selectedToc">No Table of Contents set</div>
+
+      <ng-container *ngIf="_selectedToc && _tocAssetFormat">
+        <div class="map-container hcBG" [ngStyle]="{'width': hcW | px }">
+
+          <div class="tocArea" [ngStyle]="{'width': tocW | px }">
+            <lc-help-center-toc [toc]="_selectedToc"
+                                [viewAll]="true"
+                                [ht]="contentHt"
+                                (selectedNodeChanged)="onSelectedTocNodeChanged($event)"></lc-help-center-toc>
+          </div>
+
+          <div class="contentArea">
+            <lc-help-center-content [helpLink]="selectedHelpLink"
+                                    [toolbarHt]="contentToolbarHt"
+                                    [contentHt]="contentHt"
+                                    [contentWidth]="contentW"
+                                    [displayMode]="displayMode"></lc-help-center-content>
+          </div>
+
+        </div>
+
+        <lc-node-editor [tocVer]="_selectedToc"
+                        [node]="currentNode"
+                        [tocHelpAssetFormat]="_tocAssetFormat"
+                        (nodeChanged)="onNodeModified($event)"></lc-node-editor>
+
+        <div class="form-group">
+          <lc-text-input inputId="assetIdInput"
+                         label="Training Asset ID"
+                         [(ngModel)]="_tocAssetFormat.assetId"
+                         [isRequired]="false"
+                         [isReadOnly]="true"></lc-text-input>
+        </div>
+
+        <div class="form-group">
+          <lc-text-input *ngIf="tocCanBeEdited" #ticketInputComponent
+                         inputId="ticketInput"
+                         label="Jira Ticket"
+                         [(ngModel)]="_tocAssetFormat.ticket"
+                         [isRequired]="false"
+                         (blur)="onTicketLostFocus()"
+                         (callback)="onTicketChanged()"
+                         [isReadOnly]="false"></lc-text-input>
+          <lc-text-input *ngIf="!tocCanBeEdited"
+                         inputId="ticketInput"
+                         label="Jira Ticket"
+                         [(ngModel)]="_tocAssetFormat.ticket"
+                         [isRequired]="false"
+                         [isReadOnly]="true"></lc-text-input>
+        </div>
+
+        <!-- Collapsible card with read only fields  -->
+        <div class="card mt-2" id="tocDataDetailsCard">
+          <div class="card-header" id="tocDataDetailsHeader">
+            <div class="row">
+              <div class="col-lg-6">
+                <a class="h5 text-dark pt-1 mb-0 mr-2 float-left"
+                   tabindex="0"
+                   (click)="tocDataDetailsCollapsed = !tocDataDetailsCollapsed"
+                   (keyup.enter)="tocDataDetailsCollapsed = !tocDataDetailsCollapsed"
+                   [attr.aria-expanded]="tocDataDetailsCollapsed">
+                  <i class="fas" [ngClass]="(tocDataDetailsCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  Details
+                </a>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="card-body"
+               id="tocDataDetailsBody"
+               [collapse]="tocDataDetailsCollapsed"
+               aria-labelledby="tocDataDetailsHeader"
+               [attr.aria-hidden]="tocDataDetailsCollapsed">
+
+            <div class="form-group">
+              <lc-text-input inputId="statusInput"
+                             label="Status"
+                             [(ngModel)]="_tocAssetFormat.status"
+                             [isRequired]="false"
+                             [isReadOnly]="true"></lc-text-input>
+            </div>
+
+            <div class="form-group">
+              <lc-text-input inputId="dfltAssetIdInput"
+                             label="Default Content Id"
+                             [(ngModel)]="_selectedToc.dfltAssetId"
+                             [isRequired]="false"
+                             [isReadOnly]="true"></lc-text-input>
+            </div>
+
+            <div class="form-group">
+              <lc-text-input inputId="tocAssetIdInput"
+                             label="Asset ID"
+                             [(ngModel)]="_tocAssetFormat.assetId"
+                             [isRequired]="false"
+                             [isReadOnly]="true"></lc-text-input>
+            </div>
+
+            <div class="form-group">
+              <lc-text-input inputId="tocIdInput"
+                             label="Version ID"
+                             [(ngModel)]="_tocAssetFormat.id"
+                             [isRequired]="false"
+                             [isReadOnly]="true"></lc-text-input>
+            </div>
+
+            <div class="form-group">
+              <lc-text-input inputId="modifiedBy"
+                             label="Last Modified by"
+                             [(ngModel)]="_tocAssetFormat.lastModifiedBy"
+                             [isRequired]="false"
+                             [isReadOnly]="true"></lc-text-input>
+            </div>
+
+            <div class="form-group">
+              <lc-date-input inputId="modifiedDateInput"
+                             label="Last Modified"
+                             [(ngModel)]="_tocAssetFormat._metadata.modifiedDate"
+                             [placeholder]="''"
+                             [isRequired]="false"
+                             [isReadOnly]="true">
+              </lc-date-input>
+            </div>
+
+            <div class="form-group">
+              <lc-date-input inputId="createDateInput"
+                             label="Date Created"
+                             [(ngModel)]="_tocAssetFormat._metadata.createdDate"
+                             [placeholder]="''"
+                             [isRequired]="false"
+                             [isReadOnly]="true">
+              </lc-date-input>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Collapsible card with upload Component -->
+        <div class="card mt-2" id="tocJSONFileCard">
+          <div class="card-header" id="tocJSONFileHeader">
+            <div class="row">
+              <div class="col-lg-6">
+                <a class="h5 text-dark pt-1 mb-0 mr-2 float-left"
+                   tabindex="0"
+                   (click)="tocJsonFileCollapsed = !tocJsonFileCollapsed"
+                   (keyup.enter)="tocJsonFileCollapsed = !tocJsonFileCollapsed"
+                   [attr.aria-expanded]="tocJsonFileCollapsed">
+                  <i class="fas" [ngClass]="(tocJsonFileCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  JSON File
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body"
+               id="tocJSONFileBody"
+               [collapse]="tocJsonFileCollapsed"
+               aria-labelledby="tocJSONFileHeader"
+               [attr.aria-hidden]="tocDataDetailsCollapsed">
+
+            <lc-help-file [helpAssetFormat]="_tocAssetFormat" [fileType]="helpFileType.JSON"></lc-help-file>
+
+          </div>
+
+        </div>
+
+      </ng-container>
+
+    </div>
+
+  </div>
+
+</div>

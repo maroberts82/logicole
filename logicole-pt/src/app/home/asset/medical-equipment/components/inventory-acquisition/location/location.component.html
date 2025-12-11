@@ -1,0 +1,241 @@
+<lc-expand-collapse
+  *ngIf="!isLocationEditing"
+  [collapsed]="collapsed"
+  [id]="'locationInformation'"
+  headerTitle='Location Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="medicalEquipmentService.editMEElement">
+      <lc-button buttonId="editLocationButton"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Location Information"
+                 ariaLabel="Edit Location Information"
+                 [isDisabled]="medicalEquipmentService.editingAnyComponent"
+                 (click)="onEditLocationInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-text-value label="Site"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation?.installationSiteRef?.rpsuid? medicalEquipmentService.selectedEquipment.locationInformation?.installationSiteRef?.rpsuid + ' - ' + medicalEquipmentService.selectedEquipment.locationInformation?.installationSiteRef?.name: ''">
+          </lc-text-value>
+        </div>
+        <div class="col-3">
+          <lc-text-value label="Facility"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation?.facilityRef?.facilityNumber? medicalEquipmentService.selectedEquipment.locationInformation?.facilityRef?.facilityNumber + ' - ' + medicalEquipmentService.selectedEquipment.locationInformation?.facilityRef?.name: ''">
+          </lc-text-value>
+        </div>
+        <div class="col-2">
+          <lc-text-value label="Floor"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation?.floorRef?.name? medicalEquipmentService.selectedEquipment.locationInformation?.floorRef?.name: ''">
+          </lc-text-value>
+        </div>
+        <div class="col-2">
+          <lc-text-value label="Room"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation?.spaceRef?.identifier? medicalEquipmentService.selectedEquipment.locationInformation?.spaceRef?.identifier + ' - ' + medicalEquipmentService.selectedEquipment.locationInformation?.spaceRef?.localName: ''">
+          </lc-text-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-text-value label="Equipment Location"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation.location">
+          </lc-text-value>
+        </div>
+        <div class="col-3">
+          <lc-text-value label="Temporary Location"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation.temporaryLocation">
+          </lc-text-value>
+        </div>
+        <div class="col-2">
+          <lc-text-value label="Location ID"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation.locationId">
+          </lc-text-value>
+        </div>
+        <div class="col-2">
+          <lc-text-value label="Sub Location"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation.subLocation">
+          </lc-text-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-text-value label="RTLS Location"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation.rtlsLocation">
+          </lc-text-value>
+        </div>
+        <div class="col-3">
+          <lc-text-value label="RTLS Date"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation.rtlsDate | dmlesDate">
+          </lc-text-value>
+        </div>
+        <div class="col-2">
+          <lc-text-value label="RFID Tag"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation.rfidTag">
+          </lc-text-value>
+        </div>
+        <div class="col-2">
+          <lc-text-value label="Scanned By"
+                         [value]="medicalEquipmentService.selectedEquipment.locationInformation.scannedBy">
+          </lc-text-value>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isLocationEditing"
+  [collapsed]="collapsed"
+  [id]="'locationInformation'"
+  headerTitle='Edit Location Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="medicalEquipmentService.editMEElement">
+      <lc-button buttonId="saveLocationButton"
+                 type="save"
+                 classes="btn-sm"
+                 title="Save Location Information"
+                 ariaLabel="Save Location Information"
+                 (click)="onSaveLocationInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditLocationButton"
+                 type="cancel"
+                 classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="onCancelLocationEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <form #editLocationForm="ngForm" id="editLocationForm" name="editLocationForm">
+        <div class="row p-1">
+          <div class="form-group col-3">
+            <lc-dropdown
+              inputId="site"
+              name="site"
+              label="Site"
+              placeHolder='Select a Site'
+              loadingText="Loading ..."
+              bindLabel="text"
+              bindValue="value"
+              [options]="siteOptions"
+              [loading]="isLoadingSites"
+              [virtualScroll]="true"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [disabled]="isSiteDisabled"
+              [(ngModel)]="medicalEquipmentService.selectedEquipment.locationInformation.installationSiteRef.rpsuid"
+              (valueChange)="onSiteChange($event)">
+            </lc-dropdown>
+          </div>
+          <div class="form-group col-3">
+            <lc-dropdown
+              inputId="facility"
+              name="facility"
+              label="Facility"
+              placeHolder='Select a Facility'
+              loadingText="Loading ..."
+              bindLabel="text"
+              bindValue="value"
+              [options]="facilityOptions"
+              [loading]="isLoadingFacilities"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [disabled]="isFacilityDisabled"
+              [(ngModel)]="medicalEquipmentService.selectedEquipment.locationInformation.facilityRef.id"
+              (valueChange)="onFacilityRefChange($event)">
+            </lc-dropdown>
+          </div>
+          <div class="form-group col-2">
+            <lc-dropdown
+              inputId="floorRefEdit"
+              name="floorRefEdit"
+              label="Floor"
+              placeHolder='Select a Floor'
+              loadingText="Loading ..."
+              bindLabel="text"
+              bindValue="value"
+              [options]="floorOptions"
+              [loading]="isLoadingFloors"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [disabled]="isFloorsDisabled"
+              [(ngModel)]="medicalEquipmentService.selectedEquipment.locationInformation.floorRef.id"
+              (valueChange)="onFloorRefChange($event)">
+            </lc-dropdown>
+          </div>
+          <div class="form-group col-2">
+            <lc-dropdown
+              inputId="spaceEdit"
+              name="spaceEdit"
+              label="Room"
+              placeHolder='Select a Room'
+              loadingText="Loading ..."
+              bindLabel="text"
+              bindValue="value"
+              [options]="spacesOptions"
+              [loading]="isLoadingSpaces"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [disabled]="isRoomDisabled"
+              [(ngModel)]="medicalEquipmentService.selectedEquipment.locationInformation.spaceRef.id"
+              (valueChange)="onSpacesRefChange($event)">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="form-group col-3">
+            <lc-text-input inputId="location"
+                           label="Equipment Location"
+                           name="location"
+                           [(ngModel)]="medicalEquipmentService.selectedEquipment.locationInformation.location">
+            </lc-text-input>
+          </div>
+          <div class="form-group col-3">
+            <lc-text-input inputId="temporaryLocationEdit"
+                           label="Temporary Location"
+                           name="temporaryLocationEdit"
+                           [(ngModel)]="medicalEquipmentService.selectedEquipment.locationInformation.temporaryLocation">
+            </lc-text-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Location ID"
+                           [value]="medicalEquipmentService.selectedEquipment.locationInformation.locationId">
+            </lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Sub Location"
+                           [value]="medicalEquipmentService.selectedEquipment.locationInformation.subLocation">
+            </lc-text-value>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="form-group col-3">
+            <lc-text-value label="RTLS Location"
+                           [value]="medicalEquipmentService.selectedEquipment.locationInformation.rtlsLocation">
+            </lc-text-value>
+          </div>
+          <div class="form-group col-3">
+            <lc-text-value label="RTLS Date"
+                           [value]="medicalEquipmentService.selectedEquipment.locationInformation.rtlsDate | dmlesDate">
+            </lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="RFID Tag"
+                           [value]="medicalEquipmentService.selectedEquipment.locationInformation.rfidTag">
+            </lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Scanned By"
+                           [value]="medicalEquipmentService.selectedEquipment.locationInformation.scannedBy">
+            </lc-text-value>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

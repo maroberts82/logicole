@@ -1,0 +1,79 @@
+<lc-expand-collapse
+  *ngIf="!isTagsEditing"
+  [collapsed]="collapsed"
+  [id]="'tagsInformation'"
+  headerTitle='Tags'>
+  <div header>
+    <div class="float-right" *lcElementChecker="createRpeElement">
+      <lc-button buttonId="editTagsButton"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Equipment Tags"
+                 ariaLabel="Edit Equipment Tags"
+                 [isDisabled]="assetService.editingAnyComponent"
+                 (click)="onEditTags()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col" aria-label="Tags Information Panel">
+      <ul class="list-group" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+        <li class="list-group-item" *ngIf="assetService.loadingTags"><lc-loading-icon ></lc-loading-icon></li>
+        <ng-container *ngIf="assetService.selectedAsset.tagRefList?.length > 0 && !assetService.loadingTags">
+          <li class="list-group-item" *ngFor="let tag of assetService.selectedAsset.tagRefList | orderByCaseInsensitive:'name'">
+            {{tag.name}}
+          </li>
+        </ng-container>
+        <li class="list-group-item" *ngIf="assetService.selectedAsset.tagRefList == null || assetService.selectedAsset.tagRefList?.length == 0 && !assetService.loadingTags">
+          No Tags found
+        </li>
+      </ul>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isTagsEditing"
+  [collapsed]="collapsed"
+  [id]="'editTags'"
+  headerTitle='Edit Tags'>
+  <div header>
+    <div class="float-right">
+      <lc-button buttonId="saveTags" type="save" classes="btn-sm"
+                 title="Save Tags"
+                 ariaLabel="Save Tags"
+                 (click)="onSaveTags()">
+      </lc-button>
+      <lc-button buttonId="cancelEditTags" type="cancel" classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="onCancelTagsEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col-12" aria-label="Tags Information Panel">
+      <div class="row p-1">
+        <div class="col">
+          <div *lcElementChecker="createRpeElement || editRpeElement">
+            <lc-dropdown
+              inputId="selectedTagList"
+              label="Tags"
+              placeHolder='Select a Tag'
+              loadingText="Loading ..."
+              name="selectedTagList"
+              bindLabel='name'
+              [options]="assetService.assetTags"
+              [loading]="assetService.loadingTags"
+              [virtualScroll]="true"
+              [multiple]="true"
+              [closeOnSelect]="false"
+              [searchUntilTermFound]="true"
+              [addTag]="true"
+              [(ngModel)]="assetService.selectedAsset.tagRefList">
+            </lc-dropdown>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

@@ -1,0 +1,88 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Custodian search page loaded</span>
+  <div class="row">
+    <div class="col-6">
+      <div *ngIf="canCreateCustodian" class="float-left">
+        <lc-button buttonId="createCustodian"
+                   type="new"
+                   title="Click to create a new Custodian"
+                   text="Create a Custodian"
+                   [titleAsTooltip]="false"
+                   tooltipPlacement="top"
+                   (buttonClicked)="goToNewCustodianView()">
+        </lc-button>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="float-right">
+        <label for="scopeFilterButtons" class="mt-1 mr-1"><strong>Scope:</strong></label>
+        <div id="scopeFilterButtons" class="btn-group">
+          <button id="showAllCustomersButton" class="btn pt-1 pb-1"
+                  title="Click to show all customers" aria-label="Click to show all customers"
+                  [ngClass]="{'btn-primary bold': scopeFilter === ALL_CUSTOMERS}"
+                  [class.btn-outline-dark] = "scopeFilter !== ALL_CUSTOMERS"
+                  (click)="setScopeFilter(ALL_CUSTOMERS)">All Customers
+          </button>
+          <button id="showCustomersWithCustodians" class="btn pt-1 pb-1"
+                  title="Click to show customers with custodians" aria-label="Click to show customers with custodians"
+                  [ngClass]="{'btn-primary bold': scopeFilter === CUSTOMERS_WITH_CUSTODIANS}"
+                  [class.btn-outline-dark] = "scopeFilter !== CUSTOMERS_WITH_CUSTODIANS"
+                  (click)="setScopeFilter(CUSTOMERS_WITH_CUSTODIANS)">Customers with Custodians
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <div class="mt-2 ml-0"><lc-data-wrapper #custodiansDataWrapper
+                                              [dataList]="allCustomerCustodianList"
+                                              [settings]="custodiansDataWrapperSettings"
+                                              [pagingSelections]="custodiansPagingSelections"
+                                              [isLoading]="loadingData"
+                                              (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                                              (refreshButtonClicked)="refreshButtonClicked()">
+          <div class="table-responsive" tabindex="0">
+            <table role="table" class="table table-striped table-sm m-0">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Organization</th>
+                <th role="columnheader" scope="col">Customer ID</th>
+                <th role="columnheader" scope="col">Customer Name</th>
+                <th role="columnheader" scope="col">Custodian Name</th>
+                <th role="columnheader" scope="col">Custodian Phone</th>
+                <th role="columnheader" scope="col">Custodian Email</th>
+                <th role="columnheader" scope="col">Last Inventory Date</th>
+                <th role="columnheader" scope="col">Next Inventory Date</th>
+              </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let customerCustodian of displayCustomerCustodianList; index as i">
+                  <tr role="row">
+                    <td role="cell"><div>{{customerCustodian.custodian?.managedByNodeRef?.name || ''}}</div></td>
+                    <td role="cell"><div>{{customerCustodian.customerRef?.organizationIdentifier || ''}}</div></td>
+                    <td role="cell"><div>{{customerCustodian.customerRef?.name || ''}}</div></td>
+                    <td role="cell">
+                      <a id="{{'custodianLink_' + i}}" href="javascript:void(0);"
+                         title="View Custodian details"
+                         (click)="selectCustodian(customerCustodian.custodian?.id)">{{customerCustodian.custodian?.profileRef?.fullName}}</a>
+                    </td>
+                    <td role="cell"><div>{{customerCustodian.custodian?.phoneNumber || ''}}</div></td>
+                    <td role="cell"><div>{{customerCustodian.custodian?.email || ''}}</div></td>
+                    <td role="cell"><div>{{customerCustodian.custodian?.lastInventoryDate | dmlesDate}}</div></td>
+                    <td role="cell"><div>{{customerCustodian.custodian?.nextInventoryDate | dmlesDate}}</div></td>
+                  </tr>
+                </ng-container>
+              </tbody>
+              <tbody *ngIf="displayCustomerCustodianList?.length === 0">
+                <tr role="row">
+                  <td class="text-center" [attr.colspan]="8">No records found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,48 @@
+<div class="mt-2">
+  <lc-data-wrapper #assetsDataWrapper
+                   [settings]="assetsDataWrapperSettings"
+                   (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                   (refreshButtonClicked)="populateAssets()">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped table-sm m-0"
+             *ngIf="!spaceService.loadingAssetsList"
+             [attr.aria-label]="assetsDataWrapperSettings.title"
+             [attr.aria-rowcount]="assetsDataWrapper.recordCount + 1">
+        <thead>
+        <tr>
+          <th role="columnheader" scope="col">Equipment Identifier</th>
+          <th role="columnheader" scope="col">System</th>
+          <th role="columnheader" scope="col">Subsystem</th>
+          <th role="columnheader" scope="col">Assembly</th>
+          <th role="columnheader" scope="col">Nomenclature</th>
+          <th role="columnheader" scope="col">Other Location</th>
+          <th role="columnheader" scope="col">Record Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr id="{{'asset' + i}}" *ngFor="let assets of assetsList; index as i">
+          <th scope="row" class="font-weight-normal" *ngIf="canViewSelectedAssets">
+            <a id="{{'identifier' + i}}"
+               href="javascript:void(0);"
+               title="View equipment details"
+               (click)="selectAssetSummary(assets)">
+              {{assets.identifier}}
+            </a>
+          </th>
+          <th scope="row" class="font-weight-normal" *ngIf="!canViewSelectedAssets">{{assets.identifier}}</th>
+          <td>{{assets.facilitySystem}}</td>
+          <td>{{assets.facilitySubsystem}}</td>
+          <td>{{assets.assemblyCategory}}</td>
+          <td>{{assets.nomenclature}}</td>
+          <td>{{assets.otherLocation}}</td>
+          <td>{{assets.isAssetActiveFormatted}}</td>
+        </tr>
+        <tr role="row"
+            *ngIf="assetsList === null || assetsList.length === 0">
+          <td colspan="7" align="center">No equipment found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>

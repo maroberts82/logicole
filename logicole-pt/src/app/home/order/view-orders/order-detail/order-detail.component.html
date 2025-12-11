@@ -1,0 +1,674 @@
+<ui-view>
+<span class="sr-only" role="alert" aria-live="assertive">Due-In Details page loaded</span>
+<lc-message-box2 #messageBoxNotes  [configuration]="messageBoxNotesConfig" messageBoxId="orderNotesModal" [title]="'Add notes to this order'">
+  <lc-notes2 [notes]="order?.notes" [isReadOnly]="!canManageItems" [showExport]=false (saveCallback)="addNoteToOrder($event)" (removeCallback)="removeNoteFromOrder($event)"></lc-notes2>
+</lc-message-box2>
+  <lc-message-box2 messageBoxId="messageBoxDueOuts"
+                   #messageBoxDueOuts
+                   [message]="'Would you like to update the quantity of the linked Due-Out(s)?'"
+                   [configuration]="messageBoxDueOutsConfig"
+                   (buttonClicked)="updateLinkedDueOuts($event)">
+  </lc-message-box2>
+<lc-message-box2 messageBoxId="messageBoxDueOutsQuantityChange"
+                 #messageBoxDueOutsQuantityChange
+                 [title]="'Update linked Due-Out(s)'"
+                 [configuration]="messageBoxDueOutsQuantityChangeConfig"
+                 (buttonClicked)="updateLinkedDueOuts($event)">
+  <span class="sr-only" role="alert" aria-live="assertive">Update Linked Due-Outs</span>
+  <h5 *ngIf="orderItem">Due-In Quantity {{newItemQuantity - orderItem.remainingQuantity > 0? 'Increased':'Decreased'}} by: <strong>{{(newItemQuantity - orderItem.remainingQuantity)*2/2 }}</strong></h5>
+  <h4>Enter the amount you would like to adjust the linked Due-Out quantities by</h4>
+  <table class="table table-striped" aria-label="Linked Due-outs" *ngIf="linkedDueOuts?.length > 0">
+    <thead class="table-primary">
+    <tr>
+      <th class="p-0" scope="col">Document Number</th>
+      <th class="p-0" scope="col">Customer</th>
+      <th class="p-0" scope="col">Priority</th>
+      <th class="p-0" scope="col">Quantity</th>
+      <th class="p-0" scope="col">{{newItemQuantity - orderItem.remainingQuantity > 0? 'Increase':'Decrease'}} Quantity</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let dueOut of linkedDueOuts; index as i">
+      <td class="p-0">{{dueOut.documentNumber}}</td>
+      <td class="p-0">TBD</td>
+      <td class="p-0">{{dueOut.priorityCodeRef?.description}}</td>
+      <td class="p-0">{{dueOut.dueOutQuantity}}</td>
+      <ng-container *ngIf="linkedDueOuts.length == 1 else newQuantityInputs">
+        <td class="p-0">{{newItemQuantity}}</td>
+      </ng-container>
+      <ng-template #newQuantityInputs>
+        <td class="p-0">
+          <lc-number-input
+            [inputId]="'dueOutQtyChangeInput' + i"
+            hideLabel = true
+            [(ngModel)]="dueOut.changeDueOutQuantity"
+            (ngModelChange)="updateDueOutQuantity(dueOut)"
+          >
+          </lc-number-input>
+        </td>
+      </ng-template>
+    </tr>
+    <tr>
+      <td colspan="4">Total</td>
+      <td>{{linkedDueOuts | sum:'changeDueOutQuantity' }}</td>
+    </tr>
+    </tbody>
+  </table>
+</lc-message-box2>
+<div class="container-fluid">
+<div class="card animated fadeIn">
+  <div class="card-header pt-1 pb-1" role="heading" aria-level="5">
+    <h5 class="float-left mb-0 margin-5-n">
+      <span class="bold">Order Details</span>
+    </h5>
+    <div class="btn-group float-right">
+      <button class="btn btn-secondary" id="addNotesButton" type="button"
+              [attr.aria-label]="'Add Notes'" (click)="addNotes()">
+        <em class="fas fa-pencil-alt"></em> Notes <span class="badge badge-primary">{{notesCount}} </span>
+      </button>
+      <div class="padding-left-5">
+        <lc-button [buttonId]="'generateForm'"
+                   classes="btn-secondary float-right"
+                   ariaLabel="Generate an 1155 form"
+                   type="other"
+                   icon="fas fa-file-pdf"
+                   title=""
+                   [titleAsTooltip]="true"
+                   text="Generate 1155 Form"
+                   (buttonClicked)="printOrderDetails()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-4 vertical-line-right">
+        <table class="width-100" role="presentation">
+          <tr>
+            <td><strong>Order Number:</strong></td>
+            <td class="text-right">{{order?.orderIdentifier}}</td>
+          </tr>
+          <tr>
+            <td><strong>Vendor Reference Number:</strong></td>
+            <div *ngIf="order?.sellerTypeOrderConfiguration?.assignVendorReferenceNumber && canManageItems; else vendorReferenceNonEditable" class="col-lg-11 padding-right-0 float-right">
+              <td class="col-lg-6 padding-right-0">
+                <div class="input-group">
+                  <lc-text-input inputId="vendorReferenceNumberId"
+                                 placeholder="Enter Vendor Reference Number"
+                                 name="vendorReferenceNumberId"
+                                 label="Vendor Reference Number"
+                                 class="form-control"
+                                 style="padding:0;"
+                                 [hideLabel]="true"
+                                 [charLimit]="20"
+                                 [(ngModel)]="order.vendorReferenceNumber">
+                  </lc-text-input>
+                  <div class="input-group-append">
+                    <button class="btn btn-primary"
+                            id="saveVendorReferenceNumberButton"
+                            type="button"
+                            [title]="'Save Vendor Reference Number'"
+                            (click)="editVendorReferenceNumber(order.vendorReferenceNumber)"
+                            [disabled]="(!order.vendorReferenceNumber || order.vendorReferenceNumber === '')" >
+                      <em class="fas fa-save"></em>
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </div>
+            <ng-template #vendorReferenceNonEditable>
+              <td class="text-right">{{order?.vendorReferenceNumber}}
+              </td>
+            </ng-template>
+          </tr>
+          <tr>
+            <td><strong>Call Number:</strong></td>
+            <td class="text-right">{{order?.callNumber}}</td>
+          </tr>
+          <tr>
+            <td><strong>Supplier:</strong></td>
+            <td class="text-right">{{sellerName}}</td>
+          </tr>
+          <tr>
+            <td><strong>User Account Number:</strong></td>
+            <td class="text-right">{{userSellerAccount?.accountNumber}}</td>
+          </tr>
+          <tr>
+            <td><strong>Contract Number:</strong></td>
+            <td class="text-right">{{order?.contractNumber}}</td>
+          </tr>
+          <tr>
+            <td><strong>Total Items: </strong></td>
+            <td class="text-right">{{order.orderItemRefs.length}}</td>
+          </tr>
+          <tr>
+            <td><strong>Shipping and Handling: </strong></td>
+            <td class="text-right">{{order.shippingHandling | currency}}</td>
+          </tr>
+          <tr>
+            <td><strong>Grand Total: </strong></td>
+            <td class="text-right">{{totalOrderCost | currency}}</td>
+          </tr>
+          <tr>
+            <td><strong>Date Placed: </strong></td>
+            <td class="text-right">{{order?.createdDate | dmlesDate}}</td>
+          </tr>
+        </table>
+      </div>
+      <div class="col-4 vertical-line-right">
+        <table class="width-100" role="presentation">
+          <tr>
+            <td class="d-flex align-content-start"><strong>Shipping Address</strong></td>
+            <td class="text-right">
+              <address>
+                <span *ngIf="order?.shippingAddress && shippingAddressTitle">{{shippingAddressTitle}}<br/></span>
+                {{shippingAddressLine1}}<br/>
+                <span *ngIf="order?.shippingAddress && shippingAddressLine2">{{shippingAddressLine2}}<br/></span>
+                {{city}}, {{state}} {{zipCode}}<br/>
+                {{country}}
+              </address>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Submitted By</strong></td>
+            <td class="text-right">{{order?.createdBy?.fullName}}</td>
+          </tr>
+          <tr>
+            <td><strong>Delayed Delivery Date</strong></td>
+            <td class="text-right"><strong>{{order?.delayedDeliveryDate | dmlesDate}}</strong></td>
+          </tr>
+        </table>
+      </div>
+      <div class="col-4 ">
+        <table class="width-100" role="presentation">
+          <tr>
+            <td class="d-flex align-content-start"><strong>Fund</strong></td>
+            <td class="text-right"><span>{{fundName}}</span><br/>
+            </td>
+          </tr>
+          <tr *ngIf="order?.sellerTypeOrderConfiguration?.canEnterShippingCost">
+            <td class="d-flex align-content-star"><strong>Shipping Fund</strong></td>
+            <td class="text-right"><span>{{order?.shippingFundingNodeRef?.name}}</span><br/>
+            </td>
+          </tr>
+          <tr>
+            <td class="d-flex align-content-start"><strong>Purchase Card</strong></td>
+            <td class="text-right">{{order?.purchaseCardRef?.name}}</td>
+          </tr>
+          <tr>
+            <td class="d-flex align-content-start">
+            <td class="d-flex align-content-start"><strong>Holding Order</strong></td>
+            <td class="text-right"><span>{{order.isHoldingOrder | dmlesTrueFalse}}</span>
+            </td>
+          </tr>
+          <tr *ngIf="order?.isEmergencyOrder">
+            <td class="d-flex align-content-start">
+              <h5><span class="badge badge-primary">Emergency Order</span></h5>
+            </td>
+          </tr>
+          <tr *ngIf="order?.isCreditOrder">
+            <td class="d-flex align-content-start">
+              <h5><span class="badge badge-primary">Credit Order</span></h5>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card" *ngIf="orderItem">
+  <div class="card-header lc-card-header bg-gradient-secondary pt-1 pb-1 text-white" role="heading" aria-level="5">
+    <div class="row">
+      <div class="col-6 float-left">
+        <h5 class="float-left mb-0 margin-5-n">
+         Due-In
+        </h5>
+      </div>
+      <div class="btn-group col-6 float-right justify-content-end mr-n2">
+        <div class="col-6 float-right justify-content-end">
+          <div class="col-5 btn-group dropdown btn-block float-right d-flex justify-content-end mr-n2" *ngIf="!isUpdatingDueIn && !isStartingOrderDetailsUpdate"
+           style="margin-right: -15px !important;">
+            <button *ngIf="showItemActionsButton(orderItem) && !viewOrderService.isOrderItemDetailFormEnabled && !viewOrderService.isOrderInformationFormEnabled && canManageItems" class="btn-sm btn-primary btn-block dropdown-toggle" type="button" id="actionButtons{{0}}"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" [title]="'Click to see edit options for Due-In'" [attr.aria-label]="'Item Actions'">
+              Item Actions
+            </button>
+            <div class="dropdown-menu dropdown-menu-right">
+              <button type="button" class="dropdown-item" *ngIf="showItemRequestQuantityButton(orderItem)" id="changeQuantityButton"
+                      (click)="requestNewItemQuantity(orderItem, 0)" [attr.aria-label]="'Change the quantity to be received'">
+                <em class="fas fa-sliders-h"></em> Change Due-In Quantity
+              </button>
+              <button type="button" class="dropdown-item" *ngIf="showItemCancelQuantityButton(orderItem)" id="cancelQuantityButton"
+                      (click)="startItemCancel(0)" [attr.aria-label]="'Cancel the rest of the incoming quantity'">
+                <em class="fas fa-ban"></em> Cancel Due-In Quantity
+              </button>
+              <button type="button" class="dropdown-item" *ngIf="showItemChangePriceButton(orderItem)" id="changePriceButton"
+                      (click)="requestItemPrice(orderItem, 0)" [attr.aria-label]="'Change the price of the incoming quantity'">
+                <em class="fas fa-money-check-alt"></em> Change Due-In Price
+              </button>
+              <button type="button" class="dropdown-item" id="orderItemDetailsEditButton"
+                      (click)="goToOrderDetailsEditMode()" *ngIf="showEditDueinDetails(orderItem)">
+                <em class="fas fa-edit"></em> Edit Due-In Details
+              </button>
+            </div>
+          </div>
+        </div>
+        <lc-button buttonId="orderItemDetailsSaveButton"
+                   ariaLabel="Save"
+                   title=""
+                   classes="btn-sm float-right"
+                   type="save"
+                   [isDisabled]="isUpdatingOrderDetails"
+                   *ngIf="viewOrderService.isOrderItemDetailFormEnabled"
+                   (buttonClicked)="updateOrderDetails()"></lc-button>
+        <lc-button buttonId="orderItemDetailsCancelButton"
+                   ariaLabel="Cancel"
+                   title=""
+                   classes="btn-sm float-right"
+                   type="cancel"
+                   [isDisabled]="isUpdatingOrderDetails"
+                   *ngIf="viewOrderService.isOrderItemDetailFormEnabled"
+                   (buttonClicked)="cancelOrderDetailsEdit()"></lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-12">
+        <h5 class="mb-0"><strong>{{orderItem.catalogPurchase?.catalog?.itemRef.shortItemDescription | dmlesTitleCase}}</strong>
+          <span *ngIf="orderItem.catalogPurchase?.catalog?.itemRef?.latexCode === 'Latex'" class="badge badge-primary ml-1">
+            Contains Latex
+          </span>
+        </h5>
+        Enterprise Product Identifier: {{orderItem.catalogPurchase?.item?.enterpriseProductIdentifier ? orderItem.catalogPurchase.item.enterpriseProductIdentifier : "Non-Catalog Purchase"}}
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 padding-bottom-5">
+        <h5>
+          Order Status: <span class="badge badge-secondary margin-right-5px" *ngIf="isActiveItem(orderItem)">Open</span>
+          <span class="badge badge-success margin-right-5px" *ngIf="orderItem.remainingQuantity==0 && orderItem.cancelledQuantity == 0">Received</span>
+          <span class="badge badge-primary margin-right-5px" *ngIf="orderItem.remainingQuantity==0  && orderItem.receivedQuantity == 0 && (!orderItem.orderReviewStatus || orderItem.orderReviewStatus != 'Rejected')">Cancelled</span>
+          <span class="badge badge-info margin-right-5px" *ngIf="orderItem.orderReviewStatus == 'Pending Approval'">{{orderItem.orderReviewStatus}}</span>
+          <span class="badge badge-primary margin-right-5px" *ngIf="orderItem.orderReviewStatus == 'Rejected'">{{orderItem.orderReviewStatus}}</span>
+        </h5>
+      </div>
+      <div class="col-xl-7 col-lg-7 col-md-7 col-sm-7">
+        <div class="row">
+          <h5 class='col-3 float-left'>
+            {{orderItem.requestedQuantity}} <em class="fas fa-paper-plane"></em> Original Order Quantity
+          </h5>
+          <h5 class='col-3 text-secondary float-left'>
+            {{orderItem.remainingQuantity}} <em class="fas fa-truck"></em> Due-In Quantity
+          </h5>
+          <h5 class='col-3 text-success float-left'>
+            {{orderItem.receivedQuantity}} <em class="fas fa-check-circle"></em> Received Quantity
+          </h5>
+          <h5 class='col-3 text-primary float-left'>
+            {{orderItem.cancelledQuantity}} <em class="fas fa-times"></em> Cancelled Quantity
+          </h5>
+        </div>
+        <div *ngIf="canManageItems && showSetItemRequestQuantityButton(0)">
+          <div class="row">
+            <div class="offset-6 col-xl-3 col-lg-3 col-md-3 col-sm-6">
+              New Quantity :
+            </div>
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6">
+              <div class="clearfix">
+                <lc-number-input
+                  inputId="itemDueInQuantity{{0}}"
+                  name="itemDueInQuantity{{0}}"
+                  label="Item DueIn Quantity" [hideLabel]="true"
+                  title="Item DueIn Quantity"
+                  [minimumValue]="minItemQuantity"
+                  [maximumValue]="maxItemQuantity"
+                  [(ngModel)]="newItemQuantity">
+                </lc-number-input>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="showItemCancelQuantityConfirmationButton(0)">
+          Are you sure you want to cancel <strong>{{orderItem.remainingQuantity}}</strong> items?
+        </div>
+      </div>
+      <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+        <lc-button [buttonId]="'setNewQuantityButton'+0"
+                   classes="btn-primary btn-sm btn-block"
+                   ariaLabel="Set New Quantity"
+                   type="other"
+                   [icon]="!completingAction ? 'fa-check-circle':'fa-spinner fa-spin'"
+                   *ngIf="showSetItemRequestQuantityButton(0)"
+                   (buttonClicked)="setNewItemQuantity(orderItem, 0)"
+                   [isDisabled]="newItemQuantity === null || newItemQuantity < minItemQuantity || newItemQuantity > maxItemQuantity"
+                   text="Set New Quantity">
+        </lc-button>
+        <lc-button [buttonId]="'confirmCancelButton'+0"
+                   classes="btn-primary btn-sm btn-block"
+                   ariaLabel="Confirm Cancellation of this Item"
+                   type="other"
+                   [icon]="!completingAction ? 'fa-check-circle':'fa-spinner fa-spin'"
+                   *ngIf="showItemCancelQuantityConfirmationButton(0)"
+                   (buttonClicked)="cancelItem(orderItem, 0)"
+                   text="Confirm">
+        </lc-button>
+        <lc-button [buttonId]="'setNewPriceButton'+0"
+                   classes="btn-primary btn-sm btn-block"
+                   ariaLabel="Set New Price"
+                   type="other"
+                   [icon]="!completingAction ? 'fa-check-circle':'fa-spinner fa-spin'"
+                   *ngIf="showSetItemRequestPriceButton(0)"
+                   (buttonClicked)="updateItemPrice()"
+                   [isDisabled]="orderItem.changedPrice === null || orderItem.changedPrice == this.orderItem.price"
+                   text="Set New Price">{{orderItem.changedPrice}}
+        </lc-button>
+        <div>
+          <lc-button [buttonId]="'cancelActionButton'+0"
+                     classes="btn-light btn-sm btn-block"
+                     [otherUseBtnPrimary]="false"
+                     ariaLabel="Cancel This Action"
+                     type="cancel"
+                     *ngIf="showCancelAction(0)"
+                     (buttonClicked)="completeAction(0)"
+                     text="Cancel This Action"
+                     [title]="''">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-5">
+        <strong>Supplementary Address: </strong>{{orderItem.supplementalAddress}}
+      </div>
+    </div>
+    <hr/>
+    <div class="row padding-top-5 padding-bottom-5">
+      <div class="col-xl-3 col-lg-3 col-md-3 col-sm-8">
+        <strong>Document Number: </strong>
+        {{orderItem.documentNumber}}
+      </div>
+      <div class="col-xl-3 col-lg-3 col-md-3 col-sm-8">
+        <strong>Catalog Item Identifier: </strong>
+        {{orderItem.catalogPurchase?.catalog?.catalogItemIdentifier}}
+      </div>
+      <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+        <strong>Manufacturer Name: </strong>
+        <span>
+          {{orderItem.catalogPurchase?.catalog?.itemRef.manufacturer}}
+        </span>
+      </div>
+      <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+        <strong>Manufacturer Catalog Number: </strong>
+        <span>
+          {{orderItem.catalogPurchase?.catalog?.itemRef.manufacturerCatalogNumber}}
+        </span>
+      </div>
+    </div>
+    <form #orderDetailsForm="ngForm" name="orderDetailsForm" id="orderDetailsForm">
+      <div class="row padding-top-5 padding-bottom-5">
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Package Unit of Description: </strong>
+          {{orderItem.catalogPurchase?.catalog?.itemPackaging.packageUnitDescription}}
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <div class="width-75" *ngIf="canManageItems && showSetItemRequestPriceButton(0); else purchasePriceReadOnly">
+            <lc-currency-input
+              [min]="0.01"
+              label="Purchase Price"
+              inputId="orderitemPrice"
+              name="orderitemPrice"
+              [isRequired]="true"
+              (isValueValid)="isPriceValueValid = $event"
+              [ngModel]="orderItem.price"
+              (ngModelChange)="orderItem.changedPrice = $event"
+            >
+            </lc-currency-input>
+          </div>
+          <ng-template #purchasePriceReadOnly>
+            <strong>Purchase Price: </strong>{{orderItem.price | currency}} <span *ngIf="orderItem.isFreeBuyItem">(<em>Free Buy</em>)</span>
+          </ng-template>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Extended Price: </strong>{{orderItem.extendedPrice | currency}}
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Total Price: </strong>
+          {{totalItemsCost | currency}}
+        </div>
+      </div>
+      <div class="row padding-top-5 padding-bottom-5">
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Electronic Catalog (ECAT) Call Number: </strong>{{order?.ecatCallNumber}}
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Finance Document Number: </strong>{{orderItem.financeDocumentNumber}}
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <div class="width-75" *ngIf="canManageItems && viewOrderService.isOrderItemDetailFormEnabled; else localContractNumberReadOnly">
+            <lc-text-input inputId="localContractId"
+                           name="localContractId"
+                           label="Local Contract Number"
+                           [charLimit]="25"
+                           [(ngModel)]="orderItem.localContractNumber">
+            </lc-text-input>
+          </div>
+          <ng-template #localContractNumberReadOnly>
+            <strong>Local Contract Number: </strong>{{orderItem.localContractNumber}}
+          </ng-template>
+        </div>
+        <div class="col-xl-3 col-lg-3 col-md-6 col-sm-5">
+          <strong>Configurable Options : </strong><em>{{orderItem.specialOptions}}</em>
+        </div>
+      </div>
+      <div class="row padding-top-5 padding-bottom-5">
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <div class="width-75" *ngIf="canManageItems && viewOrderService.isOrderItemDetailFormEnabled; else shipDateReadOnly">
+            <lc-date-input inputId="shipDateDatePicker" label="Ship Date"
+                           title="Enter the ship date."
+                           name="shipDate"
+                           [(ngModel)]="orderItem.shipDate">
+            </lc-date-input>
+          </div>
+          <ng-template #shipDateReadOnly>
+            <strong>Ship Date: </strong>
+            {{orderItem.shipDate | dmlesDate}}
+          </ng-template>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Mode of Shipment: </strong>{{shipmentMode}}
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <div class="width-75" *ngIf="canManageItems && viewOrderService.isOrderItemDetailFormEnabled; else estimatedReleaseDateReadOnly">
+            <lc-date-input inputId="estimatedReleaseDateDatePicker" label="Estimated Release Date"
+                           title="Enter the estimated release date."
+                           name="estimatedReleaseDate"
+                           [(ngModel)]="orderItem.estimatedReleaseDate">
+            </lc-date-input>
+          </div>
+          <ng-template #estimatedReleaseDateReadOnly>
+            <strong>Estimated Release Date: </strong>
+            {{orderItem.estimatedReleaseDate | dmlesDate}}
+          </ng-template>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Required Delivery Date: </strong>
+          {{orderItem.requiredDeliveryDate | dmlesDate}}
+        </div>
+      </div>
+      <div class="row padding-top-5 padding-bottom-5">
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Vendor Item Number: </strong>
+          {{orderItem.catalogPurchase?.catalog?.sellerProductIdentifier}}
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <div class="width-75" *ngIf="canManageItems && viewOrderService.isOrderItemDetailFormEnabled; else externalDocumentNumberReadOnly">
+            <lc-text-input inputId="externalDocumentNumberId"
+                           name="externalDocumentNumberId"
+                           label="External Document Number"
+                           [charLimit]="15"
+                           [(ngModel)]="orderItem.externalDocumentNumber">
+            </lc-text-input>
+          </div>
+          <ng-template #externalDocumentNumberReadOnly>
+            <strong>External Document Number: </strong>
+            {{orderItem.externalDocumentNumber}}
+          </ng-template>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <div class="width-75" *ngIf="canManageItems && viewOrderService.isOrderItemDetailFormEnabled; else piinAcrnReadOnly">
+            <lc-text-input inputId="piinCodeId"
+                           name="piinCodeId"
+                           label="Procurement Instrument Identification Number Accounting Classification Reference Number"
+                           [charLimit]="2"
+                           [(ngModel)]="orderItem.piinCode">
+            </lc-text-input>
+          </div>
+          <ng-template #piinAcrnReadOnly>
+            <strong>Procurement Instrument Identification Number Accounting Classification Reference Number: </strong>{{orderItem.piinCode}}
+          </ng-template>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Radio Frequency Identification (RFID): </strong>{{orderItem.radioFrequencyIdentification}}
+        </div>
+      </div>
+      <div class="row padding-top-5 padding-bottom-5">
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Distribution Code: </strong><span *ngIf="orderItem.distributionCodeRef?.id">{{orderItem.distributionCodeRef.code}} - {{orderItem.distributionCodeRef.description}}</span>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Signal Code: </strong> {{orderItem.signalCodeRef.code}} - {{orderItem.signalCodeRef.description}}
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Fund Code: </strong>{{orderItem.fundCode}}
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Suffix Code: </strong>{{orderItem.shipmentStatusCode}}
+        </div>
+      </div>
+      <div class="row padding-top-5 padding-bottom-5">
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <span *ngIf="orderItem.adviceCodeRef">
+            <strong>Advice Code: </strong> {{orderItem.adviceCodeRef.code}} - {{orderItem.adviceCodeRef.description}}
+          </span>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <span *ngIf="orderItem.priorityCodeRef">
+            <strong>Priority Code: </strong> {{orderItem.priorityCodeRef.code}} - {{orderItem.priorityCodeRef.description}}
+          </span>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Refund Code: </strong>{{orderItem.refundCode}}
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <strong>Project Code: </strong>{{orderItem.projectCode}}
+        </div>
+      </div>
+      <div class="row padding-top-5 padding-bottom-5">
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <span popover="Commercial and Government Entity (CAGE) Code" placement="top"
+                triggers="hover"><em class="fas fa-info-circle"></em><strong> CAGE Code:</strong></span>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+          <span popover="Dun & Bradstreet Data Universal Numbering System (DUNS) Number" placement="top"
+                triggers="hover"><em class="fas fa-info-circle"></em><strong> DUNS:</strong></span>
+        </div>
+      </div>
+    </form>
+    <hr/>
+    <div class="row padding-top-5 padding-bottom-5" >
+      <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+        <strong>Assemblage ID: </strong>{{orderItem.assemblageRef?.id}}
+      </div>
+      <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+        <strong>Assemblage Number: </strong>{{orderItem.assemblageRef?.identifier}}
+      </div>
+      <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+        <strong>Assemblage Increment: </strong>{{orderItem.assemblageRef?.increment}}
+      </div>
+      <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
+        <strong>Sub Assemblage: </strong>{{orderItem.assemblageRef?.subAssemblage}}
+      </div>
+    </div>
+  </div>
+</div>
+  <lc-data-wrapper
+    #dueInHistoryWrapper
+    [dataList]="orderItem?.histories"
+    [settings]="dueInHistoryWrapperSettings"
+    (dataDisplayUpdated)="dueInHistoryDataDisplayUpdated($event)">
+    <div class="table-responsive" *ngIf="orderItem?.histories && orderItem?.histories?.length > 0">
+      <table class="table table-striped table-sm" role="table" id="dueInHistoryTable" aria-label="Due-In History Table">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th class="p-0" scope="col">Action</th>
+          <th class="p-0" scope="col">User</th>
+          <th class="p-0" scope="col">Date</th>
+          <th class="p-0" scope="col">Quantity</th>
+          <th class="p-0" scope="col">Price</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr *ngFor="let line of orderItem.histories; let k = index" role="row">
+          <td class="p-0">{{line.reason}}</td>
+          <td class="p-0">{{line.userRef?.fullName}}</td>
+          <td class="p-0">{{line.createdDate | dmlesDateTime}}</td>
+          <td class="p-0">{{line.quantity}}</td>
+          <td class="p-0">{{line.price | currency}}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="!orderItem?.histories || orderItem?.histories.length == 0" class="padding-10">
+      <p>No Due-In History</p>
+    </div>
+  </lc-data-wrapper>
+  <lc-data-wrapper
+    #purchasingStatusWrapper
+    [dataList]="orderItem?.purchasingStatuses"
+    [settings]="purchasingStatusWrapperSettings"
+    (dataDisplayUpdated)="purchasingStatusDataDisplayUpdated($event)">
+    <div class="table-responsive" *ngIf="orderItem?.purchasingStatuses && orderItem?.purchasingStatuses.length > 0" style="padding: 5px;">
+      <table class="table table-striped table-sm" role="table" id="orderitemStatusTable" aria-label="Due-In Status Table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col" style="width:20%">Status</th>
+            <th role="columnheader" scope="col" style="width:8%">Status Date</th>
+            <th role="columnheader" scope="col" style="width:8%">Date Posted</th>
+            <th role="columnheader" scope="col" style="width:8%">Status Quantity</th>
+            <th role="columnheader" scope="col" style="width:8%">Unit of Purchase</th>
+            <th role="columnheader" scope="col" style="width:8%">Purchase Price</th>
+            <th role="columnheader" scope="col" style="width:8%">Shipment Identification</th>
+            <th role="columnheader" scope="col" style="width:8%"><span popover="Contract Accounting Classification Reference Number (ACRN)" placement="top"
+                                              triggers="hover"><em class="fas fa-info-circle"></em> ACRN</span></th>
+            <th role="columnheader" scope="col" style="width:8%"><span popover="Contract Line Item Number (CLIN)" placement="top"
+                                              triggers="hover"><em class="fas fa-info-circle"></em> CLIN</span></th>
+            <th role="columnheader" scope="col" style="width:8%">Contract Modification Number</th>
+            <th role="columnheader" scope="col" style="width:8%">User</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr *ngFor="let itemPurchasingStatus of orderItem.purchasingStatuses; let j = index" role="row">
+            <td role="cell">{{itemPurchasingStatus.purchasingStatusDTO.statusCode}}- {{itemPurchasingStatus.statusDescription}}</td>
+            <td role="cell">{{itemPurchasingStatus.purchasingStatusDTO.transactionDate | dmlesDateTime}}</td>
+            <td role="cell">{{itemPurchasingStatus.purchasingStatusDTO.createdDate | dmlesDateTime}}</td>
+            <td role="cell">{{itemPurchasingStatus.purchasingStatusDTO.quantity}}</td>
+            <td role="cell">{{itemPurchasingStatus.purchasingStatusDTO.packCode}}</td>
+            <td role="cell">{{itemPurchasingStatus.purchasingStatusDTO.packPriceAmount | currency}}</td>
+            <td role="cell">{{itemPurchasingStatus.purchasingStatusDTO.tcnGbl}}{{itemPurchasingStatus.purchasingStatusDTO.tcn}}</td>
+            <td role="cell">{{itemPurchasingStatus.purchasingStatusDTO.accountingClassificationReferenceNumber}}</td>
+            <td role="cell">{{itemPurchasingStatus.purchasingStatusDTO.contractLineItemNumber}}</td>
+            <td role="cell">{{itemPurchasingStatus.purchasingStatusDTO.contractNumber}}</td>
+            <td role="cell">{{itemPurchasingStatus.user}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="!orderItem?.purchasingStatuses || orderItem?.purchasingStatuses.length == 0" class="padding-10">
+      <p>No Purchasing Status</p>
+    </div>
+  </lc-data-wrapper>
+  <div class="card-footer" role="navigation" id="orderDetailNavigation" aria-label="Order Detail Navigation">
+    <lc-button buttonId="backButtonBottom" type="back" ariaLabel="Return to Order History" [titleAsTooltip]="true" [title]="''"
+               (click)="goBack()"></lc-button>
+  </div>
+</div>
+</ui-view>

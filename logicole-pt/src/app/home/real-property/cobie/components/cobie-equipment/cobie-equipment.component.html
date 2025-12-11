@@ -1,0 +1,414 @@
+<lc-data-wrapper
+    #cobieEquipmentImportWrapper
+    [isLoading]="isLoading"
+    [settings]="cobieEquipmentImportWrapperSettings"
+    (allDataUpdated)="allDataUpdated($event)"
+    (dataDisplayUpdated)="dataDisplayUpdated($event)"
+    (headerButtonClicked)="headerButtonClicked($event)"
+    (refreshButtonClicked)="loadCOBieEquipmentImports()">
+
+  <div class="table-responsive" tabindex="0">
+    <form #cobieEquipmentImportForm="ngForm" id="cobieEquipmentImportForm" name="cobieEquipmentImportForm">
+      <table class="table table-striped table-sm m-0" role="table"
+             [attr.aria-label]="cobieEquipmentImportWrapperSettings.title"
+             [attr.aria-rowcount]="cobieEquipmentImportWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th *ngIf="isAdvancedOptionsEnabled" scope="col"
+              class="text-center no-padding switch-column">
+            <lc-checkbox
+              ariaLabel="Click to select all or un-select all"
+              checkBoxId="selectAllEquipmentCheckbox"
+              name="selectAllEquipmentCheckbox"
+              title="Click to select all or un-select all"
+              (change)="toggleAllCheckboxes(isAllSelected)"
+              [(ngModel)]="isAllSelected">
+            </lc-checkbox>
+          </th>
+          <th role="columnheader" scope="col" class="text-nowrap" *ngIf="!isAdvancedOptionsEnabled">Actions</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Identifier</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Room Number</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Manufacturer Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Model Number</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Serial Number</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Install / Major Upgrade Date</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Catalog Number</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Barcode Number</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Purchase Order Number</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Acquisition Cost</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Replacement Cost</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Warranty Start Date</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Warranty Vendor</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Warranty Labor Duration</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Warranty Parts Duration</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Warranty Duration Unit</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Life Expectancy</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Duration Unit</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Facility System</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Facility Subsystem</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Assembly Category</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Nomenclature</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Process Error Message</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr role="row" id="{{'cobieEquipmentImportEdit' + i}}"
+            *ngFor="let cobieEquipmentImport of displayedCobieEquipmentImports; index as i;">
+          <td *ngIf="isAdvancedOptionsEnabled" role="cell">
+            <lc-checkbox
+              ariaLabel="Click to select the record"
+              checkBoxId="cobieEquipmentImportCheckbox{{i}}"
+              name="cobieEquipmentImportCheckbox{{i}}"
+              title="Click to select the record"
+              [(ngModel)]="cobieEquipmentImport.selected">
+            </lc-checkbox>
+          </td>
+
+          <td role="cell" *ngIf="!isAdvancedOptionsEnabled">
+            <div *ngIf="canShowEditEquipment">
+              <span *ngIf="isEditingThisRow(cobieEquipmentImport)" class="text-nowrap">
+                <lc-button
+                  buttonId="saveEquipmentButton{{i}}"
+                  type="save"
+                  classes="btn-sm"
+                  (buttonClicked)="saveEquipment(cobieEquipmentImport)">
+                </lc-button>
+                <lc-button
+                  buttonId="cancelEquipmentButton{{i}}"
+                  type="cancel"
+                  title=""
+                  classes="btn-sm"
+                  (buttonClicked)="cancelEquipment()">
+                </lc-button>
+              </span>
+
+              <span *ngIf="!isEditingThisRow(cobieEquipmentImport)">
+                <lc-button
+                  buttonId="editEquipmentButton{{i}}"
+                  type="edit"
+                  title=""
+                  classes="btn-sm"
+                  [isDisabled]="isEditingAnyRow()"
+                  (buttonClicked)="editEquipment(cobieEquipmentImport)">
+                </lc-button>
+              </span>
+            </div>
+          </td>
+
+          <ng-container *ngIf="isEditingThisRow(cobieEquipmentImport)">
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'rpieIndexNumber' + i}}"
+                label="Identifier"
+                name="{{'rpieIndexNumber' + i}}"
+                title="Identifier"
+                [hideLabel]="true"
+                [isRequired]="true"
+                (callback)="identifierChanged($event, i)"
+                [(ngModel)]="cobieEquipmentImport.componentImport.rpieIndexNumber">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'localRoomNumber' + i}}"
+                label="Room Number"
+                loadingText="Loading..."
+                name="{{'localRoomNumber' + i}}"
+                title="Room Number"
+                [closeOnSelect]="false"
+                [hideLabel]="true"
+                [loading]="roomNumberLoading"
+                [multiple]="false"
+                [options]="roomNumberList"
+                [(ngModel)]="cobieEquipmentImport.componentImport.localRoomNumber">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'manufacturerName' + i}}"
+                label="Manufacturer Name"
+                loadingText="Loading..."
+                name="{{'manufacturerName' + i}}"
+                title="Manufacturer Name"
+                [hideLabel]="true"
+                [loading]="manufacturerNameLoading"
+                [multiple]="false"
+                [options]="manufacturerNameList"
+                [(ngModel)]="cobieEquipmentImport.typeImport.manufacturerName">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'modelNumber' + i}}"
+                label="Model Number"
+                name="{{'modelNumber' + i}}"
+                title="Model Number"
+                [hideLabel]="true"
+                [(ngModel)]="cobieEquipmentImport.typeImport.modelNumber">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'manufacturerSerialNumber' + i}}"
+                label="Serial Number"
+                name="{{'manufacturerSerialNumber' + i}}"
+                title="Serial Number"
+                [hideLabel]="true"
+                [(ngModel)]="cobieEquipmentImport.componentImport.manufacturerSerialNumber">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-date-input
+                inputId="{{'installationDate' + i}}"
+                label="Install / Major Upgrade Date"
+                name="{{'installationDate' + i}}"
+                title="Install / Major Upgrade Date"
+                [hideLabel]="true"
+                [(ngModel)]="cobieEquipmentImport.componentImport.installationDate">
+              </lc-date-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'catalogNumber' + i}}"
+                label="Catalog Number"
+                name="{{'catalogNumber' + i}}"
+                title="Catalog Number"
+                [hideLabel]="true"
+                [(ngModel)]="cobieEquipmentImport.componentImport.catalogNumber">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'barCodeNumber' + i}}"
+                label="Barcode Number"
+                name="{{'barCodeNumber' + i}}"
+                title="Barcode Number"
+                [hideLabel]="true"
+                [(ngModel)]="cobieEquipmentImport.componentImport.barCodeNumber">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'purchaseOrderNumber' + i}}"
+                label="Purchase Order Number"
+                name="{{'purchaseOrderNumber' + i}}"
+                title="Purchase Order Number"
+                [hideLabel]="true"
+                [(ngModel)]="cobieEquipmentImport.componentImport.purchaseOrderNumber">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-currency-input
+                inputId="{{'acquisitionCost' + i}}"
+                label="Acquisition Cost"
+                name="{{'acquisitionCost' + i}}"
+                title="Acquisition Cost"
+                [hideLabel]="true"
+                [min]="0"
+                [max]="9999999999999.99"
+                [(ngModel)]="cobieEquipmentImport.componentImport.acquisitionCost">
+              </lc-currency-input>
+            </td>
+            <td role="cell">
+              <lc-currency-input
+                inputId="{{'rpieReplacementCost' + i}}"
+                label="Replacement Cost"
+                name="{{'rpieReplacementCost' + i}}"
+                title="Replacement Cost"
+                [hideLabel]="true"
+                [min]="0"
+                [max]="9999999999999.99"
+                [(ngModel)]="cobieEquipmentImport.typeImport.rpieReplacementCost">
+              </lc-currency-input>
+            </td>
+            <td role="cell">
+              <lc-date-input
+                inputId="{{'warrantyStartDate' + i}}"
+                label="Warranty Start Date"
+                name="{{'warrantyStartDate' + i}}"
+                title="Warranty Start Date"
+                [hideLabel]="true"
+                [(ngModel)]="cobieEquipmentImport.componentImport.warrantyStartDate">
+              </lc-date-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'partsWarrantyVendorName' + i}}"
+                label="Warranty Vendor"
+                loadingText="Loading..."
+                name="{{'partsWarrantyVendorName' + i}}"
+                title="Warranty Vendor"
+                [hideLabel]="true"
+                [loading]="warrantyVendorLoading"
+                [multiple]="false"
+                [options]="warrantyVendorList"
+                [(ngModel)]="cobieEquipmentImport.typeImport.partsWarrantyVendorName">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-number-input
+                inputId="{{'laborWarrantyDuration' + i}}"
+                label="Warranty Labor Duration"
+                name="{{'laborWarrantyDuration' + i}}"
+                title="Warranty Labor Duration"
+                [hideLabel]="true"
+                [(ngModel)]="cobieEquipmentImport.typeImport.laborWarrantyDuration">
+              </lc-number-input>
+            </td>
+            <td role="cell">
+              <lc-number-input
+                inputId="{{'partsWarrantyDuration' + i}}"
+                label="Warranty Parts Duration"
+                name="{{'partsWarrantyDuration' + i}}"
+                title="Warranty Parts Duration"
+                [hideLabel]="true"
+                [(ngModel)]="cobieEquipmentImport.typeImport.partsWarrantyDuration">
+              </lc-number-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'warrantyDurationUnit' + i}}"
+                label="Warranty Duration Unit"
+                name="{{'warrantyDurationUnit' + i}}"
+                title="Warranty Duration Unit"
+                [hideLabel]="true"
+                [multiple]="false"
+                [options]="calendarTypeList"
+                [(ngModel)]="cobieEquipmentImport.typeImport.warrantyDurationUnit">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-number-input
+                inputId="{{'rpieLifeExpectancy' + i}}"
+                label="Life Expectancy"
+                name="{{'rpieLifeExpectancy' + i}}"
+                title="Life Expectancy"
+                [hideLabel]="true"
+                [(ngModel)]="cobieEquipmentImport.typeImport.rpieLifeExpectancy">
+              </lc-number-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'durationUnitCode' + i}}"
+                label="Duration Unit"
+                name="{{'durationUnitCode' + i}}"
+                title="Duration Unit"
+                [hideLabel]="true"
+                [multiple]="false"
+                [options]="calendarTypeList"
+                [(ngModel)]="cobieEquipmentImport.typeImport.durationUnitCode">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'facilitySystem' + i}}"
+                label="Facility System"
+                loadingText="Loading..."
+                name="{{'facilitySystem' + i}}"
+                title="Facility System"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [loading]="facilitySystemLoading"
+                [multiple]="false"
+                [options]="facilitySystemList"
+                (valueChange)="facilitySystemChanged($event, i)"
+                [(ngModel)]="cobieEquipmentImport.componentImport.facilitySystemCode">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'facilitySubsystem' + i}}"
+                label="Facility Subsystem"
+                loadingText="Loading..."
+                name="{{'facilitySubsystem' + i}}"
+                title="Facility Subsystem"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [loading]="facilitySubsystemLoading"
+                [multiple]="false"
+                [options]="facilitySubsystemList"
+                (valueChange)="facilitySubsystemChanged($event, i)"
+                [(ngModel)]="cobieEquipmentImport.componentImport.facilitySubsystemCode">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'assemblyCategory' + i}}"
+                label="Assembly Category"
+                loadingText="Loading..."
+                name="{{'assemblyCategory' + i}}"
+                title="Assembly Category"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [loading]="assemblyCategoryLoading"
+                [multiple]="false"
+                [options]="assemblyCategoryList"
+                (valueChange)="assemblyCategoryChanged($event, i)"
+                [(ngModel)]="cobieEquipmentImport.componentImport.assemblyCategoryCode">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'nomenclature' + i}}"
+                label="Nomenclature"
+                loadingText="Loading..."
+                name="{{'nomenclature' + i}}"
+                title="Nomenclature"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [loading]="nomenclatureLoading"
+                [multiple]="false"
+                [options]="nomenclatureList"
+                (valueChange)="nomenclatureChanged($event, i)"
+                [(ngModel)]="cobieEquipmentImport.componentImport.nomenclatureCode">
+              </lc-dropdown>
+            </td>
+            <td role="cell">{{cobieEquipmentImport?.componentImport?.processErrorMessage}}</td>
+          </ng-container>
+
+          <ng-container *ngIf="!isEditingThisRow(cobieEquipmentImport)">
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.rpieIndexNumber}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.localRoomNumber}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.typeImport?.manufacturerName}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.typeImport?.modelNumber}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.manufacturerSerialNumber}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.installationDate | dmlesDate}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.catalogNumber}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.barCodeNumber}}
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.purchaseOrderNumber}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.acquisitionCost}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.typeImport?.rpieReplacementCost}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.warrantyStartDate | dmlesDate}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.typeImport?.partsWarrantyVendorName}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.typeImport?.laborWarrantyDuration}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.typeImport?.partsWarrantyDuration}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.typeImport?.warrantyDurationUnit}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.typeImport?.rpieLifeExpectancy}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.typeImport?.durationUnitCode}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.facilitySystem}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.facilitySubsystem}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.assemblyCategory}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.nomenclature}}</td>
+            <td role="cell" class="text-nowrap">{{cobieEquipmentImport?.componentImport?.processErrorMessage}}</td>
+          </ng-container>
+        </tr>
+        <tr role="row" *ngIf="displayedCobieEquipmentImports === null || displayedCobieEquipmentImports.length === 0">
+          <td role="cell" colspan="25" class="text-center">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </form>
+  </div>
+</lc-data-wrapper>
+

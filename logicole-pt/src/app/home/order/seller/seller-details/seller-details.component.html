@@ -1,0 +1,981 @@
+<div class="row">
+  <div id="sellerDetails" class="col-lg-12">
+    <div class="card">
+      <div class="card-header bg-gradient-secondary text-white" id="sellerNameHeading"
+           *ngIf="sellerService.currentSeller">
+        <h5 class="float-left title mb-0 mt-1" aria-label="Supplier Information">
+          <em class="fas fa-sliders-h"></em> {{sellerService.newSeller ? 'New Supplier' : sellerService.currentSeller.sellerName}}
+          <span class="badge badge-light ml-1" *ngIf="!sellerService.newSeller">
+            <span [ngClass]="sellerService.currentSeller.isActive?'text-success':'text-danger'">{{sellerService.currentSeller.isActive ? 'Active' : 'InActive'}}</span>
+          </span>
+        </h5>
+        <div class="d-flex justify-content-end" *ngIf="!sellerService.newSeller">
+          <lc-button type="edit"
+                     [isDisabled]="isDeletingSellerLocation"
+                     ariaLabel="Edit {{sellerService.currentSeller?.sellerName}}"
+                     classes="btn-sm float-right"
+                     buttonId="accountInfoEditButton"
+                     *ngIf="!sellerService.isAccountInfoFormEnabled && sellerService.canEditInfoSection &&
+                     !sellerService.isAccountAuthorizedSupplierFormEnabled && !sellerService.isAccountLocationFormEnabled"
+                     (buttonClicked)="goToInformationEditMode()"></lc-button>
+          <lc-button buttonId="accountInfoSaveButton"
+                     ariaLabel="Save"
+                     classes="btn-sm float-right"
+                     type="save"
+                     [isDisabled]="sellerService.confirmingDelete"
+                     *ngIf="sellerService.isAccountInfoFormEnabled"
+                     (buttonClicked)="saveInformationSection()"></lc-button>
+          <lc-button buttonId="accountInfoCancelButton"
+                     ariaLabel="Cancel"
+                     classes="btn-sm float-right"
+                     type="cancel"
+                     [isDisabled]="sellerService.confirmingDelete"
+                     *ngIf="sellerService.isAccountInfoFormEnabled"
+                     (buttonClicked)="cancelInformationEdit()"></lc-button>
+        </div>
+      </div>
+      <div class="card-body" *ngIf="sellerService.currentSeller">
+        <div *ngIf="!sellerService.isAccountInfoFormEnabled">
+          <div class="row" *ngIf="sellerService.currentSeller">
+            <div class="col-sm-12">
+              <div class="row">
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Type:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.sellerTypeRef.sellerTypeDescription}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Estimated Lead Days:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.estimatedLeadDays}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Print Submission Form Type:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.printSubmissionFormType}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Free On Board:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.freeOnBoard}}</dd>
+                </dl>
+              </div>
+              <div class="row">
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right"><span
+                    popover="Dun & Bradstreet Data Universal Numbering System (DUNS) Number" placement="top"
+                    triggers="hover"><em class="fas fa-info-circle"></em> DUNS Number:</span></dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.vendorDunBradstreetSerial}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Minimum Order Value:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.minimumOrderValue | currency}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Maximum Order Value:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.maximumOrderValue | currency}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Over-Shipment Amount:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.overShipmentAmount | currency}}</dd>
+                </dl>
+              </div>
+              <div class="row">
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Routing Identifier Code:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.routingIdentifierCode}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Unique Entity Identifier:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.uniqueEntityIdentifier}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right"><span popover="Department of Defense Activity Address Code"
+                                                     placement="top" triggers="hover"><em class="fas fa-info-circle"></em> DoDAAC:</span>
+                  </dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.doDAAC}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Discount Terms:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.discountTerms}}</dd>
+                </dl>
+              </div>
+              <div class="row">
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Vendor Identification:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.vendorIdentification}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Is TEWLS Supplier?</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.tewlsIndicator | dmlesTrueFalse}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Is DMLSS Supplier?</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.sendOrdersToDmlss | dmlesTrueFalse}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Non-reimbursable?</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.isNonReimbursable | dmlesTrueFalse}}</dd>
+                </dl>
+              </div>
+              <div class="row">
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Is purchase card accepted?</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.isPurchaseCardEligible | dmlesTrueFalse}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Review Submitted Orders?</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.reviewSubmittedOrders | dmlesTrueFalse}}</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="card" *ngIf="showBuyerAccountInfoBlock">
+            <div class="card-header">
+              <h5 class="float-left title mb-0">Account Information for: <strong>{{currentUser.profile.currentNodeRef.name}}</strong></h5>
+            </div>
+            <div class="card-body">
+              <div class="row" *ngIf="sellerService.currentSeller.sellerTypeOrderConfiguration?.hasAccountNumberWithBuyer || sellerService.currentSeller.sellerTypeOrderConfiguration?.hasUserAccountNumber">
+                <div class="col-3" *ngIf="sellerService.currentSeller.sellerTypeOrderConfiguration?.hasAccountNumberWithBuyer">
+                  <dl class="form-row">
+                    <dt class="col-5 text-right">Customer Account Number:</dt>
+                    <dd class="col-7 text-left">{{orgSellerAccountNumber?.accountNumber}}</dd>
+                  </dl>
+                </div>
+                <div class="col-3" *ngIf="sellerService.currentSeller.sellerTypeOrderConfiguration?.hasUserAccountNumber">
+                  <dl class="form-row">
+                    <dt class="col-5 text-right">User Account Number:</dt>
+                    <dd class="col-7 text-left">{{userSellerAccount?.accountNumber}}</dd>
+                  </dl>
+                </div>
+              </div>
+              <div class="row" *ngIf="sellerService.currentSeller.sellerTypeOrderConfiguration?.hasVendorContract">
+                <div class="col-3">
+                  <dl class="form-row">
+                    <dt class="col-5 text-right">Contract Number:</dt>
+                    <dd class="col-7 text-left">{{orgSellerAccountNumber.contractNumber}}</dd>
+                  </dl>
+                </div>
+                <div class="col-3">
+                  <dl class="form-row">
+                    <dt class="col-5 text-right">Start Date:</dt>
+                    <dd class="col-7 text-left">{{orgSellerAccountNumber.contractStartDate | dmlesDate}}</dd>
+                  </dl>
+                </div>
+                <div class="col-3">
+                  <dl class="form-row">
+                    <dt class="col-5 text-right">End Date:</dt>
+                    <dd class="col-7 text-left">{{orgSellerAccountNumber.contractEndDate | dmlesDate}}</dd>
+                  </dl>
+                </div>
+              </div>
+              <div class="row" *ngIf="sellerService.currentSeller.sellerTypeOrderConfiguration?.assignCallNumberToOrders">
+                <div class="col-3">
+                  <dl class="form-row">
+                    <dt class="col-5 text-right">Starting Call Number:</dt>
+                    <dd class="col-7 text-left">{{sellerService.currentSeller.startingCallNumber}}</dd>
+                  </dl>
+                </div>
+                <div class="col-3">
+                  <dl class="form-row">
+                    <dt class="col-5 text-right">Ending Call Number:</dt>
+                    <dd class="col-7 text-left">{{sellerService.currentSeller.endingCallNumber}}</dd>
+                  </dl>
+                </div>
+                <div class="col-3" *ngIf="currentOrg?.organizationTypeRef?.name === 'Customer'">
+                  <dl class="form-row">
+                    <dt class="col-5 text-right">Last Call Number:</dt>
+                    <dd class="col-7 text-left">{{lastCallNumberUsed}}</dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card" *ngIf="sellerService.currentSeller.sellerTypeOrderConfiguration?.electronicInterfaceInformation">
+            <div class="card-header">
+              <h5 class="float-left title mb-0">Electronic Submission</h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Order Submission Form Type:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.submissionFormType}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">URL:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.url}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Login:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.login}}</dd>
+                </dl>
+                <dl class="form-row col-sm-3">
+                  <dt class="col-5 text-right">Password:</dt>
+                  <dd class="col-7 text-left">{{sellerService.currentSeller.password ? '********' : ''}}</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="card" *ngIf="sellerService.currentSeller.sellerTypeOrderConfiguration?.showSocioEconomicIndicators">
+            <div class="card-header">
+              <h5 class="float-left title mb-0">Socioeconomic Indicators</h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <dl class="form-row col-sm-4">
+                  <dt class="col-6 text-right">Is Woman-Owned Small Business (WOSB)?</dt>
+                  <dd class="col-6 text-left">{{sellerService.currentSeller.isWomanOwnedSmallBusiness | dmlesTrueFalse}}</dd>
+                </dl>
+                <dl class="form-row col-sm-4">
+                  <dt class="col-6 text-right">Is Small Disadvantaged Business (SDB)?</dt>
+                  <dd class="col-6 text-left">{{sellerService.currentSeller.isSmallDisadvantagedBusiness | dmlesTrueFalse}}</dd>
+                </dl>
+                <dl class="form-row col-sm-4">
+                  <dt class="col-6 text-right">Is Veteran-Owned Small Business (VOSB)?</dt>
+                  <dd class="col-6 text-left">{{sellerService.currentSeller.isVeteranOwnedSmallBusiness | dmlesTrueFalse}}</dd>
+                </dl>
+              </div>
+              <div class="row">
+                <dl class="form-row col-sm-4">
+                  <dt class="col-6 text-right">Is Service-Disabled Veteran-Owned Small Business (SDVOSB)?</dt>
+                  <dd class="col-6 text-left">{{sellerService.currentSeller.isServiceDisabledVeteranOwnedSmallBusiness | dmlesTrueFalse}}</dd>
+                </dl>
+                <dl class="form-row col-sm-4">
+                  <dt class="col-6 text-right">Is HubZONE Small Business (HZSB)?</dt>
+                  <dd class="col-6 text-left">{{sellerService.currentSeller.isHubzoneSmallBusiness | dmlesTrueFalse}}</dd>
+                </dl>
+                <dl class="form-row col-sm-4">
+                  <dt class="col-6 text-right">Is Economically Disadvantaged Woman-Owned Small Business (EDWOSB)?</dt>
+                  <dd class="col-6 text-left">{{sellerService.currentSeller.isEconomicallyDisadvantagedWomanOwnedSmallBusiness | dmlesTrueFalse}}</dd>
+                </dl>
+                <dl class="form-row col-sm-4">
+                  <dt class="col-6 text-right">Is Small Business (SB)?</dt>
+                  <dd class="col-6 text-left">{{sellerService.currentSeller.isSmallBusiness | dmlesTrueFalse}}</dd>
+                </dl>
+                <dl class="form-row col-sm-4">
+                  <dt class="col-6 text-right">Is Debarred?</dt>
+                  <dd class="col-6 text-left">{{sellerService.currentSeller.isDebarred | dmlesTrueFalse}}</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mb-2" *ngIf="sellerService.isAccountInfoFormEnabled && sellerCopy">
+          <form #sellerAccountInfoForm="ngForm" name="sellerAccountInfoForm" id="sellerAccountInfoForm">
+            <div class="row">
+              <div class="col-sm-3">
+                <lc-switch switchId="isActiveCheckbox" name="isActiveCheckbox" classes="bold mb-1"
+                           [(ngModel)]="sellerCopy.isActive" ngDefaultControl
+                           [isDisabled]="false"
+                           [label]="'Supplier Active'">
+                </lc-switch>
+              </div>
+              <div class="col-sm-3">
+                <lc-text-input
+                  label="Name"
+                  inputId="supplierNameInput"
+                  name="supplierNameInput"
+                  title='Name of the Supplier'
+                  [isRequired]="true"
+                  [isReadOnly]="!sellerService.currentSeller.isExternal"
+                  [(ngModel)]="sellerCopy.sellerName">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <div class="form-group" *ngIf="sellerService.newSeller">
+                  <lc-dropdown
+                    bindLabel='sellerTypeDescription'
+                    bindValue="sellerType"
+                    inputId="supplierTypeInput"
+                    label="Type"
+                    loadingText="Loading ..."
+                    name="supplierTypeInput"
+                    title="Supplier Type"
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [isReadOnly]="!sellerService.currentSeller.isExternal || routedFromNonCatalogPurchase"
+                    [multiple]="false"
+                    [options]="sellerTypes"
+                    [loading]="isLoadingSellerTypes"
+                    [searchUntilTermFound]="true"
+                    [virtualScroll]="true"
+                    (valueChange)="pickSellerType($event)"
+                    [(ngModel)]="sellerCopy.sellerTypeRef.sellerType"
+                  >
+                  </lc-dropdown>
+                </div>
+                <div *ngIf="!sellerService.newSeller" class="mt-3">
+                  <strong>Type: </strong>{{sellerService.currentSeller.sellerTypeRef.sellerTypeDescription}}
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <lc-number-input
+                  inputId='estimatedLeadDaysInput'
+                  name="estimatedLeadDaysInput"
+                  label='Estimated Lead Days'
+                  [isRequired]="true"
+                  [(ngModel)]="sellerCopy.estimatedLeadDays"
+                  [isReadOnly]="false"
+                  title='The estimated number of lead days required'>
+                </lc-number-input>
+              </div>
+              <div class="col-sm-3">
+                <lc-dropdown
+                  inputId="printSubmissionFormType"
+                  name="printSubmissionFormType"
+                  label="Print Submission Form Type"
+                  title="Print Submission Form Type"
+                  [options]="sellerCopy.sellerTypeOrderConfiguration.printSubmissionFormType"
+                  [ngModel]="sellerCopy.printSubmissionFormType"
+                  (ngModelChange)="pickPrintSubmissionFormType($event)"
+                  [isRequired]="sellerCopy.sellerTypeOrderConfiguration.printSubmissionFormType.length > 0"
+                  [isReadOnly]="sellerCopy.sellerTypeOrderConfiguration?.printSubmissionFormType.length < 1"
+                >
+                </lc-dropdown>
+              </div>
+              <div class="col-sm-3">
+                <lc-dropdown
+                  inputId="freeOnBoardInput"
+                  name="freeOnBoardInput"
+                  label="Free On Board"
+                  placeHolder='Select a Free On Board'
+                  loadingText="Loading ..."
+                  bindLabel="Free On Board"
+                  [options]="freeOnBoardOptions"
+                  [multiple]="false"
+                  [closeOnSelect]="true"
+                  [isReadOnly]="!sellerCopy.sellerTypeOrderConfiguration?.showFreeOnBoardIndicator"
+                  [(ngModel)]="sellerCopy.freeOnBoard">
+                </lc-dropdown>
+              </div>
+            </div>
+            <div class="row padding-top-5 padding-bottom-5">
+              <div class="col-sm-3">
+                <lc-text-input
+                  inputId='vendorDunnBradstreetSerial'
+                  name="vendorDunnBradstreetSerial"
+                  label='DUNS Number'
+                  [isRequired]="false"
+                  [(ngModel)]="sellerCopy.vendorDunBradstreetSerial"
+                  [charLimit]="9"
+                  [isReadOnly]="!sellerCopy.sellerTypeOrderConfiguration?.showDunsNumberIndicator"
+                  title='Dun & Bradstreet Data Universal Numbering System (DUNS) Number'>
+                </lc-text-input>
+              </div>
+              <div class="col-sm-3">
+                <lc-currency-input
+                  inputId='minimumOrderValueInput'
+                  name="minimumOrderValueInput"
+                  label='Minimum Order Value'
+                  [isRequired]="true"
+                  [(ngModel)]="sellerCopy.minimumOrderValue"
+                  [isReadOnly]="!sellerCopy.sellerTypeOrderConfiguration?.showMinimumMaximumOrderValueIndicator"
+                  title='Minimum Order Value'>
+                </lc-currency-input>
+              </div>
+              <div class="col-sm-3">
+                <lc-currency-input
+                  inputId='maximumOrderValueInput'
+                  name="maximumOrderValueInput"
+                  label='Maximum Order Value'
+                  [isRequired]="true"
+                  [(ngModel)]="sellerCopy.maximumOrderValue"
+                  [isReadOnly]="!sellerCopy.sellerTypeOrderConfiguration?.showMinimumMaximumOrderValueIndicator"
+                  title='Maximum Order Value'>
+                </lc-currency-input>
+              </div>
+              <div class="col-sm-3">
+                <lc-currency-input
+                  inputId='overShipmentAmount'
+                  name="overShipmentAmount"
+                  label='Over-Shipment Amount'
+                  [isRequired]="false"
+                  [(ngModel)]="sellerCopy.overShipmentAmount"
+                  [isReadOnly]="!sellerCopy.sellerTypeOrderConfiguration?.hasOverShipmentAmount"
+                  title='Over-Shipment Amount'>
+                </lc-currency-input>
+              </div>
+            </div>
+            <div class="row padding-top-5 padding-bottom-5">
+              <div class="col-sm-3">
+                <lc-text-input
+                  label="Routing Identifier Code"
+                  inputId="routingIdentifierCode"
+                  name="routingIdentifierCode"
+                  title="Routing Identifier Code"
+                  [isRequired]="true"
+                  [isReadOnly]="!sellerCopy.sellerTypeOrderConfiguration?.showRoutingIdentifierCode"
+                  [charLimit]="3"
+                  [pattern]="'^[A-Za-z0-9]{3}$'"
+                  [patternMessage]="'Must be 3 Alphanumeric Characters'"
+                  [(ngModel)]="sellerCopy.routingIdentifierCode">
+                </lc-text-input>
+              </div>
+              <div class="col-sm-3">
+                <lc-text-input
+                  label="Unique Entity Identifier"
+                  inputId='uniqueEntityId'
+                  name="uniqueEntityId"
+                  title='Unique Entity Identifier'
+                  [charLimit]="12"
+                  [pattern]="'^[A-Za-z0-9]+$'"
+                  [patternMessage]="'Maximum of 12 Alphanumeric Characters allowed'"
+                  [(ngModel)]="sellerCopy.uniqueEntityIdentifier"
+                  [isReadOnly]="!sellerCopy.sellerTypeOrderConfiguration?.hasUniqueEntityIdentifier">
+                </lc-text-input>
+              </div>
+              <div class="col-sm-3">
+                <lc-dropdown
+                  inputId="doDAACInput"
+                  name="doDAACInput"
+                  label="DoDAAC"
+                  placeHolder='Select a DoDAAC'
+                  loadingText="Loading..."
+                  bindLabel="DoDAAC"
+                  title="Department of Defense Activity Address Code"
+                  [isRequired]="sellerCopy.sellerTypeOrderConfiguration?.hasDoDAAC"
+                  [options]="doDAACOptions"
+                  [multiple]="false"
+                  [closeOnSelect]="true"
+                  [(ngModel)]="sellerCopy.doDAAC"
+                  [isReadOnly]="!sellerCopy.sellerTypeOrderConfiguration?.hasDoDAAC">
+                </lc-dropdown>
+              </div>
+              <div class="col-sm-3">
+                <lc-text-input
+                  inputId="discountTerms"
+                  name="discountTerms"
+                  label="Discount Terms"
+                  title="Discount Terms"
+                  [(ngModel)]="sellerCopy.discountTerms"
+                  [isRequired]="false"
+                  [isReadOnly]="!sellerCopy.sellerTypeOrderConfiguration?.hasDiscountTerms">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3">
+                <lc-text-input
+                  inputId="vendorIdentification"
+                  name="vendorIdentification"
+                  label="Vendor Identification"
+                  title="Vendor Identification"
+                  [(ngModel)]="sellerCopy.vendorIdentification"
+                  [isRequired]="false"
+                  [isReadOnly]="!sellerCopy.sellerTypeOrderConfiguration?.hasVendorIdentification">
+                </lc-text-input>
+              </div>
+              <div class="col-sm-3 mt-4">
+                <lc-checkbox checkBoxId="tewlsIndicator"
+                             name="tewlsIndicator"
+                             title="TEWLS Supplier"
+                             [(ngModel)]="sellerCopy.tewlsIndicator"
+                             [disabled]="!sellerCopy.sellerTypeOrderConfiguration?.showTewlsIndicator"
+                             [label]="'TEWLS Supplier'">
+                </lc-checkbox>
+              </div>
+              <div class="col-sm-3 mt-4">
+                <lc-checkbox checkBoxId="dmlssIndicator"
+                             name="dmlssIndicator"
+                             title="DMLSS Supplier"
+                             [(ngModel)]="sellerCopy.sendOrdersToDmlss"
+                             [disabled]="!sellerCopy.sellerTypeOrderConfiguration?.canSendOrdersToDmlss"
+                             [label]="'DMLSS Supplier'">
+                </lc-checkbox>
+              </div>
+              <div class="col-sm-3 mt-4">
+                <lc-checkbox checkBoxId="nonReimbursableSwitch"
+                             name="nonReimbursableSwitch"
+                             classes="bold"
+                             title="Non-reimbursable"
+                             [(ngModel)]="sellerCopy.isNonReimbursable"
+                             [label]="'Non-reimbursable'"
+                             [disabled]="!sellerCopy.sellerTypeOrderConfiguration?.allowNonReimbursableOrderOption">
+                </lc-checkbox>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-3 mt-4">
+                <lc-checkbox checkBoxId="acceptPurchaseCardSwitch" name="acceptPurchaseCardSwitch" classes="bold"
+                             [(ngModel)]="sellerCopy.isPurchaseCardEligible"
+                             [disabled]="sellerCopy.sellerTypeOrderConfiguration?.requirePurchaseCard || !sellerCopy.sellerTypeOrderConfiguration?.canAcceptPurchaseCard"
+                             [label]="'Accepts Purchase Card'">
+                </lc-checkbox>
+              </div>
+              <div class="col-sm-3 mt-4">
+                <lc-checkbox checkBoxId="reviewSubmittedOrders" name="reviewSubmittedOrders"
+                             [(ngModel)]="sellerCopy.reviewSubmittedOrders"
+                             [disabled]="!sellerCopy.sellerTypeOrderConfiguration?.canReviewOrdersForAcceptance"
+                             [label]="'Review Submitted Orders'">
+                </lc-checkbox>
+              </div>
+            </div>
+            <div class="card" *ngIf="showBuyerAccountInfoBlock">
+              <div class="card-header">
+                <h5 class="float-left title mb-0">Account Information for: <strong>{{currentUser.profile.currentNodeRef.name}}</strong></h5>
+              </div>
+              <div class="card-body">
+                <div class="row" *ngIf="sellerCopy.sellerTypeOrderConfiguration?.hasAccountNumberWithBuyer || sellerCopy.sellerTypeOrderConfiguration?.hasUserAccountNumber">
+                  <div class="col-3" *ngIf="sellerCopy.sellerTypeOrderConfiguration?.hasAccountNumberWithBuyer">
+                    <lc-text-input inputId='customerAccountNumber'
+                                   name="customerAccountNumber"
+                                   label='Customer Account Number'
+                                   [isRequired]="false"
+                                   [(ngModel)]="orgSellerAccountNumber.accountNumber"
+                                   [charLimit]="25"
+                                   [isReadOnly]="false"
+                                   [pattern]="'^[A-Za-z0-9]+$'"
+                                   [patternMessage]="'Only Alphanumeric Characters are allowed'"
+                                   title='Customer Account Number'>
+                    </lc-text-input>
+                  </div>
+                  <div class="col-3" *ngIf="sellerCopy.sellerTypeOrderConfiguration?.hasUserAccountNumber">
+                    <lc-text-input inputId='userAccountNumber'
+                                   name="userAccountNumber"
+                                   label='User Account Number'
+                                   [isRequired]="false"
+                                   [(ngModel)]="userSellerAccount.accountNumber"
+                                   [charLimit]="25"
+                                   [isReadOnly]="false"
+                                   [pattern]="'^[A-Za-z0-9]+$'"
+                                   [patternMessage]="'Only Alphanumeric Characters are allowed'"
+                                   title='User Account Number'>
+                    </lc-text-input>
+                  </div>
+                </div>
+                <div class="row" *ngIf="sellerCopy.sellerTypeOrderConfiguration?.hasVendorContract">
+                  <div class="col-3">
+                    <lc-text-input inputId='contractNumber'
+                                   name="contractNumber"
+                                   label='Contract Number'
+                                   [isRequired]="true"
+                                   [charLimit]="13"
+                                   [isReadOnly]="false"
+                                   [pattern]="'^[A-Za-z0-9]+$'"
+                                   [patternMessage]="'Only maximum of 13 Alphanumeric Characters are allowed'"
+                                   title='Contract Number'
+                                   [(ngModel)]="orgSellerAccountNumberCopy.contractNumber">
+                    </lc-text-input>
+                  </div>
+                  <div class="col-3">
+                    <lc-date-input inputId="startDate"
+                                   name="startDate"
+                                   label="Start Date"
+                                   title="Enter the Start date (yyyy-mm-dd)"
+                                   [minDate]=""
+                                   [maxDate]=""
+                                   [isRequired]="true"
+                                   (ngModelChange)="setStartDate($event)"
+                                   [ngModel]="orgSellerAccountNumberCopy.contractStartDate">
+                    </lc-date-input>
+                  </div>
+                  <div class="col-3">
+                    <lc-date-input inputId="endDate"
+                                   name="endDate"
+                                   label="End Date"
+                                   title="Enter the End date (yyyy-mm-dd)"
+                                   [minDate]="contractMinEndDate"
+                                   [maxDate]=""
+                                   [isRequired]="true"
+                                   [isReadOnly]="orgSellerAccountNumberCopy.contractStartDate == null"
+                                   [(ngModel)]="orgSellerAccountNumberCopy.contractEndDate">
+                    </lc-date-input>
+                  </div>
+                </div>
+                <div class="form-group row mt-1" *ngIf="sellerCopy.sellerTypeOrderConfiguration?.assignCallNumberToOrders">
+                  <div class="col-3">
+                    <lc-text-input
+                      inputId='startingCallNumberInput'
+                      name="startingCallNumberInput"
+                      label='Starting Call Number'
+                      [(ngModel)]="sellerCopy.startingCallNumber"
+                      [isReadOnly]="true"
+                      title='Starting Call Number'>
+                    </lc-text-input>
+                  </div>
+                  <div class="col-3">
+                    <lc-text-input
+                      inputId='endingCallNumberInput'
+                      name="endingCallNumberInput"
+                      label='Ending Call Number'
+                      [(ngModel)]="sellerCopy.endingCallNumber"
+                      [isReadOnly]="true"
+                      title='Ending Call Number'>
+                    </lc-text-input>
+                  </div>
+                  <div class="col-3" *ngIf="currentOrg?.organizationTypeRef?.name === 'Customer'">
+                    <lc-text-input
+                      inputId='lastCallNumberUsedId'
+                      name="lastCallNumberUsedInput"
+                      label='Last Call Number'
+                      [(ngModel)]="lastCallNumberUsed"
+                      [isReadOnly]="true"
+                      title='Last Call Number'>
+                    </lc-text-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card" *ngIf="sellerCopy.sellerTypeOrderConfiguration?.electronicInterfaceInformation">
+              <div class="card-header">
+                <h5 class="float-left title mb-0">Electronic Submission</h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-3" *ngIf="sellerCopy.sellerTypeOrderConfiguration?.orderSubmissionFormType.length > 0">
+                    <lc-dropdown
+                      inputId="orderSubmissionFormType"
+                      name="orderSubmissionFormType"
+                      label="Order Submission Form Type"
+                      title="Order Submission Form Type"
+                      [options]="sellerCopy.sellerTypeOrderConfiguration.orderSubmissionFormType"
+                      [(ngModel)]="sellerCopy.submissionFormType"
+                      [isRequired]="false"
+                      (valueChange)="pickOrderSubmissionType()"
+                    >
+                    </lc-dropdown>
+                  </div>
+                  <div class="col-md-3">
+                    <lc-text-input
+                      inputId="url"
+                      name="url"
+                      label="URL"
+                      title="URL"
+                      [(ngModel)]="sellerCopy.url"
+                      [isRequired]="submissionFormTypeRequired">
+                    </lc-text-input>
+                  </div>
+                  <div class="col-md-3">
+                    <lc-text-input
+                      inputId="login"
+                      name="login"
+                      label="Login"
+                      title="Login"
+                      [(ngModel)]="sellerCopy.login"
+                      [isRequired]="submissionFormTypeRequired">
+                    </lc-text-input>
+                  </div>
+                  <div class="col-md-3">
+                    <lc-text-input
+                      inputId="password"
+                      name="password"
+                      label="Password"
+                      title="Password"
+                      [(ngModel)]="sellerCopy.password"
+                      [isRequired]="submissionFormTypeRequired">
+                    </lc-text-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card" *ngIf="sellerCopy.sellerTypeOrderConfiguration?.showSocioEconomicIndicators">
+              <div class="card-header">
+                <h5 class="float-left title mb-0">Socioeconomic Indicators</h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-sm-4">
+                    <lc-checkbox checkBoxId="womanOwnedSmallBusinessIndicatorCheckbox" name="womanOwnedSmallBusinessIndicatorCheckbox" classes="bold"
+                                 [(ngModel)]="sellerCopy.isWomanOwnedSmallBusiness"
+                                 [disabled]="false"
+                                 [label]="'Woman-Owned Small Business (WOSB)'">
+                    </lc-checkbox>
+                  </div>
+                  <div class="col-sm-4">
+                    <lc-checkbox checkBoxId="smallDisadvantagedBusinessIndicatorCheckbox" name="smallDisadvantagedBusinessIndicatorCheckbox"
+                                 classes="bold"
+                                 [(ngModel)]="sellerCopy.isSmallDisadvantagedBusiness"
+                                 [disabled]="false"
+                                 [label]="'Small Disadvantaged Business (SDB)'">
+                    </lc-checkbox>
+                  </div>
+                  <div class="col-sm-4">
+                    <lc-checkbox checkBoxId="veteranOwnedSmallBusinessIndicatorCheckbox" name="veteranOwnedSmallBusinessIndicatorCheckbox"
+                                 classes="bold"
+                                 [(ngModel)]="sellerCopy.isVeteranOwnedSmallBusiness"
+                                 [disabled]="false"
+                                 [label]="'Veteran-Owned Small Business (VOSB)'">
+                    </lc-checkbox>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-4">
+                    <lc-checkbox checkBoxId="serviceDisabledVeteranOwnedSmallBusinessIndicatorCheckbox" name="serviceDisabledVeteranOwnedSmallBusinessIndicatorCheckbox"
+                                 classes="bold"
+                                 [(ngModel)]="sellerCopy.isServiceDisabledVeteranOwnedSmallBusiness"
+                                 [disabled]="false"
+                                 [label]="'Service-Disabled Veteran-Owned Small Business (SDVOSB)'">
+                    </lc-checkbox>
+                  </div>
+                  <div class="col-sm-4">
+                    <lc-checkbox checkBoxId="hubzoneSmallBusinessIndicatorCheckbox" name="hubzoneSmallBusinessIndicatorCheckbox" classes="bold"
+                                 [(ngModel)]="sellerCopy.isHubzoneSmallBusiness"
+                                 [disabled]="false"
+                                 [label]="'HubZONE Small Business (HZSB)'">
+                    </lc-checkbox>
+                  </div>
+                  <div class="col-sm-4">
+                    <lc-checkbox checkBoxId="economicallyDisadvantageWomanOwnedSmallBusinessIndicatorCheckbox"
+                                 name="economicallyDisadvantageWomanOwnedSmallBusinessIndicatorCheckbox"
+                                 classes="bold"
+                                 [(ngModel)]="sellerCopy.isEconomicallyDisadvantagedWomanOwnedSmallBusiness"
+                                 [disabled]="false"
+                                 [label]="'Economically Disadvantaged Woman-Owned Small Business (EDWOSB)'">
+                    </lc-checkbox>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-4">
+                    <lc-checkbox checkBoxId="smallBusinessIndicatorCheckbox" name="smallBusinessIndicatorCheckbox"
+                                 classes="bold"
+                                 [(ngModel)]="sellerCopy.isSmallBusiness"
+                                 [disabled]="false"
+                                 [label]="'Small Business (SB)'">
+                    </lc-checkbox>
+                  </div>
+                  <div class="col-sm-4">
+                    <lc-checkbox checkBoxId="isDebarredCheckbox" name="isDebarredCheckbox" classes="bold"
+                                 [(ngModel)]="sellerCopy.isDebarred"
+                                 [disabled]="false"
+                                 [label]="'Is Debarred'">
+                    </lc-checkbox>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="row"
+             *ngIf="sellerService.currentSeller && !sellerService.currentSeller.isExternal && sellerService.associatedBuyerSellerAccounts.length > 0">
+          <div class="col-lg-12">
+            <seller-associated-buyer-account></seller-associated-buyer-account>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-12">
+            <div class="card" *ngIf="sellerService.isAccountLocationFormEnabled && locationToEdit">
+              <div class="card-header">
+                <h5 class="float-left title mb-0">Supplier Information</h5>
+                <div class="d-flex justify-content-end" *ngIf="!sellerService.newSeller">
+                  <lc-button buttonId="accountLocationSaveButton"
+                             title=""
+                             ariaLabel="Save"
+                             classes="btn-sm float-right"
+                             type="save"
+                             [isDisabled]="sellerService.confirmingDelete"
+                             *ngIf="sellerService.isAccountLocationFormEnabled"
+                             (buttonClicked)="saveLocationSection()"></lc-button>
+                  <lc-button buttonId="accountLocationCancelButton"
+                             title=""
+                             ariaLabel="Cancel"
+                             classes="btn-sm float-right"
+                             type="cancel"
+                             [titleAsTooltip]="true"
+                             [isDisabled]="sellerService.confirmingDelete"
+                             *ngIf="sellerService.isAccountLocationFormEnabled"
+                             (buttonClicked)="cancelLocationEdit()"></lc-button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-6">
+                    <lc-text-input
+                      name="locationName"
+                      [(ngModel)]="locationToEdit.name"
+                      inputId="locationName"
+                      label="Location Name"
+                      [isRequired]="false"
+                      title="Location Name">
+                    </lc-text-input>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-6">
+                    <lc-seller-address
+                      [address]="locationToEdit.address"
+                      addressLabel="Address"
+                      uniqueId="Address"
+                      (formCallback)="addressForm = $event"></lc-seller-address>
+                  </div>
+                  <div class="col-6">
+                    <lc-seller-address
+                      [address]="locationToEdit.alternateAddress"
+                      addressLabel="Alternate Address"
+                      [required]="false"
+                      uniqueId="AltAddress"
+                      (formCallback)="altAddressForm = $event"></lc-seller-address>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-6">
+                    <div class="card" *ngIf="locationToEdit.contact">
+                      <div class="card-header bg-gradient-secondary text-white">
+                        <strong>Business Contact</strong>
+                      </div>
+                      <div class="card-body">
+                        <form #pocForm="ngForm">
+                          <div class="row">
+                            <div class="col-6">
+                              <lc-text-input
+                                name="pocFirstName"
+                                [(ngModel)]="locationToEdit.contact.firstName"
+                                inputId="pocFirstName"
+                                label="First Name"
+                                [isRequired]="true"
+                                title="First Name">
+                              </lc-text-input>
+                            </div>
+                            <div class="col-6">
+                              <lc-text-input
+                                name="pocLastName"
+                                [(ngModel)]="locationToEdit.contact.lastName"
+                                inputId="pocLastName"
+                                label="Last Name"
+                                [isRequired]="true"
+                                title="Last Name">
+                              </lc-text-input>
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-6">
+                              <lc-text-input
+                                *ngIf="locationToEdit.contact.phoneNumbers[0]"
+                                name="pocPhoneNumber"
+                                [(ngModel)]="locationToEdit.contact.phoneNumbers[0].value"
+                                inputId="pocPhoneNumber"
+                                label="Phone Number"
+                                [isRequired]="true"
+                                title="Phone Number">
+                              </lc-text-input>
+                            </div>
+                            <div class="col-6">
+                              <lc-email-input
+                                name="pocEmail"
+                                [(ngModel)]="locationToEdit.contact.email"
+                                inputId="pocEmail"
+                                label="Email"
+                                [isRequired]="true"
+                                title="Email">
+                              </lc-email-input>
+                            </div>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <lc-seller-address
+                      [address]="locationToEdit.remitToAddress"
+                      addressLabel="Remit To Address"
+                      [required]="sellerCopy.sellerTypeOrderConfiguration.remitToAddressRequired"
+                      uniqueId="RemitAddress"
+                      (formCallback)="remitAddressForm = $event"></lc-seller-address>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="!sellerService.isAccountLocationFormEnabled">
+              <lc-data-wrapper #locationComponentWrapper
+                               [isLoading]="isLoadingSellerLocations"
+                               [settings]="locationComponentWrapperSettings"
+                               (headerButtonClicked)="headerButtonClicked($event)"
+                               [dataList]="sellerService.currentSeller.locations"
+                               [pagingSelections]="locationPagingSelections"
+                               (dataDisplayUpdated)="locationsDataDisplayUpdated($event)">
+                <div
+                  *ngFor="let location of sellerService.currentSeller.locations; trackBy: trackByLocationId; index as i">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-9">
+                          <div class="card-title">
+                            <h5 aria-label="Location Name">{{location.name}}</h5>
+                          </div>
+                          <div class="card-text row">
+                            <div class="col-3">
+                              <strong>Address</strong><br/>
+                              <span>{{location.address.line1}}<br/></span>
+                              <span *ngIf="location.address.line2">{{location.address.line2}}<br/></span>
+                              <span>{{location.address.city}}, {{location.address.state}} {{location.address.zip}} {{location.address.country}}</span>
+                            </div>
+                            <div class="col-3">
+                              <strong>{{location.contact.firstName}} {{location.contact.lastName}}</strong><br/>
+                              {{location.contact.phoneNumbers[0].value}}, {{location.contact.phoneNumbers[0].phoneNumberType}}<br/>
+                              <em>{{location.contact.email}}</em>
+                            </div>
+                            <div class="col-3" *ngIf="location.alternateAddress">
+                              <strong *ngIf="location.alternateAddress.line1">Alternate Address</strong><br/>
+                              <span *ngIf="location.alternateAddress.line1">{{location.alternateAddress.line1}}
+                                <br/></span>
+                              <span *ngIf="location.alternateAddress.line2">{{location.alternateAddress.line2}}
+                                <br/></span>
+                              <span *ngIf="location.alternateAddress.city">{{location.alternateAddress.city}}, {{location.alternateAddress.state}} {{location.alternateAddress.zip}} {{location.alternateAddress.country}}</span>
+                            </div>
+                            <div class="col-3" *ngIf="location.remitToAddress">
+                              <strong *ngIf="location.remitToAddress.line1">Remit To Address</strong><br/>
+                              <span *ngIf="location.remitToAddress.line1">{{location.remitToAddress.line1}}<br/></span>
+                              <span *ngIf="location.remitToAddress.line2">{{location.remitToAddress.line2}}<br/></span>
+                              <span *ngIf="location.remitToAddress.city">{{location.remitToAddress.city}}, {{location.remitToAddress.state}} {{location.remitToAddress.zip}} {{location.remitToAddress.country}}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-3 d-flex justify-content-end" *ngIf="sellerService.canEditLocationSection && !sellerService.isAccountInfoFormEnabled">
+                          <lc-button buttonId="accountLocationEditButton{{i}}"
+                                     title=""
+                                     ariaLabel="Edit location for {{sellerService.currentSeller?.sellerName}}"
+                                     classes="btn-sm float-right"
+                                     type="edit"
+                                     *ngIf="!isDeletingSellerLocation"
+                                     [isDisabled]="isDeletingSellerLocation"
+                                     (buttonClicked)="editLocationSection(location)"></lc-button>
+                          <lc-button buttonId="accountLocationDeleteButton{{i}}"
+                                     title=""
+                                     ariaLabel="Delete"
+                                     classes="btn-sm float-right"
+                                     *ngIf="!isDeletingSellerLocation"
+                                     type="delete"
+                                     (buttonClicked)="startLocationDeletion(i)"></lc-button>
+                          <div class="row" *ngIf="showLocationDeleteActionButtons(i)">
+                            <div class="col-4 float-left">
+                              Are you sure you want to delete this address?
+                            </div>
+                            <div class="col-md-8">
+                              <lc-button [buttonId]="'confirmLocationDeletionButton'+i"
+                                         classes="btn-primary btn-sm btn-block"
+                                         ariaLabel="Confirm Deletion of this Address"
+                                         type="other"
+                                         [icon]="!completingAction ? 'fa-check-circle':'fa-spinner fa-spin'"
+                                         (click)="deleteLocation(location)"
+                                         text="Confirm">
+                              </lc-button>
+                              <lc-button [buttonId]="'cancelLocationDeletionButton'+i"
+                                         classes="btn-light btn-sm btn-block"
+                                         [otherUseBtnPrimary]="false"
+                                         ariaLabel="Cancel This Action"
+                                         type="cancel"
+                                         (click)="completeAction(i)"
+                                         text="Cancel This Action"
+                                         [title]="''">
+                              </lc-button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </lc-data-wrapper>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer" *ngIf="showFooterButtons">
+        <lc-button type="back" (buttonClicked)="goBack()" buttonId="backButtonBottom"
+                   title="" classes="float-left">
+        </lc-button>
+        <lc-button type="save" (buttonClicked)="saveNewSeller()" buttonId="saveButtonBottom"
+                   [isDisabled]="isSavingSeller"
+                   title="" *ngIf="sellerService.newSeller" classes="float-right">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+</div>

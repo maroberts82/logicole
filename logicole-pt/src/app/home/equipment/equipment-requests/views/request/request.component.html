@@ -1,0 +1,538 @@
+<ui-view>
+  <lc-right-side-panel [isOpen]="true">
+    <div class="card">
+      <div class="card-header bg-gradient-secondary text-white" id="costsPanelHeader">
+        Cost Summary
+      </div>
+      <div class="card-body">
+        <table style="width: 100%">
+          <tr>
+            <td>Equipment Cost:</td>
+            <td class="text-right" [ngSwitch]="requestService.request?.requestInformation.equipment.unitCost">
+              <div *ngSwitchCase="null" id="equipmentCostNullField">- -</div>
+              <div *ngSwitchDefault id="equipmentCostField">
+                  {{requestService.request.requestInformation.equipment.unitCost || 0 | currency}}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Quantity:</td>
+            <td class="text-right" [ngSwitch]="requestService.request?.requestInformation.quantityRequested">
+              <div *ngSwitchCase="null" id="equipmentQuantityNullField"
+                   title="Data has not been entered by the user yet">- -
+              </div>
+              <div *ngSwitchDefault id="equipmentQuantityField">
+                x {{requestService.request.requestInformation.quantityRequested}}
+              </div>
+            </td>
+          </tr>
+          <tr class="bold">
+            <td>Total Equipment Cost:</td>
+            <td class="text-right" id="totalEquipmentCostNullField"
+                *ngIf="!requestService.request?.requestInformation.equipment.unitCost || !requestService.request?.requestInformation.quantityRequested">
+              - -
+            </td>
+            <td class="text-right" id="totalEquipmentCostField"
+                *ngIf="requestService.request.requestInformation.equipment.unitCost && requestService.request.requestInformation.quantityRequested">
+              {{requestService.request.requestInformation.equipment.unitCost *
+            requestService.request.requestInformation.quantityRequested || 0 | currency}}
+            </td>
+          </tr>
+          <tr>
+            <td>Supplementary Items:</td>
+            <td class="text-right" id="compAccSuppCostField">
+                {{requestService.request.requestInformation.totalCompAccSupplies || 0 | currency}}
+            </td>
+          </tr>
+          <tr>
+            <td>Literature Cost:</td>
+            <td class="text-right">
+              <div id="literatureCostField">
+                  {{requestService.request.maintenanceInformation.totalLiteratureCosts || 0 | currency}}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Installation Cost:</td>
+            <td class="text-right">
+              <div id="installationCostField">
+                  {{requestService.request.maintenanceInformation.totalIncludedInstallationCosts || 0 | currency}}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Facility Modification:</td>
+            <td class="text-right">
+              <div id="facilityModCostField">
+                  <span *ngIf="requestService.request.facilityInformation.includedCost">
+                      {{requestService.request.facilityInformation.facilityModificationCost || 0 | currency}}
+                  </span>
+                <span *ngIf="!requestService.request.facilityInformation.includedCost">
+                      {{0 | currency}}
+                  </span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Training Registration:</td>
+            <td class="text-right">
+              <div id="trainingRegistrationCostField">
+                  {{requestService.request.requestInformation.totalIncludedTrainingCost || 0 | currency}}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2">
+              <hr>
+            </td>
+          </tr>
+          <tr class="bold">
+            <td>Total Estimated Requisition Cost:</td>
+            <td class="text-right" id="totalRequisitionCostField">
+                {{requestService.request.totalRequisitionCost || 0 | currency}}
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <div class="card mt-2">
+      <div class="card-header bg-gradient-secondary text-white" id="relatedCostsPanelHeader">
+        Related Costs
+      </div>
+      <div class="card-body" id="relatedCostsPanel">
+        <table style="width: 100%" id="relatedCostsTable">
+          <tr>
+            <td>Facility Modification:</td>
+            <td class="text-right">
+              <div id="facilityModRelatedCostField">
+                  <span *ngIf="!requestService.request.facilityInformation.includedCost">
+                      {{requestService.request.facilityInformation.facilityModificationCost || 0 | currency}}
+                  </span>
+                <span *ngIf="requestService.request.facilityInformation.includedCost">
+                      {{0 | currency}}
+                  </span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Installation Cost:</td>
+            <td class="text-right">
+              <div id="installationRelatedCostField">
+                  {{requestService.request.maintenanceInformation.totalOtherInstallationCosts || 0 | currency}}
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Training Registration:</td>
+            <td class="text-right" id="trainingRegistrationRelatedCostField">
+                {{requestService.totalNotIncludedTrainingRegistrationCost || 0 | currency}}
+            </td>
+          </tr>
+          <tr>
+            <td>Training TDY:</td>
+            <td class="text-right" id="trainingTDYRelatedCostField">
+                {{requestService.request.requestInformation.totalTDYCost || 0 | currency}}
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span ngClass="info-hover-text"
+                    *ngIf="requestService.request.requestInformation.suggestedSources.length>1"
+                    popover="This is the estimated transportation cost of the primary suggested source only."
+                    popoverTitle="Transportation Cost"
+                    triggers="mouseenter:mouseleave"
+                    container="body"
+                    placement="left">
+                *Estimated Transportation Cost:
+              </span>
+              <span class="sr-only" ng-if="requestService.request.requestInformation.suggestedSources.length>1">
+                This is the estimated transportation cost of the primary suggested source only.
+              </span>
+              <span *ngIf="requestService.request.requestInformation.suggestedSources.length==1">
+                Estimated Transportation Cost:
+              </span>
+            </td>
+            <td class="text-right" id="transporationCostField">
+                {{requestService.totalTransportationCost || 0 | currency}}
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2">
+              <hr>
+            </td>
+          </tr>
+          <tr class="bold">
+            <td>
+              <span class="info-hover-text"
+                    *ngIf="requestService.request.requestInformation.suggestedSources.length>1"
+                    popover="This includes the estimated transportation cost of the primary suggested source only."
+                    popoverTitle="Transportation Cost"
+                    triggers="mouseenter:mouseleave"
+                    container="body"
+                    placement="left">
+                *Total Estimated Other Costs:
+               </span>
+              <span class="sr-only" *ngIf="requestService.request.requestInformation.suggestedSources.length>1">
+                This includes the estimated transportation cost of the primary suggested source only.
+              </span>
+              <span *ngIf="requestService.request.requestInformation.suggestedSources.length<=1">
+                Total Estimated Other Costs:
+              </span>
+            </td>
+            <td class="text-right" id="totalRelatedCostField">
+                {{requestService.request.totalOtherCost || 0 | currency}}
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <div class="btn-group-vertical btn-block mt-2" role="group">
+      <button id="viewRequestAttachmentsButton" type="button" class="btn btn-primary" (click)="openAttachmentsDialog()"
+              title="View all the attachments for this request">
+        <i class="fas fa-paperclip"></i> All Attachments ({{requestService.request.attachments.length}})
+      </button>
+      <button id="viewRequestNotesButton" type="button" class="btn btn-primary" (click)="openNotesDialog()"
+              title="View all the notes for this request">
+        <i class="fas fa-edit"></i> All Notes ({{requestService.request.notes.length}})
+      </button>
+      <button id="viewRequestHistoryButton" type="button" class="btn btn-primary" (click)="openHistoryDialog()"
+              title="View the history of this request" *ngIf="requestService.workflowProcessing">
+        <i class="fas fa-history"></i> View History
+      </button>
+      <button type="button" class="btn btn-primary" id="printRequestButton" (click)="goToPrintView()"
+              title="Print this request">
+        <i class="fas fa-print"></i> Print Request
+      </button>
+      <button id="buildRequestButton" type="button" class="btn btn-primary"
+              title="Use this past request to build another one using all the same data."
+              *ngIf="requestService.hasCreateEquipRequests && requestService.request.id"
+              (click)="goToBuildRequest()">
+        <i class="fa fa-copy"></i> Build Request
+      </button>
+    </div>
+    <div *ngIf="requestService.workflowProcessing?.dmlssStatus" class="card mt-2">
+      <div class="card-header lc-card-header bg-gradient-secondary text-white">
+        <div class="lc-card-header-text">DMLSS Status</div>
+        <div class="float-right">
+          <lc-button type="refresh" *ngIf="'Sending to DMLSS' == requestService.workflowProcessing.dmlssStatus"
+                     buttonId="refreshDmlssStatus"
+                     classes="btn-sm btn-primary"
+                     text=""
+                     title="Refresh DMLSS status" tooltipPlacement="left" [titleAsTooltip]="true"
+                     (buttonClicked)="refreshDmlssStatus()">
+          </lc-button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col">
+            <lc-readonly-label-value label="Status"
+                                     [value]="requestService.workflowProcessing.dmlssStatus"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value label="Date"
+                                     [value]="requestService.workflowProcessing.updatedDate | dmlesDate"></lc-readonly-label-value>
+          </div>
+        </div>
+      </div>
+    </div>
+  </lc-right-side-panel>
+  <div [ngStyle]="sidePanelService.rightOuterStyle">
+    <label class="sr-only">Request page loaded</label>
+    <div *ngIf="requestService.workflowProcessing && requestService.workflowDefinition">
+      <ul class="progressBar nav-justified">
+        <li class="status" [ngStyle]="requestService.progressBarElementWidth"
+            id="requestLevelStatus{{index}}"
+            *ngFor="let level of requestService.workflowDefinition.levelDefinitions; let index=index"
+            [ngClass]="getVisitedStatusClass(level.levelId)">
+          <span class="box">
+            <i class="fa-2x" [ngClass]="getStatusClass(level.levelId)"
+               title="{{level.name}}: {{requestService.workflowProcessing.levels[level.levelId].status}}">
+            </i>
+          </span>
+          <br/>
+          <span class="status-label">{{level.name}}</span>
+          <br/>
+          <small class="text-muted">{{requestService.workflowProcessing.levels[level.levelId].status}}</small>
+
+        </li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header bg-gradient-secondary">
+        <ul class="nav nav-tabs card-header-tabs">
+          <li class="nav-item">
+            <a id="requestTab"
+               class="nav-link" [class.active]="activeTab == 'request'"
+               data-toggle="tab"
+               href="#requestPane"
+               aria-controls="requestPane" [attr.aria-expanded]="activeTab == 'request'"
+               title="Add request related data"
+               (click)="requestService.setSelectedReview(''); activeTab='request'">
+              <ng-container *ngIf="!requestService.workflowProcessing?.isCompleted">
+                <i class="fas"
+                   [ngClass]="requestService.showRequestTabCompleteIcon() ? 'text-success fa-check-circle' : 'text-danger fa-exclamation-circle'"
+                   [title]="requestService.showRequestTabCompleteIcon() ? 'Required fields are completed' : 'Required fields are not completed'"></i>
+              </ng-container>
+              Request</a>
+          </li>
+          <li class="nav-item">
+            <a id="facilitiesTab" class="nav-link" [class.active]="activeTab == 'facilities'" data-toggle="tab"
+               href="#facilitiesPane"
+               aria-controls="facilitiesPane" [attr.aria-expanded]="activeTab == 'facilities'" title="Add facility data"
+               (click)="requestService.setSelectedReview(EQUIP_REQUESTS_FACILITIES); activeTab='facilities'">
+              <ng-container *ngIf="showIcon(EQUIP_REQUESTS_FACILITIES)">
+                <i class="fas"
+                   [ngClass]="facComplete ? 'text-success fa-check-circle' : 'text-danger fa-exclamation-circle'"
+                   [title]="facComplete ? 'The review has been completed' : 'The review has not been completed'"></i>
+              </ng-container>
+              Facilities
+            </a>
+          </li>
+          <li class="nav-item">
+            <a id="maintenanceTab" class="nav-link" [class.active]="activeTab == 'maintenance'" data-toggle="tab"
+               href="#maintenancePane"
+               aria-controls="maintenancePane" [attr.aria-expanded]="activeTab == 'maintenance'"
+               title="Add Maintenance data"
+               (click)="requestService.setSelectedReview(EQUIP_REQUESTS_MAINTENANCE); activeTab='maintenance'">
+              <ng-container *ngIf="showIcon(EQUIP_REQUESTS_MAINTENANCE)">
+                <i class="fas"
+                   [ngClass]="maintComplete ? 'text-success fa-check-circle' : 'text-danger fa-exclamation-circle'"
+                   [title]="maintComplete ? 'The review has been completed' : 'The review has not been completed'"></i>
+              </ng-container>
+              Maintenance
+            </a>
+          </li>
+          <li class="nav-item">
+            <a id="safetyTab" class="nav-link" [class.active]="activeTab == 'safety'" data-toggle="tab"
+               href="#safetyPane"
+               aria-controls="safetyPane" [attr.aria-expanded]="activeTab == 'safety'" title="Add safety data"
+               (click)="requestService.setSelectedReview(EQUIP_REQUESTS_SAFETY); activeTab='safety'">
+              <ng-container *ngIf="showIcon(EQUIP_REQUESTS_SAFETY)">
+                <i class="fas"
+                   [ngClass]="safetyComplete ? 'text-success fa-check-circle' : 'text-danger fa-exclamation-circle'"
+                   [title]="safetyComplete ? 'The review has been completed' : 'The review has not been completed'"></i>
+              </ng-container>
+              Safety
+            </a>
+          </li>
+          <li class="nav-item">
+            <a id="technologyTab" class="nav-link" [class.active]="activeTab == 'technologies'" data-toggle="tab"
+               href="#technologyPane"
+               aria-controls="technologyPane" [attr.aria-expanded]="activeTab == 'technologies'"
+               title="Add technology data"
+               (click)="requestService.setSelectedReview(EQUIP_REQUESTS_TECHNOLOGY); activeTab='technologies'">
+              <ng-container *ngIf="showIcon(EQUIP_REQUESTS_TECHNOLOGY)">
+                <i class="fas"
+                   [ngClass]="techComplete ? 'text-success fa-check-circle' : 'text-danger fa-exclamation-circle'"
+                   [title]="techComplete ? 'The review has been completed' : 'The review has not been completed'"></i>
+              </ng-container>
+              Technology
+            </a>
+          </li>
+          <li class="nav-item" *ngIf="requestService.hasViewAcquisitionTabPermission">
+            <a id="acquisitionTab" class="nav-link" [class.active]="activeTab == 'acquisition'" data-toggle="tab"
+               href="#acquisitionPane"
+               aria-controls="acquisitionPane" [attr.aria-expanded]="activeTab == 'acquisition'" title="Add acquisition data"
+               (click)="requestService.setSelectedReview(EQUIP_REQUESTS_CONSULTANT); activeTab='acquisition'">
+              <ng-container *ngIf="showIcon(EQUIP_REQUESTS_CONSULTANT)">
+                <i class="fas"
+                   [ngClass]="acquisitionComplete ? 'text-success fa-check-circle' : 'text-danger fa-exclamation-circle'"
+                   [title]="acquisitionComplete ? 'The review has been completed' : 'The review has not been completed'"></i>
+              </ng-container>
+              Acquisition
+            </a>
+          </li>
+          <li class="nav-item">
+            <a id="catalogItemTab" class="nav-link" [class.active]="activeTab == 'catalogItem'" data-toggle="tab"
+               href="#catalogItemPane"
+               aria-controls="catalogItemPane" [attr.aria-expanded]="activeTab == 'catalogItem'" title="Catalog Item"
+               (click)="activeTab='catalogItem'"
+               *ngIf="requestService.request.catalogItem?.itemId != null">
+              Catalog Item
+            </a>
+          </li>
+          <li class="nav-item">
+            <a id="manageTab" class="nav-link" [class.active]="activeTab == 'manage'" data-toggle="tab"
+               href="#managePane"
+               aria-controls="managePane" [attr.aria-expanded]="activeTab == 'manage'" title="Manage this Request"
+               (click)="activeTab='manage'"
+               *ngIf="requestService.workflowProcessing">
+              Manage
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="card-body tab-content p-0">
+        <div id="requestPane" class="tab-pane" role="tabpanel" [ngClass]="{'show active': activeTab == 'request'}"
+             aria-labelledby="requestTab" tabindex="0">
+          <lc-request-content (cancelButtonClicked)="openCancelDialog()"></lc-request-content>
+        </div>
+        <div id="facilitiesPane" class="tab-pane" role="tabpanel" [ngClass]="{'show active': activeTab == 'facilities'}"
+             aria-labelledby="facilitiesTab" tabindex="0">
+          <lc-facilities-content (submitReviewClicked)="openSubmitReview($event)"
+                                 (holdReviewClicked)="openHoldReviewDialog()"
+                                 *ngIf="!requestService.showReadOnly(EQUIP_REQUESTS_FACILITIES, requestService.hasFacilitiesPermission)"></lc-facilities-content>
+          <lc-facilities-content-readonly
+            *ngIf="requestService.showReadOnly(EQUIP_REQUESTS_FACILITIES, requestService.hasFacilitiesPermission)"></lc-facilities-content-readonly>
+        </div>
+        <div id="maintenancePane" class="tab-pane" role="tabpanel" [ngClass]="{'show active': activeTab == 'maintenance'}"
+             aria-labelledby="maintenanceTab" tabindex="0">
+          <lc-maintenance-content (submitReviewClicked)="openSubmitReview($event)"
+                                  (holdReviewClicked)="openHoldReviewDialog()"
+                                  *ngIf="!requestService.showReadOnly(EQUIP_REQUESTS_MAINTENANCE, requestService.hasMaintenancePermission)"></lc-maintenance-content>
+          <lc-maintenance-content-readonly
+            *ngIf="requestService.showReadOnly(EQUIP_REQUESTS_MAINTENANCE, requestService.hasMaintenancePermission)"></lc-maintenance-content-readonly>
+        </div>
+        <div id="safetyPane" class="tab-pane" role="tabpanel" [ngClass]="{'show active': activeTab == 'safety'}"
+             aria-labelledby="safetyTab" tabindex="0">
+          <lc-safety-content (submitReviewClicked)="openSubmitReview($event)"
+                             (holdReviewClicked)="openHoldReviewDialog()"
+                             *ngIf="!requestService.showReadOnly(EQUIP_REQUESTS_SAFETY, requestService.hasSafetyPermission)"></lc-safety-content>
+          <lc-safety-content-readonly
+            *ngIf="requestService.showReadOnly(EQUIP_REQUESTS_SAFETY, requestService.hasSafetyPermission)"></lc-safety-content-readonly>
+        </div>
+        <div id="technologyPane" class="tab-pane" role="tabpanel" [ngClass]="{'show active': activeTab == 'technologies'}"
+             aria-labelledby="technologyTab" tabindex="0">
+          <lc-technology-content (submitReviewClicked)="openSubmitReview($event)"
+                                 (holdReviewClicked)="openHoldReviewDialog()"
+                                 *ngIf="!requestService.showReadOnly(EQUIP_REQUESTS_TECHNOLOGY, requestService.hasTechnologyPermission)"></lc-technology-content>
+          <lc-technology-content-readonly
+            *ngIf="requestService.showReadOnly(EQUIP_REQUESTS_TECHNOLOGY, requestService.hasTechnologyPermission)"></lc-technology-content-readonly>
+        </div>
+        <div id="acquisitionPane" class="tab-pane" role="tabpanel" [ngClass]="{'show active': activeTab == 'acquisition'}"
+             aria-labelledby="acquisitionTab" tabindex="0">
+          <lc-acquisition-content-review *ngIf="!requestService.showReadOnly(EQUIP_REQUESTS_CONSULTANT, requestService.hasAcquisitionPermission)"
+                                  (submitReviewClicked)="openSubmitReview($event)"
+                                  (holdReviewClicked)="openHoldReviewDialog()"></lc-acquisition-content-review>
+          <lc-acquisition-content
+            *ngIf="requestService.showReadOnly(EQUIP_REQUESTS_CONSULTANT, requestService.hasAcquisitionPermission)"></lc-acquisition-content>
+        </div>
+        <div id="catalogItemPane" class="tab-pane" role="tabpanel" [ngClass]="{'show active': activeTab == 'catalogItem'}"
+             aria-labelledby="catalogItemTab" tabindex="0">
+          <lc-catalog-content></lc-catalog-content>
+        </div>
+        <div id="managePane" class="tab-pane" role="tabpanel" [ngClass]="{'show active': activeTab == 'manage'}"
+             aria-labelledby="manageTab" tabindex="0">
+          <lc-manage-content (submitReviewClicked)="openSubmitReview($event)"
+                             (holdReviewClicked)="openHoldReviewDialog()"
+                             (cancelButtonClicked)="openCancelDialog()"></lc-manage-content>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer" role="navigation">
+      <lc-button buttonId="backButton" type="back" ariaLabel="Back" (click)="onGoBack()"></lc-button>
+    </div>
+  </div>
+  <lc-message-box messageBoxId="notesBox" #notesBox title="Notes" [configuration]="notesBoxConfig">
+    <lc-notes notesId="requestNotes" [notes]="requestService.request.notes"
+              section="General" #allNotesComponent [isAscOrder]="false" [showSections]="true"
+              [isReadOnly]="requestService.readOnlyNotesAndAttachments()"
+              (saveCallback)="saveNote($event)"
+              (removeCallback)="removeNote($event)"></lc-notes>
+  </lc-message-box>
+  <lc-message-box messageBoxId="historyBox" #historyBox title="Workflow History" [configuration]="historyBoxConfig">
+    <lc-data-wrapper #workflowHistoryDataWrapper (dataDisplayUpdated)="workflowHistoryUpdated($event)"
+                     [settings]="workflowHistoryDataWrapperSettings" [dataList]="workflowHistory">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped"
+               aria-label="Equipment Request History is displayed in this table. The pager buttons below allow you to configure the number of results per page. The << and >> buttons take you to the first or last pages of data. Buttons for individual pages are numbered.">
+          <thead>
+          <tr>
+            <th scope="col" style="width: 140px">When</th>
+            <th scope="col">Action</th>
+            <th scope="col" style="width: 160px">User</th>
+            <th scope="col" style="width: 100px">Level</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let hist of workflowHistory">
+            <td>{{ hist.when | dmlesDateTime}}</td>
+            <td>{{ hist.action }}</td>
+            <td>{{ hist.user }}</td>
+            <td>{{ hist.level }}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </lc-message-box>
+  <lc-message-box #holdReviewMessageBox messageBoxId="holdReviewMessageBox"
+                  [configuration]="holdReviewMessageBoxConfig"
+                  [title]="modalHoldReviewTitle"
+                  (buttonClicked)="holdReviewMessageBoxButtonClicked($event)">
+    {{modalHoldReviewContent1}}<br>
+    {{modalHoldReviewContent2}}
+    <div class="form-group">
+      <lc-text-input inputId="holdReviewCommentInput"
+                     [(ngModel)]="requestService.comment"
+                     label="Comment"
+                     [isRequired]="true"
+                     [title]="modalHoldReviewCommentTooltip"></lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box #cancelMessageBox messageBoxId="cancelMessageBox"
+                  [configuration]="cancelMessageBoxConfig"
+                  [title]="modalCancelTitle"
+                  (buttonClicked)="cancelMessageBoxButtonClicked($event)">
+    {{modalCancelContent1}}<br>
+    {{modalCancelContent2}}
+    <div class="form-group">
+      <lc-text-input inputId="sendCancelCommentInput"
+                     [(ngModel)]="requestService.comment"
+                     label="Comment"
+                     [isRequired]="true"
+                     [title]="modalCancelCommentTooltip"></lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box #submitReviewMessageBox messageBoxId="submitReviewMessageBox"
+                  [configuration]="submitReviewMessageBoxConfig"
+                  title="Submit Review"
+                  (buttonClicked)="submitReviewMessageBoxButtonClicked($event)">
+    <form #reviewConfirmForm="ngForm" name="reviewConfirmForm">
+      <div class="form-group">
+        <label for="review" class="bold no-bottom-margin">
+          <span class="text-danger">*</span>
+          Review
+          <i class="fas fa-exclamation-circle text-danger"
+             popover="Some selections are unavailable until the form is complete"
+             placement="top" container="body" triggers="hover"
+             aria-haspopup="true"
+             *ngIf="!submittingFormValid"></i>
+          <span class="sr-only">Some selections are unavailable until the form is complete</span>
+        </label>
+        <select class="form-control" id="review" name="review"
+                [(ngModel)]="reviewResultText"
+                required (ngModelChange)="updateReviewResult($event)">
+          <option [disabled]="response.code == 1 && !submittingFormValid" [value]="response.text"
+                  *ngFor="let response of requestService.workflowDefinition?.reviewResponses">{{response.text}}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <lc-text-area-input [(ngModel)]="requestService.comment"
+                            label="Comment" name="reviewStatusComment"
+                            inputId="reviewStatusComment"
+                            [isRequired]="reviewResult?.code == -1"
+                            title="Comments or Concerns">
+        </lc-text-area-input>
+      </div>
+    </form>
+  </lc-message-box>
+  <lc-message-box messageBoxId="attachmentsBox" #attachmentsBox title="Attachments"
+                  [configuration]="attachmentsBoxConfig">
+    <lc-attachments section="General"
+                    [showAttachmentSectionCol]="true"
+                    (saveAttachment)="requestService.saveAttachment($event)"
+                    (addAttachment)="requestService.saveAttachment($event)"
+                    (removeAttachment)="requestService.removeAttachment($event)"
+                    [isReadOnly]="requestService.readOnlyNotesAndAttachments()"
+                    [attachments]="requestService.request.attachments"
+                    [maxFileSize]="requestService.maxFileSize"
+                    [uploadApi]="'equipmentRequest/uploadFile'"
+                    [requiredDescription]="true"
+                    [documentTypes]="requestService.documentTypes"
+                    [showDocumentTypeSelection]="true"
+                    [documentTypeRequired]="false"
+    ></lc-attachments>
+  </lc-message-box>
+</ui-view>

@@ -1,0 +1,168 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'roomCleaningRequirementHeader'"
+  headerTitle='Cleaning Requirement'>
+  <div header="descriptionHeader">
+    <lc-button type="edit" classes="btn-sm float-right"
+               buttonId="editCleaningRequirementInfo"
+               title="Edit Cleaning Requirement Information"
+               ariaLabel="Edit"
+               [isDisabled]="!spaceService.selectedRoom.isRecordActive || spaceService.editingAnyRoomComponent"
+               (click)="editRoomCleaningRequirementInfo()"
+               *ngIf="canUpdate && !newRoom && !editingCleaningRequirement"></lc-button>
+
+    <lc-button type="cancel" classes="btn-sm float-right ml-2"
+               buttonId="cancelCleaningRequirementUpdate"
+               title="Cancel Edit Cleaning Requirement Information"
+               ariaLabel="Cancel"
+               (click)="cancelEditRoomCleaningRequirementInfo()"
+               *ngIf="!newRoom && editingCleaningRequirement"></lc-button>
+
+    <lc-button type="save" classes="btn-sm float-right"
+               buttonId="saveCleaningRequirementInfo"
+               title="Save Cleaning Requirement Information"
+               ariaLabel="Save"
+               (click)="save()"
+               *ngIf="!newRoom && editingCleaningRequirement"></lc-button>
+  </div>
+  <div section>
+    <div *ngIf="!newRoom && !editingCleaningRequirement">
+      <div class="row p-1">
+        <div class="col-xl-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Cleaning Requirement'"
+            [value]="(spaceService.selectedRoom.cleaningReq && spaceService.selectedRoom.cleaningReq.cleaningReqmtRef && spaceService.selectedRoom.cleaningReq.cleaningReqmtRef.code ?
+              spaceService.selectedRoom.cleaningReq.cleaningReqmtRef.code + ' - ' + spaceService.selectedRoom.cleaningReq.cleaningReqmtRef.description : '')">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            style="white-space: pre-wrap"
+            [label]="'Contact'"
+            [value]="(spaceService.selectedRoom.cleaningReq && spaceService.selectedRoom.cleaningReq.cleaningReqmtContact ?
+              (spaceService.selectedRoom.cleaningReq.cleaningReqmtContact.firstName ? spaceService.selectedRoom.cleaningReq.cleaningReqmtContact.firstName : '') + ' ' +
+              (spaceService.selectedRoom.cleaningReq.cleaningReqmtContact.lastName ? spaceService.selectedRoom.cleaningReq.cleaningReqmtContact.lastName : '') + '\n' +
+              (spaceService.selectedRoom.cleaningReq.cleaningReqmtContact.phone ? spaceService.selectedRoom.cleaningReq.cleaningReqmtContact.phone : '') + '\n' +
+              (spaceService.selectedRoom.cleaningReq.cleaningReqmtContact.email ? spaceService.selectedRoom.cleaningReq.cleaningReqmtContact.email : '') : '')">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Area Cleaned'"
+            [value]="(spaceService.selectedRoom.cleaningReq && spaceService.selectedRoom.cleaningReq.areaCleaned ?
+              spaceService.selectedRoom.cleaningReq.areaCleaned + ' ' + spaceService.selectedRoom.cleaningReq.areaCleanedUom : '')">
+          </lc-readonly-label-value>
+          <lc-readonly-label-value
+            [value]="(spaceService.selectedRoom.cleaningReq && spaceService.selectedRoom.cleaningReq.areaCleaned ?
+              (spaceService.selectedRoom.cleaningReq.areaCleaned / spaceService.FEET_PER_METER / spaceService.FEET_PER_METER | number:'1.0-6':'en_US') +
+              ' SM - Square Meter' : '')">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Scheduled Time'"
+            [value]="(spaceService.selectedRoom.cleaningReq && spaceService.selectedRoom.cleaningReq.scheduledTime ?
+              spaceService.selectedRoom.cleaningReq.scheduledTime : '')">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newRoom || editingCleaningRequirement">
+      <form id="editRoomCleaningRequirementForm"
+            name="editRoomCleaningRequirementForm">
+        <div class="row p-1">
+          <div class="col-4 form-group">
+            <lc-dropdown
+              bindLabel='codeDashDescription'
+              inputId="selectedCleaningRequirementRef"
+              label="Cleaning Requirement"
+              loadingText="Loading ..."
+              name="selectedCleaningRequirementRef"
+              placeHolder='Choose A Cleaning Requirement'
+              [closeOnSelect]="true"
+              [isRequired]="false"
+              [loading]="spaceService.loadingCleaningRequirements"
+              [multiple]="false"
+              [options]="spaceService.cleaningRequirements"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="cleaningRequirementChanged()"
+              [(ngModel)]="roomCleaningRequirementEdit.cleaningReqmtRef">
+            </lc-dropdown>
+          </div>
+          <div class="col-2 form-group">
+            <lc-number-formatted-input
+              [(ngModel)]="roomCleaningRequirementEdit.areaCleaned"
+              [ngModelOptions]="{standalone: true}"
+              inputId="editAreaCleaned"
+              [isRequired]="false"
+              [min]="minMeasurementValue"
+              [max]="maxMeasurementValue"
+              [maxDecimalPlaces]="maxDecimalPlaces"
+              label="Area Cleaned" [hideLabel]="false"
+              title="Area Cleaned">
+            </lc-number-formatted-input>
+          </div>
+          <div class="col-2 form-group">
+            <label for="editAreaCleanedUom" class="bold no-bottom-margin">
+              Area Cleaned Unit of Measure
+            </label>
+            <select
+              class="form-control"
+              id="editAreaCleanedUom"
+              name="editAreaCleanedUom"
+              disabled
+              [(ngModel)]="roomCleaningRequirementEdit.areaCleanedUom">
+              <option [ngValue]=""></option>
+              <option *ngFor="let unit of spaceService.spaceMeasurementUnits | orderBy:'unit'"
+                      label="{{unit}}" [ngValue]="unit"></option>
+            </select>
+          </div>
+          <div class="col-4 form-group">
+            <lc-text-input inputId="editScheduledTime"
+                           name="editScheduledTime"
+                           [isRequired]="false"
+                           label="Scheduled Time"
+                           [(ngModel)]="roomCleaningRequirementEdit.scheduledTime">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col form-group">
+            <lc-text-input inputId="editContactFirstName"
+                           name="editContactFirstName"
+                           [isRequired]="false"
+                           label="Contact First Name"
+                           [(ngModel)]="roomCleaningRequirementEdit.cleaningReqmtContact.firstName">
+            </lc-text-input>
+          </div>
+          <div class="col form-group">
+            <lc-text-input inputId="editContactLastName"
+                           name="editContactLastName"
+                           [isRequired]="false"
+                           label="Contact Last Name"
+                           [(ngModel)]="roomCleaningRequirementEdit.cleaningReqmtContact.lastName">
+            </lc-text-input>
+          </div>
+          <div class="col form-group">
+            <lc-text-input inputId="editContactPhone"
+                           name="editContactPhone"
+                           [isRequired]="false"
+                           label="Contact Phone"
+                           [(ngModel)]="roomCleaningRequirementEdit.cleaningReqmtContact.phone">
+            </lc-text-input>
+          </div>
+          <div class="col form-group">
+            <lc-email-input inputId="editContactEmail"
+                            name="editContactEmail"
+                            [isRequired]="false"
+                            label="Contact Email (e.g., user@example.gov)"
+                            placeholder="user@example.gov"
+                            [(ngModel)]="roomCleaningRequirementEdit.cleaningReqmtContact.email">
+            </lc-email-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

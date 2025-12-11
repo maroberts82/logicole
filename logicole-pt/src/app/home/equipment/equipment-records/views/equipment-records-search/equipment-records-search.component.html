@@ -1,0 +1,412 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Equipment Record Search page loaded</span>
+  <lc-left-side-panel [panelWidth]="'400px'">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <span class="h5 mb-0" role="heading" aria-level="2">
+          <button class="btn btn-link text-white btn-sm p-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <i class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></i>
+            Search
+            Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show" aria-labelledby="searchOptionsHeading"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <lc-equipment-status-filter></lc-equipment-status-filter>
+          <div class="mt-3">
+            <lc-equipment-view-filter></lc-equipment-view-filter>
+          </div>
+          <div class="mt-3">
+            <lc-acquisition-cost-filter></lc-acquisition-cost-filter>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button id="resetButton" type="button" class="btn btn-secondary" role="button" aria-label="Reset Button. Click to reset search options."
+                  (click)="resetSearchOptions()" title="Reset search options">
+            <i class="fas fa-undo"></i> Reset
+          </button>
+          <div class="float-right">
+            <button id="searchOptionsButton" type="button" class="btn btn-primary" role="button" aria-label="Search Button. Click to submit your search."
+                    (click)="executeSearch()" title="Submit your search">
+              <i class="fas fa-search"></i> Search
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters [facets]="searchFacets" (searchFiltersUpdated)="searchFacetsUpdated()"></lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <div class="input-group input-group-lg">
+        <input id="equipRecSearch" type="search" class="form-control" style="padding-right: 60px"
+               aria-label="Search input. Enter search criteria that describes the equipment record(s) you would like to see"
+               placeholder="Enter search criteria that describes the equipment record(s) you would like to see"
+               [(ngModel)]="searchInput" [ngModelOptions]="{standalone: true}"
+               (keyup.enter)="executeSearch()"/>
+        <div class="input-group-append">
+          <button id="clearButton" class="btn transparent-button-with-border" role="button"
+                  *ngIf="searchInput.length > 0" aria-label="Clear Search Criteria Button. Click to clear the search criteria"
+                  title="Clear your search"
+                  (click)="clearSearchInput()">
+            <i class="fas fa-times fa-lg"></i>
+          </button>
+          <button id="searchButton" class="btn btn-primary" type="submit" role="button" aria-label="Search Button. Click to search for Equipment Records using the criteria you entered."
+                  title="Search Equipment Records"
+                  (click)="executeSearch()">
+            <i class="fas fa-search"></i> Search
+          </button>
+        </div>
+      </div>
+      <p #recordWarning *ngIf="showMaxRecordInfoMessage()" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+        {{maxRecordInfoMessage}}</p>
+      <div [class.mt-2]="!showMaxRecordInfoMessage()" [class.invisible]="!searchButtonClicked || recordsLoading">
+        <lc-data-wrapper [settings]="wrapperSettings"
+                         (headerButtonClicked)="headerButtonClicked($event)"
+                         (contentViewChanged)="contentViewChanged($event)"
+                         (dataDisplayUpdated)="dataDisplayUpdated($event)">
+          <ng-container *ngIf="currentViewState === 'Table'">
+            <div *ngIf="records && records.length === 0">
+              <p class="text-center"><b>No results to display</b></p>
+            </div>
+            <div *ngIf="records && records.length > 0">
+              <div class="row">
+                <div class="col-12">
+                  <div class="d-flex justify-content-start ml-1">
+                    <lc-switch switchId="selectRange" name="selectRange"
+                               [stateDescription]=""
+                               [(ngModel)]="multiSelectMode" ngDefaultControl [label]="'Select Range of Records'"
+                               (change)="startSelectRange()">
+                    </lc-switch>
+                    <div class="ml-2">
+                      <i class="float-right cursor-pointer">
+                    <span popoverTitle="Select a Range of Records"
+                          placement="left"
+                          container="body"
+                          [popover]="popTemplate"
+                          triggers="hover">
+                      <i class="fas fa-question-circle"
+                         [ngClass]="'text-primary'"></i>
+                      <label class="sr-only">Select Range of Records</label>
+                    </span>
+                        <ng-template #popTemplate let-message="message">
+                          <b>Step 1:</b> Click Select Range<br>
+                          <b>Step 2:</b> Select the first record<br>
+                          <b>Step 3:</b> Select the last record<br>
+                          <b>Result:</b> All records between and including the first and last are selected<br>
+                        </ng-template>
+                      </i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive" tabindex="0">
+                <table #equipmentTable class="table table-hover table-striped table-sm table-clickable m-0"
+                       [attr.aria-label]="'Equipment Records search results'"
+                       [attr.aria-rowcount]="records?.length + 1">
+                  <thead>
+                  <tr role="row" aria-label="Equipment Record search results table header row">
+                    <th scope="col">Multi-View</th>
+                    <th scope="col">Equipment Control Number</th>
+                    <th scope="col">Organization ID</th>
+                    <th scope="col">Item ID</th>
+                    <th scope="col">Nomenclature</th>
+                    <th scope="col">Manufacturer</th>
+                    <th scope="col">Common Model</th>
+                    <th scope="col">Nameplate Model</th>
+                    <th scope="col">Manufacturer Serial Number</th>
+                    <th scope="col">Customer Organization ID</th>
+                    <th scope="col">Customer Name</th>
+                    <th scope="col">Custodian Name</th>
+                    <th scope="col">Assemblage Description</th>
+                    <th scope="col">Assemblage Number</th>
+                    <th scope="col">Acquisition Cost</th>
+                    <th scope="col">Acquisition Date</th>
+                    <th scope="col">Maintenance Activity</th>
+                    <th scope="col">Equipment Status</th>
+                    <th scope="col">Multi-View</th>
+                  </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                  <tr role="row" #row *ngFor="let record of records; trackBy: trackByRecordId; let rowIndex=index" [attr.aria-label]="'Search Results row. ' + getIsTableRowSelected(record)">
+                    <td role="cell" class="text-center no-padding">
+                      <lc-switch switchId=selectRecordA{{rowIndex}} [(ngModel)]="record.selected" ngDefaultControl
+                                 [stateDescription]="" [hideLabel]="true" [classes]="'form-control-static'"
+                                 (change)="clickRow(false, record, rowIndex)">
+                      </lc-switch>
+                    </td>
+                    <td role="cell" class="text-center">
+                      <button id="viewRecordByEcn{{rowIndex}}" type="button" class="btn btn-link no-padding"
+                              aria-label="Details button. Click to view the details of this record"
+                              title="Click to view the details of this record"
+                              (click)="viewRecord(record); $event.stopPropagation();"
+                              role="button"><b>{{record.meEcnId}}</b>
+                      </button>
+                    </td>
+                    <td role="cell" class="text-center">{{record.orgID}}</td>
+                    <td role="cell">{{record.itemId}}</td>
+                    <td role="cell">{{record.deviceText}}</td>
+                    <td role="cell">{{record.equipmentManufacturer}}</td>
+                    <td role="cell">{{record.commonModel}}</td>
+                    <td role="cell">{{record.nameplateModel}}</td>
+                    <td role="cell">{{record.meMfgSerialId}}</td>
+                    <td role="cell">{{record.orgID}}</td>
+                    <td role="cell">{{record.custOrgNM}}</td>
+                    <td role="cell">{{record.custodianName}}</td>
+                    <td role="cell">{{record.assmDescrDetail}}</td>
+                    <td role="cell">{{record.assmNumDetail}}</td>
+                    <td role="cell">{{record.acquisitionCost | currency}}</td>
+                    <td role="cell">{{record.acquisitionDate | dmlesDate}}</td>
+                    <td role="cell">{{record.maintActivityOrgNm}}</td>
+                    <td role="cell">{{record.equipmentStatus}}</td>
+                    <td role="cell" class="text-center no-padding">
+                      <lc-switch switchId=selectRecordB{{rowIndex}} [(ngModel)]="record.selected" ngDefaultControl
+                                 [stateDescription]="" [hideLabel]="true" [classes]="'form-control-static'"
+                                 (change)="clickRow(false, record, rowIndex)">
+                      </lc-switch>
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="currentViewState === 'Card'">
+            <div aria-label="The View selected is Card View. The cards below list the results of the search. Select records by checking the checkbox in the card header. Click the View Multiple Records Button to display the details of one or more selected cards. To view a single record, click the Details Link in each card." tabindex="0">
+              <div *ngIf="records && records.length === 0">
+                <p class="text-center"><b>No results to display</b></p>
+              </div>
+              <div *ngIf="records && records.length > 0">
+                <div class="row">
+                  <div class="col-12">
+                    <div class="d-flex justify-content-start padding-left-10">
+                      <lc-switch switchId="selectRangeCard" name="selectRangeCard"
+                                 [stateDescription]=""
+                                 [(ngModel)]="multiSelectMode" ngDefaultControl [label]="'Select Range of Records'"
+                                 (change)="startSelectRange()">
+                      </lc-switch>
+                      <div class="ml-2" tabindex="0" aria-label="Help for Select Range. Click to enable Range Selection mode. Select the first record and the last record in the range. All records in between will be selected.">
+                        <i class="float-right cursor-pointer">
+                      <span popoverTitle="Select a Range of Records"
+                            placement="left"
+                            aria-label="Help"
+                            container="body"
+                            [popover]="popTemplateCard"
+                            triggers="hover">
+                        <i class="fas fa-question-circle"
+                           [ngClass]="'text-primary'"></i>
+                        <label class="sr-only">Select Range of Records</label>
+                      </span>
+                          <ng-template #popTemplateCard let-message="message">
+                            <b>Step 1:</b> Click Select Range<br>
+                            <b>Step 2:</b> Select the first record<br>
+                            <b>Step 3:</b> Select the last record<br>
+                            <b>Result:</b> All records between and including the first and last are selected<br>
+                          </ng-template>
+                        </i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div *ngFor="let cardRecord of records; let cardIndex=index">
+                  <div class="card">
+                    <div class="card-header" aria-label="Card header" tabindex="0">
+                      <div class="d-flex justify-content-start">
+                        <a class="h5 text-primary" tabindex="0" (click)="clickRow(true, cardRecord, cardIndex)"
+                           [attr.aria-label]="'You can click this link to select record ' + cardRecord.deviceText">
+                          <b>{{cardRecord.deviceText}}</b>
+                        </a>
+                      </div>
+                    </div>
+                    <div class="card-group">
+                      <div class="card">
+                        <div class="card-body">
+                          <div class="row">
+                            <div class="col-4">
+                              <div class="d-flex justify-content-start">
+                                <lc-switch switchId=selectCard{{cardRecord.meId}} [(ngModel)]="cardRecord.selected" ngDefaultControl
+                                           label="Multi-View"
+                                           [stateDescription]=""
+                                           [attr.aria-label]="'click to select ' + cardRecord.deviceText"
+                                           (change)="clickRow(false, cardRecord, cardIndex)">
+                                </lc-switch>
+                              </div>
+                            </div>
+                          </div>
+                          <br>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Organization: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.orgID}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Equipment Control Number: </b>
+                            </div>
+                            <div class="col">
+                              <a class="card-link"
+                                 tabindex="0"
+                                 [attr.aria-label]="'Click to view the details of this record, with Equipment Control Number ' + cardRecord.meEcnId"
+                                 title="Details Link. Click to view the details of this record"
+                                 (click)="viewRecord(cardRecord); $event.stopPropagation();">
+                                <b>{{cardRecord.meEcnId}}</b>
+                              </a>
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Item ID: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.itemId}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Nomenclature: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.deviceText}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Manufacturer: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.equipmentManufacturer}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Common Model: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.commonModel}}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="card">
+                        <div class="card-body">
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Nameplate Model: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.nameplateModel}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Manufacturer Serial Number: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.meMfgSerialId}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Customer ID: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.orgID}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Customer Name: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.custOrgNM}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Custodian Name: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.custodianName}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Ownership: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.ownership}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Maintenance Activity: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.maintActivityOrgNm}}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="card">
+                        <div class="card-body">
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Assemblage Description: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.assmDescrDetail}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Assemblage Number: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.assmNumDetail}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Acquisition Cost: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.acquisitionCost}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Acquisition Date: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.acquisitionDate | dmlesDate}}
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-4 text-right">
+                              <b>Equipment Status: </b>
+                            </div>
+                            <div class="col">
+                              {{cardRecord.equipmentStatus}}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </lc-data-wrapper>
+           </div>
+    </div>
+  </div>
+</ui-view>

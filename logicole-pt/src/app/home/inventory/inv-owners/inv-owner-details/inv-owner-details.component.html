@@ -1,0 +1,541 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Inventory System Details page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="4"
+         aria-label="Inventory System">
+      <i class="fa fa-cubes"></i>
+      <span class="h4" *ngIf="!isAddingInventorySystem" tabindex="0">
+        {{locationService.selectedInventorySystem.nodeRef.name}}
+      </span>
+      <span class="h4" *ngIf="isAddingInventorySystem" tabindex="0">New Inventory System</span>
+      <div *ngIf="isViewingInventorySystem" class="btn-group float-right">
+        <lc-button buttonId="editInventorySystemButton" type="edit"
+                   classes="btn-sm float-left"
+                   ariaLabel="Edit Inventory System"
+                   [titleAsTooltip]="true"
+                   tooltipPlacement="top"
+                   text="Edit"
+                   [isDisabled]="!inventorySystemDetailsEditable"
+                   (click)="editInventorySystemButtonClicked()"
+                   title="Edit Inventory System">
+        </lc-button>
+      </div>
+      <div *ngIf="!isViewingInventorySystem" class="btn-group float-right">
+        <lc-button buttonId="saveInventorySystemButton" type="save"
+                   classes="btn-sm float-right"
+                   title="Save Inventory System"
+                   [titleAsTooltip]="true"
+                   tooltipPlacement="top"
+                   (buttonClicked)="savedInventorySystemButtonClicked()">
+        </lc-button>
+        <lc-button buttonId="cancelInventorySystemButton" type="cancel"
+                   classes="btn-sm float-right"
+                   title="Cancel"
+                   [titleAsTooltip]="true"
+                   tooltipPlacement="top"
+                   (buttonClicked)="cancelInventorySystemButtonClicked()">
+        </lc-button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-body">
+        <form #editInventoryOwnersForm="ngForm" id="editInventoryOwnersForm" name="editInventoryOwnersForm">
+          <div *ngIf="!isAddingInventorySystem && !isEditingInventorySystem">
+            <div class="row">
+              <div class="col-md">
+                <lc-readonly-label-value [label]="'Organization'"
+                                         [value]="locationService.selectedInventorySystem?.nodeRef?.name"></lc-readonly-label-value>
+              </div>
+              <div class="col-md">
+                <lc-readonly-label-value [label]="'Inventory System'"
+                                         [value]="locationService.selectedInventorySystem?.name"></lc-readonly-label-value>
+              </div>
+              <div class="col-md">
+                <lc-readonly-label-value [label]="'Description'"
+                                         [value]="locationService.selectedInventorySystem?.description"></lc-readonly-label-value>
+              </div>
+              <div class="col-md">
+                <lc-readonly-label-value [label]="'Stock Ownership'"
+                                         [value]="locationService.selectedInventorySystem?.materialOwnershipType"></lc-readonly-label-value>
+              </div>
+              <div class="col-md">
+                <lc-readonly-label-value [label]="'Inventory Method'"
+                                         [value]="locationService.selectedInventorySystem?.inventoryMethod"></lc-readonly-label-value>
+              </div>
+              <div class="col-md">
+                <lc-readonly-label-value [label]="'Inventory Planning'"
+                                         [value]="locationService.selectedInventorySystem?.inventoryPlanningConfiguration"></lc-readonly-label-value>
+              </div>
+              <div class="col-md">
+                <lc-readonly-label-value [label]="'Default Location'" class="mt-1"
+                                         [value]="locationService.selectedInventorySystem?.defaultLocationRef?.hierarchy"></lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="isAddingInventorySystem || isEditingInventorySystem">
+            <div class="row">
+              <div *ngIf="isAddingInventorySystem" class="col-md">
+                <div class="row">
+                  <div class="col-lg">
+                    <lc-org-finder class="float-left" [expandFindTxt]="'Expand Find an Inventory System [-]'"
+                                   [collapseFindTxt]="'Collapse Find an Inventory System [-]'"
+                                   [popoverPlacement]="'left'" (orgFoundEmitter)="onOrgFound($event)"></lc-org-finder>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md form-group">
+                    <lc-text-input
+                      [name]="'organizationInput'"
+                      [placeholder]="'Organization'"
+                      [(ngModel)]="ownerEdit?.nodeRef.organizationIdentifier + ' ' + ownerEdit?.nodeRef.name"
+                      [inputId]="'organizationInput'"
+                      [label]="'Organization'"
+                      [isRequired]="true"
+                      [isReadOnly]=true
+                      [title]="'Selected Organization'">
+                    </lc-text-input>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="isEditingInventorySystem" class="col-md">
+                <lc-readonly-label-value [label]="'Organization'"
+                                         [value]="ownerEdit?.nodeRef.organizationIdentifier + ' ' + ownerEdit?.nodeRef.name"></lc-readonly-label-value>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-text-area-input
+                    name="inventoryOwnerName"
+                    [(ngModel)]="ownerEdit.name"
+                    [inputId]="'inventoryOwnerName'"
+                    [label]="'Inventory System'"
+                    [isRequired]="true"
+                    [title]="'Name of the Inventory System'">
+                  </lc-text-area-input>
+                </div>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-text-area-input
+                    name="inventoryOwnerDescription"
+                    [(ngModel)]="ownerEdit.description"
+                    [inputId]="'inventoryOwnerDescription'"
+                    [label]="'Description'"
+                    [isRequired]="true"
+                    [title]="'Description of the Inventory System'">
+                  </lc-text-area-input>
+                </div>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-dropdown
+                    bindLabel='text'
+                    inputId="stockOwnershipType"
+                    label="Stock Ownership"
+                    name="stockOwnershipType"
+                    placeHolder='Select the Inventory System of the Stock'
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [multiple]="false"
+                    [addTag]="true"
+                    [options]="stockOwnershipTypes"
+                    [searchUntilTermFound]="true"
+                    [virtualScroll]="true"
+                    [(ngModel)]="ownerEdit.materialOwnershipType">
+                  </lc-dropdown>
+                </div>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-dropdown
+                    bindLabel='text'
+                    inputId="inventoryMethodOption"
+                    label="Inventory Method"
+                    name="inventoryMethodOption"
+                    placeHolder='Select the Inventory Method configuration option'
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [multiple]="false"
+                    [addTag]="true"
+                    [options]="inventoryMethodOptions"
+                    [searchUntilTermFound]="true"
+                    [virtualScroll]="true"
+                    [(ngModel)]="ownerEdit.inventoryMethod">
+                  </lc-dropdown>
+                </div>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-dropdown
+                    bindLabel='text'
+                    inputId="inventoryPlanningOption"
+                    label="Inventory Planning"
+                    name="inventoryPlanning"
+                    placeHolder='Select the Inventory Planning configuration option'
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [multiple]="false"
+                    [addTag]="true"
+                    [options]="inventoryPlanningOptions"
+                    [searchUntilTermFound]="true"
+                    [virtualScroll]="true"
+                    [(ngModel)]="ownerEdit.inventoryPlanningConfiguration">
+                  </lc-dropdown>
+                </div>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-dropdown
+                    bindLabel='name'
+                    name="defaultLocationHierarchy"
+                    [inputId]="'defaultLocationHierarchy'"
+                    [label]="'Default Location'"
+                    [hideLabel]="false"
+                    [placeHolder]="'Select a Default Location'"
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [multiple]="false"
+                    [addTag]="true"
+                    [searchUntilTermFound]="true"
+                    [virtualScroll]="true"
+                    [options]="availableStorageLocations"
+                    [(ngModel)]="ownerEdit.defaultLocationRef">
+                  </lc-dropdown>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div>
+        <lc-expand-collapse
+          [id]="'inventoryOwnerPickListLayoutSection'"
+          [collapsed]="pickListLayoutCollapsed"
+          *ngIf="!isAddingInventorySystem"
+          headerTitle='Picklist Break and Sort Options'>
+          <div header="pickListLayoutHeader" *ngIf="hasEditInventoryOwnerPermission">
+            <div class="d-flex justify-content-end" *ngIf="!isEditingInvSysPickListLayout">
+              <lc-button buttonId="editPickListLayoutButton" type="edit"
+                         title="Edit PickList Options"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="top"
+                         classes="btn-sm float right"
+                         [isDisabled]="!invSystemPickListLayoutEditable"
+                         (buttonClicked)="editInvSystemPickListLayoutButtonClicked()"></lc-button>
+            </div>
+            <div class="d-flex justify-content-end" *ngIf="isEditingInvSysPickListLayout">
+              <lc-button buttonId="savePickListLayoutButton" type="save"
+                         classes="btn-sm float-right"
+                         title="Save PickList Options"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="top"
+                         (buttonClicked)="saveInventorySystemPickListLayout()"></lc-button>
+              <lc-button buttonId="cancelPickListLayoutButton" type="cancel"
+                         classes="btn-sm float right"
+                         title="Cancel Changes"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="top"
+                         [isDisabled]="false"
+                         (buttonClicked)="cancelInvSystemPickListLayoutButtonClicked()"></lc-button>
+            </div>
+          </div>
+          <div section>
+            <form #editPickListLayoutForm="ngForm" id="editPickListLayoutForm" name="editPickListLayoutForm">
+              <div class="card-body">
+              <div *ngIf="isEditingInvSysPickListLayout; else viewPickListLayout" class="ml-2 mt-2">
+                <div class="row">
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-dropdown
+                        name="break"
+                        [inputId]="'breakDropdown'"
+                        [label]="'Break'"
+                        [hideLabel]="false"
+                        [placeHolder]="'Select a Break'"
+                        [closeOnSelect]="true"
+                        [isRequired]="false"
+                        [multiple]="false"
+                        [addTag]="true"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        (valueChange)="breakValueChanged()"
+                        [options]="breakCollection"
+                        [(ngModel)]="ownerEdit.pickListLayout.breakBy">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-dropdown
+                        name="primarySort"
+                        [inputId]="'primarySortDropdown'"
+                        [label]="'Primary Sort'"
+                        [hideLabel]="false"
+                        [placeHolder]="'Select the Primary Sort'"
+                        [closeOnSelect]="true"
+                        [isRequired]="false"
+                        [multiple]="false"
+                        [addTag]="true"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        [isReadOnly]="!sortEnabled[0]"
+                        [options]="sortCollection[0]"
+                        (valueChange)="sortValueChanged('primary')"
+                        [(ngModel)]="ownerEdit.pickListLayout.sortPrimary">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-dropdown
+                        name="secondarySort"
+                        [inputId]="'secondarySortDropdown'"
+                        [label]="'Secondary Sort'"
+                        [hideLabel]="false"
+                        [placeHolder]="'Select the Secondary Sort'"
+                        [closeOnSelect]="true"
+                        [isRequired]="false"
+                        [multiple]="false"
+                        [addTag]="true"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        [isReadOnly]="!sortEnabled[1]"
+                        [options]="sortCollection[1]"
+                        (valueChange)="sortValueChanged('secondary')"
+                        [(ngModel)]="ownerEdit.pickListLayout.sortSecondary">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-dropdown
+                        name="tertiarySort"
+                        [inputId]="'tertiarySortDropdown'"
+                        [label]="'Tertiary Sort'"
+                        [hideLabel]="false"
+                        [placeHolder]="'Select the Tertiary Sort'"
+                        [closeOnSelect]="true"
+                        [isRequired]="false"
+                        [multiple]="false"
+                        [addTag]="true"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        [isReadOnly]="!sortEnabled[2]"
+                        [options]="sortCollection[2]"
+                        (valueChange)="sortValueChanged('tertiary')"
+                        [(ngModel)]="ownerEdit.pickListLayout.sortTertiary">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                </div>
+              </div>
+                <ng-template #viewPickListLayout>
+                  <div class="row">
+                    <div class="col-sm-3">
+                      <lc-readonly-label-value [label]="'Break'"
+                                               [value]="locationService.selectedInventorySystem?.pickListLayout?.breakBy"></lc-readonly-label-value>
+                    </div>
+                    <div class="col-sm-3">
+                      <lc-readonly-label-value [label]="'Primary Sort'"
+                                               [value]="locationService.selectedInventorySystem?.pickListLayout?.sortPrimary"></lc-readonly-label-value>
+                    </div>
+                    <div class="col-sm-3">
+                      <lc-readonly-label-value [label]="'Secondary Sort'"
+                                               [value]="locationService.selectedInventorySystem?.pickListLayout?.sortSecondary"></lc-readonly-label-value>
+                    </div>
+                    <div class="col-sm-3">
+                      <lc-readonly-label-value [label]="'Tertiary Sort'" class="mt-1"
+                                               [value]="locationService.selectedInventorySystem?.pickListLayout?.sortTertiary"></lc-readonly-label-value>
+                    </div>
+                  </div>
+                </ng-template>
+              </div>
+            </form>
+          </div>
+        </lc-expand-collapse>
+      </div>
+      <div>
+        <lc-expand-collapse
+          [id]="'inventoryOwnerContactSection'"
+          [collapsed]="contactCollapsed"
+          *ngIf="!isAddingInventorySystem"
+          headerTitle='Contact'>
+          <div header="contactHeader" *ngIf="hasEditInventoryOwnerPermission">
+            <div class="d-flex justify-content-end" *ngIf="!isEditingInventorySystemContact">
+              <lc-button buttonId="editContactButton" type="edit"
+                         title="Edit Contact Information"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="top"
+                         classes="btn-sm float-right"
+                         [isDisabled]="!inventorySystemContactEditable"
+                         (buttonClicked)="editInventorySystemContactButtonClicked()"></lc-button>
+            </div>
+            <div class="d-flex justify-content-end" *ngIf="isEditingInventorySystemContact">
+              <lc-button buttonId="saveInventoryOwnerButton" type="save"
+                         classes="btn-sm float-right"
+                         title="Save Contact Information"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="top"
+                         (buttonClicked)="saveInventorySystemContact()">
+              </lc-button>
+              <lc-button buttonId="cancelInventoryOwnerEditButton" type="cancel"
+                         classes="btn-sm float-right"
+                         title="Cancel"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="top"
+                         [isDisabled]="false"
+                         (buttonClicked)="cancelInventorySystemContactButtonClicked()">
+              </lc-button>
+            </div>
+          </div>
+          <div section>
+            <form #editContactForm="ngForm" id="editContactForm" name="editContactForm">
+              <div *ngIf="isEditingInventorySystemContact;
+              else viewContact" class="ml-2 mt-2">
+                <div class="row">
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-dropdown
+                        bindLabel='name'
+                        inputId="pocTitle"
+                        label="Title"
+                        name="pocTitle"
+                        placeHolder='Choose A Title'
+                        [closeOnSelect]="true"
+                        [isRequired]="false"
+                        [multiple]="false"
+                        [addTag]="true"
+                        [options]="titleOptions"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        [(ngModel)]="ownerEdit.pointOfContact.title">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class='form-group'>
+                      <lc-text-input inputId="pocFirstName"
+                                     name="pocFirstName"
+                                     [isRequired]="true"
+                                     label="First Name"
+                                     [title]="'The first name of the contact'"
+                                     [(ngModel)]="ownerEdit.pointOfContact.firstName">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-text-input inputId="pocLastName"
+                                     name="pocLastName"
+                                     [isRequired]="true"
+                                     label="Last Name"
+                                     [title]="'The last name of the contact'"
+                                     [(ngModel)]="ownerEdit.pointOfContact.lastName">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-text-input inputId="pocDuty"
+                                     name="pocDuty"
+                                     [isRequired]="false"
+                                     label="Job Title"
+                                     [title]="'The inventory-related job title or responsibility of the contact'"
+                                     [(ngModel)]="ownerEdit.pointOfContact.dutyTitle">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-email-input inputId="pocEmail"
+                                      name="pocEmail"
+                                      [isRequired]="false"
+                                      label="Email"
+                                      placeholder="user@example.gov"
+                                      [title]="'The email address of the contact'"
+                                      [(ngModel)]="ownerEdit.pointOfContact.email">
+                      </lc-email-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-text-input inputId="pocWebsite"
+                                     name="pocWebsite"
+                                     [isRequired]="false"
+                                     label="Website"
+                                     placeholder="www.example.gov"
+                                     [title]="'The website address of the contact'"
+                                     [(ngModel)]="ownerEdit.pointOfContact.website">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-text-input inputId="pocPhone"
+                                     name="pocPhone"
+                                     [isRequired]="false"
+                                     label="Work Phone"
+                                     [title]="'The work phone number of the contact'"
+                                     [(ngModel)]="workPhone">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-text-input inputId="pocMobilePhone"
+                                     name="pocMobilePhone"
+                                     [isRequired]="false"
+                                     label="Mobile Phone"
+                                     [title]="'The mobile phone number of the contact'"
+                                     [(ngModel)]="mobilePhone">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ng-template #viewContact>
+                <div *ngIf="!hasContact()" class="card m-2 bg-gradient-light">
+                  <div class="card-body">
+                    No Contact
+                  </div>
+                </div>
+                <div *ngIf="hasContact()" class="card m-2 bg-gradient-light">
+                  <div class="card-body">
+                    <div>
+                      <div>
+                        {{locationService.selectedInventorySystem?.pointOfContact.title}} {{locationService.selectedInventorySystem?.pointOfContact.firstName}} {{locationService.selectedInventorySystem?.pointOfContact.lastName}}
+                        <i
+                          *ngIf="locationService.selectedInventorySystem?.pointOfContact.dutyTitle">- {{locationService.selectedInventorySystem?.pointOfContact.dutyTitle}}</i>
+                      </div>
+                      <div>{{locationService.selectedInventorySystem?.pointOfContact.email}}
+                        <i *ngIf="locationService.selectedInventorySystem?.pointOfContact.website">- <a target="_blank"
+                                                                                                        href="{{(locationService.selectedInventorySystem?.pointOfContact.website.toLowerCase().indexOf('https') > -1 ? locationService.selectedInventorySystem?.pointOfContact.website : 'https://'+locationService.selectedInventorySystem?.pointOfContact.website)}}">{{locationService.selectedInventorySystem?.pointOfContact.website}}</a></i>
+                      </div>
+                      <div>
+                        <div *ngIf="locationService.getWorkPhone(locationService.selectedInventorySystem)">
+                          (Work){{locationService.getWorkPhone(locationService.selectedInventorySystem)}}</div>
+                        <div *ngIf="locationService.getMobilePhone(locationService.selectedInventorySystem)">
+                          (Mobile){{locationService.getMobilePhone(locationService.selectedInventorySystem)}}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+            </form>
+          </div>
+        </lc-expand-collapse>
+      </div>
+    </div>
+    <div class="card-footer" *ngIf="showBackButton">
+      <lc-button buttonId="backButton"
+                 type="back"
+                 (buttonClicked)="goBack()"
+                 title="Return to Inventory Systems"
+                 ariaLabel="Return to Inventory Systems"
+                 [titleAsTooltip]="true"
+                 tooltipPlacement="top">
+      </lc-button>
+    </div>
+  </div>
+</ui-view>

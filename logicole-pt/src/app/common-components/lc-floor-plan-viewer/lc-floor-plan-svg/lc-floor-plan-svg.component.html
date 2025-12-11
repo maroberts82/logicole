@@ -1,0 +1,328 @@
+<div #svgViewer>
+  <div #svgContainer class="border border-dark">
+    <div [cdkTrapFocus]="isFullScreenMode">
+      <div class="header-menu">
+        <span *ngIf="isFullScreenMode" class="dropdown" style="user-select: none;">
+          <button class="btn btn-secondary rounded-0 dropdown-toggle"
+                  type="button"
+                  id="layerMenu"
+                  data-toggle="dropdown"
+                  aria-haspopup="true"
+                  aria-expanded="false">
+            <span class="fas fa-clone"></span> Layers
+          </button>
+
+          <ul class="dropdown-menu" role="menu">
+            <li role="menuitem">
+              <label class="dropdown-item" (click)="$event.stopPropagation();">
+                All Layers
+                <input
+                  id="allLayerCheckbox"
+                  checked
+                  type="checkbox"
+                  (change)="toggleAllLayers($event.target.checked)">
+              </label>
+            </li>
+
+            <div class="dropdown-divider"></div>
+
+            <li class="dropdown-submenu" role="menuitem" title="{{layerCategory.category}}" *ngFor="let layerCategory of layerCategories">
+              <label *ngIf="layerCategory.category !== 'All'" class="dropdown-item" (click)="$event.stopPropagation();">
+                {{layerCategory.category}}
+                <input
+                  id="{{layerCategory.category}}Checkbox"
+                  type="checkbox"
+                  value="{{layerCategory.category}}"
+                  [(ngModel)]="layerCategory.checked"
+                  (change)="onLayerGroupChanged(layerCategory)">
+              </label>
+
+              <ul class="dropdown-menu">
+                <ng-container *ngFor="let floorPlanLayer of floorPlanLayers">
+                  <li *ngIf="floorPlanLayer.category === layerCategory.category">
+                    <label class="dropdown-item" (click)="$event.stopPropagation();">
+                      {{floorPlanLayer.name}}
+                      <input
+                        id="{{floorPlanLayer.name}}Checkbox"
+                        type="checkbox"
+                        value="{{floorPlanLayer.name}}"
+                        [ngModel]="layers.get(floorPlanLayer.name)"
+                        (change)="onLayerChanged()"
+                        (ngModelChange)="layers.set(floorPlanLayer.name, $event)">
+                     </label>
+                  </li>
+                </ng-container>
+              </ul>
+            </li>
+          </ul>
+        </span>
+
+        <div *ngIf="isFullScreenMode" class="btn-group" dropdown>
+          <button dropdownToggle popover="Zoom" placement="top" class="mainNavButton btn dropdown-toggle btn-secondary"
+                  type="button" aria-haspopup="true" [attr.aria-label]="'Zoom'"
+                  container="body" triggers="hover" id="zoomButton"
+                  role="button">
+            <span class="fas fa-search-plus"></span> Zoom
+          </button>
+          <ul id="zoomDropdown" *dropdownMenu class="dropdown-menu"
+              [attr.aria-labelledby]="'zoomButton'">
+            <li><a class="dropdown-item" title="Zoom 50%" (click)="zoomByScale(0.5)" (keyup.enter)="zoomByScale(0.5)" tabindex="0">50%</a></li>
+            <li><a class="dropdown-item" title="Zoom 50%" (click)="zoomByScale(1)" (keyup.enter)="zoomByScale(1)" tabindex="0">100%</a></li>
+            <li><a class="dropdown-item" title="Zoom 50%" (click)="zoomByScale(2)" (keyup.enter)="zoomByScale(2)" tabindex="0">200%</a></li>
+            <li><a class="dropdown-item" title="Zoom 50%" (click)="zoomByScale(3)" (keyup.enter)="zoomByScale(3)" tabindex="0">300%</a></li>
+            <li><a class="dropdown-item" title="Zoom 50%" (click)="zoomByScale(4)" (keyup.enter)="zoomByScale(4)" tabindex="0">400%</a></li>
+            <li><a class="dropdown-item" title="Zoom 50%" (click)="zoomByScale(5)" (keyup.enter)="zoomByScale(5)" tabindex="0">500%</a></li>
+          </ul>
+        </div>
+
+        <div *ngIf="isFullScreenMode" class="btn-group" dropdown>
+          <button dropdownToggle popover="Legend" placement="top" class="mainNavButton btn dropdown-toggle btn-secondary"
+                  type="button" aria-haspopup="true" [attr.aria-label]="'Legend'"
+                  container="body" triggers="hover" id="legendButton"
+                  role="button">
+            <span class="fas fa-list"></span> Legend
+          </button>
+          <ul id="legendDropdown" *dropdownMenu class="dropdown-menu"
+              [attr.aria-labelledby]="'legendButton'">
+            <li>
+              <a (click)="onLegendChanged('Department')" (keyup.enter)="onLegendChanged('Department')"
+                 class="dropdown-item" tabindex="0">Department</a>
+            </li>
+            <li>
+              <a (click)="onLegendChanged('Occupant')" (keyup.enter)="onLegendChanged('Occupant')"
+                 class="dropdown-item" tabindex="0">Occupant</a>
+            </li>
+            <li>
+              <a (click)="onLegendChanged('Room Type')" (keyup.enter)="onLegendChanged('Room Type')"
+                 class="dropdown-item" tabindex="0">Room Type</a>
+            </li>
+          </ul>
+        </div>
+
+        <form *ngIf="isFullScreenMode" name="roomSearchForm" class="d-inline-block">
+          <div class="input-group">
+            <input
+              id="roomSearch"
+              name="roomSearch"
+              type="search"
+              class="form-control"
+              style="padding-right: 60px"
+              aria-label="Search input. Enter room number you would like to see."
+              placeholder="Enter a room number"
+              [(ngModel)]="searchRoomNumber"
+              (keyup.enter)="zoomToSelectedRooms([searchRoomNumber])"/>
+
+            <div class="input-group-append">
+              <button
+                id="roomClearButton"
+                class="btn btn-primary"
+                type="button"
+                role="button"
+                *ngIf="searchRoomNumber && searchRoomNumber.length > 0"
+                aria-label="Clear Search Criteria Button. Click to clear the search criteria."
+                title="Clear your search"
+                (click)="clearRoomSearch()">
+                <span class="fas fa-times fa-lg"></span>
+              </button>
+              <button
+                id="roomSearchButton"
+                class="btn btn-primary"
+                type="button"
+                role="button"
+                aria-label="Search Button. Click to search for rooms using the criteria you entered."
+                title="Search for room"
+                (click)="zoomToSelectedRooms([searchRoomNumber])">
+                <span class="fas fa-search"></span> Search
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <span class="float-right">
+          <button class="btn btn-primary"
+                  id="fullScreenButton"
+                  title="Click to toggle full screen mode."
+                  type="button"
+                  (click)="toggleFullscreen()">
+            <span class="fas" [ngClass]="{'fa-window-maximize': !isFullScreenMode, 'fa-window-minimize': isFullScreenMode}"></span>
+          </button>
+        </span>
+      </div>
+
+      <div class="m-1" style="height: 94vh; overflow-y: scroll;" [ngClass]="{'row': isFullScreenMode}">
+        <div class="svg-sidebar col-lg-3 col-sm-6"
+             [ngStyle]="{'width': isFullScreenMode ? '100%': '0px', 'height': isFullScreenMode ? '100%': '0px'}">
+
+          <lc-expand-collapse
+            [collapsed]="legendCollapsed"
+            [id]="'legendSection'"
+            headerTitle="Legend">
+            <div class="p-1" section>
+              <div class="input-group">
+                <input
+                  id="legendFilter"
+                  name="legendFilter"
+                  type="search"
+                  class="form-control"
+                  style="padding-right: 60px"
+                  aria-label="Legend filter. Enter text to filter the legend entries."
+                  placeholder="Filter Legend"
+                  [(ngModel)]="legendFilter"
+                  (keyup.enter)="applyLegendFilter()"/>
+
+                <div class="input-group-append">
+                  <button
+                    id="legendClearButton"
+                    class="btn btn-primary"
+                    type="button"
+                    role="button"
+                    *ngIf="legendFilter && legendFilter.length > 0"
+                    aria-label="Clear Legend Filter Button. Click to clear the legend filter."
+                    title="Clear the legend filter"
+                    (click)="clearLegendFilter()">
+                    <span class="fas fa-times fa-lg"></span>
+                  </button>
+                  <button
+                    id="legendFilterButton"
+                    class="btn btn-primary"
+                    type="button"
+                    role="button"
+                    aria-label="Apply Legend Filter Button. Click to apply the legend filter."
+                    title="Apply the legend filter"
+                    (click)="applyLegendFilter()">
+                    <span class="fas fa-search"></span> Apply
+                  </button>
+                </div>
+              </div>
+
+              <div #svgLegend>
+                <div class="row" *ngFor="let legendEntry of distinctFloorPlanLegend; trackBy: trackById; let i = index">
+                  <div class="col-2 mt-1 mb-1">
+                    <lc-color-picker
+                      inputId="editSpaceFillColor{{i}}"
+                      label="Legend Color"
+                      name="editSpaceFillColor{{i}}"
+                      [hideLabel]="true"
+                      [hideClearButton]="true"
+                      [isRequired]="false"
+                      [pattern]="legendEntry.pattern"
+                      [(ngModel)]="legendEntry.color"
+                      (ngModelChange)="onLegendColorChanged()">
+                    </lc-color-picker>
+                  </div>
+
+                  <div class="col-10 pl-0 mt-1 mb-1">
+                    {{legendEntry.key}} ({{legendEntry.area | number:'1.0-6':'en_US'}} {{roomAreaUnit}})
+                  </div>
+                </div>
+              </div>
+            </div>
+          </lc-expand-collapse>
+
+          <lc-expand-collapse
+            [collapsed]="roomMetadataCollapsed"
+            [id]="'metadataSection'"
+            headerTitle="Room Metadata"
+            aria-live="polite">
+            <div class="p-1" section>
+              <div *ngIf="selectedRoomMetadata">
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.installationName" label="Installation Name" [value]="selectedRoomMetadata.installationName"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.facilityNumber" label="Facility Number" [value]="selectedRoomMetadata.facilityNumber"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.facilityName" label="Facility Name" [value]="selectedRoomMetadata.facilityName"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.floorNumber" label="Floor Number" [value]="selectedRoomMetadata.floorNumber"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.floorPlanName" label="Floor Plan Name" [value]="selectedRoomMetadata.floorPlanName"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.roomType" label="Room Type" [value]="selectedRoomMetadata.roomType"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.roomNumber" label="Room Number" [value]="selectedRoomMetadata.roomNumber"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.localName" label="Local Room Name" [value]="selectedRoomMetadata.localName"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.area" label="Area" [value]="selectedRoomMetadata.area + ' ' + selectedRoomMetadata.areaUnit"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.perimeter" label="Perimeter" [value]="selectedRoomMetadata.perimeter + ' ' + selectedRoomMetadata.perimeterUnit"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.currentCode" label="Current Room Code" [value]="selectedRoomMetadata.currentCode.code + ' - ' + selectedRoomMetadata.currentCode.description"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.designCode" label="Design Room Code" [value]="selectedRoomMetadata.designCode.code + ' - ' + selectedRoomMetadata.designCode.description"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.categoryCode?.serviceAgencyCode" label="Service / Agency" [value]="selectedRoomMetadata.categoryCode.serviceAgencyCode"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.categoryCode?.code" label="Category Code" [value]="selectedRoomMetadata.categoryCode.code + ' - ' + selectedRoomMetadata.categoryCode.name"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.signageName" label="Signage Name" [value]="selectedRoomMetadata.signageName"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.lastAuditBy" label="Last Audited By" [value]="selectedRoomMetadata.lastAuditBy"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.lastAuditDate" label="Last Audited Date" [value]="selectedRoomMetadata.lastAuditDate | dmlesDate"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.isVacant" label="Room Vacant" [value]="selectedRoomMetadata.isVacant ? 'YES' : 'NO'"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.meprsCode" label="MEPRS Code" [value]="selectedRoomMetadata.meprsCode"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.officeSymbol" label="Office Symbol" [value]="selectedRoomMetadata.officeSymbol"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.departmentName" label="Department Name" [value]="selectedRoomMetadata.departmentName"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.areaCleaned" label="Cleaned Square Feet" [value]="selectedRoomMetadata.areaCleaned + ' ' + selectedRoomMetadata.areaCleanedUom"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.cleaningRequirementText" label="Cleaning Requirement Text" [value]="selectedRoomMetadata.cleaningRequirementText"></lc-readonly-label-value>
+                <lc-readonly-label-value *ngIf="selectedRoomMetadata.cleaningRequirementNumber" label="Cleaning Requirement Number" [value]="selectedRoomMetadata.cleaningRequirementNumber"></lc-readonly-label-value>
+              </div>
+              <div *ngIf="!selectedRoomMetadata">
+                {{roomMetadataMessage}}
+              </div>
+            </div>
+          </lc-expand-collapse>
+
+          <lc-expand-collapse
+            [collapsed]="roomAttributesCollapsed"
+            [id]="'attributeSection'"
+            headerTitle="Room Attributes"
+            aria-live="polite">
+            <div class="p-1" section>
+              <div *ngIf="selectedRoomMetadata">
+                <table class="table table-striped table-sm m-0" aria-label="Room Attributes">
+                  <thead>
+                    <tr>
+                      <th scope="col">Group</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody *ngIf="selectedRoomMetadata.attributes?.length > 0">
+                    <tr *ngFor="let roomAttribute of selectedRoomMetadata.attributes">
+                      <td>{{roomAttribute.attributeTypeRef?.type}}</td>
+                      <td>{{roomAttribute.attributeTypeRef?.name}}</td>
+                      <td>{{roomAttribute.value}}</td>
+                      <td></td>
+                    </tr>
+                  <tbody>
+                    <tr *ngIf="selectedRoomMetadata.attributes == null || selectedRoomMetadata.attributes.length === 0">
+                      <td colspan="3" class="text-center">No attributes found</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div *ngIf="!selectedRoomMetadata">
+                {{roomMetadataMessage}}
+              </div>
+            </div>
+          </lc-expand-collapse>
+        </div>
+
+        <div
+          class="text-center"
+          [ngClass]="{'col-lg-9 col-sm-6': isFullScreenMode}"
+          (contextmenu)="onContextMenu($event)">
+          <div
+            *ngIf="isLoading"
+            class="h2 d-flex align-items-center justify-content-center"
+            [style.height]="svgViewerHeight"
+            [style.width]="svgViewerWidth">
+            <lc-loading-icon></lc-loading-icon>
+          </div>
+
+          <lc-context-menu
+            *ngIf="isFullScreenMode"
+            [menuItems]="contextMenuItems"
+            (menuItemSelected)="onMenuItemSelected($event)">
+          </lc-context-menu>
+
+          <lc-svg-viewer-control
+              #drawingControl
+              [ngClass]="{'hidden-svg': isLoading}"
+              [height]="svgViewerHeight"
+              [width]="svgViewerWidth"
+              [svgContents]="svgContents"
+              [mainSvgOptions]="svgViewerOptions"
+              (lcSvgLoaded)="onSvgLoaded()">
+          </lc-svg-viewer-control>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

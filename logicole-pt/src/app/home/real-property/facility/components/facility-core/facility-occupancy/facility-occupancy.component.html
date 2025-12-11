@@ -1,0 +1,131 @@
+<lc-expand-collapse
+  [id]="'facilityOccupancy'"
+  [collapsed]="collapsed"
+  headerTitle='Occupancy'>
+  <div header="facilityOccupancyHeader" *ngIf="canEdit">
+    <lc-button buttonId="facilityOccupancyAddButton"
+               type="new"
+               ariaLabel="New"
+               classes="btn-sm float-left"
+               [titleAsTooltip]="true"
+               (buttonClicked)="addFacilityOccupancy()"
+               *ngIf="newFacility || editingOccupancy"
+    >
+    </lc-button>
+    <lc-button buttonId="facilityOccupancyEditButton"
+               type="edit"
+               ariaLabel="Edit"
+               [titleAsTooltip]="true"
+               [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+               classes="btn-sm float-right"
+               (buttonClicked)="editFacilityOccupancies()"
+               *ngIf="!newFacility && !editingOccupancy"
+    >
+    </lc-button>
+    <lc-button buttonId="facilityOccupancyCancelButton"
+               type="cancel"
+               ariaLabel="Cancel"
+               [titleAsTooltip]="true"
+               classes="btn-sm ml-2 float-right"
+               (buttonClicked)="cancelFacilityOccupancyEdit()"
+               *ngIf="!newFacility && editingOccupancy"
+    >
+    </lc-button>
+    <lc-button buttonId="facilityOccupancySaveButton"
+               type="save"
+               ariaLabel="Save"
+               [isDisabled]="loadingNfpaConstructionTypes || loadingOccupancyTypes"
+               [titleAsTooltip]="true"
+               classes="btn-sm ml-2 float-right"
+               (buttonClicked)="save()"
+               *ngIf="!newFacility && editingOccupancy"
+    >
+    </lc-button>
+  </div>
+  <div section class="card-body">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0"
+             *ngIf="!newFacility && !editingOccupancy">
+        <thead>
+        <tr *ngIf="facilityService.currentFacilityOccupancies?.length > 0">
+          <th>Occupancy Type</th>
+          <th>National Fire Protection Association (NFPA) Construction Type</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let facilityOccupancy of facilityService.currentFacilityOccupancies">
+          <td>{{facilityOccupancy.occupancyTypeRef?.code}}</td>
+          <td>{{facilityOccupancy.nfpaConstructionTypeRef?.name}}</td>
+        </tr>
+        <tr
+          *ngIf="facilityService.currentFacilityOccupancies === null || facilityService.currentFacilityOccupancies.length === 0">
+          <td colspan="8" align="center">No occupancies found</td>
+        </tr>
+        </tbody>
+      </table>
+      <table class="table table-hover table-striped table-sm m-0"
+             *ngIf="newFacility || editingOccupancy">
+        <thead>
+        <tr *ngIf="facilityOccupancyEdit.length > 0">
+          <th scope="col" style="width: 35%"><span class="text-danger">*</span> Occupancy Type</th>
+          <th scope="col" colspan="2" style="width: 65%">National Fire Protection Association (NFPA) Construction Type</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let facilityOccupancy of facilityOccupancyEdit; index as i">
+          <td>
+            <lc-dropdown inputId="editOccupancyType{{i}}"
+                         name="editOccupancyType{{i}}"
+                         bindLabel="code"
+                         label="Occupancy Type"
+                         title="Type of Occupancy"
+                         loadingText="Loading..."
+                         [isRequired]="true"
+                         [hideLabel]="true"
+                         [loading]="loadingOccupancyTypes"
+                         [options]="occupancyTypes"
+                         [(ngModel)]="facilityOccupancy.occupancyTypeRef"
+                         (valueChange)="occupancyTypeChanged(facilityOccupancy)">
+            </lc-dropdown>
+          </td>
+          <td>
+            <lc-dropdown inputId="editNfpaConstructionType{{i}}"
+                         name="editNfpaConstructionType{{i}}"
+                         bindLabel="name"
+                         loadingText="Loading..."
+                         label="National Fire Protection Association (NFPA) Construction Type"
+                         title="National Fire Protection Association (NFPA) Construction Type"
+                         [hideLabel]="true"
+                         [loading]="loadingNfpaConstructionTypes"
+                         [options]="nfpaConstructionTypeRefs"
+                         [(ngModel)]="facilityOccupancy.nfpaConstructionTypeRef"
+                         (valueChange)="nfpaConstructionTypeChanged(facilityOccupancy)">
+            </lc-dropdown>
+          </td>
+          <td>
+            <lc-delete-button-set
+              [uniqueIdPrefix]="'facilityOccupancy'"
+              [uniqueTextDescription]="'Facility Occupancy'"
+              [recordIndex]="i"
+              [showMarkedForDeleteAndUndoButton]="facilityOccupancy.isMarkedForDelete"
+              (undoCallback)="facilityOccupancy.isMarkedForDelete = false;checkForAnOccupancy()"
+              [showDeleteButton]="!facilityOccupancy.isMarkedForDelete && !utilService.isNullOrEmpty(facilityOccupancy.id)"
+              [shouldDeleteButtonBeDisabled]="shouldDeleteButtonBeDisabled(facilityOccupancy)"
+              (deleteCallback)="facilityOccupancy.isMarkedForDelete = true;checkForAnOccupancy()"
+              [showRemoveButton]="!facilityOccupancy.isMarkedForDelete && utilService.isNullOrEmpty(facilityOccupancy.id)"
+              (removeCallback)="removeFacilityOccupancy(i)">
+            </lc-delete-button-set>
+          </td>
+        </tr>
+        <tr
+          *ngIf="facilityOccupancyEdit === null || facilityOccupancyEdit.length === 0">
+          <td colspan="3" align="center">No occupancies found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="validation-error mt-2" *ngIf="(newFacility || editingOccupancy) && !occupancyExists">
+      An Occupancy is required.
+    </div>
+  </div>
+</lc-expand-collapse>

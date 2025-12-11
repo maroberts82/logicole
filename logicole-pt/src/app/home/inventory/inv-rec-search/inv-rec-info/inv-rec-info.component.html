@@ -1,0 +1,201 @@
+<lc-expand-collapse
+        [collapsed]="collapsed"
+        [id]="'inventoryRecordInfoSection'"
+        headerTitle='Inventory Item Details'>
+  <div header="descriptionHeader" class="col-lg-6 float-right">
+    <div class="d-flex justify-content-end" *ngIf="isInventoryRecordInfoFormEnabled && !inventoryService.invRecInformationSectionEditable">
+      <lc-button
+              type="edit" classes="float-right"
+              buttonId="inventoryRecordInfoEditButton"
+              title="Edit Inventory Record Information"
+              ariaLabel="Click to Edit Inventory Record Inventory"
+              (click)="goToInformationEditMode()"
+              [isDisabled]="confirmingDelete || inventoryService.canHidePlanningInfoAtRecord || inventoryService.invRecItemLocationSectionEditable || inventoryService.invRecDemandPlanningInformationSectionEditable"
+              *ngIf="isInventoryRecordInfoFormEnabled && !inventoryService.invRecInformationSectionEditable">
+      </lc-button>
+    </div>
+    <div class="d-flex justify-content-end" *ngIf="inventoryService.invRecInformationSectionEditable">
+      <lc-button
+              type="save" classes="float-right"
+              buttonId="inventoryRecordInfoSaveButton"
+              title="Save Inventory Record Information"
+              ariaLabel="Click to Save the Record Information"
+              (click)="saveInformationSection()"
+              [isDisabled]="confirmingDelete"
+              *ngIf="inventoryService.invRecInformationSectionEditable">
+      </lc-button>
+      <lc-button
+              type="cancel" classes="float-right"
+              buttonId="inventoryRecordInfoCancelButton"
+              title="Cancel Edit Inventory Record Information"
+              ariaLabel="Click to Cancel Record Information Changes"
+              (click)="cancelInformationEdit()"
+              *ngIf="inventoryService.invRecInformationSectionEditable">
+      </lc-button>
+    </div>
+  </div>
+  <div section>
+    <form #inventoryRecordInfoForm="ngForm">
+      <div *ngIf="!inventoryService.invRecInformationSectionEditable">
+        <div class="row m-1">
+          <div class="col-md-10" tabindex="0">
+              <h2 role="presentation">{{inventoryService.selectedInventoryRecord.itemRef.shortItemDescription}}
+              <!--<span class="fa-stack" *ngIf="inventoryService.getSelectedInventoryRecord().isCriticalItem">
+                  <i class="fas fa-circle fa-stack-2x"></i>
+                  <i class="fas fa-exclamation fa-stack-1x fa-inverse"></i>
+                </span>-->
+                <span class="fa-stack" *ngIf="isCriticalItem">
+                  <i class="fas fa-circle fa-stack-2x"></i>
+                  <i class="fas fa-exclamation fa-stack-1x fa-inverse"></i>
+                </span>
+              <br>
+              <small>Customer Item ID: {{inventoryService.selectedInventoryRecord.catalogRef?.catalogItemIdentifier ?
+                inventoryService.selectedInventoryRecord.catalogRef.catalogItemIdentifier: null}}</small>
+              <br>
+              <small>Enterprise Product ID:&nbsp;{{inventoryService.selectedInventoryRecord.itemRef?.enterpriseProductIdentifier ?
+                inventoryService.selectedInventoryRecord.itemRef.enterpriseProductIdentifier: null}}</small>
+              <br>
+              <small>Price:&nbsp;{{(inventoryService.selectedInventoryRecord?.movingAverageCost ?
+                  inventoryService.selectedInventoryRecord.movingAverageCost : 0) | currency}}&nbsp;&nbsp;
+                Package Description:&nbsp;{{inventoryService.selectedInventoryRecord?.unitOfInventory?.packageBase.packageUnit}} of
+                {{inventoryService.selectedInventoryRecord?.unitOfInventory?.packageBase?.qty}}
+              </small>
+                <br>
+              <small>On Hand Balance: {{inventoryService.selectedInventoryRecord?.recordTotalOnHandBalance?.onHandQuantity ?
+                  inventoryService.selectedInventoryRecord.recordTotalOnHandBalance.onHandQuantity : 0}}
+                &nbsp;
+               <span [hidden]="inventoryService.canHidePlanningInfoAtRecord">
+                Level: {{inventoryService.selectedInventoryRecord.inventoryPlanning?.currentLevel ?
+                   inventoryService.selectedInventoryRecord.inventoryPlanning.currentLevel : 0}}
+                &nbsp;
+                Level Type: {{inventoryService.selectedInventoryRecord.inventoryPlanning?.currentLevelType ?
+                   inventoryService.selectedInventoryRecord.inventoryPlanning.currentLevelType : null}}
+                &nbsp;
+                Reorder: {{inventoryService.selectedInventoryRecord.inventoryPlanning?.currentReorder ?
+                   inventoryService.selectedInventoryRecord.inventoryPlanning.currentReorder : 0}}
+                 </span>
+              </small>
+            </h2>
+          </div>
+          <div class="col-2">
+            <button type="button" (click)="retrieveProductInfo()" id="displayProductInformationButton"
+                    uib-popover="Display Product Information" popover-trigger="mouseenter"
+                    popover-placement="left"
+                    aria-label="Display Product Information"
+                    [disabled]="retrievingProductInfo"
+                    title="{{displayProductInfoButtonText}}"
+                    class="btn btn-med btn-info float-right">
+              <i class="fas" [ngClass]="(retrievingProductInfo) ? 'fa-spinner fa-spin':'fa-box-open'"></i>
+              {{displayProductInfoButtonText}}
+            </button>
+          </div>
+        </div>
+        <div class="card ml-2 mr-2 mb-2" *ngIf="isProductInfoDisplayed">
+          <div class="card-header">
+            <h3 class="clearfix margin-2-n d-flex justify-content-center"> Product Information</h3>
+          </div>
+          <!--<lc-product [product]="inventoryService.selectedInventoryRecord.itemRef" [isShowingLinks]="false"
+                      (productLinkClicked)="productLinkOptionsClicked($event)"></lc-product>-->
+          <lc-product [product]="selectedItemRecordBasedOnItemRef" [isShowingLinks]="false"
+                      (productLinkClicked)="productLinkOptionsClicked($event)"></lc-product>
+
+        </div>
+      </div>
+      <div *ngIf="inventoryService.invRecInformationSectionEditable" class="m-2">
+        <div class="row">
+         <!-- <div class="col-sm-6">
+            <div class="form-group">
+              <lc-text-input inputId="longItemDescription"
+                             name="longItemDescription"
+                             [isRequired]="inventoryService.invRecInformationSectionEditable"
+                             label="Item Description - Long"
+                             [title]="'Item Description - Long'"
+                             [(ngModel)]="inventoryRecordCopy.longItemDescription">
+              </lc-text-input>
+            </div>
+          </div>-->
+          <div class="col-sm-4">
+            <lc-readonly-label-value [label]="'Item Description'"
+                                     [value]="inventoryRecordCopy.itemRef.shortItemDescription">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-sm-4">
+            <lc-readonly-label-value [label]="'Customer Item ID'"
+                                     [value]="inventoryService.selectedInventoryRecord.catalogRef?.catalogItemIdentifier ?
+                inventoryService.selectedInventoryRecord.catalogRef.catalogItemIdentifier: null">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-sm-4">
+            <lc-readonly-label-value [label]="'Enterprise ID'"
+                                     [value]="inventoryService.selectedInventoryRecord.itemRef?.enterpriseProductIdentifier ?
+                inventoryService.selectedInventoryRecord.itemRef.enterpriseProductIdentifier: null">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-4">
+            <lc-readonly-label-value [label]="'Unit of Inventory Price'"
+                                     [value]="(inventoryService.selectedInventoryRecord?.movingAverageCost ?
+                  inventoryService.selectedInventoryRecord.movingAverageCost : 0) | currency">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-sm-2">
+            <lc-readonly-label-value [label]="'Unit of Inventory'"
+                                     [value]="inventoryService.selectedInventoryRecord?.unitOfInventory?.packageBase.packageUnit">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-sm-2">
+            <lc-readonly-label-value [label]="'Unit of Inventory Quantity'"
+                                     [value]="inventoryService.selectedInventoryRecord?.unitOfInventory?.packageBase?.qty">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-sm-4">
+            <lc-readonly-label-value [label]="'On Hand'"
+                                     [value]="inventoryService.selectedInventoryRecord?.recordTotalOnHandBalance?.onHandQuantity ?
+                  inventoryService.selectedInventoryRecord.recordTotalOnHandBalance.onHandQuantity : 0">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-4">
+            <div class="form-group" [hidden]="inventoryService.canHidePlanningInfoAtRecord">
+              <lc-number-input inputId="level"
+                             name="level"
+                             [isRequired]="inventoryService.invRecInformationSectionEditable"
+                             label="Level"
+                             [title]="' Enter Level'"
+                             minimumValue="0"
+                             maximumValue="10000000"
+                             [(ngModel)]="planningCopy.currentLevel">
+              </lc-number-input>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="form-group" [hidden]="inventoryService.canHidePlanningInfoAtRecord">
+              <lc-select-input inputId="Leveling Type"
+                               label="Leveling Type"
+                               name="Level Type"
+                               [(ngModel)]="planningCopy.currentLevelType"
+                               [isRequired]="inventoryService.invRecInformationSectionEditable"
+                               [optionsAsValueAndText]="true"
+                               [options]="levelingTypeCollection"></lc-select-input>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="form-group" [hidden]="inventoryService.canHidePlanningInfoAtRecord">
+              <lc-number-input inputId="Reorder"
+                             name="Reorder"
+                             [isRequired]="inventoryService.invRecInformationSectionEditable"
+                             label="Reorder"
+                             [title]="'Enter Reorder'"
+                             minimumValue="0"
+                             maximumValue="10000000"
+                             [(ngModel)]="planningCopy.currentReorder">
+              </lc-number-input>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

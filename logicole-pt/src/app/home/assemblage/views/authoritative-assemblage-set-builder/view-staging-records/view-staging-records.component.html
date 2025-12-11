@@ -1,0 +1,62 @@
+<ui-view>
+  <div class="container-fluid">
+    <lc-search-input
+      inputId="authoritativeAssemblageStagingSearchInput"
+      inputPlaceholder="Enter search text for Authoritative Assemblage Staging"
+      [inputSearchText]="searchInput"
+      (searchCallback)="executeSearch($event)"
+      (clearCallback)="clearSearchInput()">
+    </lc-search-input>
+    <div class="mt-2">
+      <lc-data-wrapper #authoritativeAssemblagesDataWrapper
+                       [settings]="authoritativeAssemblagesDataWrapperSettings"
+                       [isLoading]="loadingData"
+                       [pagingSelections]="authoritativeAssemblageSearchPagingSelections"
+                       (headerButtonClicked)="headerButtonClicked($event)"
+                       (dataDisplayUpdated)="authoritativeAssemblageSearchDataDisplayUpdated($event)"
+                       (allDataUpdated)="authoritativeAssemblageSearchAllDataUpdated($event)"
+                       (refreshButtonClicked)="executeSearch()">
+        <table id="sectionTable" role="table" class="table table-hover table-striped table-sm m-0"
+               *ngIf="!loadingData"
+               [attr.aria-label]="authoritativeAssemblagesDataWrapperSettings.title"
+               [attr.aria-rowcount]="authoritativeAssemblagesDataWrapper.recordCount + 1">
+          <thead role="rowgroup">
+            <tr>
+              <th role="columnheader" scope="col">Identifier</th>
+              <th role="columnheader" scope="col">Increment</th>
+              <th role="columnheader" scope="col">Description</th>
+              <th role="columnheader" scope="col">Sub Assemblage</th>
+              <th role="columnheader" scope="col">Associated Organization</th>
+              <th role="columnheader" scope="col">Stock Number</th>
+              <th role="columnheader" scope="col">Status</th>
+              <th role="columnheader" scope="col">Creator</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row" id="{{'section' + i}}"
+                *ngFor="let authoritativeAssemblage of authoritativeAssemblageStagingService.displayedAssemblageSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+              <td role="cell">
+                <a id="{{'assemblageName' + i}}"
+                   href="javascript:void(0);"
+                   title="View Assemblage details"
+                   (click)="onAssemblageSummaryClick(authoritativeAssemblage)">
+                  {{authoritativeAssemblage.identifier}}
+                </a>
+              </td>
+              <td role="cell">{{authoritativeAssemblage.increment}}</td>
+              <td role="cell">{{authoritativeAssemblage.description}}</td>
+              <td role="cell">{{authoritativeAssemblage.subAssemblage}}</td>
+              <td role="cell">{{authoritativeAssemblage.associatedOrganization}}</td>
+              <td role="cell">{{authoritativeAssemblage.stockNumber}}</td>
+              <td role="cell">{{authoritativeAssemblage.workflowState.currentStep.name}}</td>
+              <td role="cell">{{authoritativeAssemblage.createdBy}}</td>
+            </tr>
+            <tr *ngIf="authoritativeAssemblageStagingService.displayedAssemblageSearchSummaries === null || authoritativeAssemblageStagingService.displayedAssemblageSearchSummaries.length === 0">
+              <td colspan="8" class="text-center">No records found</td>
+            </tr>
+          </tbody>
+        </table>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ui-view>

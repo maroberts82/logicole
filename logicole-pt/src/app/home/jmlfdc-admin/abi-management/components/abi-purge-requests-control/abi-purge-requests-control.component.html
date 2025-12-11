@@ -1,0 +1,30 @@
+<div class="form-group">
+  <lc-number-input [inputId]="prcId"
+                   [label]="prcLabel"
+                   [(ngModel)]="prcRetentionPeriodModel"
+                   [minimumValue]="prcMinRetention"
+                   [maximumValue]="prcMaxRetention"
+                   [title]="prcTooltip"
+                   (keyup)="onRetentionPeriodModelChanged()"></lc-number-input>
+</div>
+<div *ngIf="purgeCandidateMessageIsVisible()">
+  <label class="text-italic">There are {{ prcNumRequestsToPurge}} requests that can be deleted that are older
+    than {{ prcRetentionPeriodModel }} days.</label>
+  <div class="float-right">
+    <lc-button buttonId="{{ prcId }}reloadSettingsButton"
+               type="other"
+               [otherUseBtnPrimary]="false"
+               text="Purge Requests"
+               icon="fa-eraser"
+               classes="btn-success"
+               title="Purge requests over {{ prcRetentionPeriodModel }} days old"
+               [titleAsTooltip]="true"
+               (buttonClicked)="onPurgeRequestsButtonClicked()">
+    </lc-button>
+  </div>
+</div>
+<lc-message-box #confirmMessageBox messageBoxId="confirmationMessageBox{{prcId}}"
+                [configuration]="confirmMessageBoxConfig"
+                title="Confirmation"
+                message="Are you sure you want to delete the {{ prcNumRequestsToPurge }} requests that are older than {{ prcRetentionPeriodModel }} days?"
+                (buttonClicked)="confirmButtonClicked($event)"></lc-message-box>

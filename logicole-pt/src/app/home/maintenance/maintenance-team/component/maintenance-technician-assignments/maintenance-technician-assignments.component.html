@@ -1,0 +1,111 @@
+<lc-data-wrapper #technicianAssignmentsDataWrapper
+                 lcObserveVisibility
+                 [isLoading]="isLoading"
+                 (visible)="loadTechnicianAssignments()"
+                 [settings]="technicianAssignmentsDataWrapperSettings"
+                 (dataDisplayUpdated)="onDataDisplayUpdated($event)">
+  <form #technicianAssignmentForm="ngForm" id="technicianAssignmentForm" name="technicianAssignmentForm">
+    <div id="technicianAssignmentTable" class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0"
+             [attr.aria-label]="technicianAssignmentsDataWrapperSettings.title"
+             [attr.aria-rowcount]="technicianAssignmentsDataWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th id="descriptionHeader" scope="col">Name</th>
+          <th id="leadHeader" scope="col">Lead</th>
+          <th id="primaryHeader" scope="col">Primary Assignment</th>
+          <th id="dateAssignedHeader" scope="col">Date Assigned</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr *ngIf="newTechnicianAssignment" role="row">
+          <td role="cell">
+            <lc-dropdown inputId="technician"
+                         name="technician"
+                         bindLabel="fullName"
+                         label="Technician"
+                         [hideLabel]="true"
+                         loadingText="Loading ..."
+                         [loading]="isLoadingAvailableTechnicians"
+                         [options]="availableTechnicians"
+                         [isRequired]="true"
+                         [(ngModel)]="newTechnicianAssignment.technicianRef">
+            </lc-dropdown>
+          </td>
+          <td role="cell">
+            <lc-checkbox name="newIsLead"
+                         checkBoxId="newIsLead"
+                         ariaLabel="{{TECHNICIAN_ASSIGNMENT}}"
+                         title="New Technician Assignment is Lead"
+                         [(ngModel)]="newTechnicianAssignment.isTeamLead"></lc-checkbox>
+          </td>
+          <td role="cell">
+            -
+          </td>
+          <td role="cell">
+            {{newTechnicianAssignment.dateAssigned | dmlesDate}}
+            <div class="float-right">
+              <lc-inline-edit-delete-buttons
+                buttonId="newTechnicianAssignment"
+                label="Technician Assignment"
+                [isAllowedToEdit]="isAllowedToEdit"
+                [record]="newTechnicianAssignment"
+                (cancelEdit)="onCancelNew()"
+                (save)="onSaveNew()"></lc-inline-edit-delete-buttons>
+            </div>
+          </td>
+        </tr>
+        <tr *ngFor="let technicianAssignment of displayedTechnicianAssignments; index as i; trackBy: trackBy"
+            role="row">
+          <td role="cell">
+            <a href="javascript:void(0)" (click)="onViewTechnician(technicianAssignment)">
+              {{technicianAssignment.technicianRef.fullName}}
+            </a>
+          </td>
+          <td role="cell">
+            <ng-container *ngIf="!technicianAssignment.isMarkedForEdit">
+              {{technicianAssignment.isTeamLead | dmlesTrueFalse}}
+            </ng-container>
+            <ng-container *ngIf="technicianAssignment.isMarkedForEdit">
+              <lc-checkbox name="isLead"
+                           checkBoxId="isLead"
+                           ariaLabel="{{TECHNICIAN_ASSIGNMENT}}"
+                           title="Edit Technician Assignment is Lead"
+                           [(ngModel)]="technicianAssignment.isTeamLead"></lc-checkbox>
+            </ng-container>
+          </td>
+          <td role="cell">
+            {{technicianAssignment.isPrimaryAssignment | dmlesTrueFalse}}
+          </td>
+          <td role="cell">
+            {{technicianAssignment.dateAssigned | dmlesDate}}
+            <div class="float-right">
+              <lc-inline-edit-delete-buttons
+                buttonId="technicianAssignment{{i}}"
+                message="Technician Assignment"
+                label="Technician Assignment"
+                [isAllowedToEdit]="isAllowedToEdit"
+                [isAllowedToDelete]="isAllowedToEdit"
+                [isEditDisabled]="isEditDisabled"
+                [record]="technicianAssignment"
+                (edit)="onEdit()"
+                (cancelEdit)="onCancelEditRow()"
+                (save)="onSaveEdit($event)"
+                (remove)="onRemove()"
+                (cancelRemove)="onCancelRemove()"
+                (confirmRemove)="onConfirmRemove($event)"></lc-inline-edit-delete-buttons>
+            </div>
+          </td>
+        </tr>
+        <tr
+          *ngIf="!newTechnicianAssignment && displayedTechnicianAssignments && displayedTechnicianAssignments.length === 0"
+          role="row">
+          <td role="cell" tabindex="0"
+              class="text-center" colspan="4">No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </form>
+</lc-data-wrapper>

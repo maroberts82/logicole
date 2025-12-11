@@ -1,0 +1,209 @@
+<ui-view>
+  <div *ngIf="selectedFundingSource" class="row">
+    <div class="col-sm-1">
+      <lc-readonly-label-value [label]="'Financial System'"
+                               [value]="selectedFundingSource.financialSystemRef.name">
+      </lc-readonly-label-value>
+    </div>
+    <div class="col-sm-2">
+      <lc-readonly-label-value [label]="'Site'"
+                               [value]="selectedFundingSource.owningOrg.name">
+      </lc-readonly-label-value>
+    </div>
+    <div class="col-sm-2">
+      <lc-readonly-label-value [label]="'Type'"
+                               [value]="fundingSourceDisplay">
+      </lc-readonly-label-value>
+    </div>
+  </div>
+  <div class="card">
+    <div class="app-table-header card-header bg-gradient-secondary text-white">
+      <div class="h5 card-title pt-2"> Add {{fundingChildDisplay}}s</div>
+    </div>
+    <div *ngIf="fundingOrgItems" class="card-body">
+      <div *ngIf="selectedFund" class="row pb-2">
+        <div class="col-6">
+          <div class="form-group">
+            <label for="fundingNodeId" class="ml-2"><strong> {{fundingNodeDisplay}}</strong></label>
+            <select class="form-control" id="fundingNodeId" name="fundingNodeId"
+                    [(ngModel)]="selectedFund.fundingNode.id" (change)="onChangeFundingNode()"
+                    title="Select a {{fundingChildDisplay}} from the dropdown list">
+              <option *ngFor="let fundingNode of detailFundingNodes" value="{{fundingNode.id}}">
+                {{fundingNode.name}} - {{fundingNode.description}}
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="col-6">
+          <lc-text-value
+            label="Target"
+            value="{{selectedFund.fundingNode.target | currency}}"></lc-text-value>
+        </div>
+      </div>
+      <div class="card" *ngIf="filteredSourceRefs?.length === 0">
+        <div class="card-body pl-2">
+          <strong>Cannot Add New Expense Center - No Active Appropriations</strong>
+        </div>
+      </div>
+      <div class="row pb-3" *ngIf="filteredSourceRefs?.length > 0">
+        <div class="col">
+          <lc-data-wrapper #fundingOrgWrapper
+                           [settings]="fundingOrgWrapperSettings"
+                           [dataList]="fundingOrgItems"
+                           (dataDisplayUpdated)="buyerOrgDataDisplayUpdated($event)"
+                           [pagingSelections]="buyerOrgPagingSelections">
+            <div class="table-responsive">
+              <span *ngIf="!isAddingExpenseCenterValid" class="text-danger text-italic">{{EXPENSE_CENTER_TOTALS_ERROR}}</span>
+              <table role="table" class="table table-sm table-hover">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader" scope="col">Funding Source</th>
+                    <th role="columnheader" scope="col">Organization</th>
+                    <th role="columnheader" scope="col">Name<span class="text-danger"> *</span></th>
+                    <th role="columnheader" scope="col">Description<span class="text-danger"> *</span></th>
+                    <th role="columnheader" scope="col">Fiscal Year</th>
+                    <th role="columnheader" scope="col">Target</th>
+                    <th role="columnheader" scope="col">&nbsp;</th>
+                  </tr>
+                </thead>
+                <tbody role="rowgroup">
+                  <tr role="row" *ngIf="fundingOrgItems === null">
+                    No Available Organizations
+                  </tr>
+                  <tr role="row" *ngFor="let fundingNode of fundingOrgItems; index as i;">
+                    <td role="cell" *ngIf="newExpenseCenters[i] && filteredSourceRefs">
+                      <lc-dropdown *ngIf="filteredSourceRefs?.length > 1"
+                                   inputId="editSourceRef{{i}}" name="editSourceRef{{i}}"
+                                   label="Funding Source" placeHolder="Select a Funding Source"
+                                   bindLabel='optionValue' loadingText="Loading ..." [loading]="loadingSourceRefs"
+                                   [closeOnSelect]="true" [hideLabel]="true" [isRequired]="true" [multiple]="false"
+                                   [searchUntilTermFound]="true" [virtualScroll]="true"
+                                   [options]="fundingSourceRefLists[i]"
+                                   (valueChange)="fundingSourceRefChange($event, i)"
+                                   [(ngModel)]="selectedSourceRefs[i]">
+                      </lc-dropdown>
+                      <div>
+                        <lc-sloa-line-display [sloa]="newExpenseCenters[i].fundingSourceRef.sloa"
+                                              [startFiscalYear]="newExpenseCenters[i].fundingSourceRef.startFiscalYear"
+                                              [endFiscalYear]="newExpenseCenters[i].fundingSourceRef.endFiscalYear">
+                        </lc-sloa-line-display>
+                      </div>
+                    </td>
+                    <td role="cell">
+                      <input type="text" class="form-control bold" id="customer{{i}}" name="customer{{i}}"
+                             title="Customer{{i}}" [attr.aria-label]="'CustomerRow'+i" disabled
+                             [value]="newExpenseCenters[i].authorizedOrgs[0].nodeRef.name">
+                    </td>
+                    <td role="cell" *ngIf="isAutoGenerateChildName">
+                      <input type="text" class="form-control" placeholder="Value generated on Save"
+                             id="nameAutoGenerated{{i}}" name="nameAutoGenerated{{i}}"
+                             title="NameAuto{{i}}" [attr.aria-label]="'NameAuto'+i" disabled>
+                    </td>
+                    <td role="cell" *ngIf="!isAutoGenerateChildName && newExpenseCenters[i]">
+                      <input type="text" class="form-control" id="name{{i}}" name="name{{i}}"
+                             title="Name{{i}}" [attr.aria-label]="'Name'+i" required
+                             [(ngModel)]="newExpenseCenters[i].name">
+                    </td>
+                    <td role="cell" *ngIf="newExpenseCenters[i]">
+                      <input type="text" class="form-control" id="description{{i}}" name="description{{i}}"
+                             title="Description{{i}}" [attr.aria-label]="'Description'+i" required
+                             [(ngModel)]="newExpenseCenters[i].description">
+                    </td>
+                    <td role="cell">
+                      <input type="text" class="form-control" id="fiscalYear{{i}}" name="fiscalYear{{i}}"
+                             title="FiscalYear{{i}}" [attr.aria-label]="'FiscalYear'+i" disabled
+                             [ngModel]="financeAdminService.currentFiscalYear">
+                    </td>
+                    <td role="cell" *ngIf="newExpenseCenters[i]">
+                      <lc-currency-input inputId="target{{i}}" name="target{{i}}" label="Target{{i}}" title="Target{{i}}"
+                                         [isRequired]="fundingChildConfig.requireTarget"
+                                         [isReadOnly]="!fundingChildConfig.isTargetEditable"
+                                         [hideLabel]="true"
+                                         (change)="changeTarget(fundingNode, newExpenseCenters[i].target)"
+                                         (isValueValid)="isTargetValid = $event"
+                                         (callback)="onCallBack($event)"
+                                         [(ngModel)]="newExpenseCenters[i].target">
+                      </lc-currency-input>
+                    </td>
+                    <td role="cell">
+                      <button type="button" class="btn btn-success float-right" id="saveButtonBottom{{i}}"
+                              [disabled]="!isAddingExpenseCenterValid"
+                              (click)="onSaveFundingChild(selectedFund.fundingNode.id, newExpenseCenters[i])" title="Save {{fundingChildDisplay}} {{i}}">
+                        <i class="fas fa-save"></i> Save
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </lc-data-wrapper>
+        </div>
+      </div>
+      <div class="row pb-2">
+        <div class="col">
+          <lc-data-wrapper #fundingChildWrapper
+                           [settings]="fundingChildWrapperSettings"
+                           [dataList]="selectedFund.fundingNode.children"
+                           (dataDisplayUpdated)="fundingChildDataDisplayUpdated($event)"
+                           [pagingSelections]="fundingChildPagingSelections"
+                           (refreshButtonClicked)="refreshFundingChildList()">
+            <div class="table-responsive">
+              <table role="table" class="table table-sm table-hover">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader" scope="col">Name</th>
+                    <th role="columnheader" scope="col">Description</th>
+                    <th role="columnheader" scope="col">Funding Source</th>
+                    <th role="columnheader" scope="col">Customer</th>
+                    <th role="columnheader" scope="col">Fiscal Year</th>
+                    <th role="columnheader" scope="col">Target</th>
+                    <th role="columnheader" scope="col">Default Fund</th>
+                  </tr>
+                </thead>
+                <tbody *ngIf="!(selectedFund?.fundingNode?.children?.length > 0)" role="rowgroup" >
+                  <tr role="row">
+                    <td colspan="7" role="cell">
+                      No Authorized Organizations
+                    </td>
+                  </tr>
+                </tbody>
+                <tbody role="rowgroup" *ngIf="selectedFund?.fundingNode?.children?.length > 0">
+                  <tr role="row" *ngFor="let existingChild of selectedFund.fundingNode.children; index as i">
+                    <td role="cell">{{existingChild.name}}</td>
+                    <td role="cell">{{existingChild.description}}</td>
+                    <td role="cell">
+                      <lc-sloa-line-display [sloa]="existingChild.fundingSourceRef.sloa"
+                                            [startFiscalYear]="existingChild.fundingSourceRef.startFiscalYear"
+                                            [endFiscalYear]="existingChild.fundingSourceRef.endFiscalYear">
+                      </lc-sloa-line-display>
+                    </td>
+                    <td role="cell">{{existingChild.authorizedOrgs[0]?.nodeRef?.name}}</td>
+                    <td role="cell">{{existingChild.fiscalYear}}</td>
+                    <td role="cell">{{existingChild.target | currency}}</td>
+                    <td role="cell">
+                      <div *ngIf="existingChild?.authorizedOrgs?.length > 0" class="checkbox">
+                        <input aria-label="Default Fund" class="check_list" id="checkBox" type="checkbox"
+                               [(ngModel)]="existingChild.authorizedOrgs[0].isDefault"
+                               (click)="setDefaultFundCheckbox(existingChild)">
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </lc-data-wrapper>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="col-md-12">
+        <div class="btn-group float-left">
+          <button type="button" class="btn btn-primary"
+                  (click)="goBack()" id="backButtonBottom" title="Return to Funding Detail">
+            <i class="fas fa-arrow-left"></i> Back
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

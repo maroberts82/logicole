@@ -1,0 +1,31 @@
+<div class="card mt-2" *ngIf="showCollection">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text" (click)="collapsed=!collapsed" tabindex="0">
+      <i class="fas" [ngClass]="collapsed ? 'fa-caret-right':'fa-caret-down'"></i> {{collection.displayName}}
+    </span>
+    <div class="form-inline float-right" *ngIf="!viewOnly">
+      <label for="permission{{collection.displayName}}Filter" class="sr-only">Filter permissions</label>
+      <input id="permission{{collection.displayName}}Filter" class="form-control mr-2 card-filter" style="width: 300px"
+             placeholder="Filter permissions"
+             [(ngModel)]="permissionFilter">
+      <div class="btn-group" role="group" aria-label="Endpoints options">
+        <button type="button" id="permissionFilterSelectedBtn" class="btn btn-secondary" (click)="showSelectedPermissions()"
+                [class.active]="isShowOnlySelectedPermissions">Selected
+        </button>
+        <button type="button" id="permissionFilterAllBtn" class="btn btn-secondary" (click)="showAllPermissions()"
+                [class.active]="!isShowOnlySelectedPermissions">All
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="card-body" [collapse]="collapsed">
+    <div class="row">
+      <div class="col-3" *ngFor="let perm of getPermissions(); trackBy: trackByPermissionName; let index=index">
+        <lc-switch switchId="{{collection.displayName}}permissionCheck{{index}}" [(ngModel)]="perm.isChecked"
+                   [isDisabled]="viewOnly" [label]="perm.name">
+        </lc-switch>
+      </div>
+    </div>
+    <p *ngIf="noPermissions">No Permissions Found</p>
+  </div>
+</div>

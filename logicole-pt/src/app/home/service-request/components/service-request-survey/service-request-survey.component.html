@@ -1,0 +1,240 @@
+<ng-container *ngIf="workOrder as workOrder">
+  <lc-expand-collapse [collapsed]="surveyDetailsCardCollapsed"
+                      [id]="'workOrderSurveySection'" headerTitle="Survey Details">
+    <div header="descriptionHeader" class="float-right" *ngIf="hasServiceRequestSurveyPermission">
+      <lc-button type="edit"
+                 buttonId="editSurveyDetails"
+                 title="Edit Survey Details"
+                 [isDisabled]="isEditDisabled"
+                 ariaLabel="Edit"
+                 (click)="onEditSurvey()"
+                 *ngIf="!surveyDetailsBeingEdited && isAllowedToUpdateSurvey">
+      </lc-button>
+      <lc-button type="save"
+                 buttonId="saveSurveyDetails"
+                 title="Save Survey Details"
+                 ariaLabel="Save"
+                 (click)="onSaveSurvey()"
+                 [isDisabled]="workOrderSurveyForm.invalid"
+                 *ngIf="surveyDetailsBeingEdited && isAllowedToUpdateSurvey">
+      </lc-button>
+      <lc-button type="cancel"
+                 buttonId="cancelEditSurveyDetails"
+                 title="Cancel Edit Survey Details"
+                 ariaLabel="Cancel"
+                 (click)="onCancelEditSurvey()"
+                 *ngIf="surveyDetailsBeingEdited && isAllowedToUpdateSurvey">
+      </lc-button>
+    </div>
+    <div section>
+      <div class="card-body">
+        <form #workOrderSurveyForm="ngForm" id="workOrderSurveyForm" name="workOrderSurveyForm">
+          <div class="row">
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Survey Date" [value]="workOrder?.workOrderSurvey?.surveyDate | dmlesDate"
+                                       *ngIf="!surveyDetailsBeingEdited"></lc-readonly-label-value>
+              <lc-date-input inputId="surveyDate"
+                             name="surveyDate"
+                             label="Survey Date"
+                             [maxDate]="maxDateToday"
+                             [isRequired]="true"
+                             [(ngModel)]="workOrderService.editWorkOrder.workOrderSurvey.surveyDate"
+                             *ngIf="surveyDetailsBeingEdited"></lc-date-input>
+
+            </div>
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Respondent"
+                             [value]="workOrder?.workOrderSurvey?.respondentName"
+                             *ngIf="!surveyDetailsBeingEdited"></lc-readonly-label-value>
+              <lc-readonly-label-value label="Respondent"
+                             [value]="workOrderService.editWorkOrder.workOrderSurvey.respondentName"
+                             *ngIf="surveyDetailsBeingEdited"></lc-readonly-label-value>
+            </div>
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Rating" [value]="workOrder?.workOrderSurvey?.rating"
+                                       *ngIf="!surveyDetailsBeingEdited"></lc-readonly-label-value>
+              <lc-dropdown  inputId="rating"
+                            name="rating"
+                            label="Rating"
+                            loadingText="Loading ..."
+                            placeHolder="Select a Rating"
+                            bindLabel="rating"
+                            bindValue="rating"
+                            [isRequired]="true"
+                            [multiple]="false"
+                            [options]="surveyRatingOptions"
+                            (valueChange)="onRatingChanged($event)"
+                            [(ngModel)]="workOrderService.editWorkOrder.workOrderSurvey.rating"
+                            *ngIf="surveyDetailsBeingEdited"></lc-dropdown>
+            </div>
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Score (%)"
+                            [value]="utilService.isNullOrUndefined(workOrder.workOrderSurvey.score) ? '' : workOrder.workOrderSurvey.score.toString()"
+                            *ngIf="!surveyDetailsBeingEdited"></lc-readonly-label-value>
+              <lc-number-input inputId="score"
+                               name="score"
+                               label="Score (%)"
+                               [charLimit]="3"
+                               [minimumValue]="1"
+                               [maximumValue]="100"
+                               [isRequired]="true"
+                               (keyup)="onScoreChanged(workOrderService.editWorkOrder.workOrderSurvey.score)"
+                               placeholder="Enter a number between 1 and 100"
+                               [(ngModel)]="workOrderService.editWorkOrder.workOrderSurvey.score"
+                               *ngIf="surveyDetailsBeingEdited"></lc-number-input>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </lc-expand-collapse>
+</ng-container>
+&nbsp;
+<ng-container *ngIf="workOrder as workOrder">
+  <div class="row">
+    <div class="col">
+      <lc-data-wrapper
+        [settings]="surveyCommentsDataWrapperSettings"
+        [dataList]="workOrder.workOrderSurvey.comments"
+        (dataDisplayUpdated)="onCommentsDisplayUpdated($event)"
+        (headerButtonClicked)="onNewSurveyComment()"
+        (refreshButtonClicked)="onRefreshSurveyComments()">
+        <div class="table-responsive" tabindex="0">
+          <form #workOrderSurveyCommentsForm="ngForm" id="workOrderSurveyCommentsForm"
+                name="workOrderSurveyCommentsForm">
+            <table class="table table-sm table-striped mb-0" id="commentTable">
+              <thead>
+              <tr role="row">
+                <th role="columnheader" scope="col" class="width-10">Name</th>
+                <th role="columnheader" scope="col" class="width-10">Created Date</th>
+                <th role="columnheader" scope="col">Comment</th>
+                <th role="columnheader" scope="col" class="width-10"></th>
+              </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="newComment">
+                  <td>&nbsp;</td>
+                  <td>&nbsp;</td>
+                  <td>
+                    <div class="row no-gutters">
+                      <div class="col">
+                        <lc-text-area-input
+                          inputId="newSurveyCommentText"
+                          name="newSurveyCommentText"
+                          [(ngModel)]="newComment.text"
+                          [hideLabel]="true"
+                          [isRequired]="true"
+                          placeholder="Add a comment"
+                          [rows]="3">
+                        </lc-text-area-input>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-right">
+                    <lc-button buttonId="saveButton"
+                               type="save" text="Add"
+                               aria-label="click to add comment"
+                               [isDisabled]="onValidateSurveyComment()"
+                               (click)="onAddSurveyComment()"></lc-button>
+                    <lc-button buttonId="cancelButton"
+                               type="cancel"
+                               aria-label="click to cancel the comment edit"
+                               (click)="onCancelNewSurveyComment()"></lc-button>
+                  </td>
+                </tr>
+                <tr *ngFor="let comment of displaySurveyComments; index as i">
+                  <ng-container *ngIf="!commentsInEdit.get(comment.id)">
+                    <td>{{comment.firstName}} {{comment.lastName}}</td>
+                    <td>
+                      <ng-container *ngIf="comment.created">
+                        {{comment.created | dmlesDateTime}}
+                      </ng-container>
+                    </td>
+                    <td>{{comment.text}}</td>
+                    <td class="text-right pr-2">
+                      <div *ngIf="!comment.isMarkedForDelete" class="btn-group center-block" role="group"
+                           aria-label="commentActions">
+                        <ng-container>
+                          <div *ngIf="isAllowedToUpdateSurvey && isEditDisabled" class="vertical-line-right pr-2"><i class="fas fa-edit disabled"></i></div>
+                          <a *ngIf="isAllowedToUpdateSurvey && !isEditDisabled"
+                             class="vertical-line-right pr-2 cursor-pointer" (click)="onEditSurveyComment(comment)"
+                             id="editSurveyComment{{i}}"
+                             title="Edit Comment" tabindex="0"
+                             aria-label="Click to edit this comment">
+                            <i class="fas fa-edit"></i>
+                          </a>
+                        </ng-container>
+                        <div *ngIf="isAllowedToUpdateSurvey && isEditDisabled" class="pl-2"><i class="fas fa-trash disabled"></i></div>
+                        <a *ngIf="isAllowedToUpdateSurvey && !isEditDisabled"
+                           class="pl-2 cursor-pointer" (click)="onRemoveSurveyComment(comment)"
+                           id="removeSurveyComment{{i}}"
+                           title="Delete Comment" tabindex="0"
+                           aria-label="Click to remove this comment">
+                          <i class="fas fa-trash"></i>
+                        </a>
+                      </div>
+                      <div *ngIf="comment.isMarkedForDelete" class="btn-group center-block" role="group"
+                           aria-label="confirmRemoveCommentActions">
+                        <a class="float-right vertical-line-right pr-2 cursor-pointer"
+                           (click)="onCancelRemoveSurveyComment(comment)"
+                           id="{{'cancelRemoveCommentButton'+i}}"
+                           title="Cancel Delete" tabindex="0"
+                           aria-label="Click to cancel removing this comment">
+                          <i class="fas fa-times"></i>
+                        </a>
+                        <a class="float-right pl-2 cursor-pointer" (click)="onConfirmRemoveSurveyComment(comment)"
+                           id="{{'confirmRemoveCommentButton'+i}}"
+                           title="Confirm Delete" tabindex="0"
+                           aria-label="Click to confirm removing this comment"
+                           *ngIf="isAllowedToUpdateSurvey">
+                          <i class="fas fa-check"></i>
+                        </a>
+                      </div>
+                    </td>
+                  </ng-container>
+                  <ng-container *ngIf="commentsInEdit.get(comment.id) as commentInEdit">
+                    <td>{{comment.firstName}} {{comment.lastName}}</td>
+                    <td>
+                      <ng-container *ngIf="comment.created">
+                        {{comment.created | dmlesDateTime}}
+                      </ng-container>
+                    </td>
+                    <td>
+                      <div class="row no-gutters">
+                        <div class="col">
+                          <lc-text-area-input
+                            inputId="editSurveyCommentText{{i}}"
+                            name="editSurveyCommentText{{i}}"
+                            [(ngModel)]="commentInEdit.text"
+                            [hideLabel]="true"
+                            [isRequired]="true"
+                            placeholder="Edit comment"
+                            [rows]="3">
+                          </lc-text-area-input>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-right">
+                      <lc-button buttonId="saveButton{{i}}"
+                                 type="save"
+                                 aria-label="click to save comment"
+                                 [isDisabled]="!workOrderSurveyCommentsForm.valid"
+                                 (click)="onSaveSurveyComment(commentInEdit)"></lc-button>
+                      <lc-button buttonId="cancelButton{{i}}"
+                                 type="cancel"
+                                 aria-label="click to cancel the comment edit"
+                                 (click)="onCancelEditSurveyComment(commentInEdit)"></lc-button>
+                    </td>
+                  </ng-container>
+                </tr>
+                <tr *ngIf="!newComment && (!displaySurveyComments || displaySurveyComments.length === 0)">
+                  <td colspan="4" class="text-center">No records found</td>
+                </tr>
+              </tbody>
+            </table>
+          </form>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ng-container>

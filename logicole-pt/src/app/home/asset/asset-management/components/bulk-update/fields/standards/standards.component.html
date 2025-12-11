@@ -1,0 +1,120 @@
+<div class="row mb-2">
+  <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+    <lc-checkbox
+      checkBoxId="standardsCheckbox"
+      name="standardsCheckbox"
+      [label]="assetManagementBulkUpdateService.STANDARDS_FIELD"
+      [(ngModel)]="assetManagementBulkUpdateService.isStandardsFieldSelected"
+      (ngModelChange)="initializeStandardsField()">
+    </lc-checkbox>
+  </div>
+</div>
+<div *ngIf="assetManagementBulkUpdateService.isStandardsFieldSelected">
+  <div class="row mb-2">
+    <div class="col-lg-1" *ngIf="assetManagementBulkUpdateService.isStandardsFieldSelected">
+      <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+                 buttonId="bulkUpdateStandardsAddButton"
+                 [titleAsTooltip]="true"
+                 (click)="addStandardsDocument()">
+      </lc-button>
+    </div>
+  </div>
+  <form id="editBulkUpdateStandardsForm" name="editBulkUpdateStandardsForm"
+        *ngIf="assetManagementBulkUpdateService.isStandardsFieldSelected">
+    <table class="table table-hover table-striped table-sm m-0" aria-label="Edit Standards">
+      <thead>
+      <tr *ngIf="assetManagementBulkUpdateService.standardsUpdatedValues.length > 0">
+        <th scope="col" style="width: 15%">Update Action</th>
+        <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.standardsRcComplianceCodeLabel}}</th>
+        <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.standardsRcComplianceSubjectLabel}}</th>
+        <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.standardsParagraphNumber}}</th>
+        <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.standardsParagraphText}}</th>
+        <th scope="col" style="width: 25%"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let standardsUpdate of assetManagementBulkUpdateService.standardsUpdatedValues; index as i">
+        <td>
+          <lc-select-input
+            inputId="editUpdateAction{{i}}"
+            name="editUpdateAction{{i}}"
+            label="Update Action"
+            [hideLabel]="true"
+            [isRequired]="true"
+            [excludeBlankOptionTag]="true"
+            [options]="assetManagementBulkUpdateService.updateActionList"
+            [optionsAsValueAndText]="true"
+            [(ngModel)]="standardsUpdate.updateAction">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-dropdown
+            (valueChange)="onStandardsCodeChange(standardsUpdate.standards, $event)"
+            [(ngModel)]="standardsUpdate.standards.regulatoryComplianceCodeRef.id"
+            [closeOnSelect]="true"
+            [hideLabel]="true"
+            [isRequired]="false"
+            [loading]="isLoadingRcCodes"
+            [multiple]="false"
+            [options]="rcCodeRefs"
+            bindLabel="name"
+            bindValue="id"
+            inputId="regulatoryComplianceCode{{i}}"
+            label="Regulatory Compliance Code"
+            loadingText="Loading ..."
+            name="regulatoryComplianceCode{{i}}"
+            placeHolder="Select a Regulatory Compliance Code Standard">
+          </lc-dropdown>
+        </td>
+        <td>
+          <lc-dropdown
+            (valueChange)="onStandardsSubjectChange(standardsUpdate.standards, $event)"
+            [(ngModel)]="standardsUpdate.standards.regulatoryComplianceSubject"
+            [closeOnSelect]="true"
+            [hideLabel]="true"
+            [isRequired]="false"
+            [loading]="isLoadingRcSubjects"
+            [multiple]="false"
+            [options]="rcSubjects"
+            bindLabel="name"
+            bindValue="name"
+            inputId="regulatoryComplianceSubject{{i}}"
+            label="Regulatory Compliance Subject"
+            loadingText="Loading ..."
+            name="regulatoryComplianceSubject{{i}}"
+            placeHolder="Select a Regulatory Compliance Subject">
+          </lc-dropdown>
+        </td>
+        <td>
+          <lc-text-input
+            inputId="standardsParagraphNumber{{i}}"
+            name="standardsParagraphNumber{{i}}"
+            title="Paragraph Number"
+            [(ngModel)]="standardsUpdate.standards.paragraphNumber">
+          </lc-text-input>
+        </td>
+        <td>
+          <lc-text-input
+            inputId="standardsParagraphText{{i}}"
+            name="standardsParagraphText{{i}}"
+            title="Paragraph Text"
+            [(ngModel)]="standardsUpdate.standards.paragraphText">
+          </lc-text-input>
+        </td>
+        <td>
+          <lc-button
+            buttonId="standardsUpdateRemoveButton{{i}}"
+            type="other"
+            text="Remove"
+            classes="float-right btn-danger"
+            (buttonClicked)="removeStandardsUpdate(i)"
+            [title]="'Remove this Standard'"
+            [titleAsTooltip]="true"
+            tooltipPlacement="top">
+          </lc-button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </form>
+</div>

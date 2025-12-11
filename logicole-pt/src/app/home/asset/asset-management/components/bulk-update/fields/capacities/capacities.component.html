@@ -1,0 +1,92 @@
+<div class="row mb-2">
+  <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+    <lc-checkbox
+      checkBoxId="capacitiesCheckbox"
+      name="capacitiesCheckbox"
+      [label]="assetManagementBulkUpdateService.CAPACITIES_FIELD"
+      [(ngModel)]="assetManagementBulkUpdateService.isCapacitiesFieldSelected"
+      (ngModelChange)="initializeCapacitiesField()"
+      #capacitiesCheckbox="ngModel">
+    </lc-checkbox>
+  </div>
+</div>
+<div *ngIf="assetManagementBulkUpdateService.isCapacitiesFieldSelected">
+  <div class="row mb-2">
+    <div class="col-lg-1" *ngIf="assetManagementBulkUpdateService.isCapacitiesFieldSelected">
+      <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+                 buttonId="bulkUpdateCapacityAddButton"
+                 [titleAsTooltip]="true"
+                 (click)="addCapacityUpdate()">
+      </lc-button>
+    </div>
+  </div>
+  <form #editBulkUpdateCapacitiesForm="ngForm" id="editBulkUpdateCapacitiesForm" name="editBulkUpdateCapacitiesForm"
+        *ngIf="assetManagementBulkUpdateService.isCapacitiesFieldSelected">
+    <table class="table table-hover table-striped table-sm m-0">
+      <thead>
+      <tr *ngIf="assetManagementBulkUpdateService.capacitiesUpdatedValue.length > 0">
+        <th scope="col" style="width: 15%">Update Action</th>
+        <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.capacityUnitLabel}}</th>
+        <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.capacityValueLabel}}</th>
+        <th scope="col" style="width: 55%"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let capacityUpdate of assetManagementBulkUpdateService.capacitiesUpdatedValue; index as i">
+        <td>
+          <lc-select-input
+            inputId="editUpdateAction{{i}}"
+            name="editUpdateAction{{i}}"
+            label="Update Action"
+            [hideLabel]="true"
+            [isRequired]="true"
+            [excludeBlankOptionTag]="true"
+            [options]="assetManagementBulkUpdateService.updateActionList"
+            [optionsAsValueAndText]="true"
+            [(ngModel)]="capacityUpdate.updateAction">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-dropdown
+            inputId="unitOfMeasure{{i}}"
+            name="unitOfMeasure{{i}}"
+            label="Unit Of Measure"
+            hideLabel="true"
+            placeHolder="Select a Unit Of Measure"
+            loadingText="Loading ..."
+            bindLabel="text"
+            bindValue="value"
+            [options]="availableCapacityUnitsOptions"
+            [loading]="isLoadingCapacityUnits"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [isRequired]="true"
+            [(ngModel)]="capacityUpdate.capacity.capacityUnit">
+          </lc-dropdown>
+        </td>
+        <td>
+          <lc-text-input
+            inputId="capacityUpdateValue{{i}}"
+            name="capacityUpdateValue{{i}}"
+            title="Capacity Value"
+            [isRequired]="true"
+            [(ngModel)]="capacityUpdate.capacity.capacityValue">
+          </lc-text-input>
+        </td>
+        <td>
+          <lc-button
+            buttonId="capacityUpdateRemoveButton{{i}}"
+            type="other"
+            text="Remove"
+            classes="float-right btn-danger"
+            (buttonClicked)="removeCapacityUpdate(i)"
+            [title]="'Remove this Capacity'"
+            [titleAsTooltip]="true"
+            tooltipPlacement="top">
+          </lc-button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </form>
+</div>

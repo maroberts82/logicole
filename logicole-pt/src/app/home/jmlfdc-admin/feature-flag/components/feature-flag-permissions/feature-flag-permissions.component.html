@@ -1,0 +1,110 @@
+<lc-expand-collapse
+  [collapsed]="!isSelectingPermissions && selectedPermissions.length === 0"
+  [headerTitle]="LABEL"
+  id="{{LABEL + 'Panel'}}">
+  <div header="Permissions">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="{{'select' + LABEL}}}"
+      title="{{'Select ' + LABEL}}"
+      ariaLabel="{{'Select ' + LABEL}}"
+      (click)="onSelect()"
+      *ngIf="!isSelectingPermissions && isEditable">
+    </lc-button>
+    <lc-button
+      type="select" classes="btn-sm float-right ml-2"
+      buttonId="{{'save' + LABEL}}"
+      title="{{'Save ' + LABEL}}"
+      ariaLabel="{{'Save ' + LABEL}}"
+      (click)="onClose()"
+      *ngIf="isSelectingPermissions">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="{{'cancel' + LABEL}}"
+      title="{{'Cancel Select ' + LABEL}}"
+      ariaLabel="{{'Cancel Select ' + LABEL}}"
+      (click)="onCancel()"
+      *ngIf="isSelectingPermissions">
+    </lc-button>
+  </div>
+  <div section class="card-body">
+    <table class="table table-hover table-striped table-sm m-0" *ngIf="!isSelectingPermissions"
+           aria-label="Selected Permissions">
+      <thead>
+      <tr *ngIf="selectedPermissions?.length || 0 > 0">
+        <th scope="col">Permission Name</th>
+        <th scope="col">Description</th>
+        <th scope="col">Functional Area</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr role="row" id="{{'selectedPermission' + i}}"
+          *ngFor="let permission of selectedPermissions; index as i">
+        <td role="cell">{{permission.name}}</td>
+        <td role="cell">{{permission.description}}</td>
+        <td role="cell">{{permission.functionalArea}}</td>
+      </tr>
+      </tbody>
+    </table>
+    <div class="row" [hidden]="!isSelectingPermissions">
+      <div class="col">
+        <lc-data-wrapper
+          #availablePermissionsTableWrapper
+          [settings]="availablePermissionsTableWrapperSettings"
+          [pagingSelections]="availablePagingSelections"
+          (allDataUpdated)="allDataUpdated($event)"
+          (dataDisplayUpdated)="currentDataUpdated($event)"
+          (refreshButtonClicked)="loadPermissions()">
+          <div class="table-responsive" tabindex="0">
+            <lc-loading-icon *ngIf="isLoadingPermissions"></lc-loading-icon>
+            <table role="table" class="table table-striped table-sm m-0"
+                   *ngIf="!isLoadingPermissions"
+                   [attr.aria-label]="availablePermissionsTableWrapperSettings.title"
+                   [attr.aria-rowcount]="availablePermissionsTableWrapper?.recordCount + 1">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">
+                  <lc-checkbox
+                    (change)="onToggleAllCheckboxes(isAllPermissionsSelected)"
+                    [(ngModel)]="isAllPermissionsSelected"
+                    ariaLabel="Click to select all or un-select all"
+                    checkBoxId="{{'selectAll' + LABEL + 'Checkbox'}}"
+                    name="{{'selectAll' + LABEL + 'Checkbox'}}"
+                    title="Click to select all or un-select all">
+                  </lc-checkbox>
+                </th>
+                <th scope="col">Permission Name</th>
+                <th scope="col">Description</th>
+                <th scope="col">Functional Area</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr role="row" id="{{'available' + LABEL + i}}"
+                  *ngFor="let permission of currentPermissions; trackBy: trackById; index as i">
+                <td role="cell">
+                  <lc-checkbox
+                    (change)='onCheckboxChange($event, permission)'
+                    [(ngModel)]="permission.isChecked"
+                    [ariaLabel]="'Select ' + LABEL.toLowerCase() + ' ' + permission.id + ' - ' + permission.name"
+                    checkBoxId="{{'Checkbox' + LABEL + i}}"
+                    name="{{'Checkbox' + LABEL + i}}">
+                  </lc-checkbox>
+                </td>
+                <td role="cell">{{permission.name}}</td>
+                <td role="cell">{{permission.description}}</td>
+                <td role="cell">{{permission.functionalArea}}</td>
+              </tr>
+              <tr *ngIf="currentPermissions?.length < 1" role="row">
+                <td role="cell" colspan="10" class="text-center">No {{LABEL.toLowerCase()}}
+                  found
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

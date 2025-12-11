@@ -1,0 +1,183 @@
+<div class="help-center-import-export">
+
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h4" tabindex="0">Export/Import Help Content</span>
+      <div class="float-right">
+        <lc-button buttonId="refreshButton"
+                   type="other"
+                   [isDisabled]="importInprogress"
+                   icon="fas fa-sync-alt"
+                   ariaLabel="Refresh"
+                   (buttonClicked)="onRefresh()"></lc-button>
+      </div>
+    </div>
+
+    <!-- Export Card -->
+    <div class="card-body">
+
+      <div class="card">
+        <div class="card-header lc-card-header">
+          <div class="h5 lc-card-header-text" tabindex="0">
+            Export Current Environment
+          </div>
+        </div>
+        <div class="card-body">
+
+          <div class="row">
+            <div class="col-lg-2">
+              <lc-text-input inputId="exportEnvInput"
+                             label="Environment Name"
+                             [(ngModel)]="exportSummary.sourceEnv"
+                             [isReadOnly]="false"></lc-text-input>
+            </div>
+
+            <div class="col-lg-1">
+              <lc-text-input inputId="releaseInput"
+                             label="Release"
+                             [(ngModel)]="exportSummary.release"
+                             [isReadOnly]="false"></lc-text-input>
+            </div>
+
+            <div class="col-lg-4">
+              <lc-text-input inputId="descriptionInput"
+                             label="Description"
+                             [(ngModel)]="exportSummary.description"
+                             [isReadOnly]="false"></lc-text-input>
+            </div>
+
+            <div class="col-lg-1 pt-4">
+              <lc-checkbox
+                checkBoxId="exportDevCheckbox"
+                name="exportDevCheckbox"
+                [label]="'Export Development Content'"
+                [(ngModel)]="exportSummary.includeDevContent">
+              </lc-checkbox>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <lc-button buttonId="exportBtn"
+                     type="other"
+                     [isDisabled]="importInprogress"
+                     text="Export"
+                     ariaLabel="Export Help Center Content"
+                     (click)="onExportHelpCenterContent()">
+          </lc-button>
+        </div>
+
+      </div>
+
+      <!-- Import Card -->
+      <div class="card mt-2">
+
+        <div class="card">
+          <div class="card-header lc-card-header">
+            <div class="h5 lc-card-header-text" tabindex="0">
+              Import Options
+            </div>
+          </div>
+
+
+          <div class="card-body">
+            <div class="row">
+              <div class="col-6" *ngFor="let summary of importOptions; let index=index">
+                <lc-switch switchId=m{{index}}
+                           [(ngModel)]="setValues[index]"
+                           (valueChange)="onValueChange(index, $event)"
+                           [label]="summary.sourceEnv + ', ' + summary.exportDateTimeStr ">
+                </lc-switch>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <lc-button buttonId="importBtn"
+                         type="other"
+                         [isDisabled]="(importSummary == null) || importInprogress"
+                         text="Import"
+                         ariaLabel="Import Help Center Content"
+                         (click)="onImportHelpCenterContent()">
+              </lc-button>
+
+              <lc-button buttonId="deleteExportPkgtBtn"
+                         type="other"
+                         [isDisabled]="(importSummary == null) || importInprogress"
+                         text="Delete"
+                         ariaLabel="Delete Exported Package"
+                         (click)="onDeleteExportedPackage()">
+              </lc-button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Import Option Summary Card -->
+      <div class="card mt-2" *ngIf="importSummary">
+        <div class="card">
+          <div class="card-header  lc-card-header" id="importOptionSummaryHeader">
+            <div class="row">
+              <div class="col-lg-6">
+                <a class="h5 text-dark pt-1 mb-0 mr-2 float-left"
+                   tabindex="0"
+                   (click)="importOptionSummaryCollapsed = !importOptionSummaryCollapsed"
+                   (keyup.enter)="importOptionSummaryCollapsed = !importOptionSummaryCollapsed"
+                   [attr.aria-expanded]="importOptionSummaryCollapsed">
+                  <i class="fas" [ngClass]="(importOptionSummaryCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  Import Option Summary
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body"
+               id="importOptionSummaryBody"
+               [collapse]="importOptionSummaryCollapsed"
+               aria-labelledby="importOptionSummaryHeader"
+               [attr.aria-hidden]="importOptionSummaryCollapsed"
+               style="font-size: larger;">
+
+            <pre>
+              {{importSummaryStr}}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Imported Summary Card -->
+      <div class="card mt-2" *ngIf="importedSummary">
+        <div class="card">
+          <div class="card-header  lc-card-header" id="importedSummaryHeader">
+            <div class="row">
+              <div class="col-lg-6">
+                <a class="h5 text-dark pt-1 mb-0 mr-2 float-left"
+                   tabindex="0"
+                   (click)="importedSummaryCollapsed = !importedSummaryCollapsed"
+                   (keyup.enter)="importedSummaryCollapsed = !importedSummaryCollapsed"
+                   [attr.aria-expanded]="importedSummaryCollapsed">
+                  <i class="fas" [ngClass]="(importedSummaryCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  Imported Data Summary
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body"
+               id="importedSummaryBody"
+               [collapse]="importedSummaryCollapsed"
+               aria-labelledby="importedSummaryHeader"
+               [attr.aria-hidden]="importedSummaryCollapsed"
+               style="font-size: larger;">
+
+            <pre>
+              {{importedSummaryStr}}
+            </pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,165 @@
+<ui-view>
+  <div class="container-fluid">
+    <div class="card animated" id="purchaseCardReconciliationDetails">
+      <div class="row p-1">
+        <div class="col-4 form-group">
+          <lc-readonly-label-value label="Card Name" value="{{purchaseCard.name}}"></lc-readonly-label-value>
+        </div>
+        <div class="col-4 form-group">
+          <lc-readonly-label-value label="Card Holder" value="{{purchaseCard.userProfileRef?.fullName}}">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-4 form-group">
+          <lc-readonly-label-value label="Card Alias" value="{{purchaseCard.alias}}"></lc-readonly-label-value>
+        </div>
+      </div>
+      <div id="purchaseCardReconciliationDetailsHeaderId" class="card-header text-white bg-gradient-secondary">
+        <h4 class="float-left mt-1 mb-0"><i class="fas fa-id-card"></i> Reconciliation Period</h4>
+      </div>
+      <div class="card-body">
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-dropdown bindLabel="optionValue" inputId="selectPeriod" name="selectPeriod"
+                         label="Card Statement Period" loadingText="Loading ..."
+                         placeHolder="Select a Statement Period"
+                         [virtualScroll]="true" [searchUntilTermFound]="true"
+                         [loading]="loadingPeriods" [options]="periodList"
+                         (valueChange)="onPeriodChanged($event)" [(ngModel)]="selectedPeriod">
+            </lc-dropdown>
+          </div>
+          <div class="col-3 form-group">
+            <lc-readonly-label-value label="Bank Statement Total"
+                                     value="{{reconciliationPeriod.statementTotal | currency}}">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3 form-group">
+            <lc-readonly-label-value label="Statement Total"
+                                     value="{{reconciliationPeriod.paymentTotal | currency}}">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3 form-group">
+            <lc-readonly-label-value
+                label="Out of Balance"
+                value="{{reconciliationPeriod.statementTotal-reconciliationPeriod.paymentTotal | currency}}">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+        <lc-data-wrapper #purchaseCardReconciliationDetailsWrapper
+                         [settings]="wrapperSettings"
+                         [pagingSelections]="purchaseCardReconciliationPagingSelections"
+                         [dataList]="lookups"
+                         (dataDisplayUpdated)="displayData=$event"
+                         (refreshButtonClicked)="onRefreshClicked()">
+          <table class="table table-striped table-sm" role="table"
+                 [attr.aria-label]="wrapperSettings.title"
+                 [attr.aria-rowcount]="purchaseCardReconciliationDetailsWrapper.recordCount + 1">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Reconciliation Status</th>
+                <th role="columnheader" scope="col">Order Status</th>
+                <th role="columnheader" scope="col">Order Total</th>
+                <th role="columnheader" scope="col">Current Statement Amount</th>
+                <th role="columnheader" scope="col">Previous Balance Paid</th>
+                <th role="columnheader" scope="col">Total Balance Paid</th>
+                <th role="columnheader" scope="col">Order Date</th>
+                <th role="columnheader" scope="col">Order Call Number</th>
+                <th role="columnheader" scope="col">Supplier Name</th>
+                <th role="columnheader" scope="col">Reconcile</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              <ng-container *ngFor="let register of displayData; trackBy: trackLookups; index as i">
+                <tr role="row" style="cursor: pointer" (click)="onRegisterClick(i, register)" id="{{'register' + i}}"
+                    [style.background-color]="clicked[i]? '#FFFACD':((i%2==0)?'#F5F5F5':'#FFFFFF')">
+                  <td role="cell">{{register.reconciliationState}}</td>
+                  <td role="cell">{{register.orderRef?.orderStatus}}</td>
+                  <td role="cell">{{register.orderRef?.orderTotal | currency}}</td>
+                  <td role="cell">{{register.currentStatement | currency}}</td>
+                  <td role="cell">{{register.outstandingTotal | currency}}</td>
+                  <td role="cell">{{register.reconciledTotal | currency}}</td>
+                  <td role="cell">{{register.orderDate | dmlesDate}}</td>
+                  <td role="cell">{{register.callNumber}}</td>
+                  <td role="cell">{{register.sellerRef?.sellerName}}</td>
+                  <td role="cell">
+                    <lc-button ariaLabel="Reconcile" classes="btn-sm" type="edit" text="Reconcile"
+                               [hidden]="isReconciling || selectedPeriodId !== currentPeriodId"
+                               (click)="onReconcilePurchaseCard(i)">
+                    </lc-button>
+                    <lc-button ariaLabel="Cancel" classes="btn-sm" type="cancel"
+                               [hidden]="!reconciling[i]" (click)="onCancelReconcile(i)">
+                    </lc-button>
+                  </td>
+                </tr>
+                <ng-container *ngIf="isReconciling && reconciling[i]"
+                              [ngTemplateOutlet]="reconciliationTemplate"
+                              [ngTemplateOutletContext]="{register: register, reconcileIndex: i}">
+                </ng-container>
+              </ng-container>
+              <tr *ngIf="displayData === null || displayData.length === 0">
+                <td colspan="10" class="text-left">No records found</td>
+              </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+        <br /><br />
+        <lc-purchase-card-reconciliation-history [registerHistoryDataList]="reconciliationHistories"
+                                                 [purchaseCardRegister]="selectedPurchaseCardRegister"
+                                                 (reconciliationHistory)="onReconciliationHistory($event)"
+                                                 (updateRegister)="onUpdateRegister($event)">
+        </lc-purchase-card-reconciliation-history>
+      </div>
+      <div class="card-footer">
+        <lc-button buttonId="backId" type="back" ariaLabel="Back" (buttonClicked)="back()"></lc-button>
+      </div>
+    </div>
+  </div>
+</ui-view>
+
+<ng-template #reconciliationTemplate let-register="register" let-reconcileIndex="reconcileIndex">
+  <tr role="row">
+    <td colspan="11" role="cell">
+      <div class="card mb-2 mt-2">
+        <div class="card-header">Reconciliation</div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-3"><strong>Order Total:</strong></div>
+            <div class="col-1">{{register.orderRef?.orderTotal | currency}}</div>
+          </div>
+          <div class="row">
+            <div class="col-3"><strong>Previous Balance Paid:</strong></div>
+            <div class="col-1">{{register.outstandingTotal | currency}}</div>
+          </div>
+          <div class="row">
+            <div class="col-3"><strong>Statement Amount:</strong></div>
+            <div class="col-2">
+              <lc-currency-input inputId="statementAmount" name="statementAmount" title="Statement Amount"
+                                 [isRequired]="false" [hideLabel]="true"
+                                 [lcValue]="statementAmount" [(ngModel)]="statementAmount">
+              </lc-currency-input>
+            </div>
+            <div class="col-1">
+              <lc-button ariaLabel="Reconcile" title="Reconcile" type="edit" text="Reconcile"
+                         classes="btn-sm" [isDisabled]="false" (click)="reconcile(reconcileIndex, register.id)">
+              </lc-button>
+            </div>
+            <div class="col-1 ml-2">
+              <lc-button ariaLabel="Dispute" title="Dispute" type="edit" text="Dispute"
+                         classes="btn-sm ml-2" [isDisabled]="false" (click)="dispute(reconcileIndex, register.id)">
+              </lc-button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-3"><strong>Total Balance Paid:</strong></div>
+            <div class="col-1">{{(register.outstandingTotal + this.statementAmount.valueOf()) | currency}}</div>
+          </div>
+          <div class="row">
+            <div class="col-3"><strong>Remaining Balance:</strong></div>
+            <div class="col-1">
+              {{(register.orderRef?.orderTotal - (register.outstandingTotal + this.statementAmount.valueOf())) | currency}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </td>
+  </tr>
+</ng-template>

@@ -1,0 +1,241 @@
+<ui-view>
+  <label class="sr-only" aria-live="polite">Work Orders Search page loaded</label>
+  <lc-left-side-panel id="workOrdersLeftSidePanel" panelWidth="400px" [isOpen]="sidePanelService.isLeftPanelShown">
+    <lc-expand-collapse [id]="'searchOptionsPanel'"
+                        headerTitle="Search Options"
+                        [isPrimaryHeader]="true"
+                        [isSideNav]="true">
+      <div section>
+        <lc-work-order-domain-selector [activeFilter]="REAL_PROPERTY"></lc-work-order-domain-selector>
+        <div class="row my-2">
+          <div class="col">
+            <lc-yes-no-filter #isScheduledFilter
+                              filterName="Scheduled"
+                              selectedValue="All"
+                              configuredFieldName="isScheduled"
+                              (statusChange)="onSearchFilterChange()">
+            </lc-yes-no-filter>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col">
+            <lc-yes-no-filter #isClosedFilter
+                              filterId="isClosed"
+                              filterName="Closed"
+                              selectedValue="No"
+                              configuredFieldName="isClosed"
+                              [displayAllOption]="false"
+                              (statusChange)="onSearchFilterChange()">
+            </lc-yes-no-filter>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col">
+            <lc-date-range-filter
+              filterId="requestDate"
+              configuredFieldName="requestDate"
+              filterName="Request Date (YYYY-MM-DD - YYYY-MM-DD)"
+              (statusChange)="onRequestDateRangeChange($event)"></lc-date-range-filter>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col">
+            <lc-date-range-filter
+              filterId="estimatedStartDate"
+              configuredFieldName="estimatedStartDate"
+              filterName="Estimated Start Date (YYYY-MM-DD - YYYY-MM-DD)"
+              (statusChange)="onEstimatedStartDateRangeChange($event)"></lc-date-range-filter>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col">
+            <lc-yes-no-filter #qaRequiredFilter
+                              filterId="qualityAssuranceRequired"
+                              filterName="Quality Assurance Required"
+                              configuredFieldName="isQualityAssuranceRequired"
+                              (statusChange)="onSearchFilterChange()">
+            </lc-yes-no-filter>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col">
+            <lc-yes-no-filter #qcRequiredFilter
+                              filterId="qualityControlRequired"
+                              filterName="Quality Control Required"
+                              configuredFieldName="isQualityControlRequired"
+                              (statusChange)="onSearchFilterChange()">
+            </lc-yes-no-filter>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col">
+            <lc-yes-no-filter #reworkFilter
+                              filterId="reworkFilter"
+                              filterName="Rework Required"
+                              configuredFieldName="isReworkRequired"
+                              (statusChange)="onSearchFilterChange()">
+            </lc-yes-no-filter>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col">
+            <lc-yes-no-filter #surveyCompletedFilter
+                              filterId="surveyCompletedFilter"
+                              filterName="Survey Completed"
+                              selectedValue="All"
+                              configuredFieldName="isSurveyCompleted"
+                              (statusChange)="onSearchFilterChange()">
+            </lc-yes-no-filter>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-yes-no-filter #isServiceRequestFilter
+                              filterId="isServiceRequestFilter"
+                              filterName="Service Request"
+                              selectedValue="All"
+                              configuredFieldName="isServiceRequest"
+                              (statusChange)="onSearchFilterChange()">
+            </lc-yes-no-filter>
+          </div>
+        </div>
+      </div>
+    </lc-expand-collapse>
+
+    <lc-search-filters [class.d-none]="isSearchLoading"
+                       [facets]="searchFacets"
+                       (searchFiltersUpdated)="onSearchFilterChange()"
+                       [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-12">
+          <div class="input-group input-group-lg">
+            <div class="input-group-prepend" *lcElementChecker="createElement">
+              <lc-button type="new"
+                         buttonId="createWorkOrderButton"
+                         text="New"
+                         classes="btn-lg"
+                         title="Click to create a new Work Order"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="bottom"
+                         (buttonClicked)="onCreateWorkOrder()">
+              </lc-button>
+            </div>
+            <input id="maintProcedureSearch" type="search" class="form-control" style="padding-right: 60px"
+                   aria-label="Search input. Enter search criteria that describes the work orders you would like to see"
+                   [placeholder]= "getSearchTextPlaceholder()"
+                   [(ngModel)]="searchInput.searchText" [ngModelOptions]="{standalone: true}"
+                   (keyup.enter)="onSearch()"/>
+            <div class="input-group-append">
+              <button id="clearButton" class="btn transparent-button-with-border" role="button"
+                      *ngIf="searchInput.searchText && searchInput.searchText.length > 0"
+                      aria-label="Clear Search Criteria Button. Click to clear the search criteria"
+                      title="Clear your search"
+                      (click)="onClearSearchInput()">
+                <em class="fas fa-times fa-lg"></em>
+              </button>
+              <button id="searchButton" class="btn btn-primary" type="submit" role="button"
+                      aria-label="Search Button. Click to search for Work Orders using the criteria you entered."
+                      title="Search Work Orders"
+                      (click)="onSearch()">
+                <em class="fas fa-search"></em> Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="preDefinedSearchLabel" class="h5 mt-2" role="heading" aria-level="2">
+        Pre-Defined Search:
+        <span class="badge badge-primary badge-pill">
+        {{preDefinedSearchLabel}}
+          <em class="fas fa-times-circle cursor-pointer" (click)="onClearSearchInput()"></em>
+      </span>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <div class="mt-2" [class.invisible]="!searchButtonClicked || isSearchLoading">
+            <lc-data-wrapper #workOrdersDataWrapper
+                             [settings]="workOrdersDataWrapperSettings"
+                             [pagingSelections]="workOrdersPagingSelections"
+                             [isLoading]="isSearchLoading"
+                             [dataList]="displayWorkOrders"
+                             (dataDisplayUpdated)="displayWorkOrders=$event"
+                             (headerButtonClicked)="onHeaderButtonClick($event)"
+                             (refreshButtonClicked)="onSearch()">
+              <div class="table-responsive" tabindex="0">
+                <table id="workOrdersTable" class="table table-striped"
+                       role="table" [attr.aria-label]="workOrdersDataWrapperSettings.title"
+                       [attr.aria-rowcount]="workOrdersDataWrapper.recordCount + 1">
+                  <thead role="rowgroup">
+                  <tr role="row">
+                    <th *ngIf="isMultiSelectEnabled" scope="col" class="text-center no-padding switch-column">
+                      <lc-checkbox checkBoxId="selectAll"
+                                   title="click to select all or un-select all"
+                                   [ariaLabel]="'Click to select all or un-select all'"
+                                   [(ngModel)]="isAllSelected"
+                                   (change)="onSelectAllSwitchClick()">
+                      </lc-checkbox>
+                    </th>
+                    <th role="columnheader" scope="col">Work Order #</th>
+                    <th role="columnheader" scope="col">Request Date</th>
+                    <th role="columnheader" scope="col">Subject</th>
+                    <th role="columnheader" scope="col">Est. Start Date</th>
+                    <th role="columnheader" scope="col">Priority</th>
+                    <th role="columnheader" scope="col">Site Name</th>
+                    <th role="columnheader" scope="col">Facility Name</th>
+                    <th role="columnheader" scope="col">Facility Number</th>
+                    <th role="columnheader" scope="col">Requester</th>
+                    <th role="columnheader" scope="col">Classification</th>
+                    <th role="columnheader" scope="col">Status</th>
+                    <th role="columnheader" scope="col">Last Action</th>
+                    <th role="columnheader" scope="col">Survey Completed</th>
+                  </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                  <tr *ngFor="let workOrder of displayWorkOrders; trackBy: trackById; index as index" role="row"
+                      id="work-order-row{{index}}">
+                    <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center no-padding switch-column">
+                      <lc-checkbox checkBoxId="checkBox{{index}}"
+                                   ariaLabel="{{'Select ' + workOrder.workOrderNumber}}"
+                                   [(ngModel)]="workOrder['selected']">
+                      </lc-checkbox>
+                    </td>
+                    <td role="cell">
+                      <a href="#" title="Click to view the work order"
+                         (click)="onWorkOrderClicked($event, workOrder.id)">{{workOrder.workOrderNumber}}</a>
+                    </td>
+                    <td role="cell">{{workOrder.requestDate | dmlesDate}}</td>
+                    <td role="cell">
+                      <a href="#" title="Click to view the work order"
+                         (click)="onWorkOrderClicked($event, workOrder.id)">{{workOrder.subject}}</a>
+                    </td>
+                    <td role="cell">{{workOrder.estimatedStartDate | dmlesDate}}</td>
+                    <td role="cell">{{workOrder.priorityGroupRef?.name}}</td>
+                    <td role="cell">{{workOrder.siteRef?.name}}</td>
+                    <td role="cell">{{workOrder.facilityRef?.name}}</td>
+                    <td role="cell">{{workOrder.facilityRef?.facilityNumber}}</td>
+                    <td role="cell">{{workOrder.requesterName}}</td>
+                    <td role="cell">{{workOrder.classificationTypeRef?.name}}</td>
+                    <td role="cell">{{workOrder.workflowState?.currentStep?.name || 'Closed'}}</td>
+                    <td role="cell">{{workOrder.lastAction}}</td>
+                    <td role="cell">{{workOrder.isSurveyCompleted | dmlesTrueFalse}}</td>
+                  </tr>
+                  <tr *ngIf="displayWorkOrders == null || displayWorkOrders.length == 0">
+                    <td class="text-center"
+                        attr.colspan="{{isMultiSelectEnabled ? 14 : 13}}">
+                      No records found
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </lc-data-wrapper>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

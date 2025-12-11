@@ -1,0 +1,65 @@
+<div>
+  <form #editBulkUpdateCurrentRoomTypesForm="ngForm" id="editBulkUpdateCurrentRoomTypesForm"
+        name="editBulkUpdateCurrentRoomTypesForm">
+    <div class="row">
+      <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+        <lc-checkbox
+          checkBoxId="currentRoomTypeCheckbox"
+          name="currentRoomTypeCheckbox"
+          [label]="'Current Type and Code'"
+          [(ngModel)]="spaceBulkUpdateService.isCurrentRoomTypeSelected"
+          (ngModelChange)="spaceBulkUpdateService.initializeCurrentRoomType()"
+          #currentRoomTypeCheckbox="ngModel"
+        >
+        </lc-checkbox>
+      </div>
+    </div>
+    <div class="row mb-2">
+      <div class="form-group col-xl-2 col-md-2 col-sm-2" *ngIf="spaceBulkUpdateService.isCurrentRoomTypeSelected">
+        <lc-dropdown
+          bindLabel='name'
+          inputId="selectedRoomType"
+          [label]="spaceBulkUpdateService.currentTypeLabel"
+          loadingText="Loading ..."
+          name="selectedRoomType"
+          placeHolder='Choose A {{spaceBulkUpdateService.currentTypeLabel}}'
+          [closeOnSelect]="true"
+          [isRequired]="true"
+          [loading]="spaceService.loadingSpaceTypes"
+          [multiple]="false"
+          [options]="spaceService.spaceTypes"
+          [searchUntilTermFound]="true"
+          [virtualScroll]="true"
+          (valueChange)="setCurrentRoomType($event)"
+          [(ngModel)]="spaceBulkUpdateService.roomCurrentRoomTypeUpdate">
+        </lc-dropdown>
+      </div>
+      <div class="form-group col-xl-3 col-lg-3 col-md-3 col-sm-3"
+           *ngIf="spaceBulkUpdateService.isCurrentRoomTypeSelected">
+        <div class="form-group" *ngIf="spaceBulkUpdateService.roomCurrentRoomTypeUpdate?.subtypes?.length === 0">
+          <div class="bold no-bottom-margin">
+            {{noCodesForSelectedTypeMsg}}
+          </div>
+        </div>
+        <div class="form-group" *ngIf="spaceBulkUpdateService.roomCurrentRoomTypeUpdate?.subtypes?.length > 0">
+          <lc-dropdown
+            bindLabel='optionValue'
+            inputId="currentCode"
+            [label]="spaceBulkUpdateService.currentCodeLabel"
+            loadingText="Loading ..."
+            name="currentCode"
+            placeHolder='Choose A {{spaceBulkUpdateService.currentCodeLabel}}'
+            [closeOnSelect]="true"
+            [isRequired]="currentCodeList.length > 0"
+            [multiple]="false"
+            [options]="currentCodeList"
+            [searchUntilTermFound]="true"
+            [virtualScroll]="true"
+            (valueChange)="setCurrentCode($event)"
+            [(ngModel)]="spaceBulkUpdateService.roomCurrentCodeUpdate">
+          </lc-dropdown>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

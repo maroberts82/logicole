@@ -1,0 +1,93 @@
+<div class="row">
+      <div class="col">
+        <dl class="form-row compact-dl">
+          <dt class="col-4 text-right">Status:</dt>
+          <dd class="col-8">{{userProfileManagementService.userProfile.userProfileStatus || "Pending" | dmlesTitleCase}}</dd>
+        </dl>
+        <div *ngIf="userProfileManagementService.userProfile.userProfileStatus !== profilePendingStatus">
+          <dl class="form-row compact-dl" *ngIf="userProfileManagementService.userProfile.profileExpirationDate">
+            <dt class="col-4 text-right">Expiration Date:</dt>
+            <dd class="col-8">
+              <form #profileStatusForm="ngForm" id="profileStatusForm" name="profileStatusForm">
+                <div class="form-row">
+                  <div class="col-md">
+                    <lc-date-input inputId="profileExpirationDate" name="profileExpirationDate" label="Profile Expiration Date"
+                                   [isRequired]="true"
+                                   [isReadOnly]="userProfileManagementService.isInvitationDeclined()"
+                                   [hideLabel]="true"
+                                   [(ngModel)]="userProfileEdit.profileExpirationDate"
+                                   [dateFormatAsAriaLabel]="true"
+                                   #profileExpirationDate="ngModel"></lc-date-input>
+                  </div>
+                </div>
+              </form>
+            </dd>
+          </dl>
+          <dl class="form-row compact-dl">
+            <dt class="col-4 text-right" style="margin-top:1px">Lock Status:</dt>
+            <dd class="col-8" style="margin-top:-2px">
+              {{userProfileManagementService.userProfile.lockStartDate ? "Locked" : "Unlocked"}}<span class="ml-2">|</span>
+              <span style="margin-top:-2px">
+                <lc-button
+                  *ngIf="userProfileManagementService.userProfile != null && userProfileManagementService.userProfile.lockStartDate"
+                  buttonId="unlockProfileBtn"
+                  classes="btn-success btn-sm ml-2"
+                  type="other"
+                  [otherUseBtnPrimary]="false"
+                  icon="fa-unlock"
+                  text="Unlock"
+                  title="Click to Unlock this user's profile."
+                  tooltipPlacement="top"
+                  [titleAsTooltip]="true"
+                  [isDisabled]="userProfileManagementService.isInvitationDeclined()"
+                  (buttonClicked)="userProfileManagementService.clickedUnlockProfile()">
+                </lc-button>
+                <lc-button
+                  *ngIf="userProfileManagementService.userProfile != null && userProfileManagementService.userProfile.lockStartDate == null"
+                  buttonId="lockProfileBtn"
+                  classes="btn-danger btn-sm ml-2"
+                  type="other"
+                  [otherUseBtnPrimary]="false"
+                  icon="fa-lock"
+                  text="Lock"
+                  title="Click to Lock this user's profile."
+                  tooltipPlacement="top"
+                  [titleAsTooltip]="true"
+                  [isDisabled]="userProfileManagementService.isInvitationDeclined()"
+                  (buttonClicked)="userProfileManagementService.clickedLockProfile()">
+                </lc-button>
+              </span>
+            </dd>
+          </dl>
+          <dl class="form-row compact-dl" *ngIf="userProfileManagementService.userProfile.lockStartDate">
+            <dt class="col-4 text-right">Lock Date:</dt>
+            <dd class="col-8"><lc-utc-date-time [dateTimeValue]="userProfileManagementService.userProfile.lockStartDate"></lc-utc-date-time>"</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="col">
+        <dl class="form-row compact-dl" *ngIf="!isPendingUserProfile || (this.userProfileManagementService.userProfile.userRequestRef != null && !utilService.isNullOrEmpty(this.userProfileManagementService.userProfile.userRequestRef.id))">
+          <dt class="col-4 text-right">Last Login Date:</dt>
+          <dd class="col-8"><lc-utc-date-time [dateTimeValue]="userProfileManagementService.userProfile.lastLoginDate"></lc-utc-date-time></dd>
+        </dl>
+        <dl class="form-row compact-dl">
+          <dt class="col-4 text-right">Last Updated Date:</dt>
+          <dd class="col-8"><lc-utc-date-time [dateTimeValue]="userProfileManagementService.userProfile.updatedDate"></lc-utc-date-time></dd>
+        </dl>
+        <dl class="form-row compact-dl">
+          <dt class="col-4 text-right">Last Updated By:</dt>
+          <dd class="col-8">{{userProfileManagementService.userProfile.updatedBy !== 'Login, Login' ? userProfileManagementService.userProfile.updatedBy : ""}}</dd>
+        </dl>
+      </div>
+      <div class="col">
+        <dl class="form-row compact-dl">
+          <dt class="col-4 text-right">Created Date:</dt>
+          <dd class="col-8">
+            <lc-utc-date-time [dateTimeValue]="userProfileManagementService.userProfile.createdDate"></lc-utc-date-time>
+        </dl>
+        <dl class="form-row compact-dl">
+          <dt class="col-4 text-right">Created By:</dt>
+          <dd class="col-8">{{userProfileManagementService.userProfile.createdBy !== 'Login, Login' ? userProfileManagementService.userProfile.createdBy : ""}}</dd>
+        </dl>
+      </div>
+    </div>

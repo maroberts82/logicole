@@ -1,0 +1,122 @@
+<form #trainingForm="ngForm" id="trainingForm" name="trainingForm">
+  <div class="table-responsive" tabindex="0">
+    <table class="table mb-0" id="trainingTable"
+           *ngIf="requestService.request.requestInformation.training.length>0">
+      <thead>
+      <tr>
+        <th scope="col" style="width:13%"><span class="text-danger">*</span> Trainees</th>
+        <th scope="col" style="width:7%"><span class="text-danger">*</span> # People</th>
+        <th scope="col" style="width:10%"><span class="text-danger">*</span> Location</th>
+        <th scope="col" style="width:10%">Registration Cost</th>
+        <th scope="col" title="Include the registration cost in the request">Included</th>
+        <th scope="col" style="width:10%">Travel Cost</th>
+        <th scope="col" style="width:10%">Per Diem</th>
+        <th scope="col" style="width:7%"><span class="text-danger">*</span> Days</th>
+        <th scope="col" style="width:10%">Total</th>
+        <th scope="col">Comments</th>
+        <th scope="col" style="width: 20px" aria-hidden="true"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let train of requestService.request.requestInformation.training; let index=index"
+          id="training{{index}}">
+        <td>
+          <lc-dropdown
+            inputId="traineesInput{{index}}"
+            name="traineesInput{{index}}"
+            label="Type of training"
+            placeHolder="Select a type of training"
+            loadingText="Loading ..."
+            [options]="traineeTypes"
+            [loading]="isLoadingTraineeTypes"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [virtualScroll]="true"
+            [searchUntilTermFound]="true"
+            [isRequired]="true"
+            [hideLabel]="true"
+            [ngModel]="train.trainees"
+            (ngModelChange)="setTrainingType($event, train)">
+          </lc-dropdown>
+        </td>
+        <td>
+          <lc-number-input [(ngModel)]="train.people" inputId="numPeopleInput{{index}}" name="numPeopleInput{{index}}"
+                           [isRequired]="true" label="Number of People" [hideLabel]="true"
+                           title="How many people need to be trained"></lc-number-input>
+        </td>
+        <td>
+          <lc-dropdown
+            inputId="locationInput{{index}}"
+            name="locationInput{{index}}"
+            label="Training Location"
+            placeHolder="Select a training location"
+            loadingText="Loading ..."
+            [options]="trainingLocations"
+            [loading]="isLoadingTraineeLocations"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [virtualScroll]="true"
+            [searchUntilTermFound]="true"
+            [isRequired]="true"
+            [hideLabel]="true"
+            [ngModel]="train.location"
+            (ngModelChange)="setTrainingLocation($event, train)">
+          </lc-dropdown>
+        </td>
+        <td>
+          <lc-currency-input [(ngModel)]="train.registrationCost" name="registrationCostInput{{index}}"
+                             inputId="registrationCostInput{{index}}"
+                             title="Registration Cost" label="Registration Cost" [hideLabel]="true">
+          </lc-currency-input>
+        </td>
+        <td class="text-center">
+          <div class="form-check">
+            <input type="checkbox" name="registrationCostIncluded{{index}}" id="registrationCostIncluded{{index}}"
+                   [(ngModel)]="train.includedCost" class="form-check-input"
+                   (change)="requestService.calculateTotalTraining()">
+            <label class="form-check-label" for="registrationCostIncluded{{index}}"
+                   title="Include the registration cost in the request"></label>
+          </div>
+          <div class="sr-only">Include the registration cost in the request</div>
+        </td>
+        <td>
+          <lc-currency-input [(ngModel)]="train.travelCost" name="travelCostInput{{index}}"
+                             inputId="travelCostInput{{index}}"
+                             title="How much will the travel cost"
+                             label="Travel Cost" [hideLabel]="true">
+          </lc-currency-input>
+        </td>
+        <td>
+          <lc-currency-input [(ngModel)]="train.perDiem" name="perDiemInput{{index}}"
+                             inputId="perDiemInput{{index}}"
+                             title="What is the per diem"
+                             label="Per Diem" [hideLabel]="true">
+          </lc-currency-input>
+        </td>
+        <td>
+          <lc-number-input [(ngModel)]="train.days" name="daysInput{{index}}"
+                           inputId="daysInput{{index}}" [isRequired]="true"
+                           label="Days" [hideLabel]="true"
+                           title="How many days will it take"></lc-number-input>
+        </td>
+        <td class="form-group" id="totalTrainingCost{{index}}">
+          {{(train.registrationCost * train.people) +
+        (train.people * train.travelCost) +
+        (train.people * train.perDiem * train.days)| currency}}
+        </td>
+        <td>
+          <lc-text-input [(ngModel)]="train.comments" name="trainingComments{{index}}"
+                         inputId="trainingComments{{index}}"
+                         title="Comments" label="Comments" [hideLabel]="true">
+          </lc-text-input>
+        </td>
+        <td>
+          <lc-button buttonId="trainingRemoveButton{{index}}" type="delete"
+                     (buttonClicked)="requestService.removeTraining(train)" classes="btn-light" text=""
+                     title="Remove this training from the list"></lc-button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</form>

@@ -1,0 +1,172 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header" role="heading" aria-level="2">
+    <span class="h5 float-left mt-1 mb-0">Prime/Substitute Relationships</span>
+    <div class="float-right">
+      <div *ngIf="!isEditing && !isSub && (this.assemblageItem?.currentEdit !== 'end' && this.assemblageItem?.currentEdit !== 'support') && this.assemblageItem && !assemblageService.isEditingDisabled">
+        <lc-button *ngIf="allowEdit"
+          buttonId="editPrimeSubButton"
+          type="edit"
+          classes="btn-sm"
+          title="Edit Prime/Substitute Relationship"
+          ariaLabel="Edit Prime/Substitute Relationship"
+          (click)="onEditPrimeSub()">
+        </lc-button>
+      </div>
+      <div *ngIf="isEditing">
+        <lc-button
+          buttonId="savePrimeSubButton"
+          type="save"
+          classes="btn-sm"
+          title="Save Prime/Substitute Relationship"
+          ariaLabel="Save Prime/Substitute Relationship"
+          (click)="onSavePrimeSub()">
+        </lc-button>
+        <lc-button
+          buttonId="cancelPrimeSubButton"
+          type="cancel"
+          classes="btn-sm"
+          title="Cancel Prime/Substitute Relationship"
+          ariaLabel="Cancel Prime/Substitute Relationship"
+          (click)="onCancelPrimeSub()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="card-body" *ngIf="isSub">
+    <span>This item is a substitute for Item {{primeItem}}.</span>
+  </div>
+
+  <div class="card-body" *ngIf="!isSub">
+    <div class="form-group">
+      <label class="bold no-bottom-margin">Prime Substitute Relationships</label>
+      <div class="input-group">
+        <input type="text"
+               class="form-control"
+               id="relationshipSummary"
+               aria-label="Prime/Substitute Relationship Summary"
+               [(ngModel)]="stringListSummary"
+               [disabled]="true">
+        <div class="input-group-append">
+          <button type="button" role="button" class="btn btn-primary" (click)="onClick()"
+                  title="Click to show selections">
+            <i class="fas fa-list"></i>
+            <i class="fas text-info text-bold"
+               [ngClass]="(showPanel ? 'fa-chevron-up' : 'fa-chevron-down')">
+            </i>
+          </button>
+        </div>
+      </div>
+      <div [hidden]="!showPanel">
+        <div class="panel panel-default">
+          <div class="panel-body">
+            <div class="row align-top">
+              <div class="col-sm-5">
+                <div>
+                  <div class="form-inline">
+                    <form #assemblagePrimeSubForm="ngForm" id="assemblagePrimeSubForm" name="assemblagePrimeSubForm">
+
+                    <label class="bold no-bottom-margin">Substitute Items</label>
+                    <div class="table-responsive" tabindex="0">
+                      <table role="table" class="table table-hover table-striped table-sm m-0"
+                             [attr.aria-label]="tableTitle"
+                             [attr.aria-rowcount]="leftListForDisplay.length + 1">
+                        <thead role="rowgroup">
+                        <tr>
+                          <th role="columnheader" scope="col">Customer Item Identifier</th>
+                          <th role="columnheader" scope="col">Prime Ratio</th>
+                          <th role="columnheader" scope="col">Substitute Ratio</th>
+                          <th role="columnheader" scope="col">Description</th>
+                        </tr>
+                        </thead>
+                        <tbody role="rowgroup" *ngIf="leftListForDisplay">
+                        <tr #row *ngFor="let assemblageItemRow of leftListForDisplay; index as i"
+                            id="movAuthoritativeAssemblagesToProduction{{i}}"
+                            (click)="clickRow(row, assemblageItemRow)" (keyup.enter)="clickRow(row, assemblageItemRow)"
+                            tabindex="0">
+                          <td role="cell">
+                            {{assemblageItemRow.catalogRef.catalogItemIdentifier}}
+                          </td>
+                          <td role="cell">
+                            <lc-number-input
+                              inputId="primeRatio{{i}}"
+                              name="primeRatio"
+                              label="Prime Ratio" [hideLabel]="true"
+                              title="Prime Ratio"
+                              [isRequired]="true"
+                              [isReadOnly]="!isEditing"
+                              [minimumValue]="minQuantityValue"
+                              [maximumValue]="maxQuantityValue"
+                              [(ngModel)]="assemblageItemRow.primeRatio">
+                            </lc-number-input>
+                          </td>
+                          <td role="cell">
+                            <lc-number-input
+                              inputId="subRatio{{i}}"
+                              name="subRatio"
+                              label="Sub Ratio" [hideLabel]="true"
+                              title="Sub Ratio"
+                              [isRequired]="true"
+                              [isReadOnly]="!isEditing"
+                              [minimumValue]="minQuantityValue"
+                              [maximumValue]="maxQuantityValue"
+                              [(ngModel)]="assemblageItemRow.subRatio">
+                            </lc-number-input>
+                          </td>
+                          <td role="cell">
+                            {{assemblageItemRow.itemRef.shortItemDescription}}
+                          </td>
+                        </tr>
+                        <tr *ngIf="leftListForDisplay.length === 0">
+                          <td class="text-center" colspan="11">
+                            No records found
+                          </td>
+                        </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-2 col-xs-1">
+                <div [hidden]="isDisabled">
+                  <br/>
+                  <br/>
+                  <button class="btn btn-primary" [disabled]="(!isEditing || selectedLeftItems.length === 0)"
+                          style="width:100%"
+                          title="Move selected items in the left list to right list"
+                          (click)="moveSelectedToRightList()"><span class="bold">></span></button>
+                  <br/>
+                  <button class="btn btn-primary" [disabled]="(!isEditing || selectedRightItems.length === 0)"
+                          style="width:100%"
+                          title="Move selected items in the right list to left list"
+                          (click)="moveSelectedToLeftList()"><span class="bold"><</span></button>
+                  <br/>
+                  <button class="btn btn-primary" [disabled]="(!isEditing || leftListForDisplay.length === 0)"
+                          style="width:100%"
+                          title="Move all of the items in the left list to right list"
+                          (click)="moveAllToRightList()"><span class="bold">>></span></button>
+                  <br/>
+                  <button class="btn btn-primary" [disabled]="(!isEditing || rightListForDisplay.length === 0)"
+                          style="width:100%"
+                          title="Move all of the items in the right list to left list"
+                          (click)="moveAllToLeftList()"><span class="bold"><<</span></button>
+                </div>
+              </div>
+              <div class="col-sm-5">
+                <div class="form-group" [hidden]="isDisabled">
+                  <label class="bold no-bottom-margin">Available Items</label>
+                  <select id="rightListbox" aria-label="Available Items" size=10 multiple style="width:100%"
+                          [(ngModel)]="selectedRightItems">
+                    <option *ngFor="let item of rightListForDisplay; index as index"
+                            [value]="index">{{getListBoxText(item)}}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

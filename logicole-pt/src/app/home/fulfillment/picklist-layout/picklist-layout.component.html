@@ -1,0 +1,151 @@
+<span class="sr-only" role="alert" aria-live="assertive">Picklist layout tab loaded</span>
+<div class="row">
+  <div class="col-12">
+    <div>
+      <lc-expand-collapse
+        [id]="'pickListLayoutSection'"
+        [collapsed]="pickListLayoutCollapsed"
+        *ngIf="!isAddingInventorySystem"
+        headerTitle='Picklist Break and Sort Options'>
+        <div header="pickListLayoutHeader" *ngIf="hasEditInventoryOwnerPermission">
+          <div class="d-flex justify-content-end" *ngIf="!isEditingInvSysPickListLayout">
+            <lc-button buttonId="editPickListLayoutButton" type="edit"
+                       title="Edit PickList Options"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       classes="btn-sm float right"
+              (buttonClicked)="editInvSystemPickListLayoutButtonClicked()"></lc-button>
+          </div>
+          <div class="d-flex justify-content-end" *ngIf="isEditingInvSysPickListLayout">
+            <lc-button buttonId="savePickListLayoutButton" type="save"
+                       classes="btn-sm float-right"
+                       title="Save PickList Options"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       (buttonClicked)="saveInventorySystemPickListLayout()"></lc-button>
+            <lc-button buttonId="cancelPickListLayoutButton" type="cancel"
+                       classes="btn-sm float right"
+                       title="Cancel Changes"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       [isDisabled]="false"
+                       (buttonClicked)="cancelInvSystemPickListLayoutButtonClicked()"></lc-button>
+          </div>
+        </div>
+        <div section>
+          <form #editPickListLayoutForm="ngForm" id="editPickListLayoutForm" name="editPickListLayoutForm">
+            <div class="card-body">
+              <div *ngIf="isEditingInvSysPickListLayout; else viewPickListLayout" class="ml-2 mt-2">
+                <div class="row">
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-dropdown
+                        name="break"
+                        [inputId]="'breakDropdown'"
+                        [label]="'Break'"
+                        [hideLabel]="false"
+                        [placeHolder]="'Select a Break'"
+                        [closeOnSelect]="true"
+                        [isRequired]="true"
+                        [multiple]="false"
+                        [addTag]="true"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        (valueChange)="breakValueChanged()"
+                        [options]="breakCollection"
+                        [(ngModel)]="ownerEdit.pickListLayout.breakBy">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-dropdown
+                        name="primarySort"
+                        [inputId]="'primarySortDropdown'"
+                        [label]="'Primary Sort'"
+                        [hideLabel]="false"
+                        [placeHolder]="'Select the Primary Sort'"
+                        [closeOnSelect]="true"
+                        [isRequired]="true"
+                        [multiple]="false"
+                        [addTag]="true"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        [isReadOnly]="!sortEnabled[0]"
+                        [options]="sortCollection[0]"
+                        (valueChange)="sortValueChanged('primary')"
+                        [(ngModel)]="ownerEdit.pickListLayout.sortPrimary">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-dropdown
+                        name="secondarySort"
+                        [inputId]="'secondarySortDropdown'"
+                        [label]="'Secondary Sort'"
+                        [hideLabel]="false"
+                        [placeHolder]="'Select the Secondary Sort'"
+                        [closeOnSelect]="true"
+                        [isRequired]="false"
+                        [multiple]="false"
+                        [addTag]="true"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        [isReadOnly]="!sortEnabled[1]"
+                        [options]="sortCollection[1]"
+                        (valueChange)="sortValueChanged('secondary')"
+                        [(ngModel)]="ownerEdit.pickListLayout.sortSecondary">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-dropdown
+                        name="tertiarySort"
+                        [inputId]="'tertiarySortDropdown'"
+                        [label]="'Tertiary Sort'"
+                        [hideLabel]="false"
+                        [placeHolder]="'Select the Tertiary Sort'"
+                        [closeOnSelect]="true"
+                        [isRequired]="false"
+                        [multiple]="false"
+                        [addTag]="true"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        [isReadOnly]="!sortEnabled[2]"
+                        [options]="sortCollection[2]"
+                        (valueChange)="sortValueChanged('tertiary')"
+                        [(ngModel)]="ownerEdit.pickListLayout.sortTertiary">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ng-template #viewPickListLayout>
+                <div class="row">
+                  <div class="col-sm-3">
+                    <lc-readonly-label-value [label]="'Break'"
+                                             [value]="locationService.selectedInventorySystem?.pickListLayout?.breakBy"></lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm-3">
+                    <lc-readonly-label-value [label]="'Primary Sort'"
+                                             [value]="locationService.selectedInventorySystem?.pickListLayout?.sortPrimary"></lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm-3">
+                    <lc-readonly-label-value [label]="'Secondary Sort'"
+                                             [value]="locationService.selectedInventorySystem?.pickListLayout?.sortSecondary"></lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm-3">
+                    <lc-readonly-label-value [label]="'Tertiary Sort'" class="mt-1"
+                                             [value]="locationService.selectedInventorySystem?.pickListLayout?.sortTertiary"></lc-readonly-label-value>
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+          </form>
+        </div>
+      </lc-expand-collapse>
+    </div>
+  </div>
+</div>

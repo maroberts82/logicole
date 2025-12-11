@@ -1,0 +1,325 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Inventory Details page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="4"
+         aria-label="Inventory Details">
+      <i class="fa fa-cubes"></i>
+      <span class="h4" *ngIf="!isAddingInventorySystem" tabindex="0">
+        <div class="sr-only">Inventory Details for Customer</div>
+        {{locationService.selectedInventorySystem.nodeRef.name}}
+      </span>
+      <span class="h4" *ngIf="isAddingInventorySystem" tabindex="0">New Inventory Detail</span>
+      <div *ngIf="isViewingInventorySystem" class="btn-group float-right">
+        <lc-button buttonId="editInventorySystemButton" type="edit"
+                   classes="btn-sm float-left"
+                   ariaLabel="Edit Inventory Details"
+                   [titleAsTooltip]="true"
+                   tooltipPlacement="top"
+                   text="Edit"
+                   [isDisabled]="!inventorySystemDetailsEditable"
+                   (click)="editInventorySystemButtonClicked()"
+                   title="Edit Inventory System">
+        </lc-button>
+      </div>
+      <div *ngIf="!isViewingInventorySystem" class="btn-group float-right">
+        <lc-button buttonId="saveInventorySystemButton" type="save"
+                   classes="btn-sm float-right"
+                   title="Save Inventory Details"
+                   [titleAsTooltip]="true"
+                   tooltipPlacement="top"
+                   (buttonClicked)="savedInventorySystemButtonClicked()">
+        </lc-button>
+        <lc-button buttonId="cancelInventorySystemButton" type="cancel"
+                   classes="btn-sm float-right"
+                   title="Cancel"
+                   [titleAsTooltip]="true"
+                   tooltipPlacement="top"
+                   (buttonClicked)="cancelInventorySystemButtonClicked()">
+        </lc-button>
+      </div>
+    </div>
+    <div class="card-body">
+        <form #editInventoryOwnersForm="ngForm" id="editInventoryOwnersForm" name="editInventoryOwnersForm">
+          <div *ngIf="!isAddingInventorySystem && !isEditingInventorySystem">
+            <div class="row">
+              <div class="col-sm-2">
+                <lc-readonly-label-value [label]="'Site'"
+                                         [value]="this.siteName"></lc-readonly-label-value>
+              </div>
+              <div class="col-sm-2">
+                <lc-readonly-label-value [label]="'Customer'"
+                                         [value]="locationService.selectedInventorySystem?.name"></lc-readonly-label-value>
+              </div>
+              <div class="col-sm-2">
+                <lc-readonly-label-value [label]="'Customer Description'"
+                                         [value]="locationService.selectedInventorySystem?.description"></lc-readonly-label-value>
+              </div>
+              <div class="col-md">
+                <lc-readonly-label-value [label]="'Inventory Method'"
+                                         [value]="locationService.selectedInventorySystem?.inventoryMethod"></lc-readonly-label-value>
+              </div>
+              <div class="col-sm-2">
+                <lc-readonly-label-value [label]="'Inventory Planning'"
+                                         [value]="locationService.selectedInventorySystem?.inventoryPlanningConfiguration"></lc-readonly-label-value>
+              </div>
+              <div class="col-sm-2">
+                <lc-readonly-label-value [label]="'Default Location'" class="mt-1"
+                                         [value]="locationService.selectedInventorySystem?.defaultLocationRef?.hierarchy"></lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="isAddingInventorySystem || isEditingInventorySystem">
+            <div class="row">
+              <div *ngIf="isEditingInventorySystem" class="col-md">
+                <lc-readonly-label-value [label]="'Site'"
+                                         [value]="this.siteName"></lc-readonly-label-value>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-text-area-input
+                    name="inventoryOwnerName"
+                    [(ngModel)]="ownerEdit.name"
+                    [inputId]="'inventoryOwnerName'"
+                    [label]="'Customer'"
+                    [isRequired]="true"
+                    [title]="'Name of the Customer'">
+                  </lc-text-area-input>
+                </div>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-text-area-input
+                    name="inventoryOwnerDescription"
+                    [(ngModel)]="ownerEdit.description"
+                    [inputId]="'inventoryOwnerDescription'"
+                    [label]="'Customer Description'"
+                    [isRequired]="true"
+                    [title]="'Description of the Customer'">
+                  </lc-text-area-input>
+                </div>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-dropdown
+                    bindLabel='text'
+                    inputId="inventoryMethodOption"
+                    label="Inventory Method"
+                    name="inventoryMethodOption"
+                    placeHolder='Select the Inventory Method configuration option'
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [multiple]="false"
+                    [addTag]="true"
+                    [options]="inventoryMethodOptions"
+                    [searchUntilTermFound]="true"
+                    [virtualScroll]="true"
+                    [(ngModel)]="ownerEdit.inventoryMethod">
+                  </lc-dropdown>
+                </div>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-readonly-label-value [label]="'Inventory Planning'"
+                                           [value]="ownerEdit.inventoryPlanningConfiguration"></lc-readonly-label-value>
+                </div>
+              </div>
+              <div class="col-md">
+                <div class="form-group">
+                  <lc-dropdown
+                    bindLabel='name'
+                    name="defaultLocationHierarchy"
+                    [inputId]="'defaultLocationHierarchy'"
+                    [label]="'Default Location'"
+                    [hideLabel]="false"
+                    [placeHolder]="'Select a Default Location'"
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [multiple]="false"
+                    [addTag]="true"
+                    [searchUntilTermFound]="true"
+                    [virtualScroll]="true"
+                    [options]="availableStorageLocations"
+                    [(ngModel)]="ownerEdit.defaultLocationRef">
+                  </lc-dropdown>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div>
+        <div class="sr-only">Contacts for this Customer's Inventory are managed here</div>
+        <lc-expand-collapse
+          [id]="'inventoryOwnerContactSection'"
+          [collapsed]="contactCollapsed"
+          *ngIf="!isAddingInventorySystem"
+          headerTitle='Contact'>
+          <div header="contactHeader" *ngIf="hasEditInventoryOwnerPermission">
+            <div class="d-flex justify-content-end" *ngIf="!isEditingInventorySystemContact">
+              <lc-button buttonId="editContactButton" type="edit"
+                         title="Edit Contact Information"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="top"
+                         classes="btn-sm float-right"
+                         [isDisabled]="!inventorySystemContactEditable"
+                         (buttonClicked)="editInventorySystemContactButtonClicked()"></lc-button>
+            </div>
+            <div class="d-flex justify-content-end" *ngIf="isEditingInventorySystemContact">
+              <lc-button buttonId="saveInventoryOwnerButton" type="save"
+                         classes="btn-sm float-right"
+                         title="Save Contact Information"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="top"
+                         (buttonClicked)="saveInventorySystemContact()">
+              </lc-button>
+              <lc-button buttonId="cancelInventoryOwnerEditButton" type="cancel"
+                         classes="btn-sm float-right"
+                         title="Cancel"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="top"
+                         [isDisabled]="false"
+                         (buttonClicked)="cancelInventorySystemContactButtonClicked()">
+              </lc-button>
+            </div>
+          </div>
+          <div section>
+            <form #editContactForm="ngForm" id="editContactForm" name="editContactForm">
+              <div *ngIf="isEditingInventorySystemContact;
+              else viewContact" class="ml-2 mt-2">
+                <div class="row">
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-dropdown
+                        bindLabel='name'
+                        inputId="pocTitle"
+                        label="Title"
+                        name="pocTitle"
+                        placeHolder='Choose A Title'
+                        [closeOnSelect]="true"
+                        [isRequired]="false"
+                        [multiple]="false"
+                        [addTag]="true"
+                        [options]="titleOptions"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        [(ngModel)]="ownerEdit.pointOfContact.title">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class='form-group'>
+                      <lc-text-input inputId="pocFirstName"
+                                     name="pocFirstName"
+                                     [isRequired]="true"
+                                     label="First Name"
+                                     [title]="'The first name of the contact'"
+                                     [(ngModel)]="ownerEdit.pointOfContact.firstName">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-text-input inputId="pocLastName"
+                                     name="pocLastName"
+                                     [isRequired]="true"
+                                     label="Last Name"
+                                     [title]="'The last name of the contact'"
+                                     [(ngModel)]="ownerEdit.pointOfContact.lastName">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-text-input inputId="pocDuty"
+                                     name="pocDuty"
+                                     [isRequired]="false"
+                                     label="Job Title"
+                                     [title]="'The inventory-related job title or responsibility of the contact'"
+                                     [(ngModel)]="ownerEdit.pointOfContact.dutyTitle">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-email-input inputId="pocEmail"
+                                      name="pocEmail"
+                                      [isRequired]="false"
+                                      label="Email"
+                                      placeholder="user@example.gov"
+                                      [title]="'The email address of the contact'"
+                                      [(ngModel)]="ownerEdit.pointOfContact.email">
+                      </lc-email-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-text-input inputId="pocWebsite"
+                                     name="pocWebsite"
+                                     [isRequired]="false"
+                                     label="Website"
+                                     placeholder="www.example.gov"
+                                     [title]="'The website address of the contact'"
+                                     [(ngModel)]="ownerEdit.pointOfContact.website">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-text-input inputId="pocPhone"
+                                     name="pocPhone"
+                                     [isRequired]="false"
+                                     label="Work Phone"
+                                     [title]="'The work phone number of the contact'"
+                                     [(ngModel)]="workPhone">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-3">
+                    <div class="form-group">
+                      <lc-text-input inputId="pocMobilePhone"
+                                     name="pocMobilePhone"
+                                     [isRequired]="false"
+                                     label="Mobile Phone"
+                                     [title]="'The mobile phone number of the contact'"
+                                     [(ngModel)]="mobilePhone">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ng-template #viewContact>
+                <div *ngIf="!hasContact()" class="card m-2 bg-gradient-light">
+                  <div class="card-body">
+                    No Contact
+                  </div>
+                </div>
+                <div *ngIf="hasContact()" class="card m-2 bg-gradient-light">
+                  <div class="card-body">
+                    <div>
+                      <div>
+                        {{locationService.selectedInventorySystem?.pointOfContact.title}} {{locationService.selectedInventorySystem?.pointOfContact.firstName}} {{locationService.selectedInventorySystem?.pointOfContact.lastName}}
+                        <i
+                          *ngIf="locationService.selectedInventorySystem?.pointOfContact.dutyTitle">- {{locationService.selectedInventorySystem?.pointOfContact.dutyTitle}}</i>
+                      </div>
+                      <div>{{locationService.selectedInventorySystem?.pointOfContact.email}}
+                        <i *ngIf="locationService.selectedInventorySystem?.pointOfContact.website">- <a target="_blank"
+                                                                                                        href="{{(locationService.selectedInventorySystem?.pointOfContact.website.toLowerCase().indexOf('https') > -1 ? locationService.selectedInventorySystem?.pointOfContact.website : 'https://'+locationService.selectedInventorySystem?.pointOfContact.website)}}">{{locationService.selectedInventorySystem?.pointOfContact.website}}</a></i>
+                      </div>
+                      <div>
+                        <div *ngIf="locationService.getWorkPhone(locationService.selectedInventorySystem)">
+                          (Work){{locationService.getWorkPhone(locationService.selectedInventorySystem)}}</div>
+                        <div *ngIf="locationService.getMobilePhone(locationService.selectedInventorySystem)">
+                          (Mobile){{locationService.getMobilePhone(locationService.selectedInventorySystem)}}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+            </form>
+          </div>
+        </lc-expand-collapse>
+      </div>
+    </div>
+</ui-view>

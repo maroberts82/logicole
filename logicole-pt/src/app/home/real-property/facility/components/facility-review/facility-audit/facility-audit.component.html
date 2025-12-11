@@ -1,0 +1,74 @@
+<lc-expand-collapse
+  [id]="'facilityAudit'"
+  [collapsed]="collapsed"
+  headerTitle='Record Audit'>
+  <div header="facilityAuditHeader" *ngIf="canEdit">
+    <lc-button
+      buttonId="auditEditButton"
+      type="edit"
+      ariaLabel="Edit"
+      [titleAsTooltip]="false"
+      classes="btn-sm float-right"
+      (buttonClicked)="editAuditRecord()"
+      [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+      *ngIf="!editingAuditRecord"
+    >
+    </lc-button>
+    <lc-button
+      buttonId="auditCancelEditButton"
+      type="cancel"
+      ariaLabel="Cancel"
+      [titleAsTooltip]="false"
+      classes="btn-sm float-right ml-2"
+      (buttonClicked)="cancelAuditRecord()"
+      *ngIf="editingAuditRecord"
+    >
+    </lc-button>
+    <lc-button
+      buttonId="auditSaveButton"
+      type="save"
+      ariaLabel="Save"
+      [titleAsTooltip]="false"
+      classes="btn-sm float-right"
+      (buttonClicked)="saveAuditRecord()"
+      *ngIf="editingAuditRecord"
+    >
+    </lc-button>
+  </div>
+  <div section class="card-body" tabindex="0">
+    <div class="row p-1" *ngIf="!editingAuditRecord">
+      <div class="col-md-6">
+        <lc-readonly-label-value [label]="'Last Audit By'"
+                                 [value]="facilityService.selectedFacility.lastAuditBy">
+        </lc-readonly-label-value>
+      </div>
+      <div class=" col-md-6">
+        <lc-readonly-label-value [label]="'Audit Date'"
+                                 [value]="facilityService.selectedFacility.lastAuditDate | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+    <form #auditForm="ngForm">
+      <div class="row p-1" *ngIf="editingAuditRecord">
+        <div class="col-md-6">
+          <lc-text-input [(ngModel)]="facilityToEdit.lastAuditBy"
+                         [isRequired]="(facilityToEdit?.lastAuditDate || '') !== ''"
+                         inputId="lastAuditBy"
+                         label="Last Audit By"
+                         name="lastAuditBy"
+                         title="Last Audit By">
+          </lc-text-input>
+        </div>
+        <div class="col-md-6">
+          <lc-date-input [(ngModel)]="facilityToEdit.lastAuditDate"
+                         [isRequired]="(facilityToEdit?.lastAuditBy || '') !== ''"
+                         inputId="lastAuditDateDatePicker"
+                         label="Audit Date"
+                         name="lastAuditDate"
+                         title="Enter the audit date (yyyy-mm-dd). This is a required field."
+          ></lc-date-input>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

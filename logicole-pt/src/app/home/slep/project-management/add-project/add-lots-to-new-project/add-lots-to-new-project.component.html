@@ -1,0 +1,97 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Add Lots to New Project page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <h5><i class="fas fa-grip-horizontal"></i> Add Lots To New Project</h5>
+    </div>
+    <div class="card-body">
+    <div class="row">
+      <div class="col">
+        <span class="sr-only">
+          The Add Lots to Project table shows all lots that are available to be added to the current project.
+          There are filters beneath each column header that can be used to reduce the rows in the table.
+        </span>
+        <lc-data-wrapper
+          #addProjectLotsDataWrapperComponent
+          [isLoading]="isLoading"
+          [settings]="addProjectLotsDataWrapperSettings"
+          (allDataUpdated)="allDataUpdated($event)"
+          (refreshButtonClicked)="getAddableLotNumbers()"
+          (dataDisplayUpdated)="dataDisplayUpdated($event)">
+          <div class="table-responsive" tabindex="0">
+            <table role="table" class="table table-hover table-striped table-sm m-0" tabindex="0"
+                   [attr.aria-label]="addProjectLotsDataWrapperSettings.title"
+                   [attr.aria-rowcount]="(addProjectLotsDataWrapperComponent.recordCount ? addProjectLotsDataWrapperComponent.recordCount + 1 : 0)">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col" class="text-center no-padding switch-column">
+                  <lc-checkbox
+                    checkBoxId="selectAllCheckbox"
+                    title="Click to select all or un-select all"
+                    ariaLabel="Click to select all or un-select all"
+                    (change)="onSelectAllSwitchClick()"
+                    [(ngModel)]="isAllSelected" ngDefaultControl>
+                  </lc-checkbox>
+                </th>
+                <th role="columnheader" scope="col">NSN</th>
+                <th role="columnheader" scope="col">Nomenclature</th>
+                <th role="columnheader" scope="col">Lot Number</th>
+                <th role="columnheader" scope="col">Manufacturer</th>
+                <th role="columnheader" scope="col">NDC</th>
+                <th role="columnheader" scope="col">Lot Status</th>
+                <th role="columnheader" scope="col">Original Expiration Date</th>
+                <th role="columnheader" scope="col">Current Expiration Date</th>
+              </tr>
+              </thead>
+              <tbody role="rowgroup" >
+              <tr role="row" id="{{'lotToAdd' + i}}" *ngFor="let lotToAdd of projectManagementStateService.displayedNewLotsToAdd; trackBy: trackById; index as i">
+                <td role="cell">
+                  <lc-checkbox
+                    checkBoxId="lotToAddCheckBox{{i}}"
+                    ariaLabel="Select Lot for {{lotToAdd.nomenclature}}"
+                    [(ngModel)]="lotToAdd.selected">
+                  </lc-checkbox>
+                </td>
+                <td role="cell"><div class="sr-only">NSN</div>{{lotToAdd.nsn | uppercase}}</td>
+                <td role="cell"><div class="sr-only">Nomenclature</div>{{lotToAdd.nomenclature | uppercase}}</td>
+                <td role="cell"><div class="sr-only">Lot Number</div>{{lotToAdd.lotNum | uppercase}}</td>
+                <td role="cell"><div class="sr-only">Manufacturer</div>{{lotToAdd.manufacturer | uppercase}}</td>
+                <td role="cell"><div class="sr-only">NDC</div>{{lotToAdd.ndc}}</td>
+                <td role="cell"><div class="sr-only">Lot Status</div>{{lotToAdd.status | uppercase}}</td>
+                <td role="cell"><div class="sr-only">Original Expiration Date</div>{{lotToAdd.origExpDate | dmlesDate}}</td>
+                <td role="cell"><div class="sr-only">Current Expiration Date</div>{{lotToAdd.expDate | dmlesDate}}</td>
+              </tr>
+              <tr *ngIf="!projectManagementStateService.displayedNewLotsToAdd || projectManagementStateService.displayedNewLotsToAdd.length === 0">
+                <td colspan="12" class="text-center">No records found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+    </div>
+    <div class="card-footer">
+      <lc-button
+        buttonId="goBackButton"
+        text="Back"
+        title="Go back to Add New Project page."
+        tooltipPlacement="top"
+        type="back"
+        class="float-left"
+        [titleAsTooltip]="true"
+        (buttonClicked)="goToAddProject()">
+      </lc-button>
+      <lc-button
+        buttonId="addLotsToNewProjectButton"
+        text="Add"
+        title="Add selected lots to the project."
+        tooltipPlacement="top"
+        type="new"
+        class="float-right"
+        [titleAsTooltip]="true"
+        (buttonClicked)="addLotsToNewProject()">
+      </lc-button>
+    </div>
+  </div>
+</ui-view>

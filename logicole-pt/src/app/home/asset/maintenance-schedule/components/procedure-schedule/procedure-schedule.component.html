@@ -1,0 +1,861 @@
+<ng-container *ngIf="isSummary && maintenanceScheduleService.schedules[index]">
+  <div class="row no-gutters border-top border-bottom"
+       role="row">
+    <div class="col-3 p-2 border-right" role="cell">
+      <div class="row">
+        <div class="col-12">
+          <h5 class="mb-1">
+            <a href="#" (click)="onViewSchedule($event)" *ngIf="canViewSchedules"
+               title="view schedule">{{maintenanceScheduleService.schedules[index].scheduleIdentifier}}</a>
+            <span *ngIf="!canViewSchedules">{{maintenanceScheduleService.schedules[index].scheduleIdentifier}}</span>
+          </h5>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <b>Procedure: </b> <a href="#" id="viewProcedureLinkSummary{{index}}" title="view maintenance procedure" *ngIf="canViewMaintProcs"
+                                (click)="onViewMaintenanceProcedureDetails($event)">{{maintenanceScheduleService.schedules[index].maintenanceProcedureRef.procedureIdentifier}}</a>
+          <span *ngIf="!canViewMaintProcs">{{maintenanceScheduleService.schedules[index].maintenanceProcedureRef.procedureIdentifier}}</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-6">
+          <span><b>Quality Assurance:</b> {{maintenanceScheduleService.schedules[index].isQualityAssuranceRequired | dmlesTrueFalse}}</span>
+        </div>
+        <div class="col-6">
+          <span><b>Quality Control:</b> {{maintenanceScheduleService.schedules[index].isQualityControlRequired | dmlesTrueFalse}}</span>
+        </div>
+      </div>
+      <div class="row"
+           *ngIf="maintenanceScheduleService.schedules[index].assetGroupRef && maintenanceScheduleService.schedules[index].assetGroupRef.id">
+        <div class="col-12">
+          <b>Equipment Group: </b> {{maintenanceScheduleService.schedules[index].assetGroupRef.assetGroupName}}
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12" >
+          <strong>Business
+            Name:</strong> {{maintenanceScheduleService.schedules[index].scheduleBusinessContact?.businessContactRef?.name}}
+          <i class="fas fa-address-card cursor-pointer"
+             *ngIf="maintenanceScheduleService.schedules[index]?.scheduleBusinessContact"
+             [popover]="businessContactAndPersonnelPopover"
+             [popoverContext]="{scheduleBusinessContact: maintenanceScheduleService.schedules[index]?.scheduleBusinessContact}"
+             triggers="mouseenter:mouseleave"></i>
+          <span class="sr-only">
+            Contact is {{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.contactName}}
+            Default Labor Rate is {{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.service?.defaultLaborRate | currency}}
+            <ng-container *ngIf="maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.personnel">
+              <strong>Contact:</strong> {{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.personnel?.contact?.firstName}} {{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.personnel?.contact?.lastName}}
+              <ng-container
+                *ngIf="maintenanceScheduleService.schedules[index]?.scheduleBusinessContact.personnel.laborRate">
+                  <strong>Labor Rate:</strong> {{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.personnel?.laborRate | currency}}
+              </ng-container>
+            </ng-container>
+          </span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <span><b>Start Date:</b> {{maintenanceScheduleService?.schedules[index]?.startDate | dmlesDate}}</span>
+        </div>
+        <div class="col"
+             *ngIf="maintenanceScheduleService?.schedules[index]?.endDate">
+          <span><b>End Date:</b> {{maintenanceScheduleService.schedules[index]?.endDate | dmlesDate}}</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <lc-recurrence-input componentId="recurrence{{index}}"
+                               [recurrence]="maintenanceScheduleService?.schedules[index]?.recurrence"
+                               [startDate]="maintenanceScheduleService?.schedules[index]?.startDate"
+                               [isEditable]="false" [hideLabel]="true"></lc-recurrence-input>
+        </div>
+      </div>
+      <div class="row mt-1">
+        <div class="col" *ngIf="isAdHocWorkOrderButtonShown">
+          <lc-button buttonId="adHocWorkOrderButton1{{index}}"
+                     type="new"
+                     text="Open next scheduled Work Order"
+                     title="Open next scheduled Work Order"
+                     (buttonClicked)="openNextScheduledWorkOrder()"></lc-button>
+          <lc-button *lcElementChecker="deleteElement"
+                     buttonId="deleteScheduleFromSummary{{index}}"
+                     type="delete" tabindex="0"
+                     title="Click to delete schedule"
+                     (buttonClicked)="onConfirmDeleteSchedule(template)"></lc-button>
+        </div>
+      </div>
+    </div>
+    <div class="col-9">
+      <lc-work-order-schedule [schedule]="maintenanceScheduleService.schedules[index]"
+                              [calendar]="calendar"
+                              [workOrderSummaries]="workOrderSummaries"
+                              [showHeader]="isEditMode()"
+                              [isReadOnly]="isReadOnly"
+                              [isTable]="true"></lc-work-order-schedule>
+    </div>
+  </div>
+</ng-container>
+<ng-container *ngIf="!isSummary && maintenanceScheduleService.schedules[index]">
+  <div class="row">
+    <div class="col-12">
+      <form #scheduleForm="ngForm" id="scheduleForm{{index}}" name="scheduleForm">
+        <div class="card bottom-margin-10">
+          <div class="card-header lc-card-header">
+            <span class="h5 lc-card-header-text">Details</span>
+            <div class="float-right" *ngIf="!isEditMode()">
+              <lc-button *lcElementChecker="deleteElement"
+                         buttonId="deleteScheduleFromDetails{{index}}"
+                         type="delete" tabindex="0"
+                         ariaLabel="Delete Schedule"
+                         title="Delete Schedule"
+                         (buttonClicked)="onConfirmDeleteSchedule(template)"></lc-button>
+              <lc-button *lcElementChecker="editElement"
+                         [isDisabled]="isEditMode()"
+                         buttonId="editSchedule{{index}}" type="edit"
+                         title="Edit Schedule"
+                         ariaLabel="Edit Schedule"
+                         (click)="onEditSchedule()">
+              </lc-button>
+            </div>
+            <div class="float-right" *ngIf="isEditMode()">
+              <lc-button buttonId="saveSchedule{{index}}" type="save"
+                         title="Save Schedule"
+                         ariaLabel="Save Schedule"
+                         (click)="onConfirmSaveModifiedSchedule()">
+              </lc-button>
+              <lc-button buttonId="cancelEdit{{index}}" type="cancel"
+                         title="Cancel Schedule Edit"
+                         ariaLabel="Cancel Schedule Edit"
+                         (click)="onCancelEdit()">
+              </lc-button>
+            </div>
+          </div>
+          <div class="card-body">
+            <ng-container *ngIf="this.isReadOnly || !isEditMode() else editModeTemplate">
+              <div class="row">
+                <div class="col-2">
+                  <dl>
+                    <dt class="mb-0">Procedure Identifier</dt>
+                    <dd><a *ngIf="canViewMaintProcs" href="#" id="viewProcedureLink" name="viewProcedureLink" title="view maintenance procedure"
+                           (click)="onViewMaintenanceProcedureDetails($event)">{{maintenanceScheduleService.schedules[index].maintenanceProcedureRef.procedureIdentifier}}</a>
+                      <span *ngIf="!canViewMaintProcs">{{maintenanceScheduleService.schedules[index].maintenanceProcedureRef.procedureIdentifier}}</span><br/>
+                    </dd>
+                  </dl>
+                </div>
+                <div class="col-2">
+                  <lc-readonly-label-value label="Procedure Type"
+                                           [value]="maintenanceScheduleService.schedules[index].maintenanceProcedureRef.procedureType"></lc-readonly-label-value>
+                </div>
+                <div class="col-2">
+                  <lc-readonly-label-value label="Frequency"
+                                           [value]="maintenanceScheduleService.schedules[index]?.maintenanceProcedureRef?.frequencyRef?.name"></lc-readonly-label-value>
+                </div>
+                <div class="col-2">
+                  <lc-readonly-label-value label="Quality Assurance"
+                                           [value]="maintenanceScheduleService.schedules[index].isQualityAssuranceRequired | dmlesTrueFalse"></lc-readonly-label-value>
+                </div>
+                <div class="col-2">
+                  <lc-readonly-label-value label="Quality Control"
+                                           [value]="maintenanceScheduleService.schedules[index].isQualityControlRequired | dmlesTrueFalse"></lc-readonly-label-value>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-2">
+                  <lc-readonly-label-value label="Start Date"
+                                           [value]="maintenanceScheduleService.schedules[index].startDate | dmlesDate"></lc-readonly-label-value>
+                </div>
+                <div class="col-2">
+                  <lc-readonly-label-value label="End Date"
+                                           [value]="maintenanceScheduleService.schedules[index].endDate | dmlesDate"></lc-readonly-label-value>
+                </div>
+                <div class="col-2">
+                  <dl>
+                    <dt class="mb-0" >Business Name</dt>
+                    <dd tabindex="0">{{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.businessContactRef?.name}}
+                      <i class="fas fa-address-card cursor-pointer"
+                         *ngIf="maintenanceScheduleService.schedules[index]?.scheduleBusinessContact"
+                         [popover]="businessContactAndPersonnelPopover"
+                         [popoverContext]="{scheduleBusinessContact: maintenanceScheduleService.schedules[index]?.scheduleBusinessContact}"
+                         triggers="mouseenter:mouseleave"></i>
+                      <span class="sr-only" >
+                        Contact is {{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.contactName}}
+                        Default Labor Rate is {{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.service?.defaultLaborRate | currency}}
+                      </span>
+                    </dd>
+                  </dl>
+                </div>
+                <div class="col-2"
+                     *ngIf="maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.personnel">
+                  <dl>
+                    <dt class="mb-0">Contact</dt>
+                    <dd tabindex="0">{{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.personnel.contact.firstName}}
+                      {{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.personnel.contact.lastName}}
+                      <i class="fas fa-address-card cursor-pointer"
+                         [popover]="personnelPopover"
+                         [popoverContext]="{personnel: maintenanceScheduleService.schedules[index]?.scheduleBusinessContact.personnel, defaultLaborRate: maintenanceScheduleService.schedules[index]?.scheduleBusinessContact.service.defaultLaborRate}"
+                         triggers="mouseenter:mouseleave"></i>
+                      <span class="sr-only">
+                        Labor Rate is {{maintenanceScheduleService.schedules[index]?.scheduleBusinessContact?.personnel.laborRate || maintenanceScheduleService.schedules[index]?.scheduleBusinessContact.service.defaultLaborRate | currency}}
+                      </span>
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+              <div class="row mt-1">
+                <div class="col-2">
+                  <lc-recurrence-input componentId="{{componentId}}recurrence"
+                                       [recurrence]="maintenanceScheduleService.schedules[index].recurrence"
+                                       [startDate]="maintenanceScheduleService.schedules[index].startDate"
+                                       [isEditable]="!isReadOnly && isEditMode()"></lc-recurrence-input>
+                </div>
+                <div class="col-2">
+                  <lc-readonly-label-value label="Roster/Information Location"
+                                           [value]="maintenanceScheduleService.schedules[index].rosterInfoLocation"></lc-readonly-label-value>
+                </div>
+                <div class="col-2">
+                  <lc-readonly-label-value label="Remarks"
+                                           [value]="maintenanceScheduleService.schedules[index].remarks"></lc-readonly-label-value>
+                </div>
+                <div class="col-2" *ngIf="maintenanceScheduleService.schedules[index].maintenanceProcedureRef.procedureType === 'Regulatory Compliance' &&
+                                          maintenanceScheduleService.schedules[index].dmlssSafetyRequirementIdentifier">
+                  <lc-readonly-label-value label="Legacy Identifier"
+                                           [value]="maintenanceScheduleService.schedules[index].dmlssSafetyRequirementIdentifier"></lc-readonly-label-value>
+                </div>
+              </div>
+              <div class="card mt-2" *ngIf="getSchedule().facilityRef">
+                <div class="card-header lc-card-header">
+                  <span class="h5 lc-card-header-text">Location</span>
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-2">
+                      <lc-readonly-label-value label="Site"
+                                               [value]="selectedSiteName"></lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Facility"
+                                               [value]="selectedFacilityName"></lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <ul class="list-unstyled no-bottom-margin ">
+                        <li><b>Rooms</b></li>
+                        <li *ngFor="let room of this.getSchedule().spaceRefs">
+                          {{room.identifier}} - {{room.localName}}
+                        </li>
+                        <li *ngIf="this.getSchedule().spaceRefs === null || this.getSchedule().spaceRefs.length === 0">
+                          No rooms added
+                        </li>
+                      </ul>
+                    </div>
+                    <div class="col-4">
+                      <lc-readonly-label-value label="Other Location"
+                                               [value]="maintenanceScheduleService.schedules[index].otherLocation"></lc-readonly-label-value>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card mt-2">
+                <div class="card-header lc-card-header">
+                  <span class="h5 lc-card-header-text">Funding Source</span>
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col">
+                        <dl class="mb-0">
+                          <dt class="mb-0">
+                           Labor/Service Project Center
+                        <i class="ml-1 cursor-pointer">
+                          <span popoverTitle="Appropriation Information"
+                            placement="right"
+                            [popover]="popTemplateGeneralData"
+                            tabindex="0"
+                            triggers="hover focus">
+                            <i class="fas fa-info-circle">
+                          </i>
+                        </span>
+                          <ng-template #popTemplateGeneralData let-message="message">
+                            <div aria-live="polite"
+                                 *ngFor="let sourceRef of maintenanceScheduleService.schedules[index].laborFunding?.expenseFundingNodeRef?.fundingSourceRefs">
+                              <hr class="mt-sm-1 mb-sm-1">
+                              <b>Fund ID:</b>
+                              {{sourceRef.sloa?.mainAccountCode}}
+                              <br>
+                              <b>Functional Area:</b>
+                              {{sourceRef.sloa?.functionalArea}}<br>
+                              <b>Fund Target:</b>
+                              {{maintenanceScheduleService.schedules[index].laborFunding?.expenseFundingNodeRef?.target | currency}}<br>
+                              <b>Fund Start Date:</b>
+                              {{sourceRef.beginDate | dmlesDate}}<br>
+                              <b>Fund End Date:</b>
+                              {{sourceRef.endDate | dmlesDate}}<br>
+                            </div>
+                          </ng-template>
+                        </i>
+                          </dt>
+                          <dd>{{[maintenanceScheduleService.schedules[index].laborFunding?.projectFundingNodeRef?.name,
+                              maintenanceScheduleService.schedules[index].laborFunding?.projectFundingNodeRef?.description] | stringArrayConcat: ' - '}}
+                          </dd>
+                        </dl>
+                    </div>
+                    <div class="col">
+                      <lc-readonly-label-value label="Labor/Service Expense Center"
+                                     [value]="maintenanceScheduleService.schedules[index].laborFunding?.expenseFundingNodeRef?.name ? maintenanceScheduleService.schedules[index].laborFunding?.expenseFundingNodeRef?.name + ' - ' +
+                                     maintenanceScheduleService.schedules[index].laborFunding?.expenseFundingNodeRef?.description : ''"></lc-readonly-label-value>
+                    </div>
+                    <div class="col">
+                      <lc-readonly-label-value label="Labor/Service Comm Class/EOR"
+                                               [value]="maintenanceScheduleService.schedules[index].laborFunding?.commodityCodeRef?.code ?
+                                               maintenanceScheduleService.schedules[index].laborFunding?.commodityCodeRef?.code + ' - ' +
+                                               maintenanceScheduleService.schedules[index].laborFunding?.commodityCodeRef?.name : ''">
+                      </lc-readonly-label-value>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col">
+                      <dl class="mb-0">
+                        <dt class="mb-0">
+                          Material Project Center
+                          <i class="ml-1 cursor-pointer">
+                          <span popoverTitle="Appropriation Information"
+                                placement="right"
+                                [popover]="popTemplateGeneralData2"
+                                tabindex="0"
+                                triggers="hover focus">
+                            <i class="fas fa-info-circle">
+                          </i>
+                        </span>
+                            <ng-template #popTemplateGeneralData2 let-message="message">
+                              <div aria-live="polite"
+                                   *ngFor="let sourceRef of maintenanceScheduleService.schedules[index].materialFunding?.expenseFundingNodeRef?.fundingSourceRefs">
+                                <hr class="mt-sm-1 mb-sm-1">
+                                <b>Fund ID:</b>
+                                {{sourceRef.sloa?.mainAccountCode}}<br>
+                                <b>Functional Area:</b>
+                                {{sourceRef.sloa?.functionalArea}}<br>
+                                <b>Fund Target:</b>
+                                {{maintenanceScheduleService.schedules[index].materialFunding?.expenseFundingNodeRef?.target | currency}}<br>
+                                <b>Fund Start Date:</b>
+                                {{sourceRef.beginDate | dmlesDate}}<br>
+                                <b>Fund End Date:</b>
+                                {{sourceRef.endDate | dmlesDate}}<br>
+                              </div>
+                            </ng-template>
+                          </i>
+                        </dt>
+                        <dd>{{[maintenanceScheduleService.schedules[index].materialFunding?.projectFundingNodeRef?.name,
+                                maintenanceScheduleService.schedules[index].materialFunding?.projectFundingNodeRef?.description] | stringArrayConcat: ' - '}}
+                        </dd>
+                      </dl>
+                    </div>
+                    <div class="col">
+                      <lc-readonly-label-value label="Material Expense Center"
+                                               [value]="maintenanceScheduleService.schedules[index].materialFunding?.expenseFundingNodeRef?.name ? maintenanceScheduleService.schedules[index].materialFunding?.expenseFundingNodeRef?.name + ' - ' +
+                                     maintenanceScheduleService.schedules[index].materialFunding?.expenseFundingNodeRef?.description : ''"></lc-readonly-label-value>
+                               </div>
+                    <div class="col">
+                      <lc-readonly-label-value label="Material Comm Class/EOR"
+                                               [value]="maintenanceScheduleService.schedules[index].materialFunding?.commodityCodeRef?.code ? maintenanceScheduleService.schedules[index].materialFunding?.commodityCodeRef?.code + ' - ' +
+                                     maintenanceScheduleService.schedules[index].materialFunding?.commodityCodeRef?.name : ''"></lc-readonly-label-value>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card mt-2"
+                   *ngIf="maintenanceScheduleService.schedules[index].assetGroupRef || (maintenanceScheduleService.schedules[index].assetRefs && maintenanceScheduleService.schedules[index].assetRefs.length)">
+                <div class="card-header lc-card-header">
+                  <span class="h5 lc-card-header-text">Equipment Details</span>
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-2"
+                         *ngIf="maintenanceScheduleService.schedules[index].assetGroupRef && maintenanceScheduleService.schedules[index].assetGroupRef.id">
+                      <dl>
+                        <dt class="mb-0">Equipment Group</dt>
+                        <dd>
+                          <a *ngIf="canViewRpeDetails" href="javascript:void(0);" title="Click to view the Equipment Details"
+                             (click)="onOpenEquipmentGroup(maintenanceScheduleService.schedules[index].assetGroupRef)">{{maintenanceScheduleService.schedules[index].assetGroupRef.assetGroupName}}</a><br/>
+                          <span *ngIf="!canViewRpeDetails">{{maintenanceScheduleService.schedules[index].assetGroupRef.assetGroupName}}</span><br/>
+                        </dd>
+                      </dl>
+                    </div>
+                    <div class="col-2"
+                         *ngIf="!maintenanceScheduleService.schedules[index].assetGroupRef && maintenanceScheduleService.schedules[index].assetRefs && maintenanceScheduleService.schedules[index].assetRefs.length">
+                      <dl>
+                        <dt class="mb-0">Equipment</dt>
+                        <dd>
+                          <ng-container *ngFor="let assetRef of maintenanceScheduleService.schedules[index].assetRefs">
+                            <a *ngIf="canViewRpeDetails" href="javascript:void(0);" title="Click to view the Equipment Details"
+                               (click)="onOpenEquipment(assetRef)">{{assetRef.identifier}}</a><br/>
+                            <span *ngIf="!canViewRpeDetails">{{assetRef.identifier}}</span><br/>
+                          </ng-container>
+                        </dd>
+                      </dl>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+            <ng-template #editModeTemplate>
+              <div class="row">
+                <div class="col-2">
+                  <div class="form-group">
+                    <lc-dropdown inputId="selectedMaintenanceProcedure{{index}}"
+                                 name="selectedMaintenanceProcedure"
+                                 label="Procedure Identifier"
+                                 placeHolder="Procedure Identifier"
+                                 bindLabel="procedureIdentifier"
+                                 [isRequired]="true"
+                                 [options]="maintenanceProcedureRefOptions"
+                                 [(ngModel)]="getSchedule().maintenanceProcedureRef"
+                                 [loading]="isLoadingMaintenanceProcedureRefOptions"
+                                 [virtualScroll]="true"
+                                 [multiple]="false"
+                                 [closeOnSelect]="true"
+                                 [searchUntilTermFound]="true"
+                                 (valueChange)="onMaintenanceProcedureChange($event)"></lc-dropdown>
+                  </div>
+                </div>
+                <div class="col-2">
+                  <lc-readonly-label-value label="Procedure Type"
+                                           [value]="maintenanceScheduleService.schedules[index].maintenanceProcedureRef?.procedureType"></lc-readonly-label-value>
+                </div>
+                <div class="col-2">
+                  <lc-readonly-label-value label="Frequency"
+                                           [value]="maintenanceScheduleService.schedules[index]?.maintenanceProcedureRef?.frequencyRef?.name"></lc-readonly-label-value>
+                </div>
+                <div class="col-2">
+                  <lc-switch switchId="QA{{index}}"
+                             ngDefaultControl
+                             [(ngModel)]="maintenanceScheduleService.schedules[index].isQualityAssuranceRequired"
+                             [ngModelOptions]="{standalone: true}"
+                             [isDisabled]="false"
+                             [label]="'Quality Assurance'">
+                  </lc-switch>
+                </div>
+                <div class="col-2">
+                  <lc-switch switchId="QC{{index}}"
+                             ngDefaultControl
+                             [(ngModel)]="maintenanceScheduleService.schedules[index].isQualityControlRequired"
+                             [ngModelOptions]="{standalone: true}"
+                             [isDisabled]="false"
+                             [label]="'Quality Control'">
+                  </lc-switch>
+                </div>
+                <div class="col-2"
+                     *ngIf="maintenanceScheduleService.schedules[index].assetGroupRef && maintenanceScheduleService.schedules[index].assetGroupRef.id">
+                  <lc-readonly-label-value label="Equipment Group"
+                                           [value]="maintenanceScheduleService.schedules[index].assetGroupRef.assetGroupName"></lc-readonly-label-value>
+                </div>
+              </div>
+              <div class="row mt-1">
+                <div class="col-2">
+                  <lc-date-input inputId="startDate{{index}}"
+                                 name="startDate"
+                                 label="Start Date"
+                                 title="Enter the Start date (yyyy-mm-dd)"
+                                 [minDate]="minDate"
+                                 [maxDate]="maxDate"
+                                 [isRequired]="true"
+                                 (ngModelChange)="setStartDate($event)"
+                                 [(ngModel)]="maintenanceScheduleService.schedules[index].startDate">
+                  </lc-date-input>
+                </div>
+                <div class="col-2">
+                  <lc-date-input inputId="endDate{{index}}"
+                                 name="endDate"
+                                 label="End Date"
+                                 title="Enter the End date (yyyy-mm-dd)"
+                                 [minDate]="minDate"
+                                 [maxDate]="maxDate"
+                                 [isRequired]="false"
+                                 (ngModelChange)="setEndDate($event)"
+                                 [(ngModel)]="maintenanceScheduleService.schedules[index].endDate">
+                  </lc-date-input>
+                </div>
+                <div class="col-2">
+                  <lc-dropdown inputId="businessContact{{index}}"
+                               name="businessContact"
+                               label="Business Name"
+                               placeHolder="Business Name"
+                               bindLabel="name"
+                               [isRequired]="true"
+                               [options]="businessContactOptions"
+                               [(ngModel)]="getSchedule().scheduleBusinessContact.businessContactRef"
+                               [loading]="isLoadingBusinessContactOptions"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"
+                               (valueChange)="onBusinessContactChange($event)"></lc-dropdown>
+                </div>
+                <div class="col-2">
+                  <lc-dropdown inputId="personnel{{index}}"
+                               name="personnel"
+                               label="Contact"
+                               placeHolder="Point of Contact"
+                               bindLabel="text"
+                               [isRequired]="false"
+                               [options]="personnelOptions"
+                               [(ngModel)]="getSchedule().scheduleBusinessContact.personnel"
+                               [loading]="isLoadingPersonnelOptions"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"></lc-dropdown>
+                </div>
+              </div>
+              <div class="row mt-3">
+                <div class="col-2">
+                  <lc-recurrence-input componentId="{{componentId}}recurrence"
+                                       [recurrence]="maintenanceScheduleService.schedules[index].recurrence"
+                                       [startDate]="maintenanceScheduleService.schedules[index].startDate"
+                                       [isEditable]="!isReadOnly && isEditMode()"></lc-recurrence-input>
+                </div>
+                <div class="col-2">
+                  <lc-text-input inputId="roster{{index}}"
+                                 name="roster"
+                                 label="Roster/Information Location"
+                                 [(ngModel)]="maintenanceScheduleService.schedules[index].rosterInfoLocation"
+                                 [isRequired]="false"></lc-text-input>
+                </div>
+                <div class="col-2">
+                  <lc-text-input inputId="remarks{{index}}"
+                                 name="remarks"
+                                 label="Remarks"
+                                 [(ngModel)]="maintenanceScheduleService.schedules[index].remarks"
+                                 [isRequired]="false"></lc-text-input>
+                </div>
+                <div class="col-2" *ngIf="maintenanceScheduleService.schedules[index].maintenanceProcedureRef.procedureType === 'Regulatory Compliance' &&
+                                          maintenanceScheduleService.schedules[index].dmlssSafetyRequirementIdentifier">
+                  <lc-readonly-label-value label="Legacy Identifier"
+                                           [value]="maintenanceScheduleService.schedules[index].dmlssSafetyRequirementIdentifier"></lc-readonly-label-value>
+                </div>
+              </div>
+              <div class="card mt-2">
+                <div class="card-header lc-card-header">
+                  <span class="h5 lc-card-header-text">Location</span>
+                </div>
+                <div class="card-body">
+                  <div class="row" *ngIf="getSchedule().facilityRef && !isLoadingSites && !isLoadingFacilities">
+                    <ng-container *ngIf="maintenanceScheduleService.schedules[index].assetRefs && maintenanceScheduleService.schedules[index].assetRefs.length">
+                      <div class="col-2">
+                        <lc-readonly-label-value label="Site"
+                                                 [value]="selectedSiteName"></lc-readonly-label-value>
+                      </div>
+                      <div class="col-3">
+                        <lc-readonly-label-value label="Facility"
+                                                 [value]="selectedFacilityName"></lc-readonly-label-value>
+                      </div>
+                      <div class="col-3">
+                        <ul class="list-unstyled no-bottom-margin ">
+                          <li><b>Rooms</b></li>
+                          <li *ngFor="let room of this.getSchedule().spaceRefs">
+                            {{room.identifier}} - {{room.localName}}
+                          </li>
+                          <li *ngIf="this.getSchedule().spaceRefs === null || this.getSchedule().spaceRefs.length === 0">
+                            No rooms added
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="col-4">
+                        <lc-readonly-label-value label="Other Location"
+                                                 [value]="maintenanceScheduleService.schedules[index].otherLocation"></lc-readonly-label-value>
+                      </div>
+                    </ng-container>
+                    <ng-container *ngIf="maintenanceScheduleService.schedules[index].assetRefs == null || !maintenanceScheduleService.schedules[index].assetRefs.length">
+                      <div class="col-3">
+                        <lc-dropdown inputId="site"
+                                     name="site"
+                                     label="Site"
+                                     bindLabel="displayName"
+                                     loadingText="Loading ..."
+                                     placeHolder="Select a Site"
+                                     [options]="siteOptions"
+                                     [isRequired]="true"
+                                     [multiple]="false"
+                                     [closeOnSelect]="true"
+                                     [(ngModel)]="selectedSiteName"
+                                     (valueChange)="onSiteSelected($event)"></lc-dropdown>
+                      </div>
+                      <div class="col-3">
+                        <lc-dropdown inputId="facility"
+                                     name="facility"
+                                     label="Facility"
+                                     bindLabel="displayName"
+                                     placeHolder='Select a Facility'
+                                     loadingText="Loading ..."
+                                     [options]="facilityOptions"
+                                     [isRequired]="true"
+                                     [multiple]="false"
+                                     [closeOnSelect]="true"
+                                     [(ngModel)]="selectedFacilityName"
+                                     (valueChange)="onFacilitySelected($event)"
+                                     [isReadOnly]="!selectedSite.name"></lc-dropdown>
+                      </div>
+                      <div class="col-3">
+                        <lc-dropdown inputId="room"
+                                     name="room"
+                                     label="Room"
+                                     bindLabel="roomDropdownText"
+                                     placeHolder="Select a Room"
+                                     loadingText="Loading..."
+                                     [options]="roomOptions"
+                                     [isRequired]="false"
+                                     [multiple]="true"
+                                     [virtualScroll]="true"
+                                     [closeOnSelect]="true"
+                                     [(ngModel)]="selectedRooms"
+                                     [isReadOnly]="!selectedFacilityName"></lc-dropdown>
+                      </div>
+                      <div class="col-3">
+                        <lc-text-input inputId="otherLocation" name="otherLocation" label="Other Location"
+                                       [(ngModel)]="maintenanceScheduleService.schedules[index].otherLocation"></lc-text-input>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+              <div class="card mt-2">
+                <div class="card-header lc-card-header">
+                  <span class="h5 lc-card-header-text">Funding Source</span>
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col">
+                      <lc-dropdown inputId="laborProjectCenter"
+                                   name="laborProjectCenter"
+                                   label="Labor/Service Project Center"
+                                   bindLabel="optionValue"
+                                   bindValue="id"
+                                   [options]="projectCenterOptions"
+                                   [(ngModel)]="laborProjectCenterSelectedOption.id"
+                                   [virtualScroll]="true"
+                                   [multiple]="false"
+                                   [closeOnSelect]="true"
+                                   [isRequired]="getSchedule().maintenanceProcedureRef.estimatedLaborHours > 0"
+                                   [searchUntilTermFound]="true"
+                                   (valueChange)="laborProjectCenterValueChanged($event)">
+                      </lc-dropdown>
+                    </div>
+                    <div class="col">
+                      <lc-dropdown inputId="laborExpenseCenter"
+                                   name="laborExpenseCenter"
+                                   label="Labor/Service Expense Center"
+                                   bindLabel="optionValue"
+                                   bindValue="id"
+                                   [options]="laborExpenseCenterOptions"
+                                   [(ngModel)]="laborExpenseCenterSelectedOption.id"
+                                   [virtualScroll]="true"
+                                   [multiple]="false"
+                                   [closeOnSelect]="true"
+                                   [isRequired]="getSchedule().maintenanceProcedureRef.estimatedLaborHours > 0"
+                                   [searchUntilTermFound]="true"
+                                   (valueChange)="laborExpenseCenterValueChanged($event)">
+                      </lc-dropdown>
+                    </div>
+                    <div class="col">
+                      <lc-dropdown inputId="laborCommodityCode"
+                                   name="laborCommodityCode"
+                                   bindValue="id"
+                                   label="Labor/Service Comm Class/EOR"
+                                   bindLabel="optionValue"
+                                   [options]="commodityCodeOptions"
+                                   [(ngModel)]="laborCommodityCodeSelectedOption.id"
+                                   [virtualScroll]="true"
+                                   [isRequired]="getSchedule().maintenanceProcedureRef.estimatedLaborHours > 0"
+                                   [multiple]="false"
+                                   [closeOnSelect]="true"
+                                   [searchUntilTermFound]="true"
+                                   (valueChange)="laborCommodityCodeValueChanged($event)">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col">
+                      <lc-dropdown inputId="materialProjectCenter"
+                                   name="materialProjectCenter"
+                                   label="Material Project Center"
+                                   bindLabel="optionValue"
+                                   bindValue="id"
+                                   [options]="projectCenterOptions"
+                                   [isRequired]="getSchedule().maintenanceProcedureRef.estimatedMaterialCost > 0 && getSchedule().maintenanceProcedureRef.procedureType !== 'Regulatory Compliance'"
+                                   [(ngModel)]="materialProjectCenterSelectedOption.id"
+                                   [virtualScroll]="true"
+                                   [multiple]="false"
+                                   [closeOnSelect]="true"
+                                   [searchUntilTermFound]="true"
+                                   (valueChange)="materialProjectCenterValueChanged($event)">
+                      </lc-dropdown>
+                    </div>
+                    <div class="col">
+                      <lc-dropdown inputId="materialExpenseCenter"
+                                   name="materialExpenseCenter"
+                                   label="Material Expense Center"
+                                   bindLabel="optionValue"
+                                   bindValue="id"
+                                   [options]="materialExpenseCenterOptions"
+                                   [(ngModel)]="materialExpenseCenterSelectedOption.id"
+                                   [isRequired]="getSchedule().maintenanceProcedureRef.estimatedMaterialCost > 0 && getSchedule().maintenanceProcedureRef.procedureType !== 'Regulatory Compliance'"
+                                   [virtualScroll]="true"
+                                   [multiple]="false"
+                                   [closeOnSelect]="true"
+                                   [searchUntilTermFound]="true"
+                                   (valueChange)="materialExpenseCenterValueChanged($event)">
+                      </lc-dropdown>
+                    </div>
+                    <div class="col">
+                      <lc-dropdown inputId="materialCommodityCode"
+                                   name="materialCommodityCode"
+                                   label="Material Comm Class/EOR"
+                                   bindLabel="optionValue"
+                                   bindValue="id"
+                                   [options]="commodityCodeOptions"
+                                   [(ngModel)]="materialCommodityCodeSelectedOption.id"
+                                   [isRequired]="getSchedule().maintenanceProcedureRef.estimatedMaterialCost > 0 && getSchedule().maintenanceProcedureRef.procedureType !== 'Regulatory Compliance'"
+                                   [virtualScroll]="true"
+                                   [multiple]="false"
+                                   [closeOnSelect]="true"
+                                   [searchUntilTermFound]="true"
+                                   (valueChange)="materialCommodityCodeValueChanged($event)">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="row" *ngIf="maintenanceScheduleService.schedules[index].id">
+    <div class="col-12">
+      <div class="card mt-2">
+        <div class="card-header bg-gradient-secondary">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <a id="workProjectionsTab" class="nav-link" role="tab"
+                 [class.active]="activeTab == WORK_ORDERS_TAB"
+                 data-toggle="tab" href="#workProjectionsPane"
+                 aria-controls="workProjectionsPane"
+                 aria-label="Work Orders tab, Work Orders are listed here."
+                 [attr.aria-expanded]="activeTab == WORK_ORDERS_TAB"
+                 title="View Work Orders"
+                 (click)="activeTab=WORK_ORDERS_TAB">Work Orders</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a id="notesTab" class="nav-link" role="tab"
+                 [class.active]="activeTab == NOTES_TAB"
+                 data-toggle="tab" href="#notesPane"
+                 aria-controls="notesPane"
+                 aria-label="Notes tab, Notes are listed here."
+                 [attr.aria-expanded]="activeTab == NOTES_TAB"
+                 title="View Notes"
+                 (click)="activeTab=NOTES_TAB">Notes</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a id="reviewTab" class="nav-link" role="tab"
+                 [class.active]="activeTab == REVIEW_TAB" data-toggle="tab"
+                 href="#reviewPane"
+                 aria-controls="reviewPane"
+                 aria-label="Review tab, review information is listed here."
+                 [attr.aria-expanded]="activeTab == REVIEW_TAB"
+                 title="View Review data"
+                 (click)="activeTab=REVIEW_TAB">Review</a>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body tab-content p-0">
+          <div id="workProjectionsPane" class="tab-pane"
+               [ngClass]="{'show active': activeTab == WORK_ORDERS_TAB}"
+               aria-labelledby="workProjectionsTab" role="contentinfo">
+            <lc-schedule-calendar #workOrderScheduleCalendar>
+              <lc-work-order-schedule [schedule]="maintenanceScheduleService.schedules[index]"
+                                      [calendar]="workOrderScheduleCalendar?.calendar"
+                                      [workOrderSummaries]="workOrderSummaries"
+                                      [showHeader]="true"
+                                      [isReadOnly]="isReadOnly"
+                                      [isTable]="true"></lc-work-order-schedule>
+              <lc-button *ngIf="isAdHocWorkOrderButtonShown"
+                         buttonId="adHocWorkOrderButton2"
+                         type="new"
+                         text="Open next scheduled Work Order"
+                         title="Open next scheduled Work Order"
+                         scheduleButton
+                         [isDisabled]="isEditMode()"
+                         (buttonClicked)="openNextScheduledWorkOrder()"></lc-button>
+            </lc-schedule-calendar>
+          </div>
+
+          <div id="notesPane" class="tab-pane"
+               [ngClass]="{'show active': activeTab == NOTES_TAB}"
+               aria-labelledby="notesTab" role="contentinfo">
+            <lc-notes2 [isReadOnly]="isNotesReadonly"
+                       [itemsPerPageOnInit]="20"
+                       [noteCharLimit]="32000"
+                       [notes]="getSchedule().notes"
+                       [isInnerObject]="false"
+                       [showSections]="false"
+                       [showRefresh]="false"
+                       [showExport]="false"
+                       [isAscOrder]="false"
+                       (addCallback)="onAddNote($event)"
+                       (saveCallback)="onSaveNote($event)"
+                       (removeCallback)="onRemoveNote($event)"></lc-notes2>
+          </div>
+          <div id="reviewPane" class="tab-pane"
+               [ngClass]="{'show active': activeTab == REVIEW_TAB}"
+               aria-labelledby="reviewTab" role="contentinfo">
+            <lc-schedule-review
+              [review]="maintenanceScheduleService.schedules[index].review"
+              [scheduleIndex]="this.index"></lc-schedule-review>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<ng-template #businessContactAndPersonnelPopover let-scheduleBusinessContact="scheduleBusinessContact">
+  <strong>Contact:</strong> {{scheduleBusinessContact.contactName}}
+  <br>
+  <strong>Default Labor Rate:</strong> {{scheduleBusinessContact.service?.defaultLaborRate | currency}}
+</ng-template>
+
+<ng-template #personnelPopover let-personnel="personnel" let-defaultLaborRate="defaultLaborRate">
+  <strong>Labor Rate:</strong> {{personnel.laborRate || defaultLaborRate | currency}}
+</ng-template>
+
+<!-- TODO replace with new message box when complete -->
+<ng-template #template>
+  <div class="modal-header">
+    <h4 class="modal-title pull-left">Confirmation</h4>
+    <button type="button" class="close pull-right" aria-label="Close" (click)="modalRef.hide()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    Are you sure you want to delete this Schedule?
+  </div>
+  <div class="modal-footer">
+    <div class="float-right">
+      <lc-button buttonId="confirmYesButton" type="yes" classes="mr-2"
+                 (click)="deleteSchedule()">
+      </lc-button>
+      <lc-button buttonId="confirmNoButton" type="no"
+                 (click)="modalRef.hide()">
+      </lc-button>
+    </div>
+  </div>
+</ng-template>
+
+<lc-message-box messageBoxId="overrideStartDateMessageBox{{index}}" #overrideStartDateMessageBox title="Confirmation"
+                [message]="overrideStartDateMessage"
+                [configuration]="overrideStartDateMessageBoxConfig"
+                (buttonClicked)="onConfirmOverrideStartDate($event)"></lc-message-box>
+
+<lc-message-box messageBoxId="saveModifiedScheduleMessageBox{{index}}" #saveModifiedScheduleMessageBox [title]="'Confirmation'"
+                [message]="'Changing the start date or end date will delete and recreate the pending Work Orders with new schedule dates.'"
+                [configuration]="modifiedScheduleMessageConfig"
+                (buttonClicked)="onSaveSchedule($event)"></lc-message-box>

@@ -1,0 +1,32 @@
+<label class="bold mb-1" *ngIf="label" for="fileDropContainer{{uniqueElementIndex}}">{{label}}</label>
+<div class="drop-container is-drop-over pt-1" ngFileDrop [options]="options" id="fileDropContainer{{uniqueElementIndex}}"
+     (uploadOutput)="onUploadOutput($event)" [uploadInput]="uploadInput" [ngClass]="{ 'dragOver': dragOver }">
+  <div class="text-center"><span class="fas fa-file-upload"></span> <span class="align-middle"> Drop files here, or </span>
+    <button class="btn btn-link p-0 m-0" (click)="fileUploadInput.click()" aria-label="Browse for Files (Forbidden Files: .msi .jnlp .exe)">browse</button><br/>
+    <input #fileUploadInput multiple ngFileSelect type="file" [options]="options" onclick="this.value = null" [hidden]="true"
+           (uploadOutput)="onUploadOutput($event)" [uploadInput]="uploadInput">
+    <span *ngIf="fileManagerService.forbiddenFileExtensions.length > 0" class="small">Forbidden Files: <span *ngFor="let ext of fileManagerService.forbiddenFileExtensions">{{ext}} </span></span>
+  </div>
+  <div class="row ml-1 mr-1" *ngFor="let file of files; index as i;">
+    <div class="col-6 file-title-block" title="{{file.name}}">
+      <span class="fas fa-file"></span> {{file.name}}
+    </div>
+    <div class="col-5" *ngIf="!isFileDone(file.progress.status) && !isFileUploadCancelled(file.progress.status)">
+      <div class="progress mt-1" id="progressBar" style="height:10px">
+        <div class="progress-bar bg-gradient-primary" role="progressbar" [ngStyle]="{'width':file.progress.data.percentage+'%'}" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="sr-only" role="progressbar">{{getFileStatus(file.progress.status)}} {{file.progress.data.percentage}}%</div>
+      </div>
+    </div>
+    <div class="col-3" *ngIf="isFileDone(file.progress.status) || isFileUploadCancelled(file.progress.status)">
+      <span class="text-danger">{{file.response}}</span>
+    </div>
+    <div class="col-1" *ngIf="isFileUploading(file.progress.status)">
+      <button type="button" class="btn btn-warning btn-sm fas fa-ban float-right" id="cancelFileButton{{i}}"
+              title="cancel upload" (click)="cancelUpload(file.id)"></button>
+    </div>
+    <div class="col-3" *ngIf="isFileDone(file.progress.status) || isFileUploadCancelled(file.progress.status)">
+      <button type="button" class="btn btn-secondary btn-sm fas fa-times float-right" id="removeFileButton{{i}}"
+              title="remove file from queue" (click)="removeFile(file.id)"></button>
+    </div>
+  </div>
+</div>

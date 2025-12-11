@@ -1,0 +1,69 @@
+<ng-container *ngIf="team$ | async as team">
+  <div class="sr-only" role="alert" aria-live="assertive">{{pageTitle}} loaded</div>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white lc-card-header">
+      <span class="h4 lc-card-header-text" id="pageTitle">{{pageTitle}}</span>
+      <div class="float-right" *ngIf="isAllowedToEdit">
+        <lc-button buttonId="editTeam"
+                   type="edit"
+                   ariaLabel="Edit Maintenance Team"
+                   (buttonClicked)="onEditTeam(team)"
+                   [isDisabled]="isEditDisabled"
+                   *ngIf="!isInEdit"></lc-button>
+        <lc-button buttonId="saveTeam"
+                   type="save"
+                   ariaLabel="Save Maintenance Team"
+                   (buttonClicked)="onSaveTeam()"
+                   *ngIf="isInEdit"></lc-button>
+        <lc-button buttonId="cancelEditTeam"
+                   type="cancel"
+                   ariaLabel="Cancel Maintenance Team Edit"
+                   (buttonClicked)="onCancelEditTeam()"
+                   *ngIf="isInEdit"></lc-button>
+      </div>
+    </div>
+    <div class="card-body">
+      <form #teamForm="ngForm" id="teamForm" name="teamForm">
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value *ngIf="!isInEdit"
+                                     id="name"
+                                     label="Name"
+                                     [value]="team.name"></lc-readonly-label-value>
+            <lc-text-input *ngIf="isInEdit"
+                           inputId="name"
+                           name="name"
+                           label="Name"
+                           [isRequired]="true"
+                           [(ngModel)]="editTeam.name"></lc-text-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="mt-2">
+    <lc-tabs>
+      <lc-tab tabId="technicians" text="Technicians">
+        <lc-maintenance-technician-assignments [id]="id"
+                                               [(isEditDisabled)]="isChildInEdit || isInEdit"
+                                               (edit)="onChildEditChange($event)"
+                                               (refresh)="loadTeam()"></lc-maintenance-technician-assignments>
+      </lc-tab>
+      <lc-tab-footer>
+        <lc-button buttonId="backButton"
+                   type="back"
+                   (buttonClicked)="onBack()"></lc-button>
+        <div class="float-right" *ngIf="isAllowedToDelete">
+          <lc-button buttonId="deleteButton"
+                     type="delete"
+                     (click)="onDelete(team)"
+                     *ngIf="!isReadOnly"
+                     ariaLabel="Delete Team"></lc-button>
+        </div>
+      </lc-tab-footer>
+    </lc-tabs>
+  </div>
+</ng-container>
+<lc-message-box messageBoxId="confirmDelete" #messageBox title="Confirmation"
+                message="Are you sure you want to delete this Team?"
+                [configuration]="messageConfig" (buttonClicked)="onConfirmDelete($event)"></lc-message-box>

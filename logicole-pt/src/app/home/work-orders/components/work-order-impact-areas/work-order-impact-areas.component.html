@@ -1,0 +1,84 @@
+<div class="card">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text pr-2">Impact Areas</span>
+    <lc-button *ngIf="workOrdersService?.zoneRefOptions?.length > 0 && isEditMode"
+               buttonId="newImpactAreaButton" type="new" (click)="onNew()"></lc-button>
+  </div>
+  <div class="card-body text-center"
+       *ngIf="workOrdersService?.zoneRefOptions?.length == 0">
+    <div class="alert alert-warning mb-0">
+      There are no zones for the {{workOrder.facilityRef.name}} facility.
+    </div>
+  </div>
+  <div class="table-responsive" tabindex="0"
+       *ngIf="workOrdersService?.zoneRefOptions?.length > 0
+              || workOrdersService.currentImpact?.impactAreas?.length > 0">
+    <table class="table table-striped mb-0" role="table">
+      <thead>
+      <tr role="row">
+        <th role="columnheader" scope="col" class="col-4"><span *ngIf="isEditMode" class="text-danger">*</span> Zone
+        </th>
+        <th role="columnheader" scope="col">POC</th>
+        <th role="columnheader" scope="col">Date</th>
+        <td scope="col"></td>
+      </tr>
+      </thead>
+      <tbody>
+      <tr role="row" *ngFor="let impactArea of workOrdersService.currentImpact?.impactAreas; index as i">
+        <ng-container *ngIf="isEditMode">
+          <td role="cell">
+            <lc-dropdown
+              (valueChange)="workOrdersService.zoneValueChange(impactArea, $event)"
+              [(ngModel)]="impactArea.zoneRef.id"
+              [hideLabel]="true"
+              [isRequired]="true"
+              [options]="workOrdersService.zoneRefOptions"
+              bindLabel="name"
+              bindValue="id"
+              inputId="zone{{i}}"
+              label="Zone"
+              name="zoneAdd{{i}}">
+            </lc-dropdown>
+        </td>
+          <td role="cell">
+          <lc-text-input
+            inputId="poc{{i}}" label="POC"
+            name="pointOfContact" [hideLabel]="true"
+            [(ngModel)]="impactArea.pointOfContact"
+            (change)="onPointOfContactChange(impactArea)"></lc-text-input>
+        </td>
+          <td role="cell">
+          <lc-date-input inputId="impactAreaDate{{i}}" label="Impact Area Date"
+                         [hideLabel]="true"
+                         [isRequired]="false"
+                         [(ngModel)]="impactArea.date"></lc-date-input>
+        </td>
+          <td role="cell" class="text-right pr-2">
+          <lc-button buttonId="removeAssetButton{{i}}"
+                     type="delete" text=""
+                     (buttonClicked)="onRemove(i)"></lc-button>
+        </td>
+        </ng-container>
+        <ng-container *ngIf="!isEditMode">
+          <td role="cell">
+            {{impactArea.zoneRef.name}}
+          </td>
+          <td role="cell">
+            {{impactArea.pointOfContact}}
+          </td>
+          <td role="cell">
+            {{impactArea.date | dmlesDate}}
+          </td>
+          <td role="cell" class="text-right pr-2">
+          </td>
+        </ng-container>
+      </tr>
+      <tr role="row" *ngIf="workOrdersService.currentImpact?.impactAreas?.length == 0">
+        <td role="cell" colspan="4" class="text-center">No records found</td>
+      </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+

@@ -1,0 +1,198 @@
+<ui-view>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+    <span class="h4">
+      Bulk Update - Select Field
+    </span>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-3">
+          <lc-select-input inputId="updateFieldInput"
+                           label="Select the field for bulk update"
+                           [options]="maintenanceScheduleBulkUpdateService.fieldOptions"
+                           [optionsAsValueAndText]="true"
+                           [(ngModel)]="maintenanceScheduleBulkUpdateService.fieldToUpdate"
+                           [isRequired]="true"></lc-select-input>
+        </div>
+      </div>
+      <div class="mt-2">
+        <ng-container [ngSwitch]="maintenanceScheduleBulkUpdateService.fieldToUpdate">
+          <ng-container *ngSwitchCase="maintenanceScheduleBulkUpdateService.BUSINESS_CONTACT_PERSONNEL_OPTION">
+            <div class="row" *ngIf="businessContactNotUpdatable">
+              <div class="col-6">
+                <div class="alert alert-warning">
+                  <span class="fas fa-warning"></span>
+                  <span>Business Name is not updatable for Schedules that do not share the same Shop.</span>
+                </div>
+              </div>
+            </div>
+            <div class="row" *ngIf="!businessContactNotUpdatable">
+              <div class="col-3">
+                <lc-dropdown inputId="businessContact"
+                             name="businessContact"
+                             label="Business Name"
+                             placeHolder="Business Name"
+                             bindLabel="name"
+                             [isRequired]="true"
+                             [options]="businessContactOptions"
+                             [(ngModel)]="businessContactRef"
+                             [loading]="isLoadingBusinessContactOptions"
+                             [virtualScroll]="true"
+                             [multiple]="false"
+                             [closeOnSelect]="true"
+                             [searchUntilTermFound]="true"
+                             (valueChange)="onBusinessContactChange($event)"></lc-dropdown>
+              </div>
+              <div class="col-3">
+                <lc-dropdown inputId="personnel"
+                             name="personnel"
+                             label="Contact"
+                             placeHolder="Point of Contact"
+                             bindLabel="text"
+                             [isRequired]="false"
+                             [options]="personnelOptions"
+                             [loading]="isLoadingPersonnelOptions"
+                             [virtualScroll]="true"
+                             [multiple]="false"
+                             [closeOnSelect]="true"
+                             [searchUntilTermFound]="true"
+                             [(ngModel)]="maintenanceScheduleBulkUpdateService.selectedPersonnel"
+                             (valueChange)="maintenanceScheduleBulkUpdateService.updateSelectedServicePersonnel($event)"
+                             [ngModelOptions]="{standalone: true}"></lc-dropdown>
+              </div>
+            </div>
+          </ng-container>
+          <div class="row" *ngSwitchCase="maintenanceScheduleBulkUpdateService.QUALITY_ASSURANCE_OPTION">
+            <div class="col-3">
+              <lc-switch switchId="QA"
+                         ngDefaultControl
+                         [(ngModel)]="maintenanceScheduleBulkUpdateService.isQualityAssuranceRequired"
+                         [ngModelOptions]="{standalone: true}"
+                         label="Quality Assurance Required">
+              </lc-switch>
+            </div>
+          </div>
+          <div class="row" *ngSwitchCase="maintenanceScheduleBulkUpdateService.QUALITY_CONTROL_OPTION">
+            <div class="col-3">
+              <lc-switch switchId="QC"
+                         ngDefaultControl
+                         [(ngModel)]="maintenanceScheduleBulkUpdateService.isQualityControlRequired"
+                         [ngModelOptions]="{standalone: true}"
+                         label="Quality Control Required">
+              </lc-switch>
+            </div>
+          </div>
+        </ng-container>
+          <ng-container *ngIf="maintenanceScheduleBulkUpdateService.fieldToUpdate === maintenanceScheduleBulkUpdateService.FUNDING_SOURCE_OPTION || maintenanceScheduleBulkUpdateService.fieldToUpdate === maintenanceScheduleBulkUpdateService.DELETE_MATERIAL_FUNDING_SOURCE_OPTION">
+            <form #bulkFundingSourceForm="ngForm" id="bulkFundingSourceForm" name="bulkFundingSourceForm">
+            <div class="row" *ngIf="maintenanceScheduleBulkUpdateService.fieldToUpdate === maintenanceScheduleBulkUpdateService.FUNDING_SOURCE_OPTION">
+              <div class="col">
+                <lc-dropdown inputId="laborProjectCenter"
+                             name="laborProjectCenter"
+                             label="Labor/Service Project Center"
+                             bindLabel="name"
+                             bindValue="id"
+                             [options]="projectCenterOptions"
+                             [(ngModel)]="maintenanceScheduleBulkUpdateService.laborProjectCenterSelectedOption.id"
+                             [virtualScroll]="true"
+                             [multiple]="false"
+                             [closeOnSelect]="true"
+                             [isRequired]="true"
+                             [searchUntilTermFound]="true"
+                             (valueChange)="laborProjectCenterValueChanged($event)">
+                </lc-dropdown>
+              </div>
+              <div class="col">
+                <lc-dropdown inputId="laborExpenseCenter"
+                             name="laborExpenseCenter"
+                             label="Labor/Service Expense Center"
+                             bindLabel="optionValue"
+                             bindValue="id"
+                             [options]="laborExpenseCenterOptions"
+                             [(ngModel)]="maintenanceScheduleBulkUpdateService.laborExpenseCenterSelectedOption.id"
+                             [virtualScroll]="true"
+                             [multiple]="false"
+                             [closeOnSelect]="true"
+                             [isRequired]="true"
+                             [searchUntilTermFound]="true"
+                             (valueChange)="laborExpenseCenterValueChanged($event)">
+                </lc-dropdown>
+              </div>
+              <div class="col">
+                <lc-dropdown inputId="laborCommodityCode"
+                             name="laborCommodityCode"
+                             bindValue="id"
+                             label="Labor/Service Comm Class/EOR"
+                             bindLabel="optionValue"
+                             [options]="commodityCodeOptions"
+                             [(ngModel)]="maintenanceScheduleBulkUpdateService.laborCommodityCodeSelectedOption.id"
+                             [virtualScroll]="true"
+                             [isRequired]="true"
+                             [multiple]="false"
+                             [closeOnSelect]="true"
+                             [searchUntilTermFound]="true"
+                             (valueChange)="laborCommodityCodeValueChanged($event)">
+                </lc-dropdown>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <lc-dropdown inputId="materialProjectCenter"
+                             name="materialProjectCenter"
+                             label="Material Project Center"
+                             bindLabel="name"
+                             bindValue="id"
+                             [options]="projectCenterOptions"
+                             [(ngModel)]="maintenanceScheduleBulkUpdateService.materialProjectCenterSelectedOption.id"
+                             [virtualScroll]="true"
+                             [multiple]="false"
+                             [closeOnSelect]="true"
+                             [searchUntilTermFound]="true"
+                             (valueChange)="materialProjectCenterValueChanged($event)">
+                </lc-dropdown>
+              </div>
+              <div class="col">
+                <lc-dropdown inputId="materialExpenseCenter"
+                             name="materialExpenseCenter"
+                             label="Material Expense Center"
+                             bindLabel="optionValue"
+                             bindValue="id"
+                             [options]="materialExpenseCenterOptions"
+                             [(ngModel)]="maintenanceScheduleBulkUpdateService.materialExpenseCenterSelectedOption.id"
+                             [virtualScroll]="true"
+                             [multiple]="false"
+                             [closeOnSelect]="true"
+                             [searchUntilTermFound]="true"
+                             (valueChange)="materialExpenseCenterValueChanged($event)">
+                </lc-dropdown>
+              </div>
+              <div class="col">
+                <lc-dropdown inputId="materialCommodityCode"
+                             name="materialCommodityCode"
+                             label="Material Comm Class/EOR"
+                             bindLabel="optionValue"
+                             bindValue="id"
+                             [options]="commodityCodeOptions"
+                             [(ngModel)]="maintenanceScheduleBulkUpdateService.materialCommodityCodeSelectedOption.id"
+                             [virtualScroll]="true"
+                             [multiple]="false"
+                             [closeOnSelect]="true"
+                             [searchUntilTermFound]="true"
+                             (valueChange)="materialCommodityCodeValueChanged($event)">
+                </lc-dropdown>
+              </div>
+            </div>
+            </form>
+          </ng-container>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="cancelButton" type="cancel" (buttonClicked)="onCancel()"></lc-button>
+      <div class="float-right">
+        <lc-button buttonId="nextButton" type="next" (buttonClicked)="onNext()"
+                   [isDisabled]="!maintenanceScheduleBulkUpdateService.fieldToUpdate"></lc-button>
+      </div>
+    </div>
+  </div>
+</ui-view>

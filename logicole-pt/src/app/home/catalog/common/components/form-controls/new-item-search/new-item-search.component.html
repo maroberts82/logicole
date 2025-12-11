@@ -1,0 +1,113 @@
+<form (ngSubmit)="onSearchForSuggestions()" #yourForm="ngForm">
+  <div class="card mt-2">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-12">
+          <div class="form-group">
+            <div role="alert" class="alert alert-info mb-0">
+              Either <b>Manufacturer Catalog Number</b> or <b>NDC</b> is required.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <lc-text-input inputId="manufacturer"
+                           [(ngModel)]="itemService.suggestedSearchItem.manufacturer"
+                           name="manufacturer"
+                           label="{{ labels.manufacturer }}"
+                           (ngModelChange)="onChangeManufacturer($event);">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <lc-text-input
+              inputId="manufacturerCatalogNumber"
+              [(ngModel)]="itemService.suggestedSearchItem.manufacturerCatalogNumber"
+              name="manufacturerCatalogNumber"
+              label="{{ labels.manufacturerCatalogNumber }}"
+              (paste)="onChangeManufacturerCatalogNumber()"
+              (callback)="onChangeManufacturerCatalogNumber()"
+              [isRequired]="isMCRorNDCRequired">
+            </lc-text-input>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="form-group">
+            <div role="alert" class="alert text-center alert-info mb-0" style="font-size: x-large">
+              OR
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <lc-text-input inputId="ndc"
+                           label="{{ labels.ndc }}"
+                           [charLimit]="11"
+                           pattern="[0-9]+"
+                           patternMessage="Field must be numeric characters"
+                           [(ngModel)]="itemService.suggestedSearchItem.ndc"
+                           name="ndc"
+                           title="NDC: 11 character numeric string"
+                           [isReadOnly]="false"
+                           (paste)="onChangeNDC()"
+                           (callback)="onChangeNDC()"
+                           [isRequired]="isMCRorNDCRequired">
+            </lc-text-input>
+          </div>
+        </div>
+      </div>
+      <div class="search mb-3">
+        <lc-button
+          buttonId="onSearchForSuggestionsButton"
+          type="other"
+          title="Search for Suggestions"
+          text="Search"
+          (buttonClicked)="onSearchForSuggestions()"
+          (keyup.enter)="onSearchForSuggestions()"
+          classes="float-right">
+        </lc-button>
+        <lc-submit-button tabIndex="-1"
+                          buttonId="onSearchForSuggestionsSubmitButton"
+                          type="submit"
+                          title="Search for Suggestions"
+                          text="Search"
+                          icon="fa-search"
+                          (buttonClicked)="onSearchForSuggestions()"
+                          classes="float-right"
+                          [hidden]="true">
+        </lc-submit-button>
+      </div>
+    </div>
+  </div>
+</form>
+<div class="card mt-2" *ngIf="itemService.showSuggestedItemSearchResults === true">
+  <lc-suggested-items [searchMode]="this.searchMode">
+  </lc-suggested-items>
+</div>
+<div class="card">
+  <div class="card-footer">
+    <lc-button
+      buttonId="goBackFromSuggestedItemSearch"
+      type="back"
+      (buttonClicked)="goToPreviousState()"
+      classes="float-left">
+    </lc-button>
+    <lc-button
+      buttonId="skipThisStepButton"
+      type="other"
+      title="skip this step and create new item"
+      text="Skip this step"
+      (buttonClicked)="onSkipClicked()"
+      classes="float-right">
+    </lc-button>
+  </div>
+</div>
+

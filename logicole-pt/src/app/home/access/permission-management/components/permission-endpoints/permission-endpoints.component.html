@@ -1,0 +1,53 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text" tabindex="0">Endpoints</span>
+    <button type="button" id="editPermissionEndpointsBtn" class="btn btn-primary float-right" *ngIf="!newPermission && !editEndpoints"
+            title="Edit Endpoints"
+            (click)="editPermissionEndpoints()">
+      <i class="fas fa-pencil-alt"></i> Edit
+    </button>
+    <div class="form-inline float-right" *ngIf="newPermission || editEndpoints">
+      <input id="endpointFilter" class="form-control mr-2 card-filter" style="width: 400px;" placeholder="Filter endpoints"
+             [(ngModel)]="endpointFilter" (keyup)="buildDisplayedEndpoints()" aria-label="Filter endpoints">
+      <div class="btn-group" role="group" aria-label="Endpoints options">
+        <button type="button" id="showSelectedEndpointsBtn" class="btn btn-secondary" title="Show selected Endpoints" (click)="showSelectedEndpoints()"
+                [class.active]="!isShowAllEndpoints">Selected
+        </button>
+        <button type="button" id="showAllEndpointsBtn" class="btn btn-secondary" title="Show all Endpoints" (click)="showAllEndpoints()"
+                [class.active]="isShowAllEndpoints">All
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="readonlyEndpointCardBody" class="card-body" *ngIf="!newPermission && !editEndpoints">
+    <div *ngIf="isEndpointRefsFound; else noneAssigned">
+      <ul class="no-padding">
+        <li style="list-style: none;" *ngFor="let endpoint of permission.endpointRefs; index as i" id="{{'endpoint-ref' + i}}">
+          {{ endpoint.businessMethod }}
+        </li>
+      </ul>
+    </div>
+  </div>
+  <ng-template #noneAssigned><div>None Assigned</div></ng-template>
+  <div id="editableEndpointCardBody" class="card-body" *ngIf="newPermission || editEndpoints">
+    <div class="row">
+      <div class="col-6" *ngFor="let endpoint of displayedEndpoints; trackBy: trackByEndpointId; let index=index">
+        <lc-switch switchId=endpointSwitch{{index}} [(ngModel)]="endpoint.selected"
+                   [label]="endpoint.value.businessMethod">
+        </lc-switch>
+      </div>
+    </div>
+    <p *ngIf="noEndpoints">No Endpoints Found</p>
+  </div>
+  <div class="card-footer" *ngIf="!newPermission && editEndpoints">
+    <button type="button" id="cancelEditPermissionEndpointsBtn" class="btn btn-primary" title="Cancel" (click)="cancelEditEndpoints()">
+      <i class="fas fa-times"></i> Cancel
+    </button>
+    <button type="button" id="saveEditPermissionEndpointsBtn" class="btn btn-success float-right" title="Save Endpoints" (click)="checkForMissingEndpoints()">
+      <i class="fas fa-save"></i> Save
+    </button>
+  </div>
+</div>
+<lc-message-box messageBoxId="messageBox" #messageBox [title]="'Save Confirmation'"
+                [message]="getSaveConfirmationMessage()"
+                [configuration]="messageConfig" (buttonClicked)="confirmSave($event)"></lc-message-box>

@@ -1,0 +1,246 @@
+<div class="card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-sm-4">
+        <lc-text-input inputId="enterpriseProductIdentifierPC"
+                       label="Enterprise Product Identifier"
+                       [(ngModel)]="abiCatalogRecordModel.enterpriseProductIdentifier">
+        </lc-text-input>
+      </div>
+      <div class="col-sm-4">
+        <lc-select-input inputId="enterpriseProductIdentifierTypePC"
+                         label="Enterprise Product Identifier Type"
+                         [(ngModel)]="abiCatalogRecordModel.enterpriseProductIdentifierType"
+                         [options]="abiDropDownListsService.enterpriseProductIdentifierTypeList"
+                         [excludeBlankOptionTag]="true">
+        </lc-select-input>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-4">
+        <lc-text-input inputId="packagingDescription"
+                       label="Product Packaging Description"
+                       [(ngModel)]="abiCatalogRecordModel.packagingDescription">
+        </lc-text-input>
+      </div>
+      <div class="col-sm-4">
+        <lc-number-input inputId="netContentQuantity"
+                         label="Net Content Quantity"
+                          [(ngModel)]="abiCatalogRecordModel.netContentQuantity"
+                         (quantityChange)="updateSuggestedPackageUnitDescrText()"
+                         [maximumValue]="999999999">
+        </lc-number-input>
+      </div>
+      <div class="col-sm-4">
+        <lc-select-input inputId="netContentText"
+                         label="Net Content Text"
+                         [(ngModel)]="abiCatalogRecordModel.netContentText"
+                         [options]="abiDropDownListsService.netContentTextList"
+                         (valueChange)="updateSuggestedPackageUnitDescrText()">
+        </lc-select-input>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card mt-2">
+  <div class="card-header text-white bg-gradient-secondary">
+    <span class="h4">Packaging Information</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-sm table-bordered mb-0">
+        <thead>
+        <tr>
+          <th scope="col" class="text-center"></th>
+          <th scope="col" class="text-center"></th>
+          <th scope="col" class="text-center">Enterprise Package Identifier</th>
+          <th scope="col" class="text-center">GTIN</th>
+          <th scope="col" class="text-center">GUDID Identifier Type</th>
+          <th scope="col" class="text-center">Package Qty</th>
+          <th scope="col" class="text-center">Package Unit</th>
+          <th scope="col" class="text-center">Package Unit Text</th>
+          <th scope="col" class="text-center">Package Unit Description</th>
+        </tr>
+        </thead>
+        <tr *ngFor="let packaging of abiCatalogRecordModel.packaging; let index=index" id="packagingControlRecordPackaging{{index}}">
+          <td class="text-center">
+            <button class="btn btn-link btn-sm"
+                    title="Click to edit packaging information"
+                    (click)="onEditButtonClicked(index)"
+                    id="editBtn{{index}}">
+              <i class="fas fa-pencil-alt"></i>
+            </button>
+          </td>
+          <td class="text-center">
+            <button class="btn btn-link btn-sm"
+                    title="Click to delete packaging information"
+                    (click)="onDeleteButtonClicked(index)"
+                    id="deleteBtn{{index}}">
+              <i class="fas fa-times-circle"></i>
+            </button>
+          </td>
+          <td>{{packaging.enterprisePackageIdentifier}}</td>
+          <td>{{packaging.gtin}}</td>
+          <td>{{packaging.gudidIdentifierType}}</td>
+          <td>{{packaging.packageQuantity}}</td>
+          <td>{{packaging.packageUnit}}</td>
+          <td>{{packaging.packageUnitText}}</td>
+          <td>{{packaging.packageUnitDescription}}</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="float-right mt-2" *ngIf="!(displayMode === 'add' || displayMode === 'edit' || displayMode === 'delete')">
+  <lc-button buttonId="setPackageUnitDescriptionsButton"
+             type="other"
+             text="Set Package Unit Descriptions"
+             (buttonClicked)="onSetPackageUnitDescriptionsClicked()">
+  </lc-button>
+  <lc-button buttonId="addButton"
+             type="other"
+             text="Add"
+             [isDisabled]="abiCatalogRecordModel.packaging.length >= 4"
+             (buttonClicked)="onAddButtonClicked()">
+  </lc-button>
+</div>
+<div class="card mt-2" *ngIf="displayMode === 'add' || displayMode === 'edit'">
+  <div class="card-header lc-card-header text-white bg-gradient-secondary">
+    <span class="h4 lc-card-header-text">{{displayMode | dmlesTitleCase }} Packaging Information</span>
+    <span class="float-right">
+          <lc-button buttonId="addEditConfirmOKButton"
+                     type="yes"
+                     text="OK"
+                     (buttonClicked)="onAddEditConfirmClicked()">
+          </lc-button>
+          <lc-button buttonId="addEditConfirmCancelButton"
+                     type="cancel"
+                     (buttonClicked)="onAddEditCancelClicked()">
+          </lc-button>
+      </span>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-sm-6">
+        <div class="form-group">
+          <lc-text-input inputId="enterprisePackageIdentifier"
+                         label="Enterprise Package Identifier"
+                         [(ngModel)]="addEditRecord.enterprisePackageIdentifier">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="gtin"
+                         label="GTIN"
+                         [(ngModel)]="addEditRecord.gtin"
+                         [charLimit]="14"
+                         pattern="[0-9]{14}"
+                         patternMessage="Field must be 14 numeric characters"
+                         title="GTIN: 14 character numeric string">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-string-list slId="nsn"
+                          slLabel="NSNs"
+                          [slModel]="addEditRecord.nsn"
+                          [slValueMaxLength]="13"
+                          slPattern="[0-9]{13}"
+                          slPatternMessage="Field must be 13 numeric characters"
+                          slTooltip="NSN: 13 character numeric string"></lc-string-list>
+        </div>
+        <div class="form-group">
+          <lc-string-list slId="otherPackageIdentifiers"
+                          slLabel="Other Package Identifiers"
+                          [slModel]="addEditRecord.otherPackageIdentifiers">
+          </lc-string-list>
+        </div>
+        <div class="form-group">
+          <lc-barcode-entry-control becId="barcodesList"
+                                    [becPackagingModel]="addEditRecord"
+                                    becLabel="Barcodes"
+                                    [becDropdownMode]="true"></lc-barcode-entry-control>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="gudidIdentifierType"
+                           label="GUDID Identifier Type"
+                           [(ngModel)]="addEditRecord.gudidIdentifierType"
+                           [options]="abiDropDownListsService.gudidIdentifierTypeList">
+          </lc-select-input>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="form-group">
+          <lc-select-input inputId="packageUnitField"
+                           label="Package Unit"
+                           [(ngModel)]="addEditRecord.packageUnit"
+                           [options]="packageUnitOptionValueList"
+                           [optionsAsValueAndText]="true"
+                           [excludeBlankOptionTag]="true"
+                           (valueChange)="updatePackageUnitText($event)"></lc-select-input>
+        </div>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <lc-text-input inputId="sellerPackageUnit"
+                             label="Package Unit Code"
+                             [isReadOnly]="true"
+                             [(ngModel)]="addEditRecord.packageUnit">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <lc-text-input inputId="sellerPackageUnitText"
+                             label="Package Unit Text"
+                             [isReadOnly]="true"
+                             [(ngModel)]="addEditRecord.packageUnitText">
+              </lc-text-input>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <lc-number-input inputId="sellerPackageQuantity"
+                           label="Package Quantity"
+                           [(ngModel)]="addEditRecord.packageQuantity"
+                           (quantityChange)="updateSuggestedPackageUnitDescrText()"
+                           [maximumValue]="999999999">
+          </lc-number-input>
+        </div>
+        <div class="form-group">
+          <lc-number-input inputId="innerPackMultiple"
+                           label="Inner Pack Multiple"
+                           [(ngModel)]="addEditRecord.innerPackMultiple"
+                           (quantityChange)="updateSuggestedPackageUnitDescrText()"
+                           [maximumValue]="999999999">
+          </lc-number-input>
+        </div>
+        <div class="form-group">
+          <lc-number-input inputId="doseOrUseCount"
+                           label="Dose or Use Count"
+                           [(ngModel)]="addEditRecord.doseOrUseCount">
+          </lc-number-input>
+        </div>
+        <div class="form-group">
+          <lc-package-unit-description #addEditPackageUnitDescr
+                                       packageUnitDescriptionId="addEditPackageUnitDescr"
+                                       [packaging]="addEditRecord"
+                                       [packagingList]="abiCatalogRecordModel.packaging"
+                                       [quantity]="abiCatalogRecordModel.netContentQuantity"
+                                       [text]="abiCatalogRecordModel.netContentText"></lc-package-unit-description>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="alert alert-danger mt-2" role="alert" *ngIf="displayMode === 'delete'">
+  <p class="float-left">Are you sure you wish to delete the selected record?</p>
+  <div class="text-right">
+    <lc-button buttonId="confirmYesButton"
+               type="yes"
+               (buttonClicked)="onDeleteConfirmClicked()">
+    </lc-button>
+    <lc-button buttonId="confirmNoButton"
+               type="no"
+               (buttonClicked)="onDeleteCancelClicked()">
+    </lc-button>
+  </div>
+</div>

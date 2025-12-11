@@ -1,0 +1,174 @@
+<ui-view>
+  <div class="container-fluid mt-2">
+    <div class="card animated" id="assemblage">
+      <div id="assemblageHeader" class="card-header text-white bg-gradient-secondary">
+        <h4 class="float-left mt-1 mb-0" tabindex="0"><i class="fas fa-layer-group"></i>
+          New Authoritative Assemblage Item
+        </h4>
+      </div>
+      <div class="container-fluid mt-2">
+        <lc-search-input
+          inputId="catalogItemSearchInput"
+          inputPlaceholder="Enter search text for Enterprise Product Identifier, Item Description, NDC, Manufacturer, Manufacturer Catalog Number, Product Identifier, Product Noun or GTIN"
+          [inputSearchText]="searchInput"
+          (searchCallback)="executeSearch($event)"
+          (clearCallback)="clearSearchInput()"
+          *ngIf="!isEdit">
+        </lc-search-input>
+        <div class="mt-2" *ngIf="searchButtonClicked">
+          <lc-data-wrapper
+            #itemSearchWrapper
+            [isLoading]="areItemResultsLoading"
+            [settings]="itemSearchWrapperSettings"
+            [pagingSelections]="itemSearchPagingSelections"
+            (allDataUpdated)="itemSearchAllDataUpdated($event)"
+            (dataDisplayUpdated)="itemSearchDataDisplayUpdated($event)"
+            (refreshButtonClicked)="executeSearch()">
+            <table id="sectionTable" role="table" class="table table-hover table-striped table-sm m-0"
+                   *ngIf="!areItemResultsLoading"
+                   [attr.aria-label]="itemSearchWrapperSettings.title"
+                   [attr.aria-rowcount]="itemSearchWrapper.recordCount + 1">
+              <thead role="rowgroup">
+              <tr>
+                <th role="columnheader" scope="col">Enterprise Product Identifier</th>
+                <th role="columnheader" scope="col">Description</th>
+                <th role="columnheader" scope="col">Manufacturer</th>
+                <th role="columnheader" scope="col">Manufacturer Catalog Number</th>
+                <th role="columnheader" scope="col">NDC</th>
+                <th role="columnheader" scope="col">Related Products</th>
+                <th role="columnheader" scope="col">Equivalent Products</th>
+                <th role="columnheader" scope="col">Commodity Type</th>
+              </tr>
+              </thead>
+              <tbody role="rowgroup">
+              <tr role="row" id="{{'section' + i}}" (click)="rowSelected(itemSummary);"
+                  *ngFor="let itemSummary of itemService.displayedItemSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+                <td role="cell">
+                  {{itemSummary.enterpriseProductIdentifier}}
+                </td>
+                <td role="cell">
+                  {{itemSummary.longItemDescription}}
+                </td>
+                <td role="cell">
+                  {{itemSummary.manufacturer}}
+                </td>
+                <td role="cell">
+                  {{itemSummary.manufacturerCatalogNumber}}
+                </td>
+                <td role="cell">
+                  {{itemSummary.ndc}}
+                <td role="cell">
+                  {{itemSummary.productGroup}}
+                </td>
+                <td role="cell">
+                  {{itemSummary.productSubstituteGroup}}
+                </td>
+                <td role="cell">
+                  {{itemSummary.commodityType}}
+                </td>
+              </tr>
+              <tr *ngIf="itemService.displayedItemSearchSummaries?.length === 0">
+                <td class="text-center" colspan="8">
+                  No records found
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </lc-data-wrapper>
+        </div>
+
+        <div class="card mt-2">
+          <div id="selectedItem" class="card-header text-white bg-gradient-secondary">
+            <h5 class="float-left mt-1 mb-0" tabindex="0">
+              Selected Product
+            </h5>
+          </div>
+          <div *ngIf="authoritativeAssemblageProduct" class="card-body">
+            <div class="row">
+              <div class="form-group col-2">
+                <lc-readonly-label-value label="Product Identifier"
+                                         [value]="authoritativeAssemblageProduct.productIdentifier"></lc-readonly-label-value>
+              </div>
+              <div class="form-group col-2">
+                <lc-number-input
+                  inputId="allowanceQuantity"
+                  name="allowanceQuantity"
+                  label="Allowance Quantity"
+                  [hideLabel]="false"
+                  title="Allowance Quantity"
+                  [minimumValue]="minQuantityValue"
+                  [maximumValue]="maxQuantityValue"
+                  [(ngModel)]="authoritativeAssemblageProduct.allowanceQuantity">
+                </lc-number-input>
+              </div>
+              <div class="form-group col-4">
+                <lc-text-input classes="text-uppercase"
+                               inputId="associatedSupportItemsOfEquipmentType"
+                               name="associatedSupportItemsOfEquipmentType"
+                               label="Associated Support Items Of Equipment Type"
+                               title="Enter the Associated Support Items Of Equipment Type"
+                               ngDefaultControl
+                               [(ngModel)]="authoritativeAssemblageProduct.associatedSupportItemsOfEquipmentType">
+                </lc-text-input>
+              </div>
+              <div class="form-group col-3">
+                <lc-text-input classes="text-uppercase"
+                               inputId="medicalUnitAssemblageGroupCode"
+                               name="medicalUnitAssemblageGroupCode"
+                               label="Medical Unit Assemblage Group Code"
+                               title="Medical Unit Assemblage Group Code"
+                               ngDefaultControl
+                               [(ngModel)]="authoritativeAssemblageProduct.medicalUnitAssemblageGroupCode">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="row">
+              <div class="form-group col-4">
+                <lc-select-input inputId="criticalCode"
+                                 name="criticalCodeSelect"
+                                 label="Critical Code"
+                                 ngDefaultControl
+                                 [(ngModel)]="authoritativeAssemblageProduct.criticalRef.criticalCode"
+                                 [options]="criticalCodeOptions"
+                                 [optionsAsValueAndText]="true">
+                </lc-select-input>
+              </div>
+              <div class="form-group col-3">
+                <lc-number-input
+                  inputId="criticalQuantity"
+                  name="criticalQuantity"
+                  label="Critical Code Quantity"
+                  [hideLabel]="false"
+                  title="Critical Code Quantity"
+                  [minimumValue]="minQuantityValue"
+                  [maximumValue]="maxQuantityValue"
+                  [(ngModel)]="authoritativeAssemblageProduct.criticalQuantity">
+                </lc-number-input>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer mt-2 mb-2">
+          <lc-button
+            buttonId="cancelNewAuthoritativeAssemblageItemButton"
+            type="cancel"
+            title="Cancel"
+            ariaLabel="Cancel"
+            text="Cancel"
+            (buttonClicked)="cancelNewAuthoritativeAssemblageItem()">
+          </lc-button>
+          <div class="float-right" *ngIf="authoritativeAssemblageProduct">
+            <lc-button buttonId="saveButton"
+                       type="save"
+                       (buttonClicked)="onSaveItem()"
+                       title="Click here to save your Authoritative Assemblage Item"
+                       [titleAsTooltip]="true"
+                       classes="btn-success">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

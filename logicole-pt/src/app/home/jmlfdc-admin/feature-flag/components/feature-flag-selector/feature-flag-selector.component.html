@@ -1,0 +1,58 @@
+<div>
+  <label class="text-dark bold">Feature Flag</label>
+  <ng-container *ngIf="featureFlagRef; then savedFeatureFlagDisplay else addFeatureFlagDisplay"></ng-container>
+  <ng-template #savedFeatureFlagDisplay>
+    <div class="card">
+      <div class="card-header">
+        <div class="row">
+          <div class="col-sm">
+            <lc-readonly-label-value label="Name" [value]="featureFlag?.name"></lc-readonly-label-value>
+          </div>
+          <div class="col-sm">
+            <lc-readonly-label-value label="Description" [value]="featureFlag?.description"></lc-readonly-label-value>
+          </div>
+          <div class="col-sm">
+            <lc-readonly-label-value label="Enabled" [value]="featureFlag?.isEnabled"></lc-readonly-label-value>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md">
+            <lc-readonly-label-value label="Start Date" [value]="featureFlag?.startDate | dmlesDate"></lc-readonly-label-value>
+          </div>
+          <div class="col-md">
+            <lc-readonly-label-value label="End Date" [value]="featureFlag?.endDate | dmlesDate"></lc-readonly-label-value>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <lc-button type="delete" text="Remove" title="Remove Feature Flag" [titleAsTooltip]="true"
+                   tooltipPlacement="right"
+                   (buttonClicked)="removeFeatureFlag()"></lc-button>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template #addFeatureFlagDisplay>
+    <div class="form-group">
+      <div>
+        <label id="featureFlagSelectorLabel" class="text-md-right" for="featureFlagSelector">
+          &nbsp;Select a Feature Flag:</label>
+        <div class="input-group">
+          <select class="form-control" id="featureFlagSelector" name="Feature Flag Selector"
+                  [(ngModel)]="systemFeatureFlagService.selectedFeatureFlag" style="padding-right: 1px">
+            <option *ngFor="let ff of systemFeatureFlagService.featureFlagList" [ngValue]="ff">
+              {{ff.name + ', -- ' + ff.description + ', -- End:' + (ff.endDate | dmlesDateTime)}}
+            </option>
+          </select>
+          <div class="input-group-append">
+            <lc-button type="select" text="Add" (buttonClicked)="addFeatureFlag()" [titleAsTooltip]="true"
+                       title="Click to add feature flag"
+                       tooltipPlacement="top"></lc-button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </ng-template>
+</div>

@@ -1,0 +1,1125 @@
+<lc-expand-collapse
+  [collapsed]="requestCollapsed"
+  [id]="'requirementRequestHeader'"
+  headerTitle='Request Information'>
+  <div header="requirementRequestHeader" *ngIf="this.hasUpdateRequestInfoPermission">
+        <lc-button
+          type="edit" classes="btn-sm float-right"
+          buttonId="editRequestInfo"
+          title="Edit Request Information"
+          ariaLabel="Edit"
+          [isDisabled]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable"
+          (click)="editRequirementRequestInfo()"
+          *ngIf="!newRequirement && !editingRequest">
+        </lc-button>
+        <lc-button
+          type="cancel" classes="btn-sm float-right ml-2"
+          buttonId="cancelRequestUpdate"
+          title="Cancel Edit Request Information"
+          ariaLabel="Cancel"
+          (click)="cancelEditRequirementRequestInfo()"
+          *ngIf="!newRequirement && editingRequest">
+        </lc-button>
+        <lc-button
+          type="save" classes="btn-sm float-right"
+          buttonId="saveRequestInfo"
+          title="Save Request Information"
+          ariaLabel="Save"
+          (click)="onConfirmSaveRequirementRequest()"
+          *ngIf="!newRequirement && editingRequest">
+        </lc-button>
+      </div>
+  <div section>
+    <div *ngIf="!newRequirement && !editingRequest">
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value
+            [label]="'Requester'"
+            [value]="requirement.requesterName">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Designation'"
+            [value]="requirement.requesterDesignation">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            [label]="'Phone Number'"
+            [value]="requirement.requesterPhoneNumber">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Email'"
+            [value]="requirement.requesterEmail">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            [label]="'Request Date'"
+            [value]="requirement.requestDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newRequirement || editingRequest">
+      <form #requirementRequestForm="ngForm" id="requirementRequestForm"
+            name="requirementRequestForm">
+        <div class="row p-1">
+          <div class="col-2 form-group">
+            <lc-text-input inputId="editRequirementRequesterName"
+                           name="editRequirementRequesterName"
+                           [isRequired]="true"
+                           label="Requester Name"
+                           [(ngModel)]="toEditRequirement.requesterName">
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-text-input inputId="editRequirementRequesterDesignation"
+                           name="editRequirementRequesterDesignation"
+                           [isRequired]="false"
+                           label="Designation"
+                           [(ngModel)]="toEditRequirement.requesterDesignation">
+            </lc-text-input>
+          </div>
+          <div class="col-2 form-group">
+            <lc-text-input inputId="editRequirementRequesterPhoneNumber"
+                           name="editRequirementRequesterPhoneNumber"
+                           [isRequired]="true"
+                           label="Phone Number"
+                           [(ngModel)]="toEditRequirement.requesterPhoneNumber">
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-email-input inputId="editRequirementRequesterEmail"
+                            name="editRequirementRequesterEmail"
+                            [isRequired]="false"
+                            label="Email (e.g., user@example.gov)"
+                            [(ngModel)]="toEditRequirement.requesterEmail">
+            </lc-email-input>
+          </div>
+          <div class="col-2 form-group">
+            <lc-date-input inputId="requestDateInput"
+                           name="requestDateInput"
+                           label="Request Date"
+                           [(ngModel)]="toEditRequirement.requestDate"
+                           [isRequired]="false">
+            </lc-date-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<lc-expand-collapse
+  [collapsed]="descriptionCollapsed"
+  [id]="'requirementDescriptionHeader'"
+  headerTitle='Description'>
+  <div header="requirementDescriptionHeader" *ngIf="this.hasUpdateDescriptionPermission">
+        <lc-button
+          type="edit" classes="btn-sm float-right"
+          buttonId="editDescription"
+          title="Edit Description"
+          ariaLabel="Edit"
+          [isDisabled]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable"
+          (click)="editRequirementDescription()"
+          *ngIf="!newRequirement && !editingDescription">
+        </lc-button>
+        <lc-button
+          type="cancel" classes="btn-sm float-right ml-2"
+          buttonId="cancelDescriptionUpdate"
+          title="Cancel Edit Description"
+          ariaLabel="Cancel"
+          (click)="cancelEditRequirementDescription()"
+          *ngIf="!newRequirement && editingDescription">
+        </lc-button>
+        <lc-button
+          type="save" classes="btn-sm float-right"
+          buttonId="saveDescription"
+          title="Save Description"
+          ariaLabel="Save"
+          (click)="onConfirmSaveRequirementDescription()"
+          *ngIf="!newRequirement && editingDescription">
+        </lc-button>
+      </div>
+  <div section>
+    <div *ngIf="!newRequirement && !editingDescription">
+      <div class="row p-1">
+        <div class="col-12">
+          <lc-button
+            buttonId="descriptionOpenMessageBoxButton"
+            type="other"
+            title="View the description in a larger window"
+            titleAsTooltip="View the description in a larger window"
+            icon="fa-external-link-alt"
+            classes="float-right"
+            (click)="openRequirementDescriptionBox()"
+          >
+          </lc-button>
+          <div class="lc-overflow-text-scroll" style="white-space: pre-wrap" tabindex="0">
+            {{requirement.description}}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newRequirement || editingDescription">
+      <form #requirementDescriptionForm="ngForm" id="requirementDescriptionForm"
+            name="requirementDescriptionForm">
+        <div class="row p-1">
+          <div class="col-12 form-group">
+            <lc-button
+              buttonId="descriptionOpenEditMessageBoxButton"
+              type="other"
+              title="Edit the description in a larger window"
+              titleAsTooltip="Edit the description in a larger window"
+              icon="fa-external-link-alt"
+              classes="float-right"
+              (click)="openRequirementDescriptionBox()"
+            >
+            </lc-button>
+            <lc-text-area-input
+              inputId="requirementDescription"
+              name="requirementDescription"
+              label="Editing"
+              title="Edit Description"
+              [isRequired]="true"
+              [(ngModel)]="toEditRequirement.description"
+              [rows]="8">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<lc-expand-collapse
+  [collapsed]="justificationCollapsed"
+  [id]="'requirementJustificationHeader'"
+  headerTitle='Justification'>
+  <div header="requirementJustificationHeader" *ngIf="this.hasUpdateJustificationPermission">
+        <lc-button
+          type="edit" classes="btn-sm float-right"
+          buttonId="editJustification"
+          title="Edit Justification"
+          ariaLabel="Edit"
+          [isDisabled]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable"
+          (click)="editRequirementJustification()"
+          *ngIf="!newRequirement && !editingJustification">
+        </lc-button>
+        <lc-button
+          type="cancel" classes="btn-sm float-right ml-2"
+          buttonId="cancelJustificationUpdate"
+          title="Cancel Edit Justification"
+          ariaLabel="Cancel"
+          (click)="cancelEditRequirementJustification()"
+          *ngIf="!newRequirement && editingJustification">
+        </lc-button>
+        <lc-button
+          type="save" classes="btn-sm float-right"
+          buttonId="saveJustification"
+          title="Save Justification"
+          ariaLabel="Save"
+          (click)="onConfirmSaveRequirementJustification()"
+          *ngIf="!newRequirement && editingJustification">
+        </lc-button>
+      </div>
+  <div section>
+    <div *ngIf="!newRequirement && !editingJustification">
+      <div class="row p-1">
+        <div class="col-12">
+          <lc-button
+            buttonId="justificationOpenMessageBoxButton"
+            type="other"
+            title="View the description in a larger window"
+            titleAsTooltip="View the description in a larger window"
+            icon="fa-external-link-alt"
+            classes="float-right"
+            (click)="openRequirementJustificationBox()"
+          >
+          </lc-button>
+          <div class="lc-overflow-text-scroll" style="white-space: pre-wrap" tabindex="0">
+            {{requirement.justification}}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newRequirement || editingJustification">
+      <form #requirementJustificationForm="ngForm" id="requirementJustificationForm"
+            name="requirementJustificationForm">
+        <div class="row p-1">
+          <div class="col-12 form-group">
+            <lc-button
+              buttonId="justificationOpenEditMessageBoxButton"
+              type="other"
+              title="Edit the justification in a larger window"
+              titleAsTooltip="Edit the justification in a larger window"
+              icon="fa-external-link-alt"
+              classes="float-right"
+              (click)="openRequirementJustificationBox()"
+            >
+            </lc-button>
+            <lc-text-area-input
+              inputId="requirementJustification"
+              name="requirementJustification"
+              title="Edit Justification"
+              label="Editing"
+              [isRequired]="false"
+              [(ngModel)]="toEditRequirement.justification"
+              [rows]="8">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<lc-expand-collapse
+  [collapsed]="classificationCollapsed"
+  [id]="'requirementClassificationHeader'"
+  headerTitle='Classification'>
+  <div header="requirementClassificationHeader" *ngIf="this.hasUpdateClassificationPermission">
+        <lc-button
+          type="edit" classes="btn-sm float-right"
+          buttonId="editClassification"
+          title="Edit Classification"
+          ariaLabel="Edit"
+          [isDisabled]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable"
+          (click)="editRequirementClassification()"
+          *ngIf="!newRequirement && !editingClassification">
+        </lc-button>
+        <lc-button
+          type="cancel" classes="btn-sm float-right ml-2"
+          buttonId="cancelClassificationUpdate"
+          title="Cancel Edit Classification"
+          ariaLabel="Cancel"
+          (click)="cancelEditRequirementClassification()"
+          *ngIf="!newRequirement && editingClassification">
+        </lc-button>
+        <lc-button
+          type="save" classes="btn-sm float-right"
+          buttonId="saveClassification"
+          title="Save Classification"
+          ariaLabel="Save"
+          (click)="onConfirmSaveRequirementClassification()"
+          *ngIf="!newRequirement && editingClassification">
+        </lc-button>
+      </div>
+  <div section>
+    <div *ngIf="!newRequirement && !editingClassification">
+
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Requirement Type'"
+            [value]="requirement.typeRef?.code">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Requirement Code'"
+            [value]="requirement.codeRef?.code">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            [label]="'Hazard Severity'"
+            [value]="requirement.hazardSeverity">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Criticality'"
+            [value]="requirement.criticality">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value
+            [label]="'Priority Level'"
+            [value]="requirement.priority">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            [label]="'Requirement Class'"
+            [value]="requirement.requirementClass">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            [label]="'Probability'"
+            [value]="requirement.probability">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            [label]="'Category'"
+            [value]="requirement.categoryRef?.code">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            [label]="'Work Method'"
+            [value]="requirement.workMethodRef?.code">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Primary Facility System'"
+            [value]="requirement.primarySystemRef?.description">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Primary Facility Subsystem'"
+            [value]="requirement.primarySubsystemRef?.description">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newRequirement || editingClassification">
+      <form #requirementClassificationForm="ngForm" id="requirementClassificationForm"
+            name="requirementClassificationForm">
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-loading-icon *ngIf="loadingTypeRefList"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingTypeRefList">
+              <lc-select-input inputId="requirementTypeSelect"
+                               name="requirementTypeSelect"
+                               label="Requirement Type"
+                               [(ngModel)]="toEditRequirement.typeRef.id"
+                               [options]="typeRefOptionList"
+                               [isRequired]="true"
+                               [optionsAsValueAndText]="true"
+                               (valueChange)="requirementTypeChanged($event)">
+              </lc-select-input>
+            </div>
+          </div>
+          <div class="col-3 form-group">
+            <lc-loading-icon *ngIf="loadingCodeRefList"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingCodeRefList">
+              <lc-select-input inputId="requirementCodeSelect"
+                               name="requirementCodeSelect"
+                               label="Requirement Code"
+                               [(ngModel)]="toEditRequirement.codeRef.id"
+                               [options]="codeRefOptionList"
+                               [isRequired]="true"
+                               [optionsAsValueAndText]="true"
+                               (valueChange)="requirementCodeChanged($event)">
+              </lc-select-input>
+            </div>
+          </div>
+          <div class="col-2 form-group">
+            <lc-loading-icon *ngIf="loadingHazardSeverityList"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingHazardSeverityList">
+              <lc-select-input inputId="requirementHazardSeveritySelect"
+                               name="requirementHazardSeveritySelect"
+                               label="Hazard Severity"
+                               [(ngModel)]="toEditRequirement.hazardSeverity"
+                               [options]="hazardSeverityList">
+              </lc-select-input>
+            </div>
+          </div>
+          <div class="col-4 form-group">
+            <lc-loading-icon *ngIf="loadingCriticalityList"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingCriticalityList">
+              <lc-select-input inputId="requirementCriticalitySelect"
+                               name="requirementCriticalitySelect"
+                               label="Criticality"
+                               [(ngModel)]="toEditRequirement.criticality"
+                               [options]="criticalityList">
+              </lc-select-input>
+            </div>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-2 form-group">
+            <lc-loading-icon *ngIf="loadingPriorityList"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingPriorityList">
+              <lc-select-input inputId="requirementPrioritySelect"
+                               name="requirementPrioritySelect"
+                               label="Priority Level"
+                               [isRequired]="true"
+                               [(ngModel)]="toEditRequirement.priority"
+                               [options]="priorityList">
+              </lc-select-input>
+            </div>
+          </div>
+
+          <div class="col-2 form-group">
+            <lc-loading-icon *ngIf="loadingClassList"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingClassList">
+              <lc-select-input inputId="requirementClassSelect"
+                               name="requirementClassSelect"
+                               [isRequired]="true"
+                               label="Requirement Class "
+                               [(ngModel)]="toEditRequirement.requirementClass"
+                               (change)="requirementClassChanged()"
+                               [options]="classList">
+              </lc-select-input>
+            </div>
+          </div>
+          <div class="col-2 form-group">
+            <lc-loading-icon *ngIf="loadingProbabilityRefList"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingProbabilityRefList">
+              <lc-select-input inputId="requirementProbabilitySelect"
+                               name="requirementProbabilitySelect"
+                               label="Probability"
+                               [(ngModel)]="toEditRequirement.probability"
+                               [options]="probabilityRefList">
+              </lc-select-input>
+            </div>
+          </div>
+          <div class="col-3 form-group">
+            <lc-loading-icon *ngIf="loadingCategoryRefList"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingCategoryRefList">
+              <label for="requirementCategorySelect" class="bold no-bottom-margin">
+                Category</label>
+              <select class="form-control" id="requirementCategorySelect" name="requirementCategorySelect"
+                      [required]="false"
+                      [compareWith]="utilService.compareObjectsById"
+                      [(ngModel)]="toEditRequirement.categoryRef"
+              >
+                <option [ngValue]=""></option>
+                <option *ngFor="let category of categoryRefList | orderBy: 'code'; index as i" [ngValue]="category">
+                  {{category.code}}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="col-3 form-group">
+            <lc-loading-icon *ngIf="loadingWorkMethodsRefList"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingWorkMethodsRefList">
+              <label for="requirementWorkMethodsSelect" class="bold no-bottom-margin">
+                Work Method</label>
+              <select class="form-control" id="requirementWorkMethodsSelect" name="requirementWorkMethodsSelect"
+                      [required]="false"
+                      [compareWith]="utilService.compareObjectsById"
+                      [(ngModel)]="toEditRequirement.workMethodRef"
+              >
+                <option [ngValue]=""></option>
+                <option *ngFor="let method of workMethodRefList | orderBy: 'code'; index as i" [ngValue]="method">
+                  {{method.code}}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="form-group col-4">
+            <lc-dropdown
+              bindLabel='text'
+              inputId="primarySystemRef"
+              label="Primary Facility System"
+              loadingText="Loading ..."
+              name="primarySystemRef"
+              placeHolder='Choose a Facility System'
+              [closeOnSelect]="true"
+              [isRequired]="primaryFacilitySystemRequired"
+              [loading]="loadingFacilitySystemList"
+              [multiple]="false"
+              [options]="facilitySystemOptionList"
+              [required]="primaryFacilitySystemRequired"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              [(ngModel)]="selectedFacilitySystem"
+              (valueChange)="facilitySystemChanged()">
+            </lc-dropdown>
+          </div>
+          <div class="form-group col-4" *ngIf="selectedFacilitySystem">
+            <lc-dropdown
+              bindLabel='text'
+              inputId="primarySubsystemRef"
+              label="Primary Facility Subsystem"
+              loadingText="Loading ..."
+              name="primarySubsystemRef"
+              placeHolder='Choose a Facility Subsystem'
+              [closeOnSelect]="true"
+              [isRequired]="false"
+              [loading]="loadingFacilitySubsystemList"
+              [multiple]="false"
+              [options]="facilitySubsystemOptionList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              [(ngModel)]="selectedFacilitySubsystem"
+              (valueChange)="facilitySubsystemChanged()">
+            </lc-dropdown>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<lc-expand-collapse
+  [collapsed]="programCollapsed"
+  [id]="'requirementProgramHeader'"
+  headerTitle='Program Plans'>
+  <div header="requirementProgramHeader" *ngIf="this.hasUpdateProgramPermission">
+        <lc-button
+          type="edit" classes="btn-sm float-right"
+          buttonId="editProgram"
+          title="Edit Program"
+          ariaLabel="Edit"
+          [isDisabled]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable"
+          (click)="editRequirementProgram()"
+          *ngIf="!newRequirement && !editingProgram">
+        </lc-button>
+        <lc-button
+          type="cancel" classes="btn-sm float-right ml-2"
+          buttonId="cancelProgramUpdate"
+          title="Cancel Edit Program"
+          ariaLabel="Cancel"
+          (click)="cancelEditRequirementProgram()"
+          *ngIf="!newRequirement && editingProgram">
+        </lc-button>
+        <lc-button
+          type="save" classes="btn-sm float-right"
+          buttonId="saveProgram"
+          title="Save Program"
+          ariaLabel="Save"
+          (click)="onConfirmSaveRequirementProgram()"
+          *ngIf="!newRequirement && editingProgram">
+        </lc-button>
+      </div>
+  <div section>
+    <div *ngIf="!newRequirement && !editingProgram">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Program Type'"
+            [value]="requirement.programType">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Work Fiscal Year'"
+            [value]="requirement.programFiscalYear">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Design Fiscal Year'"
+            [value]="requirement.designFiscalYear">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Requirement Source'"
+            [value]="requirement.requirementSource">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Engineering Number'"
+            [value]="requirement.engineeringNumber">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Include in FCI'"
+            [value]="requirement.isFciIndicator | dmlesTrueFalse">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Local Project Number'"
+            [value]="requirement.localProjectNumber">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Other Location '"
+            [value]="requirement.otherLocation">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Status of Design'
+            [value]="requirement.designStatus">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-6">
+          <lc-readonly-label-value
+            label='Design Status Explanation'
+            [value]="requirement.designStatusExplanation">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newRequirement || editingProgram">
+      <form #requirementProgramForm="ngForm" id="requirementProgramForm"
+            name="requirementProgramForm">
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-dropdown
+              inputId="programTypeSelect"
+              name="programTypeSelect"
+              label="Program Type"
+              loadingText="Loading ..."
+              placeHolder='Choose a Program Type'
+              [loading]="loadingProgramTypeList"
+              [(ngModel)]="toEditRequirement.programType"
+              [options]="programTypeList">
+            </lc-dropdown>
+          </div>
+          <div class="col-3 form-group">
+            <lc-text-input inputId="editRequirementProgramFiscalYear"
+                           name="editRequirementProgramFiscalYear"
+                           [isRequired]="false"
+                           label="Work Fiscal Year"
+                           [(ngModel)]="toEditRequirement.programFiscalYear"
+                           pattern="[0-9]{4}"
+                           patternMessage="Work Fiscal Year must be a 4 character numeric string">
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-text-input inputId="editRequirementDesignFiscalYear"
+                           name="editRequirementDesignFiscalYear"
+                           [isRequired]="false"
+                           label="Design Fiscal Year"
+                           [(ngModel)]="toEditRequirement.designFiscalYear"
+                           pattern="[0-9]{4}"
+                           patternMessage="Design Fiscal Year must be a 4 character numeric string">
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-dropdown
+              inputId="requirementSourcesSelect"
+              name="requirementSourcesSelect"
+              label="Requirement Source"
+              loadingText="Loading ..."
+              placeHolder='Choose a Requirement Source'
+              [loading]="loadingRequirementSourcesList"
+              [(ngModel)]="toEditRequirement.requirementSource"
+              [options]="requirementSourcesList">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-text-input inputId="editEngineeringNumber"
+                           name="editEngineeringNumber"
+                           [isRequired]="false"
+                           label="Engineering Number"
+                           [(ngModel)]="toEditRequirement.engineeringNumber">
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group mt-3">
+            <lc-switch name="editIsFciIndicator"
+                       switchId="editIsFciIndicator" class="float-left"
+                       [(ngModel)]="requirementsService.isFciIndicator"
+                       label="Include in FCI"
+                       [isDisabled]="disableIsFciIndicator"
+                       (change)="onIsFciIndicatorChanged()">
+            </lc-switch>
+          </div>
+          <div class="col-3 form-group">
+            <lc-text-input inputId="editLocalProjectNumber"
+                           name="editLocalProjectNumber"
+                           [isRequired]="false"
+                           [isReadOnly]="disableLocalProjectNumber"
+                           label="Local Project Number"
+                           [(ngModel)]="toEditRequirement.localProjectNumber">
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-text-input inputId="editOtherLocation"
+                           name="editOtherLocation"
+                           [isRequired]="false"
+                           label="Other Location"
+                           [(ngModel)]="toEditRequirement.otherLocation">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-dropdown
+              inputId="designStatusSelect"
+              name="designStatusSelect"
+              label="Design Status"
+              loadingText="Loading ..."
+              [loading]="loadingProgramDesignStatus"
+              [options]="programDesignStatusList"
+              [(ngModel)]="toEditRequirement.designStatus">
+            </lc-dropdown>
+          </div>
+          <div class="col-6 form-group">
+            <lc-text-area-input
+              inputId="designStatusExplanation"
+              name="designStatusExplanation"
+              label="Design Status Explanation"
+              rows="2"
+              charLimit="255"
+              [isRequired]="toEditRequirement.designStatus === 'Other'"
+              [(ngModel)]="toEditRequirement.designStatusExplanation">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<lc-expand-collapse
+  *ngIf="!newRequirement"
+  [collapsed]="areaCollapsed"
+  [id]="'requirementAreaHeader'"
+  headerTitle='Area Affected'>
+  <div header="requirementAreaHeader" *ngIf="this.hasUpdateAreaAffectedPermission">
+        <lc-button
+          type="edit" classes="btn-sm float-right"
+          buttonId="editArea"
+          title="Edit Area Affected"
+          ariaLabel="Edit"
+          [isDisabled]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable"
+          (click)="editRequirementArea()"
+          *ngIf="!newRequirement && !editingArea">
+        </lc-button>
+        <lc-button
+          type="cancel" classes="btn-sm float-right ml-2"
+          buttonId="cancelAreaUpdate"
+          title="Cancel Edit Area Affected"
+          ariaLabel="Cancel"
+          (click)="cancelEditRequirementArea()"
+          *ngIf="!newRequirement && editingArea">
+        </lc-button>
+        <lc-button
+          type="save" classes="btn-sm float-right"
+          buttonId="saveProgram"
+          title="Save Area Affected"
+          ariaLabel="Save"
+          (click)="onConfirmSaveRequirementArea()"
+          *ngIf="!newRequirement && editingArea">
+        </lc-button>
+      </div>
+  <div section>
+    <div *ngIf="!newRequirement && !editingArea">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Requirement Area'"
+            [value]="utilService.isNullOrEmpty(requirement.requirementArea)? '' :
+            requirement.requirementArea + ' ' + requirement.requirementAreaUom">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Adequate Area'"
+            [value]="utilService.isNullOrEmpty(requirement.adequateArea)? '' :
+            requirement.adequateArea + ' ' + requirement.adequateAreaUom">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Substandard Area'"
+            [value]="utilService.isNullOrEmpty(requirement.substandardArea)? '' :
+            requirement.substandardArea + ' ' + requirement.substandardAreaUom">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="editingArea">
+      <form #requirementAreaForm="ngForm" id="requirementAreaForm"
+            name="requirementAreaForm">
+        <div class="row p-1">
+          <div class="col-4 form-group">
+            <div class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-6">
+                    <lc-number-formatted-input inputId="editRequirementArea"
+                                               name="editRequirementArea"
+                                               [isRequired]="false"
+                                               [maxDecimalPlaces]="maxDecimalPlaces"
+                                               label="Requirement Area"
+                                               [(ngModel)]="toEditRequirement.requirementArea"
+                    >
+                    </lc-number-formatted-input>
+                  </div>
+                  <div class="col-6">
+                    <lc-loading-icon *ngIf="loadingMeasurementUnits"></lc-loading-icon>
+                    <div class="form-group" *ngIf="!loadingMeasurementUnits">
+                      <label for="editRequirementAreaUom" class="bold no-bottom-margin">
+                        Unit of Measure</label>
+                      <select class="form-control" id="editRequirementAreaUom" name="editRequirementAreaUom"
+                              [required]="false"
+                              (change)="requirementAreaUomChanged()"
+                              [(ngModel)]="toEditRequirement.requirementAreaUom"
+                      >
+                        <option *ngFor="let unit of measurementUnits | orderBy: 'code'; index as i"
+                                [ngValue]="unit.code">
+                          {{unit.code + ' - ' + unit.name}}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4 form-group">
+            <div class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-6">
+                    <lc-number-formatted-input inputId="editAdequateArea"
+                                               name="editAdequateArea"
+                                               [isRequired]="false"
+                                               [maxDecimalPlaces]="maxDecimalPlaces"
+                                               label="Adequate Area"
+                                               [(ngModel)]="toEditRequirement.adequateArea"
+                    >
+                    </lc-number-formatted-input>
+                  </div>
+                  <div class="col-6">
+                    <lc-loading-icon *ngIf="loadingMeasurementUnits"></lc-loading-icon>
+                    <div class="form-group" *ngIf="!loadingMeasurementUnits">
+                      <label for="editAdequateAreaUom" class="bold no-bottom-margin">
+                        Unit of Measure</label>
+                      <select class="form-control" id="editAdequateAreaUom" name="editAdequateAreaUom"
+                              [required]="false"
+                              [(ngModel)]="toEditRequirement.adequateAreaUom"
+                      >
+                        <option *ngFor="let unit of measurementUnits | orderBy: 'code'; index as i"
+                                [ngValue]="unit.code">
+                          {{unit.code + ' - ' + unit.name}}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4 form-group">
+            <div class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-6">
+                    <lc-number-formatted-input inputId="editSubstandardArea"
+                                               name="editSubstandardArea"
+                                               [isRequired]="false"
+                                               [maxDecimalPlaces]="maxDecimalPlaces"
+                                               label="Substandard Area"
+                                               [(ngModel)]="toEditRequirement.substandardArea"
+                    >
+                    </lc-number-formatted-input>
+                  </div>
+                  <div class="col-6">
+                    <lc-loading-icon *ngIf="loadingMeasurementUnits"></lc-loading-icon>
+                    <div class="form-group" *ngIf="!loadingMeasurementUnits">
+                      <label for="editSubstandardAreaUom" class="bold no-bottom-margin">
+                        Unit of Measure</label>
+                      <select class="form-control" id="editSubstandardAreaUom" name="editSubstandardAreaUom"
+                              [required]="false"
+                              [(ngModel)]="toEditRequirement.substandardAreaUom"
+                      >
+                        <option *ngFor="let unit of measurementUnits | orderBy: 'code'; index as i"
+                                [ngValue]="unit.code">
+                          {{unit.code + ' - ' + unit.name}}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<div class="row m-0" *ngIf="!newRequirement">
+  <div class="col-6 pl-0">
+    <lc-expand-collapse
+      *ngIf="!newRequirement"
+      [collapsed]="additionalCollapsed"
+      [id]="'requirementAdditionalHeader'"
+      headerTitle='Additional'>
+      <div header="requirementAdditionalHeader" *ngIf="this.hasUpdateAdditionalPermission">
+            <lc-button
+              type="edit" classes="btn-sm float-right"
+              buttonId="editAdditionalData"
+              title="Edit Validation"
+              ariaLabel="Edit"
+              [isDisabled]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable"
+              (click)="editRequirementAdditional()"
+              *ngIf="!newRequirement && !editingAdditional">
+            </lc-button>
+            <lc-button
+              type="cancel" classes="btn-sm float-right ml-2"
+              buttonId="cancelAdditionalDataUpdate"
+              title="Cancel Edit Validation"
+              ariaLabel="Cancel"
+              (click)="cancelEditRequirementAdditional()"
+              *ngIf="!newRequirement && editingAdditional">
+            </lc-button>
+            <lc-button
+              type="save" classes="btn-sm float-right"
+              buttonId="saveAdditionalData"
+              title="Save Area Affected"
+              ariaLabel="Save"
+              (click)="onConfirmSaveRequirementAdditional()"
+              *ngIf="!newRequirement && editingAdditional">
+            </lc-button>
+          </div>
+      <div section>
+        <div *ngIf="!newRequirement && !editingAdditional">
+          <div class="row">
+            <div class="col-12">
+              <dl class="mb-0">
+                <dt>Tags</dt>
+                <dd></dd>
+              </dl>
+              <ul class="list-group">
+                <ng-container *ngIf="requirement?.tagRefList?.length > 0">
+                  <li class="list-group-item"
+                      *ngFor="let tag of requirement.tagRefList | orderByCaseInsensitive:'name'">
+                    {{tag.name}}
+                  </li>
+                </ng-container>
+                <li class="list-group-item"
+                    *ngIf="requirement?.tagRefList == null || requirement?.tagRefList?.length == 0">
+                  No tags found
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="editingAdditional">
+          <form #requirementAdditionalForm="ngForm" id="requirementAdditionalForm" name="requirementAdditionalForm">
+            <div class="row">
+              <div class="col-12 form-group">
+                <lc-dropdown
+                  inputId="editTagList"
+                  label="Tags"
+                  placeHolder='Select a Tag'
+                  loadingText="Loading ..."
+                  name="editTagList"
+                  bindLabel='name'
+                  [options]="tagRefList"
+                  [loading]="loadingTagRefList"
+                  [virtualScroll]="true"
+                  [multiple]="true"
+                  [closeOnSelect]="false"
+                  [searchUntilTermFound]="true"
+                  [addTag]="true"
+                  [(ngModel)]="toEditRequirement.tagRefList">
+                </lc-dropdown>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </lc-expand-collapse>
+  </div>
+  <div class="col-6 pr-0">
+    <lc-custom-field-values
+        #requirementCustomFieldValues
+        [customFieldValues]="requirement?.customFieldValues"
+        [customFieldValuesEdit]="customFieldValuesEdit"
+        [editCustomFieldValuesElement]="editRequirementCustomFieldsElement"
+        [editButtonDisabled]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable"
+        [isPrimaryHeader]="true"
+        [(editingCustomFieldValues)]="editingCustomFieldValues"
+        (getAllCustomFieldValuesCallback)="getAllCustomFieldValues()"
+        (editingCustomFieldValuesChange)="setEditing('customFieldValues', $event)"
+        (saveCustomFieldValuesCallback)="onConfirmSaveRequirementCustomFieldValues()"
+    ></lc-custom-field-values>
+  </div>
+</div>
+
+<lc-expand-collapse
+  *ngIf="!newRequirement"
+  [collapsed]="validationCollapsed"
+  [id]="'requirementValidationHeader'"
+  headerTitle='Record Audit'>
+  <div header="requirementValidationHeader" *ngIf="this.hasUpdateAuditPermission">
+        <lc-button
+          type="edit" classes="btn-sm float-right"
+          buttonId="editValidation"
+          title="Edit Validation"
+          ariaLabel="Edit"
+          [isDisabled]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable"
+          (click)="editRequirementAudit()"
+          *ngIf="!newRequirement && !editingAudit">
+        </lc-button>
+        <lc-button
+          type="cancel" classes="btn-sm float-right ml-2"
+          buttonId="cancelAuditUpdate"
+          title="Cancel Edit Validation"
+          ariaLabel="Cancel"
+          (click)="cancelEditRequirementAudit()"
+          *ngIf="!newRequirement && editingAudit">
+        </lc-button>
+        <lc-button
+          type="save" classes="btn-sm float-right"
+          buttonId="saveProgram"
+          title="Save Area Affected"
+          ariaLabel="Save"
+          (click)="onConfirmSaveRequirementAudit()"
+          *ngIf="!newRequirement && editingAudit">
+        </lc-button>
+      </div>
+  <div section>
+    <div *ngIf="!newRequirement && !editingAudit">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Audit By'"
+            [value]="requirement.lastAuditBy">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            [label]="'Audit Date'"
+            [value]="requirement.lastAuditDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="editingAudit">
+      <form #requirementAuditForm="ngForm" id="requirementAuditForm"
+            name="requirementAuditForm">
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-text-input inputId="editAuditSource"
+                           name="editAuditSource"
+                           [isRequired]="!utilService.isNullOrUndefined(toEditRequirement.lastAuditDate) ||
+                           !utilService.isNullOrEmpty(toEditRequirement.lastAuditBy)"
+                           label="Audit By"
+                           [(ngModel)]="toEditRequirement.lastAuditBy"
+            >
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-date-input inputId="auditDateInput"
+                           name="auditDateInput"
+                           label="Audit Date"
+                           [(ngModel)]="toEditRequirement.lastAuditDate"
+                           [isRequired]="!utilService.isNullOrUndefined(toEditRequirement.lastAuditDate) ||
+                           !utilService.isNullOrEmpty(toEditRequirement.lastAuditBy)"
+            >
+            </lc-date-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

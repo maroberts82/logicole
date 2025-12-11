@@ -1,0 +1,64 @@
+import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
+
+import {LcSingleAttachmentComponent} from './lc-single-attachment.component';
+import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
+import {FileManagerService} from '../../../services/file-manager.service';
+import {a11yTests, prettyPrintA11Y} from '@lc-a11y/*';
+import {AuthenticationService, LoggerService, LoginService, NotificationService} from '@lc-services/*';
+import {FileManagerServiceMock} from '../../../services/file-manager.service.mock';
+import {NgFileDropDirective, NgFileSelectDirective} from 'ngx-uploader';
+import {AuthenticationServiceMock} from '../../../services/core/authentication.service.mock';
+import {NotificationServiceMock} from '../../../services/core/notification.service.mock';
+import {LoginServiceMock} from '../../../services/core/login.service.mock';
+import {PermissionService} from '../../../services/permission.service';
+import {PermissionServiceMock} from '../../../services/permission.service.mock';
+import {FormsModule} from '@angular/forms';
+import {UtilService} from '../../../services/util.service';
+import {UtilServiceMock} from '../../../services/util.service.mock';
+
+describe('LcSingleAttachmentComponent', () => {
+  let component: LcSingleAttachmentComponent;
+  let fixture: ComponentFixture<LcSingleAttachmentComponent>;
+  let loggerService: LoggerService;
+
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [FormsModule],
+      declarations: [NgFileDropDirective, NgFileSelectDirective, LcSingleAttachmentComponent],
+      providers: [
+        LoggerService,
+        {provide: FileManagerService, useClass: FileManagerServiceMock},
+        {provide: AuthenticationService, useClass: AuthenticationServiceMock},
+        {provide: NotificationService, useClass: NotificationServiceMock},
+        {provide: LoginService, useClass: LoginServiceMock},
+        {provide: PermissionService, useClass: PermissionServiceMock},
+        {provide: UtilService, useClass: UtilServiceMock}
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    });
+    loggerService = TestBed.inject(LoggerService);
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(LcSingleAttachmentComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('Accessibility Tests', () => {
+    it('should have no a11y violations', waitForAsync(() => {
+      a11yTests(fixture.nativeElement)
+        .then((results) => {
+          expect(results.violations.length).toBe(0, `${prettyPrintA11Y(results.violations)}`);
+        })
+        .catch((error) => {
+          loggerService.error(`${error}`);
+        });
+    }));
+  });
+});

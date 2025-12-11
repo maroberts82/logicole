@@ -1,0 +1,351 @@
+<lc-expand-collapse
+  [id]="'facilityFunding'"
+  [collapsed]="collapsed"
+  headerTitle='Funding'>
+  <div header="facilityFundingHeader" *ngIf="canEdit">
+    <lc-button type="edit" classes="btn-sm float-right"
+               buttonId="editFundingInfo"
+               title="Edit Funding Information"
+               ariaLabel="Edit"
+               [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+               (buttonClicked)="editFacilityFundingInfo()"
+               *ngIf="!editingFunding"></lc-button>
+
+    <lc-button type="cancel" classes="btn-sm float-right ml-2"
+               buttonId="cancelFundingUpdate"
+               title="Cancel Edit Funding Information"
+               ariaLabel="Cancel"
+               (buttonClicked)="cancelEditFacilityFundingInfo()"
+               *ngIf="editingFunding"></lc-button>
+
+    <lc-button type="save" classes="btn-sm float-right"
+               buttonId="saveFundingInfo"
+               title="Save Funding Information"
+               ariaLabel="Save"
+               (buttonClicked)="saveFacilityFundingInfo()"
+               *ngIf="editingFunding"></lc-button>
+  </div>
+  <div section class="card-body" tabindex="0">
+    <div *ngIf="!editingFunding">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Financial Reporting Organization'"
+                                   [value]="(facilityService.selectedFacility.financialReportingOrgRef.code) ?
+                                   ( facilityService.selectedFacility.financialReportingOrgRef.code + ' - '+
+                                   facilityService.selectedFacility.financialReportingOrgRef.name)  : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Replacement Program Fund'"
+                                   [value]="(facilityService.selectedFacility.replacementFundRef.code) ?
+                                   ( facilityService.selectedFacility.replacementFundRef.code + ' - '+
+                                   facilityService.selectedFacility.replacementFundRef.name)  : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Replacement Program Organization'"
+                                   [value]="(facilityService.selectedFacility.replacementFundingOrgRef.code) ?
+                                   (facilityService.selectedFacility.replacementFundingOrgRef.code + ' - ' +
+                                   facilityService.selectedFacility.replacementFundingOrgRef.name) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Construction in Progress Phase Indicator'"
+                                   [value]="facilityService.selectedFacility.hasCipPhase | dmlesTrueFalse">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-1"
+             *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+          <i class="float-right cursor-pointer">
+            <span popoverTitle="Authoritative Data"
+                  placement="left"
+                  aria-label="Authoritative Data"
+                  container="body"
+                  [popover]="popTemplateRpimFunding"
+                  tabindex="0"
+                  triggers="hover focus">
+              Authoritative Data <i class="fas fa-info-circle"
+                                    [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></i>
+            </span>
+            <ng-template #popTemplateRpimFunding let-message="message">
+              <div *ngIf="facilityService.rpimAsset?.realPropertyUniqueIdentifier" aria-live="polite">
+                <i>data was last imported: {{facilityService.rpimAsset?._metadata?.modifiedDate | dmlesDate}}</i>
+                <hr class="mt-sm-1 mb-sm-1">
+                <div *ngIf="hasRPIRDataToShow()">
+                  <b
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimFinancialReportingOrganizationCode(facilityService.selectedFacility.financialReportingOrgRef?.code)}">Financial
+                    Reporting Organization:</b>
+                  {{facilityService.rpimAsset?.rpaFinancialReportingOrganizationCode}}<br>
+                  <b
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimAnnualOperatingCostAmount(facilityService.selectedFacility.annualOperatingCost)}">Annual
+                    Operating Cost:</b> {{facilityService.rpimAsset?.rpaAnnualOperatingCostAmount}}<br>
+                </div>
+                <div *ngIf="!hasRPIRDataToShow()">
+                  No Authoritative data found
+                </div>
+              </div>
+            </ng-template>
+          </i>
+        </div>
+      </div>
+
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Placed in Service Date'"
+                                   [value]="facilityService.selectedFacility.rpaPlacedInServiceDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Restoration and Modernization Program Fund'"
+                                   [value]="(facilityService.selectedFacility.modernizationFundRef.code) ?
+                                   ( facilityService.selectedFacility.modernizationFundRef.code + ' - ' +
+                                   facilityService.selectedFacility.modernizationFundRef.name) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Restoration and Modernization Organization'"
+                                   [value]="(facilityService.selectedFacility.modernFundingOrgRef.code) ?
+                                   ( facilityService.selectedFacility.modernFundingOrgRef.code + ' - ' +
+                                   facilityService.selectedFacility.modernFundingOrgRef.name) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Annual Operating Cost Amount'"
+                                   [value]="facilityService.selectedFacility.annualOperatingCost | currency">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Plant Replacement Value'"
+                                   [value]="facilityService.selectedFacility.plantReplacementValue | currency">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Depreciation Amount (Current Period)'"
+                                   [value]="facilityService.selectedFacility.currentDepreciation | currency">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Depreciation Amount (Total Accumulated)'"
+                                   [value]="facilityService.selectedFacility.totalDepreciation | currency">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Estimated Useful Life Qty'"
+                                   [value]="facilityService.selectedFacility.estimatedUsefulQty">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="editingFunding">
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <lc-loading-icon *ngIf="facilityService.loadingOrganizationCodes"></lc-loading-icon>
+          <div class="form-group" *ngIf="!facilityService.loadingOrganizationCodes">
+            <lc-rpim-data-copy
+              [popoverText]="facilityService.rpimAsset?.rpaFinancialReportingOrganizationCode"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingFunding && isDifferenceWithRpimFinancialReportingOrganizationCode(facilityFundingEdit.financialReportingOrgRef.code) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaFinancialReportingOrganizationCode)"
+              (click)="setFinancialReportingOrgByCode(facilityService.rpimAsset?.rpaFinancialReportingOrganizationCode)"
+            >
+            </lc-rpim-data-copy>
+            <label for="editFinancialReportingOrg" class="bold no-bottom-margin">Financial Reporting
+              Organization</label>
+            <select class="form-control" id="editFinancialReportingOrg"
+                    name="editFinancialReportingOrg"
+                    [compareWith]="compareOrganizationCodeRefById"
+                    (change)="financialReportingOrganizationChanged()"
+                    [(ngModel)]="facilityFundingEdit.financialReportingOrgRef">
+              <option [ngValue]=""></option>
+              <option *ngFor="let orgCodeRef of facilityService.organizationCodeRefs| orderBy:'code'"
+                      label="{{orgCodeRef.code + ' - ' + orgCodeRef.name}}" [ngValue]="orgCodeRef">{{orgCodeRef.code}}
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="col-3 form-group">
+          <lc-loading-icon *ngIf="facilityService.loadingMainAccountCodes"></lc-loading-icon>
+          <div class="form-group" *ngIf="!facilityService.loadingMainAccountCodes">
+            <label for="editReplacementFundingSource" class="bold no-bottom-margin">Replacement Program Fund</label>
+            <select class="form-control" id="editReplacementFundingSource"
+                    name="editReplacementFundingSource"
+                    [compareWith]="compareMainAccountCodeRefById"
+                    (change)="replacementFundingSourceChanged()"
+                    [(ngModel)]="facilityFundingEdit.replacementFundRef">
+              <option [ngValue]=""></option>
+              <option *ngFor="let fundCodeRef of facilityService.mainAccountCodeRefs| orderBy:'code'"
+                      label="{{fundCodeRef.code + ' - ' + fundCodeRef.name}}" [ngValue]="fundCodeRef">
+                {{fundCodeRef.code}}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="col-3 form-group">
+          <lc-loading-icon *ngIf="facilityService.loadingOrganizationCodes"></lc-loading-icon>
+          <div class="form-group" *ngIf="!facilityService.loadingOrganizationCodes">
+            <label for="editReplacementFundingOrg" class="bold no-bottom-margin">Replacement Program
+              Organization</label>
+            <select class="form-control" id="editReplacementFundingOrg"
+                    name="editReplacementFundingOrg"
+                    [compareWith]="compareOrganizationCodeRefById"
+                    (change)="replacementOrganizationChanged()"
+                    [(ngModel)]="facilityFundingEdit.replacementFundingOrgRef">
+              <option [ngValue]=""></option>
+              <option *ngFor="let orgCodeRef of facilityService.organizationCodeRefs| orderBy:'code'"
+                      label="{{orgCodeRef.code + ' - ' + orgCodeRef.name}}" [ngValue]="orgCodeRef">{{orgCodeRef.code}}
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-switch switchId="facilityCipPhaseEdit"
+                       name="facilityCipPhaseEdit"
+                       [(ngModel)]="facilityFundingEdit.hasCipPhase" ngDefaultControl
+                       [isDisabled]="false"
+                       [label]="'Construction in Progress Phase Indicator'">
+            </lc-switch>
+          </div>
+        </div>
+        <div class="col-1"
+             *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+          <i class="float-right cursor-pointer">
+            <span popoverTitle="Authoritative Data"
+                  placement="left"
+                  aria-label="Authoritative Data"
+                  container="body"
+                  [popover]="popTemplateRpimFunding"
+                  tabindex="0"
+                  triggers="hover focus">
+              Authoritative Data <i class="fas fa-info-circle"
+                                    [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></i>
+            </span>
+            <ng-template #popTemplateRpimFunding let-message="message">
+              <div *ngIf="facilityService.rpimAsset?.realPropertyUniqueIdentifier" aria-live="polite">
+                <i>data was last imported: {{facilityService.rpimAsset?._metadata?.modifiedDate | dmlesDate}}</i>
+                <hr class="mt-sm-1 mb-sm-1">
+                <div *ngIf="hasRPIRDataToShow()">
+                  <b
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimFinancialReportingOrganizationCode(facilityService.selectedFacility.financialReportingOrgRef?.code)}">Financial
+                    Reporting Organization:</b>
+                  {{facilityService.rpimAsset?.rpaFinancialReportingOrganizationCode}}<br>
+                  <b
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimAnnualOperatingCostAmount(facilityService.selectedFacility.annualOperatingCost)}">Annual
+                    Operating Cost:</b> {{facilityService.rpimAsset?.rpaAnnualOperatingCostAmount}}<br>
+                </div>
+                <div *ngIf="!hasRPIRDataToShow()">
+                  No Authoritative data found
+                </div>
+              </div>
+            </ng-template>
+          </i>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <lc-date-input
+            inputId="rpaPlacedInServiceDate"
+            label="Placed in Service Date"
+            name="rpaPlacedInServiceDate"
+            title="Enter the date (yyyy-mm-dd) when the Facility was placed in service. This is a required field."
+            [isRequired]="false"
+            (ngModelChange)="setPlacedInServiceDate($event)"
+            [(ngModel)]="facilityFundingEdit.rpaPlacedInServiceDate"
+            #acquisitionDate="ngModel">
+          </lc-date-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-loading-icon *ngIf="facilityService.loadingMainAccountCodes"></lc-loading-icon>
+          <div class="form-group" *ngIf="!facilityService.loadingMainAccountCodes">
+            <label for="editModernizationFundingSource" class="bold no-bottom-margin">Restoration and Modernization
+              Program Fund</label>
+            <select class="form-control" id="editModernizationFundingSource"
+                    name="editModernizationFundingSource"
+                    [compareWith]="compareMainAccountCodeRefById"
+                    (change)="modernizationFundingSourceChanged()"
+                    [(ngModel)]="facilityFundingEdit.modernizationFundRef">
+              <option [ngValue]=""></option>
+              <option *ngFor="let fundCodeRef of facilityService.mainAccountCodeRefs| orderBy:'code'"
+                      label="{{fundCodeRef.code + ' - ' + fundCodeRef.name}}" [ngValue]="fundCodeRef">
+                {{fundCodeRef.code}}
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="col-3 form-group">
+          <lc-loading-icon *ngIf="facilityService.loadingOrganizationCodes"></lc-loading-icon>
+          <div class="form-group" *ngIf="!facilityService.loadingOrganizationCodes">
+            <label for="editModernFundingOrg" class="bold no-bottom-margin">Restoration and Modernization
+              Organization</label>
+            <select class="form-control" id="editModernFundingOrg"
+                    name="editModernFundingOrg"
+                    [compareWith]="compareOrganizationCodeRefById"
+                    (change)="modernOrganizationChanged()"
+                    [(ngModel)]="facilityFundingEdit.modernFundingOrgRef">
+              <option [ngValue]=""></option>
+              <option *ngFor="let orgCodeRef of facilityService.organizationCodeRefs| orderBy:'code'"
+                      label="{{orgCodeRef.code + ' - ' + orgCodeRef.name}}" [ngValue]="orgCodeRef">{{orgCodeRef.code}}
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="col-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.rpaAnnualOperatingCostAmount"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingFunding && isDifferenceWithRpimAnnualOperatingCostAmount(facilityFundingEdit.annualOperatingCost) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaAnnualOperatingCostAmount)"
+            (click)="facilityFundingEdit.annualOperatingCost = getAnnualOperatingCostAmountFromRPIR()"
+          >
+          </lc-rpim-data-copy>
+          <lc-currency-input [(ngModel)]="facilityFundingEdit.annualOperatingCost"
+                             name="annualOperatingCost"
+                             inputId="annualOperatingCost"
+                             [isRequired]="false"
+                             label="Annual Operating Cost Amount"
+                             title="The Annual Operating Cost Amount">
+          </lc-currency-input>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <lc-currency-input [(ngModel)]="facilityFundingEdit.plantReplacementValue"
+                             name="plantReplacementValue"
+                             inputId="plantReplacementValue"
+                             [isRequired]="false"
+                             label="Plant Replacement Value"
+                             title="The Plant Replacement Value">
+          </lc-currency-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-currency-input [(ngModel)]="facilityFundingEdit.currentDepreciation"
+                             name="currentDepreciation"
+                             inputId="currentDepreciation"
+                             [isRequired]="false"
+                             label="Depreciation Amount (Current Period)"
+                             title="The Current Depreciation Amount">
+          </lc-currency-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-currency-input [(ngModel)]="facilityFundingEdit.totalDepreciation"
+                             name="totalDepreciation"
+                             inputId="totalDepreciation"
+                             [isRequired]="false"
+                             label="Depreciation Amount (Total Accumulated)"
+                             title="The Total Depreciation Amount">
+          </lc-currency-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-number-input [(ngModel)]="facilityFundingEdit.estimatedUsefulQty"
+                           name="estimatedUsefulQty"
+                           label="Estimated Useful Life Qty"
+                           inputId="estimatedUsefulQty"
+                           [isRequired]="false"
+                           title="Estimated Useful Life Qty">
+          </lc-number-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

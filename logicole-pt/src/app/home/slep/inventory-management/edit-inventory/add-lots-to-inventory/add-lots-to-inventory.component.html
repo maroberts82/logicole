@@ -1,0 +1,125 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Add Lots to Inventory page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white" id="addLotsToSlepInventoryDetailsHeading">
+      <h5><span class="float-left title"><i class="fas fa-grip-horizontal"></i> Add Lots to Inventory</span></h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-12 d-flex justify-content-end">
+          <form class="form-inline mr-1">
+            <div class="mr-3">
+              <div class="form-group">
+                <label class="bold no-bottom-margin">NSN </label>
+                <lc-dropdown
+                  inputId="searchNSNId"
+                  bindLabel='optionValue'
+                  label="NSN"
+                  name="searchNSNId"
+                  placeHolder='XXXX-XX-XXX-XXXX'
+                  [title]="'The NSN used to search for Inventory to Add.  -Dashes are required-'"
+                  [maxlength]="16"
+                  [hideLabel]="true"
+                  [closeOnSelect]="true"
+                  [isRequired]="true"
+                  [isReadOnly]="false"
+                  [disabled]="false"
+                  [multiple]="false"
+                  [addTag]="false"
+                  [searchUntilTermFound]="true"
+                  [virtualScroll]="true"
+                  [options]="nsnList"
+                  [(ngModel)]="searchNSNValue"
+                  #searchNSNId="ngModel">
+                </lc-dropdown>
+              </div>
+            </div>
+            <div class="mr-1">
+              <lc-text-input
+                classes="text-uppercase"
+                inputId="searchLotNumberId"
+                label="Lot Number"
+                name="searchLotNumberId"
+                title="The Lot Number used to search for Inventory to Add."
+                (change)="searchLotNumberValue = searchLotNumberValue.toUpperCase();"
+                [(ngModel)]="searchLotNumberValue"
+                #searchLotNumberId="ngModel">
+              </lc-text-input>
+            </div>
+            <lc-button
+              buttonId="searchButton"
+              text="Search for Lots"
+              title="Enter the NSN and/or Lot Number to Search for Lots to add"
+              type="search"
+              (buttonClicked)="checkQueryDataSize()">
+            </lc-button>
+          </form>
+        </div>
+      </div>
+      <div class="mt-2">
+    <span class="sr-only">
+      The Add Lot to Inventory table shows all lots that are available to be added to the current site's inventory.
+      There are filters beneath each column header that can be used to reduce the rows in the table.
+    </span>
+        <div id="addLotsToInventoryGridContainer" class="collapse show">
+          <lc-data-wrapper #lotsDataWrapper [settings]="lotsDataWrapperSettings"
+                           [isLoading]="gridLoading"
+                           (dataDisplayUpdated)="dataUpdated($event)"
+                           (headerButtonClicked)="addLotsToInventory()"
+                           (refreshButtonClicked)="checkQueryDataSize()">
+            <div class="table-responsive" tabindex="0">
+              <table class="table table-striped table-hover table-clickable m-0" [attr.aria-label]="lotsDataWrapperSettings.title" tabindex="0">
+                <thead>
+                <tr>
+                  <th scope="col">Lot Status</th>
+                  <th scope="col">NSN</th>
+                  <th scope="col">Nomenclature</th>
+                  <th scope="col">Lot Number</th>
+                  <th scope="col">Manufacturer</th>
+                  <th scope="col">Unit of Issue Code</th>
+                  <th scope="col">Unit of Issue Quantity</th>
+                  <th scope="col">NDC</th>
+                  <th scope="col">Original Expiration Date</th>
+                  <th scope="col">Current Expiration Date</th>
+                  <th scope="col">Most Recent Project ID</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr #row *ngFor="let record of gridData; index as index; trackBy: trackById" [class.ag-row-selected]="isSelectedRow(record)"
+                    (click)="clickRow(row, record)" (keyup.enter)="clickRow(row, record)" tabindex="0">
+                  <td>{{record.status}}</td>
+                  <td>{{record.nsn}}</td>
+                  <td>{{record.nomenclature}}</td>
+                  <td>{{record.lotNum}}</td>
+                  <td>{{record.manufacturer}}</td>
+                  <td>{{record.unitOfIssueCode}}</td>
+                  <td>{{record.unitOfIssueQty}}</td>
+                  <td>{{record.ndc}}</td>
+                  <td>{{record.origExpDate | dmlesDate}}</td>
+                  <td>{{record.expDate | dmlesDate}}</td>
+                  <td>{{record.recentProjectId}}</td>
+                </tr>
+                <tr *ngIf="!gridData || gridData.length === 0">
+                  <td colspan="11" class="text-center bold">{{dataResultsMessage}}</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </lc-data-wrapper>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button
+        buttonId="goToEditInventoryButton"
+        text="Back"
+        title="Go back to Edit Inventory."
+        type="back"
+        (buttonClicked)="goToEditInventory()">
+      </lc-button>
+    </div>
+  </div>
+
+
+</ui-view>
+

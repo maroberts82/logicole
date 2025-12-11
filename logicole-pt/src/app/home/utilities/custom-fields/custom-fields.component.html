@@ -1,0 +1,174 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Custom Fields page loaded</span>
+  <div class="container-fluid">
+    <div class="row mb-3">
+      <div class="col-4">
+        <div class="form-group">
+          <lc-dropdown
+            inputId="customFieldAreaList"
+            name="customFieldAreaList"
+            label="Custom Field Area"
+            placeHolder="Select a Custom Field Area"
+            loadingText="Loading ..."
+            bindLabel="displayName"
+            [options]="customizableTypeOptions"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [isRequired]="true"
+            [(ngModel)]="selectedCustomizableType"
+            (valueChange)="onSelectedCustomizableTypeChanged()">
+          </lc-dropdown>
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="selectedCustomizableType">
+      <ng-container *ngIf="!showCustomFieldCard">
+        <lc-button type="new" *ngIf="hasManagePermission"
+                   buttonId="createNewCustomFieldButton"
+                   text="New Custom Field"
+                   title="Click to create a new Custom Field"
+                   (buttonClicked)="initiateNewCustomField()">
+        </lc-button>
+      </ng-container>
+      <div class="card mb-2" *ngIf="showCustomFieldCard">
+        <div class="card-header" tabindex="0">{{title}}</div>
+        <div class="card-body row">
+          <div class="col">
+            <form #customFieldForm="ngForm" id="customFieldForm" name="customFieldForm">
+              <div class="row">
+                <div class="col">
+                  <div class="form-group">
+                    <lc-text-input
+                      inputId="customFieldLabel"
+                      name="customFieldLabel"
+                      label="Label"
+                      [isRequired]="true"
+                      [(ngModel)]="customFieldCopy.label">
+                    </lc-text-input>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group">
+                    <lc-dropdown
+                      inputId="customFieldType"
+                      name="customFieldType"
+                      label="Type"
+                      placeHolder="Select a Custom Field Type"
+                      loadingText="Loading ..."
+                      [options]="customFieldTypeOptions"
+                      [multiple]="false"
+                      [closeOnSelect]="true"
+                      [isRequired]="true"
+                      [(ngModel)]="customFieldCopy.fieldType">
+                    </lc-dropdown>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            buttonId="cancelCustomFieldBtn"
+            type="cancel"
+            (buttonClicked)="cancel()">
+          </lc-button>
+          <div class="float-right">
+            <lc-button
+              buttonId="saveCustomFieldBtn"
+              type="save"
+              (buttonClicked)="saveConfirm()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+      <div class="mt-2">
+        <lc-data-wrapper #customFieldsDataWrapper [settings]="customFieldsDataWrapperSettings"
+                         [isLoading]="isSearchLoading"
+                         (dataDisplayUpdated)="customFieldsSearchResults=$event"
+                         (refreshButtonClicked)="loadCustomFields()">
+          <table id="assetsTable" class="table table-striped" role="table"
+                 [attr.aria-label]="customFieldsDataWrapperSettings.title"
+                 [attr.aria-rowcount]="customFieldsDataWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Label</th>
+              <th role="columnheader" scope="col">Type</th>
+              <th role="columnheader" scope="col">Managed By</th>
+              <th role="columnheader" scope="col">Action</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" *ngFor="let customField of customFieldsSearchResults; trackBy: trackCustomFields; index as i" id="{{'customField' + i}}">
+              <td role="cell">
+                <a *ngIf="customField.userHasEditScope"
+                   href="javascript:void(0);"
+                   aria-label="View Custom Field details"
+                   title="View Custom Field details"
+                   (click)="viewCustomFieldDetails(customField)">
+                  {{customField.label}}
+                </a>
+                <ng-container *ngIf="!customField.userHasEditScope">
+                  {{customField.label}}
+                </ng-container>
+              </td>
+              <td role="cell">
+                {{customField.fieldType}}
+              </td>
+              <td role="cell">
+                {{customField.managedByNodeRef.name}}
+              </td>
+              <td>
+                <span *ngIf="customField.userHasEditScope">
+                  <lc-button
+                    *ngIf="!customField.isMarkedForDelete"
+                    buttonId="deleteCustomFieldButton{{i}}"
+                    type="delete"
+                    class="float-right"
+                    text=""
+                    (buttonClicked)="checkIfCustomFieldValuesExist(customField, 'delete')">
+                  </lc-button>
+                  <div *ngIf="customField.isMarkedForDelete" class="btn-group center-block float-right" role="group">
+                    <a class="float-right vertical-line-right pr-2 cursor-pointer" (click)="onCancelRemove(customField)"
+                       id="{{'cancelDeleteCustomField'+i}}"
+                       title="Cancel Delete"
+                       aria-label="Click to cancel deleting the Custom Field">
+                      <i class="fas fa-times"></i>
+                    </a>
+                    <a class="float-right pl-2 cursor-pointer" (click)="onConfirmRemove(customField)"
+                       id="{{'confirmDeleteCustomField'+i}}"
+                       title="Confirm Delete"
+                       aria-label="Click to confirm deleting the Custom Field">
+                      <i class="fas fa-check"></i>
+                    </a>
+                  </div>
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="customFieldsSearchResults == null || customFieldsSearchResults.length < 1">
+              <td colspan="4" class="text-center">
+                No Custom Fields found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </ng-container>
+  </div>
+
+  <lc-message-box messageBoxId="deleteMessageBox" #deleteMessageBox
+                  [title]="'Confirmation'"
+                  [message]="'Warning: This Custom Field has value(s) entered on at least 1 record. Are you sure you want to delete the Custom Field?'"
+                  [configuration]="deleteMessageConfig"
+                  (buttonClicked)="deleteCustomField($event)">
+  </lc-message-box>
+
+  <lc-message-box messageBoxId="changeFieldTypeMessageBox" #changeFieldTypeMessageBox
+                  [title]="'Confirmation'"
+                  message="Warning: This Custom Field has value(s) entered on at least 1 record. All value(s) will be deleted if you change the 'Type'. Are you sure you want to change the 'Type'?"
+                  [configuration]="changeFieldTypeMessageConfig"
+                  (buttonClicked)="confirmChangeFieldType($event)">
+  </lc-message-box>
+</ui-view>

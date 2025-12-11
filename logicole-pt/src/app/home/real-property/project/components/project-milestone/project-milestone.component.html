@@ -1,0 +1,192 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  headerTitle='Milestone'>
+  <div header="milestoneHeader" *ngIf="canEditMilestone">
+  <div *ngIf="editingMilestone">
+    <lc-button
+      buttonId="milestoneAddButton"
+      type="new"
+      title="Click to Add New Milestone"
+      ariaLabel="New"
+      classes="btn-sm float-left"
+      [titleAsTooltip]="true"
+      (buttonClicked)="addProjectMilestone()">
+    </lc-button>
+  </div>
+  <lc-button
+    type="edit" classes="btn-sm float-right"
+    buttonId="editMilestone"
+    title="Edit Milestone"
+    ariaLabel="Edit"
+    [isDisabled]="!isEditable"
+    (click)="editProjectMilestone()"
+    *ngIf="!editingMilestone">
+  </lc-button>
+  <lc-button
+    type="cancel" classes="btn-sm float-right ml-2"
+    buttonId="cancelMilestoneUpdate"
+    title="Cancel Edit Milestone"
+    ariaLabel="Cancel"
+    (click)="cancelEditProjectMilestones()"
+    *ngIf="!newProject && editingMilestone">
+  </lc-button>
+  <lc-button
+    type="save" classes="btn-sm float-right"
+    buttonId="saveMilestone"
+    title="Save Milestone"
+    ariaLabel="Save"
+    (click)="saveProjectMilestones()"
+    *ngIf="!newProject && editingMilestone">
+  </lc-button>
+  </div>
+  <div section>
+    <div class="card-body">
+      <div *ngIf="!editingMilestone">
+      <lc-data-wrapper #milestoneDataWrapper
+                       [dataList]="milestonesAll"
+                       [pagingSelections]="milestonesPagingSelections"
+                       [settings]="milestoneDataWrapperSettings"
+                       (dataDisplayUpdated)="milestoneDataUpdated($event)"
+                       (allDataUpdated)="milestoneAllDataUpdated($event)"
+                       (refreshButtonClicked)="refreshProjectMilestones()">
+         <div class="table-responsive" tabindex="0">
+           <lc-loading-icon *ngIf="loadingMilestones"></lc-loading-icon>
+           <table role="table" class="table table-striped table-sm m-0">
+             <thead>
+             <tr role="row" *ngIf="milestonesOnPage?.length > 0">
+               <th role="columnheader" scope="col">Milestone</th>
+               <th role="columnheader" scope="col">Projected Start Date</th>
+               <th role="columnheader" scope="col">Projected Completion Date</th>
+               <th role="columnheader" scope="col">% Complete</th>
+               <th role="columnheader" scope="col">Actual Completion Date</th>
+             </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" *ngFor="let milestone of milestonesOnPage">
+              <td role="cell">{{milestone.milestoneRef?.code}}</td>
+              <td role="cell">{{milestone?.startDate | dmlesDate}}</td>
+              <td role="cell">{{milestone?.projectedCompletionDate | dmlesDate}}</td>
+              <td role="cell">{{milestone?.percentComplete}}</td>
+              <td role="cell">{{milestone?.actualCompletionDate | dmlesDate}}</td>
+            </tr>
+            <tr role="row" *ngIf="milestonesOnPage?.length === 0">
+              <td role="cell" align="center" colspan="4">No milestones found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+     <form #projectMilestoneForm="ngForm" id="projectMilestoneForm" name="projectMilestoneForm">
+      <table role="table" class="table table-striped table-sm m-0" *ngIf="editingMilestone">
+        <thead>
+          <tr role="row">
+            <td scope="col"></td>
+            <th role="columnheader" scope="col-2"><span class="text-danger">*</span> Milestone</th>
+            <th role="columnheader" scope="col-2"><span class="text-danger">*</span> Projected Start Date</th>
+            <th role="columnheader" scope="col-2"><span class="text-danger">*</span> Projected Completion Date</th>
+            <th role="columnheader" scope="col-2">% Complete</th>
+            <th role="columnheader" scope="col-2">Actual Completion Date</th>
+            <td scope="col"></td>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+           <tr role="row" *ngFor="let milestone of milestonesToEdit; index as i">
+            <td role="cell">
+              <span class="text-italic text-success" style="font-size: 10px" *ngIf="milestone.isNewRecord">NEW</span>
+            </td>
+            <td role="cell" class="col-2">
+              <div class="form-group"
+               *ngIf="!loadingMilestoneRefList">
+                <lc-dropdown
+                  bindLabel='code'
+                  inputId="milestoneDropdown{{i}}"
+                  loadingText="Loading ..."
+                  name="milestoneDropdown{{i}}"
+                  label="Milestone"
+                  hideLabel = "true"
+                  placeHolder='Choose or Enter a Milestone'
+                  [closeOnSelect]="true"
+                  [loading]="loadingMilestoneRefList"
+                  [searchUntilTermFound]="true"
+                  [isRequired]="true"
+                  [options]="milestoneRefList"
+                  [(ngModel)]="milestone.milestoneRef"
+                  #milestoneDropdown="ngModel">
+                </lc-dropdown>
+                <div class="validation-error ng-star-inserted" *ngIf="milestone.hasMilestoneDuplicateError">
+                  {{duplicateErrorMessage}}
+                </div>
+              </div>
+            </td>
+            <td role="cell"  class="col-2">
+              <lc-date-input inputId="milestoneStartDate{{i}}"
+                             name="milestoneStartDate{{i}}"
+                             label="Projected Start Date" hideLabel="true"
+                             title="Enter the start date (yyyy-mm-dd). This is a required field."
+                             [isRequired]="true"
+                             [(ngModel)]="milestone.startDate"
+                             #editMilestoneStartDate="ngModel">
+              </lc-date-input>
+            </td>
+            <td role="cell"  class="col-2">
+              <div class="form-group">
+                 <lc-date-input inputId="milestoneProjectedCompletion{{i}}"
+                             name="milestoneProjectedCompletion{{i}}"
+                             label="Projected Completion Date" hideLabel="true"
+                             title="Projected Completion Date"
+                             [isRequired]="true"
+                             [(ngModel)]="milestone.projectedCompletionDate"
+                             #editMilestoneProjectedCompletionDate="ngModel">
+                </lc-date-input>
+                <div class="validation-error ng-star-inserted" *ngIf="milestone.hasDateError">
+                  {{dateCompareErrorMessage}}
+                </div>
+              </div>
+            </td>
+            <td role="cell"  class="col-2">
+              <lc-number-input [(ngModel)]="milestone.percentComplete"
+                               #editProjectPercentComplete="ngModel"
+                               inputId="percentComplete{{i}}"
+                               name="percentComplete{{i}}"
+                               [minimumValue]="minValue" [maximumValue]="maxValue"
+                               label="Percent Complete" hideLabel="true"
+                               title="Percent Complete">
+              </lc-number-input>
+            </td>
+             <td role="cell"  class="col-2">
+               <div class="form-group">
+                 <lc-date-input inputId="actualCompletionDate{{i}}"
+                                name="actualCompletion{{i}}"
+                                label="Actual Completion Date" hideLabel="true"
+                                title="Actual Completion Date"
+                                [maxDate]="maxDate"
+                                [(ngModel)]="milestone.actualCompletionDate"
+                                #editMilestoneActualCompletionDate="ngModel">
+                 </lc-date-input>
+                 <div class="validation-error ng-star-inserted" *ngIf="milestone.hasCompletionDateError">
+                   {{completionDateCompareErrorMessage}}
+                 </div>
+               </div>
+            <td role="cell"  class="col">
+              <lc-delete-button-set
+                [uniqueIdPrefix]="'projectMilestone'"
+                [uniqueTextDescription]="'Project Milestone'"
+                [recordIndex]="i"
+                [showMarkedForDeleteAndUndoButton]="milestone.isMarkedForDelete"
+                (undoCallback)="milestone.isMarkedForDelete = false"
+                [showDeleteButton]="!milestone.isMarkedForDelete && !milestone.isNewRecord"
+                (deleteCallback)="milestone.isMarkedForDelete = true"
+                [showRemoveButton]="!milestone.isMarkedForDelete && milestone.isNewRecord"
+                (removeCallback)="removeProjectMilestone(i)">
+              </lc-delete-button-set>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </form>
+   <div>
+  </div>
+  </div>
+</lc-expand-collapse>

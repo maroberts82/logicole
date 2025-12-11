@@ -1,0 +1,138 @@
+<ui-view>
+  <label class="sr-only" aria-live="polite">Service Requests page loaded</label>
+  <lc-left-side-panel id="serviceRequestsLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <span class="h5 mb-0" role="heading" aria-level="2">
+          <button class="btn btn-link text-white btn-sm p-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="toggleSearchOptionsPanel()">
+            <i class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></i>
+            Search Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show" aria-labelledby="searchOptionsHeading"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col">
+              <lc-yes-no-filter #isOpenFilter
+                                filterId="isOpenFilter"
+                                filterName="Open"
+                                selectedValue="Yes"
+                                configuredFieldName="isOpen"
+                                (statusChange)="onSearch()">
+              </lc-yes-no-filter>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-yes-no-filter #surveyCompletedFilter
+                                filterId="surveyCompletedFilter"
+                                filterName="Survey Completed"
+                                configuredFieldName="isSurveyCompleted"
+                                selectedValue="All"
+                                (statusChange)="onSearch()">
+              </lc-yes-no-filter>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <div class="float-right">
+        <div class="btn-group mr-2" role="group">
+          <button id="filterSubmittedByMeButton" type="button" class="btn btn-outline-secondary"
+                  [class.active]="activeFilter == MY_REQUESTS"
+                  (click)="onFilterClick(MY_REQUESTS)"
+                  popover="View requests submitted by me"
+                  aria-label="View requests submitted by me"
+                  placement="top"
+                  aria-haspopup="true"
+                  container="body"
+                  triggers="hover">
+            <i class="fas fa-user-circle"></i> My Requests
+          </button>
+          <button id="filterSubmittedByMyOrgButton" type="button" class="btn btn-outline-secondary"
+                  [class.active]="activeFilter == MY_ORGS_REQUESTS"
+                  (click)="onFilterClick(MY_ORGS_REQUESTS)"
+                  popover="View requests submitted by my organization"
+                  aria-label="View requests submitted by my organization"
+                  placement="top"
+                  aria-haspopup="true"
+                  container="body"
+                  triggers="hover">
+            <i class="fas fa-users"></i> My Organization's Requests
+          </button>
+        </div>
+      </div>
+      <lc-button type="new"
+                 buttonId="createServiceRequestButton"
+                 title="Create a new Work Request"
+                 (buttonClicked)="onCreateServiceRequest()">
+      </lc-button>
+      <div class="mt-2">
+        <lc-data-wrapper #serviceRequestsDataWrapper
+                         [settings]="serviceRequestsDataWrapperSettings"
+                         [pagingSelections]="serviceRequestsPagingSelections"
+                         [isLoading]="isSearchLoading"
+                         (dataDisplayUpdated)="displayServiceRequests=$event"
+                         (refreshButtonClicked)="onSearch()">
+          <div class="table-responsive" tabindex="0">
+            <table id="serviceRequestsTable" class="table table-striped"
+                   role="table" [attr.aria-label]="serviceRequestsDataWrapperSettings.title"
+                   [attr.aria-rowcount]="serviceRequestsDataWrapper.recordCount + 1">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Service Request #</th>
+                <th role="columnheader" scope="col">Request Date</th>
+                <th role="columnheader" scope="col">Subject</th>
+                <th role="columnheader" scope="col">Priority</th>
+                <th role="columnheader" scope="col">Site Name</th>
+                <th role="columnheader" scope="col">Facility Name</th>
+                <th role="columnheader" scope="col">Facility Number</th>
+                <th role="columnheader" scope="col">Requester</th>
+                <th role="columnheader" scope="col">Status</th>
+                <th role="columnheader" scope="col">Last Action</th>
+                <th role="columnheader" scope="col">Survey Completed</th>
+              </tr>
+              </thead>
+              <tbody role="rowgroup">
+              <tr
+                *ngFor="let serviceRequest of displayServiceRequests; trackBy: trackById; index as index"
+                role="row" id="service-request-row{{index}}">
+                <td role="cell">
+                  <a href="#" title="View the service request"
+                     (click)="onServiceRequestClicked($event, serviceRequest.id)">{{serviceRequest.workOrderNumber}}</a>
+                </td>
+                <td role="cell">{{serviceRequest.requestDate | dmlesDate}}</td>
+                <td role="cell">
+                  <a href="#" title="View the service request"
+                     (click)="onServiceRequestClicked($event, serviceRequest.id)">{{serviceRequest.subject}}</a>
+                </td>
+                <td role="cell">{{serviceRequest.priorityGroupRef?.name}}</td>
+                <td role="cell">{{serviceRequest.siteRef?.name}}</td>
+                <td role="cell">{{serviceRequest.facilityRef?.name}}</td>
+                <td role="cell">{{serviceRequest.facilityRef?.facilityNumber}}</td>
+                <td role="cell">{{serviceRequest.requesterName}}</td>
+                <td
+                  role="cell">{{serviceRequest.isRequestCancelPending ? 'Cancel Requested' : serviceRequest.workflowState?.currentStep.name}}</td>
+                <td role="cell">{{serviceRequest.workflowState?.currentStep.previousActionName}}</td>
+                <td role="cell">{{serviceRequest.isSurveyCompleted | dmlesTrueFalse}}</td>
+              </tr>
+              <tr
+                *ngIf="displayServiceRequests == null || displayServiceRequests.length == 0">
+                <td class="text-center" colspan="11">No records found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,52 @@
+<form #taskRequestsForm="ngForm" name="taskRequestsForm" id="taskRequestsForm">
+
+  <div class="row">
+    <div class="col">
+      <lc-data-wrapper #taskRequestWrapper
+                       [isLoading]="isLoading"
+                       [settings]="wrapperSettings"
+                       (headerButtonClicked)="headerButtonClicked($event)"
+                       (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                       (refreshButtonClicked)="refreshButtonClicked()">
+
+        <div class="table-responsive">
+          <table class="table table-hover table-striped table-sm table-clickable m-0">
+            <thead>
+            <tr>
+              <th scope="col" class="text-center">Selected</th>
+              <th scope="col" class="text-center">Request Name</th>
+              <th scope="col" class="text-center">Request Date</th>
+              <th scope="col" class="text-center">Request Type</th>
+              <th scope="col" class="text-center">Status</th>
+              <th scope="col" class="text-center">Requester Distinguished Name</th>
+            </tr>
+
+            </thead>
+            <tbody #tbody *ngFor="let record of searchResults; trackBy: trackByRecordId; let rowIndex=index">
+            <tr #row (click)="selectRecord(record, radio)">
+              <td role="cell" class="text-center">
+                  <input #radio class="form-check-input" type="radio" class="text-center"
+                         name="selected"
+                         title="Click to select row for request {{record.requestName}}"
+                         id="checkbox{{rowIndex}}"
+                         (change)="onCheckboxClicked(record)">
+                <!--[(ngModel)]="record.selected"-->
+              </td>
+              <th scope="row" >{{record.requestName}}</th>
+              <td><b>{{record.requestDate | dmlesDateTime }}</b></td>
+              <td>{{record.requestType}}</td>
+              <td>{{record.status}}</td>
+              <td>{{record.pkiDn}}</td>
+            </tr>
+            <tr *ngIf="record.showDetails">
+              <td colspan="6">
+                <lc-va-rrc-task-request-details [details]="record.details"></lc-va-rrc-task-request-details>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</form>

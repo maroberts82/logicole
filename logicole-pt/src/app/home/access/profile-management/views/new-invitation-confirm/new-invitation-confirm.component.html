@@ -1,0 +1,125 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">New Profile Confirmation page loaded</span>
+  <form name="userProfileConfirmForm" class="form-horizontal">
+    <div class="card">
+      <div class="card-header bg-gradient-secondary text-white">
+        <span class="h4">Confirmation</span>
+      </div>
+      <div class="card-body">
+        <div class="card">
+          <div class="card-header">
+            <span class="h5">Identification</span>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-lg-4">
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Profile Name:</dt>
+                  <dd class="col-8">{{userProfileManagementService.userProfile.profileName}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">First Name:</dt>
+                  <dd class="col-8">{{userProfileManagementService.userProfile.firstName}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Last Name:</dt>
+                  <dd class="col-8">{{userProfileManagementService.userProfile.lastName}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">E-mail:</dt>
+                  <dd class="col-8">{{userProfileManagementService.userProfile.email}}</dd>
+                </dl>
+              </div>
+              <div class="col-lg-8">
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Expiration Date:</dt>
+                  <dd class="col-8">{{userProfileManagementService.userProfile.profileExpirationDate | dmlesDate}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Reason for Access:</dt>
+                  <dd class="col-8">{{userProfileManagementService.userProfile.reasonForAccess}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Work Phone Number:</dt>
+                  <dd class="col-8">{{userProfileManagementService.userProfile.phoneNumbers[0].value}}</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card mt-2">
+          <div class="card-header">Access and Roles</div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-lg-4">
+                <div class="form-row">
+                  <div class="col-4 text-right">
+                    <strong>Scope Of:</strong>
+                  </div>
+                  <div class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                    <p class="mb-2" *ngFor="let node of scopedOrganizationRefs">{{node.name}}</p>
+                  </div>
+                </div>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">At Level:</dt>
+                  <dd class="col-8">{{levelName}}</dd>
+                </dl>
+                <div class="form-row">
+                  <div class="col-4 text-right">
+                    <strong>Access To:</strong>
+                  </div>
+                  <lc-loading-icon *ngIf="isLoadingAccessTo"></lc-loading-icon>
+                  <div *ngIf="!isLoadingAccessTo" class="col-8"
+                       style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                    <p class="mb-2" *ngFor="let node of scopeCovers | orderBy:'name'">{{node.name}}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="form-row">
+                  <div class="col-4 text-right">
+                    <strong>Roles Selected:</strong>
+                  </div>
+                  <div class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                    <p class="mb-2" *ngFor="let role of assignedRoles | orderBy:'name'">{{role.name}}</p>
+                    <p *ngIf="assignedRoles.length === 0">No roles selected</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col" *ngIf="userProfileManagementService.userProfile?.assignableRoleRefs?.length > 0 || userProfileManagementService.userProfile?.isAllAssignableRoles">
+                <div class="form-row compact-dl">
+                  <strong class="col-4 text-right">Assignable Roles Selected:</strong>
+                  <div *ngIf="userProfileManagementService.userProfile?.isAllAssignableRoles"
+                     tooltip="This user will be able to assign all roles within their Organization Access scope to other users"
+                     aria-label="This user will be able to assign all roles within their Organization Access scope to other users">
+                    All Assignable Roles
+                  </div>
+                  <div *ngIf="userProfileManagementService.userProfile?.assignableRoleRefs?.length > 0"
+                       class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                    <p class="mb-1" *ngFor="let assignableRole of userProfileManagementService.userProfile.assignableRoleRefs | orderBy:'name'; index as i"
+                       id="{{'assignable-role' + i}}">{{assignableRole.name}}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer" role="navigation">
+        <lc-button buttonId="backButton" type="back" [titleAsTooltip]="true" title="Go back to Roles" (buttonClicked)="goToRoles()">
+        </lc-button>
+        <lc-button buttonId="confirmSubmit"
+                   type="other"
+                   text="Send Invitation"
+                   [icon]="!isConfirming ? 'fa-paper-plane' : 'fa-spinner fas-pulse'"
+                   [isDisabled]="isConfirming"
+                   (buttonClicked)="onSubmit()"
+                   titleAsTooltip="true"
+                   tooltipPlacement="left"
+                   title="Complete profile creation and send an invitation to the user"
+                   classes="float-right btn-success">
+        </lc-button>
+      </div>
+    </div>
+  </form>
+</ui-view>

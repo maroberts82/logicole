@@ -1,0 +1,218 @@
+<lc-expand-collapse
+  *ngIf="!isLocationEditing"
+  [collapsed]="collapsed"
+  [id]="'locationInformation'"
+  headerTitle='Location'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="editLocation"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Location Information"
+                 ariaLabel="Edit Location Information"
+                 [isDisabled]="assetService.editingAnyComponent"
+                 (click)="editLocationInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div aria-label="Location Information Panel">
+        <div class="row p-1">
+          <div class="col-3">
+            <dl>
+              <dt>Installation</dt>
+              <dd>{{assetService.selectedAsset.locationInformation?.installationRef?.code? assetService.selectedAsset.locationInformation?.installationRef?.code + " - " + assetService.selectedAsset.locationInformation?.installationRef?.name: "&nbsp;"}}</dd>
+            </dl>
+          </div>
+          <div class="col-3">
+            <dl>
+              <dt>Site</dt>
+              <dd>{{assetService.selectedAsset.locationInformation?.installationSiteRef?.rpsuid? assetService.selectedAsset.locationInformation?.installationSiteRef?.rpsuid + " - " + assetService.selectedAsset.locationInformation?.installationSiteRef?.name: "&nbsp;"}}</dd>
+            </dl>
+          </div>
+          <div class="col-3">
+            <dl>
+              <dt>Facility</dt>
+              <dd>{{assetService.selectedAsset.locationInformation?.facilityRef?.facilityNumber? assetService.selectedAsset.locationInformation?.facilityRef?.facilityNumber + " - " + assetService.selectedAsset.locationInformation?.facilityRef?.name: "&nbsp;"}}</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Room Number</dt>
+              <dd>{{assetService.selectedAsset.locationInformation?.spaceRef?.identifier? assetService.selectedAsset.locationInformation?.spaceRef?.identifier + " - " + assetService.selectedAsset.locationInformation?.spaceRef?.localName: "&nbsp;"}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Other Location</dt>
+              <dd>{{assetService.selectedAsset.locationInformation?.otherLocation || "&nbsp;"}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Zone</dt>
+              <dd>{{getZoneRefName()}}</dd>
+            </dl>
+          </div>
+          <div class="col-2" *ngIf="hasDrawing">
+            <a href="javascript:void(0)" (click)="viewDrawing()">
+              View Drawing
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isLocationEditable && isLocationEditing"
+  [collapsed]="collapsed"
+  [id]="'editLocationInformation'"
+  headerTitle='Edit Location'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="saveLocation"
+                 type="save"
+                 classes="btn-sm"
+                 title="Save Location Information"
+                 ariaLabel="Save Location Information"
+                 (click)="saveLocationInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditLocation"
+                 type="cancel"
+                 classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="cancelLocationEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <form #editLocationForm="ngForm" id="editLocationForm" name="editLocationForm">
+        <div aria-label="Location Information Panel">
+          <div class="row p-1">
+            <div class="col-3">
+              <lc-dropdown
+                inputId="installation"
+                name="installation"
+                label="Installation"
+                placeHolder='Select an Installation'
+                loadingText="Loading ..."
+                bindLabel="text"
+                bindValue="value"
+                [options]="assetService.installationOptions"
+                [loading]="assetService.loadingInstallations"
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [(ngModel)]="assetService.selectedAsset.locationInformation.installationRef.id"
+                (valueChange)="assetService.onInstallationRefChange($event)">
+              </lc-dropdown>
+            </div>
+            <div class="form-group col-3">
+              <lc-dropdown
+                inputId="site"
+                name="site"
+                label="Site"
+                placeHolder='Select a Site'
+                loadingText="Loading ..."
+                bindLabel="text"
+                bindValue="value"
+                [options]="assetService.siteOptions"
+                [loading]="assetService.loadingSites"
+                [virtualScroll]="true"
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [disabled]="assetService.isSiteDisabled"
+                [(ngModel)]="assetService.selectedAsset.locationInformation.installationSiteRef.rpsuid"
+                (valueChange)="assetService.onSiteRefChange($event)">
+              </lc-dropdown>
+            </div>
+            <div class="col-3">
+              <div class="form-group">
+                <lc-dropdown
+                  inputId="facility"
+                  name="facility"
+                  label="Facility"
+                  placeHolder='Select a Facility'
+                  loadingText="Loading ..."
+                  bindLabel='text'
+                  bindValue="value"
+                  [options]="assetService.facilityOptions"
+                  [loading]="assetService.loadingFacilities"
+                  [isRequired]="true"
+                  [closeOnSelect]="true"
+                  [disabled]="assetService.isFacilityDisabled"
+                  [(ngModel)]="assetService.selectedAsset.locationInformation.facilityRef.id"
+                  (valueChange)="assetService.onFacilityRefChange($event)">
+                </lc-dropdown>
+              </div>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="col-2">
+              <div class="form-group">
+                <lc-dropdown
+                  inputId="roomNumber"
+                  name="roomNumber"
+                  label="** Room Number"
+                  placeHolder='Select a Room Number'
+                  loadingText="Loading ..."
+                  bindLabel="text"
+                  bindValue="value"
+                  [options]="assetService.roomNumberOptions"
+                  [loading]="assetService.loadingRooms"
+                  [closeOnSelect]="true"
+                  [disabled]="assetService.isRoomDisabled"
+                  [(ngModel)]="assetService.selectedAsset.locationInformation.spaceRef.id"
+                  (valueChange)="assetService.onSpaceRefChange($event)">
+                </lc-dropdown>
+              </div>
+            </div>
+            <div class="col-2">
+              <div class="form-group">
+
+                <label for="otherLocation" class="bold no-bottom-margin">Other Location:</label>
+                <input id="otherLocation"
+                       name="otherLocation"
+                       class="form-control"
+                       maxlength="100"
+                       title="Either Room Number or Other Location is required"
+                       [(ngModel)]="assetService.selectedAsset.locationInformation.otherLocation">
+
+              </div>
+            </div>
+            <div class="col-2">
+              <div class="form-group">
+                <lc-dropdown
+                  inputId="zone"
+                  name="zone"
+                  label="Zone"
+                  placeHolder='Select a Zone'
+                  loadingText="Loading ..."
+                  bindLabel="text"
+                  bindValue="value"
+                  [options]="assetService.zoneOptions"
+                  [loading]="assetService.loadingZones"
+                  [virtualScroll]="true"
+                  [closeOnSelect]="true"
+                  [disabled]="assetService.isZonesDisabled"
+                  [(ngModel)]="assetService.selectedAsset.locationInformation.zoneRef.id"
+                  (valueChange)="setZoneRef($event)">
+                </lc-dropdown>
+              </div>
+            </div>
+            <div class="form-group col-3 pt-3">
+              <div class="alert alert-info mb-0" role="alert">
+                Either <b>Room Number</b> or <b>Other Location</b> is required.
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

@@ -1,0 +1,289 @@
+<lc-expand-collapse
+  *ngIf="!isSoftwareEditing"
+  [collapsed]="collapsed"
+  [id]="'softwareInformation'"
+  headerTitle='Software Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="medicalEquipmentService.editMEElement">
+      <!--<lc-button buttonId="editSoftwareButton"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Software Information"
+                 ariaLabel="Edit Software Information"
+                 [isDisabled]="medicalEquipmentService.editingAnyComponent"
+                 (click)="onEditSoftwareInformation()">
+      </lc-button>-->
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <table class="table table-striped table-sm m-0">
+        <tbody>
+          <tr *ngFor="let software of softwareList; index as i">
+            <td class="pre-wrap">
+              <div class="container-fluid pl-0">
+                <div class="row">
+                  <div class="col-3">
+                    <dl class="mb-0">
+                      <dt class="mb-0">Nomenclature</dt>
+                      <dd>
+                        <a href="javascript:void(0);"
+                             title="View Equipment Software details"
+                             (click)="viewSoftwareDetails(software)">
+                        {{software.softwareNomenclatureRef?.name}}</a>
+                      </dd>
+                    </dl>
+                  </div>
+                  <div class="col-3">
+                    <lc-readonly-label-value
+                      [label]="'Organization'"
+                      [value]="software.ownedByNodeRef?.orgIdAndName">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-3">
+                    <lc-readonly-label-value
+                      [label]="'Company'"
+                      [value]="software.softwareCompanyRef?.name">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-3">
+                    <lc-readonly-label-value
+                      [label]="'Version'"
+                      [value]="software.version">
+                    </lc-readonly-label-value>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-3">
+                    <lc-readonly-label-value
+                      [label]="'Type'"
+                      [value]="software.softwareType">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-3">
+                    <lc-readonly-label-value
+                      [label]="'Operating System'"
+                      [value]="software.operatingSystemRef?.name">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-3">
+                    <lc-readonly-label-value
+                      [label]="'Literature Title'"
+                      [value]="software.literatureTitle">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-3">
+                    <lc-readonly-label-value
+                      [label]="'Literature Location'"
+                      [value]="software.literatureLocation">
+                    </lc-readonly-label-value>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <lc-expand-collapse
+                      headerTitle='License Information'
+                      id="License Information{{i}}"
+                      [collapsed]="true">
+                      <div section>
+                        <div class="card-body" *ngFor="let license of software?.licenses; index as j"
+                             [ngStyle]="{'border-bottom': j < software?.licenses.length - 1? '1px solid black' : ''}">
+                          <div class="row">
+                            <div class="col-3">
+                              <lc-readonly-label-value label="Medium" [value]="license.medium">
+                              </lc-readonly-label-value>
+                            </div>
+                            <div class="col-3">
+                              <lc-readonly-label-value label="Control Number" [value]="license.controlNumber">
+                              </lc-readonly-label-value>
+                            </div>
+                            <div class="col-3">
+                              <lc-readonly-label-value label="Location" [value]="license.location">
+                              </lc-readonly-label-value>
+                            </div>
+                            <div class="col-3">
+                              <lc-readonly-label-value label="License Number" [value]="license.licenseNumber">
+                              </lc-readonly-label-value>
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-3">
+                              <lc-readonly-label-value label="Acquisition Date" [value]="license.acquisitionDate | dmlesDate">
+                              </lc-readonly-label-value>
+                            </div>
+                            <div class="col-3">
+                              <lc-readonly-label-value label="Expiration Date" [value]="license.expirationDate | dmlesDate">
+                              </lc-readonly-label-value>
+                            </div>
+                            <div class="col-2">
+                              <lc-readonly-label-value label="Total Quantity" [value]="license.totalQuantity">
+                              </lc-readonly-label-value>
+                            </div>
+                            <div class="col-3">
+                              <lc-readonly-label-value label="Available Quantity" [value]="license.quantityAvailable">
+                              </lc-readonly-label-value>
+                            </div>
+                          </div>
+                          <div class="row" *ngIf="license.registryList && license.registryList.length > 0">
+                            <div class="col-3">
+                              <lc-readonly-label-value label="Cost" [value]="license.cost | currency">
+                              </lc-readonly-label-value>
+                            </div>
+                            <div class="col-3">
+                              <lc-readonly-label-value label="License Key Value"
+                                                       [value]="license.registryList[0].keyValue">
+                              </lc-readonly-label-value>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </lc-expand-collapse>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!softwareList || softwareList.length === 0">
+            <td colspan="6" align="center">No Software found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isSoftwareEditing"
+  [collapsed]="collapsed"
+  [id]="'softwareInformationEdit'"
+  headerTitle='Edit Software Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="medicalEquipmentService.editMEElement">
+      <lc-button buttonId="newSoftwareButton" type="new" classes="btn-sm"
+                 title="Add new Software"
+                 ariaLabel="Add new Software"
+                 (click)="onNewSoftwareClicked()">
+      </lc-button>
+      <lc-button buttonId="saveSoftwareButton"
+                 type="save"
+                 classes="btn-sm"
+                 title="Save Software Information"
+                 ariaLabel="Save Software Information"
+                 (click)="onSaveSoftwareInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditSoftwareButton"
+                 type="cancel"
+                 classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="onCancelSoftwareEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <form #editSoftwareForm="ngForm" id="editSoftwareForm" name="editSoftwareForm">
+        <table class="table table-striped table-sm m-0">
+          <thead>
+          <tr *ngIf="softwareListEdit">
+            <th scope="col"><span class="text-danger">*</span> Title</th>
+            <th scope="col"><span class="text-danger">*</span> Version</th>
+            <th scope="col"><span class="text-danger">*</span> Installed By</th>
+            <th scope="col"><span class="text-danger">*</span> Installed Date</th>
+            <th scope="col"><span class="text-danger">*</span> Control Number</th>
+            <th scope="col"><span class="text-danger">*</span> Nomenclature</th>
+            <th scope="col"><span class="text-danger">*</span> Company</th>
+            <th scope="col"><span class="text-danger">*</span> Operating System</th>
+            <th scope="col"> License Information</th>
+            <th scope="col" style="width: 15%"></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let software of softwareListEdit; index as i">
+            <td>
+              <lc-text-input inputId="title{{i}}"
+                             name="title{{i}}"
+                             [(ngModel)]="software.title"
+                             [isRequired]="true">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-input inputId="version{{i}}"
+                             name="version{{i}}"
+                             [(ngModel)]="software.version"
+                             [isRequired]="true">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-input inputId="installedBy{{i}}"
+                             name="installedBy{{i}}"
+                             [(ngModel)]="software.installedBy"
+                             [isRequired]="true">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-date-input inputId="installedDate"
+                             label="installed Date"
+                             hideLabel="true"
+                             name="installedDate"
+                             title="Enter the Installed Date for this software."
+                             [(ngModel)]="software.installedDate">
+              </lc-date-input>
+            </td>
+            <td>
+              <lc-text-input inputId="controlNumber{{i}}"
+                             name="controlNumber{{i}}"
+                             [(ngModel)]="software.controlNumber"
+                             [isRequired]="true">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-input inputId="nomenclature{{i}}"
+                             name="nomenclature{{i}}"
+                             [(ngModel)]="software.nomenclature"
+                             [isRequired]="true">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-input inputId="company{{i}}"
+                             name="company{{i}}"
+                             [(ngModel)]="software.company"
+                             [isRequired]="true">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-input inputId="operatingSystem{{i}}"
+                             name="operatingSystem{{i}}"
+                             [(ngModel)]="software.operatingSystem"
+                             [isRequired]="true">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-input inputId="licenseInformation{{i}}"
+                             name="licenseInformation{{i}}"
+                             [(ngModel)]="software.licenseInformation"
+                             [isRequired]="true">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-delete-button-set
+                [uniqueIdPrefix]="'software'"
+                [uniqueTextDescription]="'Software'"
+                [recordIndex]="i"
+                [showMarkedForDeleteAndUndoButton]="software.isMarkedForDelete"
+                (undoCallback)="software.isMarkedForDelete = false"
+                [showDeleteButton]="!software.isMarkedForDelete && !utilService.isNullOrEmpty(software.title)"
+                (deleteCallback)="software.isMarkedForDelete = true"
+                [showRemoveButton]="!software.isMarkedForDelete && utilService.isNullOrEmpty(software.title)"
+                (removeCallback)="onRemoveSoftware(i)">
+              </lc-delete-button-set>
+            </td>
+          </tr>
+          <!--<tr *ngIf="!softwareListEdit || softwareListEdit.length == 0">
+            <td colspan="8" align="center">No Software found</td>
+          </tr>-->
+          </tbody>
+        </table>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

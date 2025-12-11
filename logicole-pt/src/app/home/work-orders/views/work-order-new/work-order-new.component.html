@@ -1,0 +1,183 @@
+<ng-container *ngIf="workOrderService.editWorkOrder as workOrder">
+  <div class="card">
+    <form #newWorkOrderForm="ngForm" id="newWorkOrderForm" name="newWorkOrderForm">
+      <div class="card-header bg-gradient-secondary text-white">
+      <span class="h4">
+       New Work Order
+      </span>
+      </div>
+      <div class="card-body">
+        <div class="row mb-2">
+          <div class="col-3">
+            <lc-readonly-label-value label="Work Order Number"
+                                     [value]="workOrder.workOrderNumber"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-date-input inputId="requestDate"
+                           name="requestDate"
+                           label="Request Date"
+                           [isRequired]="true"
+                           [minDate]="workOrderService.minRequestDate"
+                           [maxDate]="workOrderService.maxRequestDate"
+                           [(ngModel)]="workOrder.requestDate"></lc-date-input>
+          </div>
+          <div class="col-3">
+            <lc-select-input inputId="priority"
+                             name="priority"
+                             label="Priority Group"
+                             [options]="workOrderService.priorityGroupOptions"
+                             [optionsAsValueAndText]="true"
+                             [isRequired]="true"
+                             [(ngModel)]="workOrderService.priorityGroupIdSelected"
+                             (valueChange)="workOrderService.priorityGroupValueChanged(workOrder, $event)"></lc-select-input>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-3">
+            <lc-text-input inputId="requesterName"
+                           name="requesterName"
+                           label="Requester Name"
+                           [isRequired]="true"
+                           [(ngModel)]="workOrder.requesterName"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="requesterPhoneNumber"
+                           name="requesterPhoneNumber"
+                           label="Requester Contact Number"
+                           [isRequired]="true"
+                           [(ngModel)]="workOrder.requesterContactNumber"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-select-input inputId="severity"
+                             name="severity"
+                             label="Severity"
+                             [options]="workOrderService.severityOptions"
+                             [optionsAsValueAndText]="true"
+                             [isRequired]="false"
+                             [(ngModel)]="workOrderService.severityIdSelected"
+                             (valueChange)="workOrderService.severityValueChanged(workOrder, $event)"></lc-select-input>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-3">
+            <lc-text-input inputId="subject"
+                           name="subject"
+                           label="Subject"
+                           [isRequired]="true"
+                           [(ngModel)]="workOrder.subject"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-select-input inputId="classification"
+                             name="classification"
+                             label="Classification"
+                             [options]="workOrderService.classificationTypeOptions"
+                             [optionsAsValueAndText]="true"
+                             [isRequired]="true"
+                             [(ngModel)]="workOrderService.classificationTypeIdSelected"
+                             (valueChange)="workOrderService.classificationTypeValueChanged(workOrder, $event)"></lc-select-input>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-12">
+            <lc-text-area-input inputId="description"
+                                name="description"
+                                label="Description"
+                                rows="5"
+                                [(ngModel)]="workOrder.description"
+                                [isRequired]="true"
+            ></lc-text-area-input>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-12">
+            <lc-text-area-input inputId="justification"
+                                name="justification"
+                                label="Justification" rows="3"
+                                [(ngModel)]="workOrder.justification"></lc-text-area-input>
+          </div>
+        </div>
+        <div class="card mt-2">
+          <div class="card-header">
+            <span class="h5">Location</span>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-3">
+                <lc-dropdown inputId="site"
+                             name="site"
+                             label="Site"
+                             bindLabel="displayName"
+                             bindValue="name"
+                             loadingText="Loading ..."
+                             placeHolder="Select a Site"
+                             [options]="siteOptions"
+                             [isRequired]="true"
+                             [(ngModel)]="selectedSite"
+                             (valueChange)="onSiteSelected($event)"></lc-dropdown>
+              </div>
+              <div class="col-3">
+                <lc-dropdown inputId="facility"
+                             name="facility"
+                             label="Facility"
+                             bindLabel="displayName"
+                             placeHolder="Select a Facility"
+                             loadingText="Loading ..."
+                             [options]="facilityOptions"
+                             [isRequired]="true"
+                             [loading]="isLoadingFacilities"
+                             [(ngModel)]="selectedFacility"
+                             (valueChange)="onFacilitySelected($event)"
+                             [disabled]="facilityDisabled"></lc-dropdown>
+              </div>
+              <div class="col-3">
+                <lc-dropdown inputId="room"
+                             name="room"
+                             label="** Rooms"
+                             bindLabel="roomDropdownText"
+                             placeHolder="Select a Room"
+                             loadingText="Loading..."
+                             [options]="roomOptions"
+                             [multiple]="true"
+                             [virtualScroll]="true"
+                             [closeOnSelect]="false"
+                             [(ngModel)]="selectedRooms"
+                             (valueChange)="onRoomsSelected()"
+                             [disabled]="roomDisabled"></lc-dropdown>
+              </div>
+              <div class="col-3">
+                <lc-text-input inputId="otherLocation" name="otherLocation" label="** Other Location"
+                               [(ngModel)]="workOrderService.editWorkOrder.otherLocation"></lc-text-input>
+              </div>
+            </div>
+            <div class="row mt-2">
+              <div class="col-3">
+                <lc-readonly-label-value
+                  label="Installation"
+                  [value]="installationName"
+                  *ngIf="installationName"></lc-readonly-label-value>
+              </div>
+              <div class="col-3 offset-6">
+                <div class="alert alert-info mb-0" role="alert">
+                  ** Either <strong>Room</strong> or <strong>Other Location</strong> is required.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-2">
+          <lc-new-wo-equipment [facilityRef]="workOrder.facilityRef"
+                               (equipmentSelected)="equipmentSelected($event)"></lc-new-wo-equipment>
+        </div>
+      </div>
+      <div class="card-footer">
+        <lc-button buttonId="cancelButton" type="cancel" (buttonClicked)="onCancel()"></lc-button>
+        <div class="float-right">
+          <lc-button buttonId="saveButton"
+                     type="save"
+                     (click)="onCreateWorkOrder()">
+          </lc-button>
+        </div>
+      </div>
+    </form>
+  </div>
+</ng-container>

@@ -1,0 +1,92 @@
+<ui-view>
+  <label class="sr-only">EHR Task History</label>
+  <div class="card">
+    <div class="card-body" *lcElementChecker="ehrViewElement">
+      <div class="row">
+        <div class="col-12 form-inline">
+          <label for="startEndDateRange" class="mr-1 bold">Start/End Date:</label>
+          <lc-date-range-input
+            class="mr-2"
+            id="startEndDateRange"
+            name="startEndDateRangeSelector"
+            [hideLabel]="true"
+            [isRequired]="true"
+            placement="right"
+            [(ngModel)]="bsRangeValue"
+            (ngModelChange)="onDateRangeChange($event)">
+          </lc-date-range-input>
+          <lc-loading-icon *ngIf="isLoadingCategories"></lc-loading-icon>
+          <div class="form-group mr-2" *ngIf="!isLoadingCategories">
+            <label for="editCategory" class="mr-1 bold">Category:</label>
+            <select class="form-control" id="editCategory"
+                    name="editCategory"
+                    [compareWith]="compareCategoryById"
+                    (change)="categoryChanged()"
+                    [(ngModel)]="selectedCategory">
+              <option label="" [ngValue]=""></option>
+              <option *ngFor="let category of taskHistoryCategories"
+                      label="{{category}}" [ngValue]="category"></option>
+            </select>
+          </div>
+          <lc-button buttonId="searchTaskHistory"
+                     title="Search Task History"
+                     type="search"
+                     [titleAsTooltip]="true"
+                     (buttonClicked)="searchTaskHistory()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 animated fadeIn">
+    <lc-data-wrapper
+      #taskHistoryWrapper
+      [settings]="taskHistoryWrapperSettings"
+      (dataDisplayUpdated)="taskHistoryDisplayUpdated($event)"
+      (refreshButtonClicked)="searchTaskHistory()"
+    >
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="communicationsEhrService.loadingTaskHistory"></lc-loading-icon>
+        <table class="table table-hover table-striped table-sm m-0"
+               *ngIf="!communicationsEhrService.loadingTaskHistory">
+          <thead>
+          <tr *ngIf="communicationsEhrService.taskHistorySearchResults.length > 0">
+            <th scope="col" style="width:10%">Entry Date</th>
+            <th scope="col" style="width:10%">Category</th>
+            <th scope="col" style="width:10%">Log Level</th>
+            <th scope="col" style="width:30%">Message</th>
+            <th scope="col" style="width:10%">User</th>
+            <th scope="col" style="width:30%">Exception</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of communicationsEhrService.taskHistorySearchResults; trackBy: trackActiveData"
+              (click)="activeDataSelected(data)">
+            <td>{{data.entryDateFormatted}}</td>
+            <td>{{data.category}}</td>
+            <td>{{data.logLevel}}</td>
+            <td>
+              <div class="form-group">
+                <lc-text-area-input inputId="message" label="message" [hideLabel]="true" [(ngModel)]="data.message"
+                                    title="Request Body" [isReadOnly]="true"
+                                    [rows]="5"></lc-text-area-input>
+              </div>
+            </td>
+            <td>{{data.userPkiDn}}</td>
+            <td>
+              <div class="form-group">
+                <lc-text-area-input inputId="exception" label="exception" [hideLabel]="true" [(ngModel)]="data.exceptionText"
+                                    title="Exception" [isReadOnly]="true"
+                                    [rows]="5"></lc-text-area-input>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="communicationsEhrService.taskHistorySearchResults == null || communicationsEhrService.taskHistorySearchResults.length === 0">
+            <td colspan="8" align="center">No task history data found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

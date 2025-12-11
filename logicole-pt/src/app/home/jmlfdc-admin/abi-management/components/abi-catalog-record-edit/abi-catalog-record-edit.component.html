@@ -1,0 +1,704 @@
+<div id="basicProductInfoCard" class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="h4 cursor-pointer" (click)="basicProductInfoCollapsed=!basicProductInfoCollapsed"
+          (keyup.enter)="basicProductInfoCollapsed=!basicProductInfoCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="basicProductInfoCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Basic Product Information
+    </span>
+    <div class="float-right">
+      <lc-switch switchId="inUseIndicator"
+                 label="In Use?"
+                 (valueChange)="isUseIndicatorChanges($event)"
+                 [(ngModel)]="isInUse"></lc-switch>
+    </div>
+    <div class="float-right mx-3">{{ abiCatalogRecordModel.recordStatus }}</div>
+  </div>
+  <div id="basicProductInfo" class="card-body" [attr.aria-expanded]="!basicProductInfoCollapsed"
+       [collapse]="basicProductInfoCollapsed">
+    <div class="row">
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-abi-enterprise-product-identifier
+            enterpriseProductIdentifierId="addEPI"
+            [abiCatalogRecordModel]="abiCatalogRecordModel"
+            [isRequired]="true">
+          </lc-abi-enterprise-product-identifier>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="enterpriseProductIdentifierType"
+                           label="Enterprise Product Identifier Type"
+                           [(ngModel)]="abiCatalogRecordModel.enterpriseProductIdentifierType"
+                           [options]="abiDropDownListsService.enterpriseProductIdentifierTypeList"
+                           [isRequired]="true"
+                           [excludeBlankOptionTag]="false"></lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-typeahead inputId="manufacturer"
+                        label="Manufacturer"
+                        [isRequired]="true"
+                        [entireList]="abiTypeAheadService.manufacturerTypeaheadList"
+                        [(ngModel)]="abiCatalogRecordModel.manufacturer"></lc-typeahead>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="manufacturerCatalogNumber"
+                         label="Manufacturer Catalog Number"
+                         [(ngModel)]="abiCatalogRecordModel.manufacturerCatalogNumber"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="ndc"
+                         label="NDC"
+                         [(ngModel)]="abiCatalogRecordModel.ndc"
+                         [charLimit]="11"
+                         pattern="[0-9]{11}"
+                         patternMessage="Field must be 11 numeric characters"
+                         title="NDC: 11 character numeric string"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-product-identifier-list pilId="secondaryProductIdentifiers"
+                                      label="Secondary Product Identifiers"
+                                      [pilModel]="abiCatalogRecordModel.secondaryProductIdentifiers"
+                                      (pilModelUpdated)="abiCatalogRecordModel.secondaryProductIdentifiers=$event">
+          </lc-product-identifier-list>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="configurableItem"
+                           label="Configurable Item"
+                           [(ngModel)]="abiCatalogRecordModel.configurableItem"
+                           [options]="abiDropDownListsService.configurableItemList"></lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="customizableItem"
+                           label="Customizable Item"
+                           [(ngModel)]="abiCatalogRecordModel.customizableItem"
+                           [options]="abiDropDownListsService.customizableItemList"></lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="implant"
+                           label="Implant"
+                           [(ngModel)]="abiCatalogRecordModel.implant"
+                           [options]="abiDropDownListsService.implantList"></lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="chargeableFlag"
+                           label="Chargeable Flag"
+                           [(ngModel)]="abiCatalogRecordModel.chargeableIndicator"
+                           [options]="abiDropDownListsService.chargeableIndicatorList"></lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="ehrFlag"
+                           label="EHR Flag"
+                           [(ngModel)]="abiCatalogRecordModel.ehrIndicator"
+                           [options]="abiDropDownListsService.ehrIndicatorList"></lc-select-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-select-input inputId="commodityType"
+                           label="Commodity Type"
+                           [(ngModel)]="abiCatalogRecordModel.commodityType"
+                           [options]="abiDropDownListsService.commodityTypeList"
+                           [isRequired]="true"
+                           [excludeBlankOptionTag]="true"></lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="productStatus"
+                           label="Product Status"
+                           [(ngModel)]="abiCatalogRecordModel.productStatus"
+                           [options]="abiDropDownListsService.productStatusList"
+                           [excludeBlankOptionTag]="true"></lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="productGroup"
+                         label="Product Group"
+                         [(ngModel)]="abiCatalogRecordModel.productGroup"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="productSubstituteGroup"
+                         label="Product Substitute Group"
+                         [(ngModel)]="abiCatalogRecordModel.productSubstituteGroup"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-file-upload-list fulId="productImages"
+                               fulDescription="descr"
+                               fulLabel="Product Images"
+                               [fulModel]="abiCatalogRecordModel.productImages"
+                               (fulModelUpdated)="abiCatalogRecordModel.productImages=$event; filesUpdated.emit()"
+                               fulModuleName="ABi"></lc-file-upload-list>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="productUrl"
+                         label="Product URL"
+                         [(ngModel)]="abiCatalogRecordModel.productUrl"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="storageType"
+                         label="Storage Type"
+                         [(ngModel)]="abiCatalogRecordModel.storageType"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="commonModel"
+                         label="Common Model"
+                         [(ngModel)]="abiCatalogRecordModel.commonModel"></lc-text-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="clinicalDescription"
+                         label="Clinical Description"
+                         [(ngModel)]="abiCatalogRecordModel.clinicalDescription"
+                         [isRequired]="true"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="shortItemDescription"
+                         label="Short Item Description"
+                         [(ngModel)]="abiCatalogRecordModel.shortItemDescription"
+                         [isRequired]="true"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-area-input inputId="longItemDescription"
+                              label="Long Item Description"
+                              [(ngModel)]="abiCatalogRecordModel.longItemDescription"
+                              [rows]="6"
+                              [isRequired]="true"></lc-text-area-input>
+        </div>
+        <div class="form-group">
+          <lc-text-area-input inputId="fullDescription"
+                              label="Full Description"
+                              [(ngModel)]="abiCatalogRecordModel.fullDescription"
+                              [rows]="6"></lc-text-area-input>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="form-group">
+          <lc-product-documentation-list pdlId="productDocumentation"
+                                         pdlLabel="Product Documentation"
+                                         (pdlModelUpdated)="abiCatalogRecordModel.productDocumentation=$event; filesUpdated.emit()"
+                                         [pdlModel]="abiCatalogRecordModel.productDocumentation"></lc-product-documentation-list>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="descriptiveAttributesCard" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="descriptiveAttributesCollapsed=!descriptiveAttributesCollapsed"
+          (keyup.enter)="descriptiveAttributesCollapsed=!descriptiveAttributesCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="descriptiveAttributesCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Descriptive Attributes
+    </span>
+  </div>
+  <div class="card-body" [collapse]="descriptiveAttributesCollapsed"
+       [attr.aria-expanded]="!descriptiveAttributesCollapsed">
+    <div class="row">
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="productNoun"
+                         label="Product Noun"
+                         [(ngModel)]="abiCatalogRecordModel.productNoun"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="productType"
+                         label="Product Type"
+                         [(ngModel)]="abiCatalogRecordModel.productType"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-string-list slId="productComposition"
+                          slLabel="Product Composition"
+                          [slModel]="abiCatalogRecordModel.productComposition"></lc-string-list>
+        </div>
+        <div class="form-group">
+          <lc-string-list slId="trademarkBrandnames"
+                          slLabel="Trademark Brandnames"
+                          [slModel]="abiCatalogRecordModel.trademarkBrandnames"></lc-string-list>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="age"
+                         label="Age"
+                         [(ngModel)]="abiCatalogRecordModel.age"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="gender"
+                           label="Gender"
+                           [(ngModel)]="abiCatalogRecordModel.gender"
+                           [options]="abiDropDownListsService.genderList"></lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="sizeShape"
+                         label="Size/Shape"
+                         [(ngModel)]="abiCatalogRecordModel.sizeShape"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="color"
+                         label="Color"
+                         [(ngModel)]="abiCatalogRecordModel.color"></lc-text-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="flavor"
+                         label="Flavor"
+                         [(ngModel)]="abiCatalogRecordModel.flavor">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="fragrance"
+                         label="Fragrance"
+                         [(ngModel)]="abiCatalogRecordModel.fragrance">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="sterileNonsterile"
+                           label="Sterile/Nonsterile"
+                           [(ngModel)]="abiCatalogRecordModel.sterileNonsterile"
+                           [options]="abiDropDownListsService.sterileNonsterileList">
+          </lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="hazardCode"
+                           label="Hazard Code"
+                           [(ngModel)]="abiCatalogRecordModel.hazardCode"
+                           [options]="abiDropDownListsService.hazardCodeList">
+          </lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="latexCode"
+                           label="Latex Code"
+                           [(ngModel)]="abiCatalogRecordModel.latexCode"
+                           [options]="abiDropDownListsService.latexCodeList">
+          </lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="disposableReusable"
+                           label="Disposable/Reusable"
+                           [(ngModel)]="abiCatalogRecordModel.disposableReusable"
+                           [options]="abiDropDownListsService.disposableReusableList">
+          </lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="diameter"
+                         label="Diameter"
+                         [(ngModel)]="abiCatalogRecordModel.diameter">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="volume"
+                         label="Volume"
+                         [(ngModel)]="abiCatalogRecordModel.volume">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="weight"
+                         label="Weight"
+                         [(ngModel)]="abiCatalogRecordModel.weight">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="lengthWidthHeight"
+                         label="Length/Width/Height"
+                         [(ngModel)]="abiCatalogRecordModel.lengthWidthHeight">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="lengthWidthHeight2"
+                         label="Length/Width/Height 2"
+                         [(ngModel)]="abiCatalogRecordModel.lengthWidthHeight2">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-string-list slId="productProperties"
+                          slLabel="Product Properties"
+                          [slModel]="abiCatalogRecordModel.productProperties"></lc-string-list>
+        </div>
+        <div class="form-group">
+          <lc-string-list slId="locations"
+                          slLabel="Locations"
+                          [slModel]="abiCatalogRecordModel.locations"></lc-string-list>
+        </div>
+        <div class="form-group">
+          <lc-string-list slId="miscellaneous"
+                          slLabel="Miscellaneous"
+                          [slModel]="abiCatalogRecordModel.miscellaneous"></lc-string-list>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="packagingCard" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="packagingCollapsed=!packagingCollapsed"
+          (keyup.enter)="packagingCollapsed=!packagingCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="packagingCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Packaging</span>
+  </div>
+  <div class="card-body" [collapse]="packagingCollapsed" [attr.aria-expanded]="!packagingCollapsed">
+    <lc-packaging-control [abiCatalogRecordModel]="abiCatalogRecordModel"></lc-packaging-control>
+  </div>
+</div>
+<div id="relatedTaxonomiesCard" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="relatedTaxonomiesCollapsed=!relatedTaxonomiesCollapsed"
+          (keyup.enter)="relatedTaxonomiesCollapsed=!relatedTaxonomiesCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="relatedTaxonomiesCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Related Taxonomies
+    </span>
+  </div>
+  <div class="card-body" [collapse]="relatedTaxonomiesCollapsed" [attr.aria-expanded]="!relatedTaxonomiesCollapsed">
+    <button class="btn btn-primary" id="editUnspscDataButton" (click)="showTaxonomyControl=true"
+            *ngIf="!showTaxonomyControl"> Edit UNSPSC Data
+    </button>
+    <div class="row" *ngIf="showTaxonomyControl">
+      <div class="col-md-12">
+        <lc-taxonomy-control [dtcInitialUnspscCode]="abiCatalogRecordModel.unspscCode"
+                             [dtcSelectedUnspscRecord]="dtcSelectedUnspscRecord"
+                             (updateClicked)="onTaxonomyUpdateButtonClicked($event)"
+                             (cancelClicked)="onTaxonomyCancelButtonClicked()"></lc-taxonomy-control>
+      </div>
+    </div>
+    <div class="row" *ngIf="!showTaxonomyControl">
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="unspscCode"
+                         label="UNSPSC Code"
+                         [(ngModel)]="abiCatalogRecordModel.unspscCode"
+                         [isReadOnly]="true"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="unspscSegment"
+                         label="UNSPSC Segment"
+                         [isReadOnly]="true"
+                         [(ngModel)]="abiCatalogRecordModel.unspscSegment">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="unspscFamily"
+                         label="UNSPSC Family"
+                         [isReadOnly]="true"
+                         [(ngModel)]="abiCatalogRecordModel.unspscFamily">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="unspscClass"
+                         label="UNSPSC Class"
+                         [isReadOnly]="true"
+                         [(ngModel)]="abiCatalogRecordModel.unspscClass">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="unspscCommodity"
+                         label="UNSPSC Commodity"
+                         [isReadOnly]="true"
+                         [(ngModel)]="abiCatalogRecordModel.unspscCommodity">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="hcpcsCode"
+                         label="HCPCS Code"
+                         [isReadOnly]="false"
+                         [(ngModel)]="abiCatalogRecordModel.hcpcsCode">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="hcpcsDescription"
+                         label="HCPCS Description"
+                         [isReadOnly]="false"
+                         [(ngModel)]="abiCatalogRecordModel.hcpcsDescription">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="hcpcsStatus"
+                         label="HCPCS Status"
+                         [isReadOnly]="false"
+                         [(ngModel)]="abiCatalogRecordModel.hcpcsStatus">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="criticalItemCategory"
+                         label="Critical Item Category"
+                           (ngModelChange)="setCriticalItemRef(criticalItemRef.value)"
+                         [(ngModel)]="selectedCriticalItem"
+                           #criticalItemRef="ngModel"
+                         [options]="abiDropDownListsService.criticalItemCategoryList"
+                           [optionsAsValueAndText]="true">
+          </lc-select-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="deviceCode"
+                         label="Device Code"
+                         [isReadOnly]="false"
+                         [(ngModel)]="abiCatalogRecordModel.deviceCode">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-area-input inputId="deviceText"
+                              label="Device Text"
+                              [rows]="3"
+                              [(ngModel)]="abiCatalogRecordModel.deviceText">
+          </lc-text-area-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="deviceClassCode"
+                         label="Device Class Code"
+                         [isReadOnly]="false"
+                         [(ngModel)]="abiCatalogRecordModel.deviceClassCode">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-area-input inputId="deviceClassText"
+                              label="Device Class Text"
+                              [rows]="3"
+                              [(ngModel)]="abiCatalogRecordModel.deviceClassText">
+          </lc-text-area-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="pharmaceuticalProductInformationCard" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer"
+          (click)="pharmaceuticalProductInformationCollapsed=!pharmaceuticalProductInformationCollapsed"
+          (keyup.enter)="pharmaceuticalProductInformationCollapsed=!pharmaceuticalProductInformationCollapsed"
+          tabindex="0">
+      <i class="fas" [ngClass]="pharmaceuticalProductInformationCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Pharmaceutical Product Information
+    </span>
+  </div>
+  <div class="card-body" [collapse]="pharmaceuticalProductInformationCollapsed"
+       [attr.aria-expanded]="!pharmaceuticalProductInformationCollapsed">
+    <div class="row">
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-select-input inputId="brandGeneric"
+                           label="Brand Generic"
+                           [(ngModel)]="abiCatalogRecordModel.brandGeneric"
+                           [options]="abiDropDownListsService.brandGenericList">
+          </lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="deaCode"
+                           label="DEA Code"
+                           [(ngModel)]="abiCatalogRecordModel.deaCode"
+                           [options]="abiDropDownListsService.deaCodeList">
+          </lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="dosageForm"
+                         label="Dosage Form"
+                         [(ngModel)]="abiCatalogRecordModel.dosageForm">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="drugCategory"
+                         label="Drug Category"
+                         [(ngModel)]="abiCatalogRecordModel.drugCategory">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="drugStrength"
+                         label="Drug Strength"
+                         [(ngModel)]="abiCatalogRecordModel.drugStrength">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="drugUnit"
+                         label="Drug Unit"
+                         [(ngModel)]="abiCatalogRecordModel.drugUnit">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="genericId"
+                         label="Generic ID"
+                         [(ngModel)]="abiCatalogRecordModel.genericId">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="genericName"
+                         label="Generic Name"
+                         [(ngModel)]="abiCatalogRecordModel.genericName">
+          </lc-text-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="dataSourceCrossReferencesCard" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="dataSourceCrossReferencesCollapsed=!dataSourceCrossReferencesCollapsed"
+          (keyup.enter)="dataSourceCrossReferencesCollapsed=!dataSourceCrossReferencesCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="dataSourceCrossReferencesCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Data Source Cross References
+    </span>
+  </div>
+  <div class="card-body" [collapse]="dataSourceCrossReferencesCollapsed"
+       [attr.aria-expanded]="!dataSourceCrossReferencesCollapsed">
+    <div class="row">
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="ghxManufacturer"
+                         label="GHX Manufacturer"
+                         [(ngModel)]="abiCatalogRecordModel.ghxManufacturer">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="ghxProductIdentifier"
+                         label="GHX Product Identifier"
+                         [(ngModel)]="abiCatalogRecordModel.ghxProductIdentifier">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="ghxStandardizedCatalogNumber"
+                         label="GHX Standardized Catalog Number"
+                         [(ngModel)]="abiCatalogRecordModel.ghxStandardizedCatalogNumber">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-number-list slId="mmcProductIdentifiers"
+                          slLabel="MMC Product Identifiers"
+                          [slModel]="abiCatalogRecordModel.mmcProductIdentifiers"></lc-number-list>
+        </div>
+
+        <div class="form-group">
+          <lc-text-input inputId="scriptproManufacturer"
+                         label="ScriptPro Manufacturer"
+                         [(ngModel)]="abiCatalogRecordModel.scriptproManufacturer">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="ecriStandardizedManufacturer"
+                         label="ECRI Standardized Manufacturer"
+                         [(ngModel)]="abiCatalogRecordModel.ecriStandardizedManufacturer">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="ecriStandardizedCatalogNumber"
+                         label="ECRI Standardized Catalog Number"
+                         [(ngModel)]="abiCatalogRecordModel.ecriStandardizedCatalogNumber">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="ecriStandardizedProduct"
+                         label="ECRI Standardized Product"
+                         [(ngModel)]="abiCatalogRecordModel.ecriStandardizedProduct">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="ecriDeviceCode"
+                         label="ECRI Device Code"
+                         [(ngModel)]="abiCatalogRecordModel.ecriDeviceCode">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-string-list slId="otherManufacturerNames"
+                          slLabel="Other Manufacturer Names"
+                          [slModel]="abiCatalogRecordModel.otherManufacturerNames"></lc-string-list>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="preferredProductIndicator"
+                         label="Preferred Product Indicator"
+                         [(ngModel)]="abiCatalogRecordModel.preferredProductIndicator">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-number-input inputId="mmcPreferredProductIdentifier"
+                           label="MMC Preferred Product Identifier"
+                           [(ngModel)]="abiCatalogRecordModel.mmcPreferredProductIdentifier">
+          </lc-number-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="spDrugCode"
+                         label="SP Drug Code"
+                         [(ngModel)]="abiCatalogRecordModel.spDrugCode">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-number-input inputId="siteCount"
+                           label="Site Count"
+                           [(ngModel)]="abiCatalogRecordModel.siteCount">
+          </lc-number-input>
+        </div>
+        <div class="form-group">
+          <lc-number-input inputId="equipmentCount"
+                           label="Equipment Count"
+                           [(ngModel)]="abiCatalogRecordModel.equipmentCount">
+          </lc-number-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="approvalInfoCard" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="approvalInformationCollapsed=!approvalInformationCollapsed"
+          (keyup.enter)="approvalInformationCollapsed=!approvalInformationCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="approvalInformationCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Approval Information
+    </span>
+  </div>
+  <div class="card-body" [collapse]="approvalInformationCollapsed" [attr.aria-expanded]="!approvalInformationCollapsed">
+    <div class="row">
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="recordStatus"
+                         label="Record Status"
+                         [isReadOnly]="true"
+                         [(ngModel)]="abiCatalogRecordModel.recordStatus">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-date-input inputId="publishedDate"
+                         label="Published Date"
+                         [(ngModel)]="abiCatalogRecordModel.publishedDate"
+                         [isReadOnly]="true">
+          </lc-date-input>
+        </div>
+        <div class="form-group">
+          <lc-date-input inputId="updatedDate"
+                         label="Updated Date"
+                         [(ngModel)]="abiCatalogRecordModel.updatedDate"
+                         [isReadOnly]="true">
+          </lc-date-input>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-group">
+          <lc-text-input inputId="approvedBy"
+                         label="Approved By"
+                         [isReadOnly]="true"
+                         [(ngModel)]="abiCatalogRecordModel.approvedBy">
+          </lc-text-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="changeLogCard" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="changeLogCollapsed=!changeLogCollapsed"
+          (keyup.enter)="changeLogCollapsed=!changeLogCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="changeLogCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Change Log
+    </span>
+  </div>
+  <div class="card-body" [collapse]="changeLogCollapsed" [attr.aria-expanded]="!changeLogCollapsed">
+    <div class="row">
+      <div class="col-md-12">
+        <lc-text-area-input inputId="approvalNote"
+                            label="Change Log"
+                            [rows]="6"
+                            [isReadOnly]="true"
+                            [(ngModel)]="abiCatalogRecordModel.approvalNote">
+        </lc-text-area-input>
+      </div>
+    </div>
+  </div>
+</div>

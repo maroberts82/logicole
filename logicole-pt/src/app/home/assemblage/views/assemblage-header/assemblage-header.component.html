@@ -1,0 +1,771 @@
+<form #assemblageHeaderForm="ngForm"
+      id="assemblageHeaderForm"
+      name="assemblageHeaderForm">
+
+  <div class="row">
+    <div class="col-12 form-group">
+      <div role="radiogroup">
+        <div class="form-check form-check-inline">
+          <input type="radio"
+                 class="form-check-input"
+                 id="standardIndicator"
+                 title="Standard"
+                 name="standardIndicator"
+                 [checked]="isStandard"
+                 [disabled]="!isNew || (isStandard && !displayStandardAssemblageSelectionTable) || isDuping"
+                 (click)="isStandard=true; setStandardNotStandardAssemblage();">
+          <label class="form-check-label cursor-pointer bold" for="standardIndicator">Standard</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input type="radio" class="form-check-input"
+                 id="nonStandardIndicator"
+                 title="Non-Standard"
+                 name="nonStandardIndicator"
+                 [checked]="!isStandard"
+                 [disabled]="!isNew || (isStandard && !displayStandardAssemblageSelectionTable) || isDuping"
+                 (click)="isStandard=false; setStandardNotStandardAssemblage();">
+          <label class="form-check-label cursor-pointer bold" for="nonStandardIndicator">Non-Standard</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-2">
+    <div class="card-header lc-card-header" role="heading" aria-level="2">
+      <span class="h5 lc-card-header-text" tabindex="0">{{assemblage.type}} Assemblage</span>
+      <div class="float-right">
+        <div *ngIf="!isNew && !isEditing && !assemblageService.isEditingDisabled">
+          <lc-button *ngIf="allowEdit"
+            buttonId="editAssemblage"
+            type="edit"
+            classes="btn-sm"
+            title="Edit Assemblage Information"
+            ariaLabel="Edit Assemblage Information"
+            (click)="editAssemblageData()">
+          </lc-button>
+        </div>
+        <div *ngIf="isEditing">
+          <lc-button buttonId="saveAssemblage" type="save" classes="btn-sm"
+                     title="Save Assemblage"
+                     ariaLabel="Save Assemblage"
+                     (click)="updateAssemblage()">
+          </lc-button>
+          <lc-button buttonId="cancelAssemblage" type="cancel" classes="btn-sm"
+                     title="Cancel Assemblage"
+                     ariaLabel="Cancel Assemblage"
+                     (click)="cancelAssemblageEdit()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div *ngIf="isNew || isEditing">
+        <div class="mb-4" *ngIf="!isStandard && !isEditing && !isDuping">
+          <lc-expand-collapse
+            [collapsed]="nonStandardAssemblageCollapsed"
+            [id]="'nonStandardAssemblageSearchHeader'"
+            headerTitle='Non-Standard Assemblage Template Search'>
+            <div section>
+              <lc-search-input
+                inputId="nonStandardAssemblageSearchInput"
+                inputPlaceholder="Search for a Non-Standard Assemblage to use as a template to populate your Assemblage."
+                [inputSearchText]="nonStandardAssemblageSearchInput"
+                (searchCallback)="executeNonStandardAssemblageSearch($event)"
+                (clearCallback)="clearNonStandardAssemblageSearchInput()">
+              </lc-search-input>
+              <div class="mt-2" *ngIf="nonStandardAssemblageSearchButtonClicked">
+                <lc-data-wrapper
+                  #nonStandardAssemblageSearchWrapper
+                  [isLoading]="areNonStandardAssemblageResultsLoading"
+                  [settings]="nonStandardAssemblageSearchWrapperSettings"
+                  [pagingSelections]="nonStandardAssemblageSearchPagingSelections"
+                  (allDataUpdated)="nonStandardAssemblageSearchAllDataUpdated($event)"
+                  (dataDisplayUpdated)="nonStandardAssemblageSearchDataDisplayUpdated($event)">
+                  <table id="nonStandardAssemblageSearchResultsTable" role="table"
+                         class="table table-hover table-striped table-sm m-0"
+                         *ngIf="!areNonStandardAssemblageResultsLoading"
+                         [attr.aria-label]="nonStandardAssemblageSearchWrapperSettings.title"
+                         [attr.aria-rowcount]="nonStandardAssemblageSearchWrapper.recordCount + 1">
+                    <thead role="rowgroup">
+                      <tr>
+                        <th role="columnheader" scope="col">Assemblage</th>
+                        <th role="columnheader" scope="col">Description</th>
+                        <th role="columnheader" scope="col">Associated Organization</th>
+                      </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                    <tr role="row" id="{{'nonStandardAssemblageSection' + i}}"
+                        (click)="populateNonStandardAssemblage(assemblage);"
+                        *ngFor="let assemblage of displayNonStandardAssemblageSearchSummaries; trackBy: trackActiveNonStandardAssemblageSectionSummary; index as i">
+                      <td role="cell">{{assemblage.assemblage}}</td>
+                      <td role="cell">{{assemblage.description}}</td>
+                      <td role="cell">{{assemblage.displayAssociatedOrganization}}</td>
+                    </tr>
+                    <tr *ngIf="displayNonStandardAssemblageSearchSummaries?.length === 0">
+                      <td class="text-center" colspan="3">No records found</td>
+                    </tr>
+                    </tbody>
+                  </table>
+                </lc-data-wrapper>
+              </div>
+            </div>
+          </lc-expand-collapse>
+        </div>
+        <div *ngIf="!isStandard || (isStandard && !displayStandardAssemblageSelectionTable)">
+          <div class="row">
+            <div class="form-group col-4">
+              <lc-loading-icon *ngIf="loadingAssociatedOrganization"></lc-loading-icon>
+              <div class="form-group" *ngIf="!loadingAssociatedOrganization">
+                <lc-dropdown inputId="associatedOrganizationSelect"
+                             name="associatedOrganizationSelect"
+                             label="Associated Organization"
+                             title="Select the Associated Organization"
+                             bindLabel="displayText"
+                             ngDefaultControl
+                             [isReadOnly]="isStandard"
+                             [isRequired]="true"
+                             [options]="associatedOrganizationRef"
+                             [(ngModel)]="assemblage.associatedOrganizationRef"
+                             [virtualScroll]="true"
+                             [multiple]="false"
+                             [closeOnSelect]="true"
+                             [searchUntilTermFound]="true">
+                </lc-dropdown>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="form-group col-3">
+              <lc-text-input classes="text-uppercase"
+                             inputId="identifier"
+                             name="identifier"
+                             label="Identifier"
+                             title="Enter the Identifier"
+                             isRequiredMessage="The Identifier is required."
+                             ngDefaultControl
+                             [charLimit]="4"
+                             pattern="[a-zA-Z0-9]+"
+                             patternMessage="Identifier must be alphanumeric characters"
+                             [isReadOnly]="isStandard"
+                             [isRequired]="true"
+                             (change)="assemblage.identifier = assemblage.identifier.toUpperCase();"
+                             [(ngModel)]="assemblage.identifier">
+              </lc-text-input>
+            </div>
+            <div class="form-group col-3">
+              <lc-text-input classes="text-uppercase"
+                             inputId="increment"
+                             name="increment"
+                             label="Increment"
+                             title="Enter the Increment"
+                             isRequiredMessage="The Increment is required."
+                             ngDefaultControl
+                             [charLimit]="13"
+                             pattern="[a-zA-Z0-9]+"
+                             patternMessage="Increment must be alphanumeric characters"
+                             [isReadOnly]="isStandard"
+                             [isRequired]="true"
+                             (change)="assemblage.increment = assemblage.increment.toUpperCase();"
+                             [(ngModel)]="assemblage.increment">
+              </lc-text-input>
+            </div>
+            <div class="form-group col-3" *ngIf="isStandard">
+              <lc-date-input inputId="publishedDate"
+                             name="publishedDate"
+                             label="Published Date"
+                             ngDefaultControl
+                             [(ngModel)]="assemblage.publishedDate"
+                             [lcValue]="assemblage.publishedDate | dmlesDate"
+                             [placeholder]="''"
+                             [isRequired]="false"
+                             [isReadOnly]="true">
+              </lc-date-input>
+            </div>
+            <div class="form-group col-3" *ngIf="isStandard">
+              <lc-date-input inputId="updateDate"
+                             name="updateDate"
+                             label="Update Date"
+                             ngDefaultControl
+                             [(ngModel)]="assemblage.updateDate"
+                             [lcValue]="assemblage.updateDate | dmlesDate"
+                             [placeholder]="''"
+                             [isRequired]="false"
+                             [isReadOnly]="true">
+              </lc-date-input>
+            </div>
+            <div class="form-group col-3" *ngIf="!isStandard">
+              <lc-text-input classes="text-uppercase"
+                             inputId="subAssemblage"
+                             name="subAssemblage"
+                             label="Sub Assemblage"
+                             title="Enter the Sub Assemblage"
+                             isRequiredMessage="The Sub Assemblage is required."
+                             ngDefaultControl
+                             [charLimit]="6"
+                             pattern="[a-zA-Z0-9]+"
+                             patternMessage="Sub Assemblage must be alphanumeric characters"
+                             [isRequired]="true"
+                             (change)="assemblage.subAssemblage = assemblage.subAssemblage.toUpperCase();"
+                             [(ngModel)]="assemblage.subAssemblage">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="row" *ngIf="!isStandard">
+            <div class="form-group col-8">
+              <lc-text-area-input
+                inputId="description"
+                name="description"
+                label="Description"
+                title="Description"
+                isRequiredMessage="The Description is required."
+                ngDefaultControl
+                [charLimit]="198"
+                [isRequired]="true"
+                [(ngModel)]="assemblage.description"
+                [rows]="2">
+              </lc-text-area-input>
+            </div>
+          </div>
+          <div class="row" *ngIf="isStandard">
+            <div class="form-group col-6 mt-2 mb-2">
+              <lc-data-wrapper
+                #subAssemblageSearchWrapper
+                [settings]="subAssemblageSearchWrapperSettings"
+                [pagingSelections]="subAssemblageSearchPagingSelections">
+                <table id="subAssemblageSectionTable" role="table" class="table table-striped table-sm m-0"
+                       [attr.aria-rowcount]="subAssemblages.length">
+                  <thead role="rowgroup">
+                  <tr>
+                    <th role="columnheader" scope="col">Sub Assemblages</th>
+                  </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                  <tr role="row" id="{{'subAssemblageSection' + i}}"
+                      *ngFor="let subAssemblage of subAssemblages; index as i">
+                    <td role="cell">
+                      {{subAssemblage.subAssemblage}}&nbsp;-&nbsp;{{subAssemblage.description}}
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </lc-data-wrapper>
+            </div>
+          </div>
+          <div class="row" *ngIf="isStandard">
+            <div class="form-group col-3" style="padding-right:0px;">
+              <lc-text-input inputId="allowanceStandardManager"
+                             name="allowanceStandardManager"
+                             label="Allowance Standard Manager"
+                             title="Enter the Allowance Standard Manager"
+                             ngDefaultControl
+                             [isReadOnly]="true"
+                             [(ngModel)]="assemblage.allowanceStandardManager">
+              </lc-text-input>
+            </div>
+            <div class="form-group">
+              <em class="cursor-pointer">
+                <span popoverTitle="Allowance Standard Manager Information"
+                      placement="left"
+                      container="body"
+                      aria-haspopup="true"
+                      [popover]="popTemplate"
+                      tabindex="0"
+                      triggers="hover focus">
+                        <em class="fas fa-info-circle"></em>
+                  </span>
+                <ng-template #popTemplate let-message="message">
+                  <div aria-live="polite">
+                    <strong>Name:</strong> {{assemblage.allowanceStandardManager}}<br>
+                    <strong>Email Address:</strong> {{this.allowanceStandardManagerEmail}}<br>
+                    <strong>Phone Number:</strong> {{this.allowanceStandardManagerPhone}}<br>
+                  </div>
+                </ng-template>
+              </em>
+            </div>
+            <div class="form-group col-3">
+              <lc-text-input inputId="unitTypeCode"
+                             name="unitTypeCode"
+                             label="Unit Type Code"
+                             title="Enter the Unit Type Code"
+                             ngDefaultControl
+                             [isReadOnly]="true"
+                             [(ngModel)]="assemblage.unitTypeCode">
+              </lc-text-input>
+            </div>
+            <div class="form-group col-4">
+              <div class="form-group">
+                <lc-dropdown inputId="pilotUnitSelect"
+                             name="pilotUnitSelect"
+                             label="Pilot Unit"
+                             bindLabel="displayText"
+                             title="Select the Pilot Unit"
+                             ngDefaultControl
+                             [options]="authoritativeAssemblageStagingService.pilotUnitOrganizationRef"
+                             [(ngModel)]="assemblage.pilotUnitOrganizationRef"
+                             [isReadOnly]="true">
+                </lc-dropdown>
+              </div>
+            </div>
+          </div>
+          <div class="row" *ngIf="isStandard">
+            <div class="form-group col-2">
+              <lc-number-input
+                inputId="levelOfCare"
+                name="levelOfCare"
+                label="Level of Care"
+                ngDefaultControl
+                [hideLabel]="false"
+                title="Level of Care"
+                [isReadOnly]="true"
+                [(ngModel)]="assemblage.levelOfCare">
+              </lc-number-input>
+            </div>
+            <div class="form-group col-4">
+              <lc-text-input inputId="manpowerAndEquipmentForcePackaging"
+                             name="manpowerAndEquipmentForcePackaging"
+                             label="Manpower and Equipment Force Packaging"
+                             title="Enter the Manpower and Equipment Force Packaging"
+                             ngDefaultControl
+                             [isReadOnly]="true"
+                             [(ngModel)]="assemblage.manpowerAndEquipmentForcePackaging">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="row">
+            <div class="form-group col-3">
+              <lc-loading-icon *ngIf="loadingScope"></lc-loading-icon>
+              <div class="form-group" *ngIf="!loadingScope">
+                <lc-select-input inputId="ownerSelect"
+                                 name="ownerSelect"
+                                 label="Owner"
+                                 title="Enter the Owner"
+                                 ngDefaultControl
+                                 [isDisabled]="isEditing"
+                                 [isRequired]="true"
+                                 [(ngModel)]="assemblage.scope"
+                                 [options]="scopeOptions"
+                                 [excludeBlankOptionTag]="true"
+                                 [optionsAsValueAndText]="true"
+                                 (valueChange)="setScopeValues($event)">
+                </lc-select-input>
+              </div>
+            </div>
+            <div class="form-group col-3">
+              <lc-loading-icon *ngIf="loadingCustomer"></lc-loading-icon>
+              <div class="form-group" *ngIf="!loadingCustomer">
+                <lc-select-input inputId="customerSelect"
+                                 name="customerSelect"
+                                 label="Customer"
+                                 title="Enter the Customer"
+                                 ngDefaultControl
+                                 [isDisabled]="isEditing"
+                                 [isRequired]="true"
+                                 [(ngModel)]="assemblage.customer"
+                                 [options]="customerOptions"
+                                 [excludeBlankOptionTag]="true"
+                                 [optionsAsValueAndText]="true"
+                                 (valueChange)="setFundValues($event, assemblage)">
+                </lc-select-input>
+              </div>
+            </div>
+            <div class="form-group col-3">
+              <lc-loading-icon *ngIf="loadingExpenseCenter"></lc-loading-icon>
+              <div class="form-group" *ngIf="!loadingExpenseCenter">
+                <lc-select-input inputId="fundSelect"
+                                 name="fundSelect"
+                                 label="Fund"
+                                 title="Enter the Fund"
+                                 ngDefaultControl
+                                 [isDisabled]="isEditing"
+                                 [isRequired]="true"
+                                 [options]="expenseCenterOptions"
+                                 [excludeBlankOptionTag]="true"
+                                 [optionsAsValueAndText]="true"
+                                 [(ngModel)]="selectedExpenseCenter"
+                                 (valueChange)="setFundValuesOnSelect($event)">
+                </lc-select-input>
+              </div>
+            </div>
+            <div class="form-group col-3">
+              <lc-loading-icon *ngIf="loadingManaged"></lc-loading-icon>
+              <div class="form-group" *ngIf="!loadingManaged">
+                <lc-select-input inputId="managedSelect"
+                                 name="managedSelect"
+                                 label="Managed"
+                                 title="Enter the Managed By"
+                                 ngDefaultControl
+                                 [isDisabled]="isEditing"
+                                 [isRequired]="true"
+                                 [(ngModel)]="assemblage.managed"
+                                 [options]="managedOptionsDisplayed"
+                                 [excludeBlankOptionTag]="true"
+                                 [optionsAsValueAndText]="true">
+                </lc-select-input>
+              </div>
+            </div>
+          </div>
+          <div class="card mt-2">
+            <div class="card-header lc-card-header" role="heading" aria-level="3">
+              <span class="h5 lc-card-header-text" tabindex="0">Instance Information</span>
+            </div>
+            <div class="card-body">
+              <div class="col-12 form-inline mt-2" *ngIf="!isEditing">
+                <lc-number-input
+                  [lcValue]="numberRequired"
+                  [inputId]="'numberRequired'"
+                  [label]="'Number Required: '"
+                  [isRequired]="true"
+                  [minimumValue]=1
+                  [maximumValue]="99999"
+                  (callback)="numberRequired = $event"
+                  (quantityChange)="updateNumberRequired()"
+                  [title]="'Enter Number Required.'">
+                </lc-number-input>
+              </div>
+              <div class="col-12 form-inline"
+                   *ngFor="let buildControlNumber of buildControlNumbers; index as b; trackBy: trackBuildControlNumbers">
+                <div class="form-group mt-2 {{!isEditing && 'ml-4'}}">
+                  <lc-text-input classes="text-uppercase"
+                                 inputId="buildControlNumber{{b}}"
+                                 name="buildControlNumber{{b}}"
+                                 label="{{!isEditing && 'Instance '.concat((b+1).toString()).concat(':&nbsp;&nbsp;&nbsp;') || ''}} Build Control Number:&nbsp;&nbsp;"
+                                 title="Enter the Build Control Number"
+                                 ngDefaultControl
+                                 [charLimit]="13"
+                                 pattern="[a-zA-Z0-9]+"
+                                 patternMessage="Build Control Number {{b+1}} must be alphanumeric characters"
+                                 (change)="buildControlNumbers[b] = buildControlNumbers[b].toUpperCase();"
+                                 [(ngModel)]="buildControlNumbers[b]">
+                  </lc-text-input>
+                  &nbsp;&nbsp;&nbsp;&nbsp;
+                  <lc-text-input inputId="assemblageLocation{{b}}"
+                                 name="assemblageLocation{{b}}"
+                                 label="Assemblage Location:&nbsp;&nbsp;"
+                                 title="Enter the Assemblage Location"
+                                 ngDefaultControl
+                                 [charLimit]="15"
+                                 [(ngModel)]="assemblageLocations[b]">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="form-group col-2">
+              <lc-loading-icon *ngIf="loadingOperationalStatus"></lc-loading-icon>
+              <div class="form-group" *ngIf="!loadingOperationalStatus">
+                <lc-select-input inputId="operationalStatusSelect"
+                                 name="operationalStatusSelect"
+                                 label="Operational Status"
+                                 title="Enter the Operational Status"
+                                 ngDefaultControl
+                                 [isRequired]="true"
+                                 [(ngModel)]="assemblage.operationalStatus"
+                                 [options]="operationalStatusOptions"
+                                 [excludeBlankOptionTag]="true"
+                                 [optionsAsValueAndText]="true">
+                </lc-select-input>
+              </div>
+            </div>
+            <div class="form-group col-3">
+              <lc-text-input classes="text-uppercase"
+                             inputId="stockNumber"
+                             name="stockNumber"
+                             label="Stock Number"
+                             title="Enter the Stock Number"
+                             ngDefaultControl
+                             [charLimit]="18"
+                             pattern="[a-zA-Z0-9]+"
+                             patternMessage="Stock Number must be alphanumeric characters"
+                             (change)="assemblage.stockNumber = assemblage.stockNumber.toUpperCase();"
+                             [(ngModel)]="assemblage.stockNumber">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="row">
+            <div class="form-group col-2">
+              <lc-text-input classes="text-uppercase"
+                             inputId="projectCode"
+                             name="projectCode"
+                             label="Project Code"
+                             title="Enter the Project Code"
+                             ngDefaultControl
+                             [charLimit]="3"
+                             pattern="[a-zA-Z0-9]+"
+                             patternMessage="Project Code must be alphanumeric characters"
+                             (change)="assemblage.projectCode = assemblage.projectCode.toUpperCase();"
+                             [(ngModel)]="assemblage.projectCode">
+              </lc-text-input>
+            </div>
+            <div class="form-group col-4">
+              <lc-text-input classes="text-uppercase"
+                             inputId="transOrgId"
+                             name="transOrgId"
+                             label="Transportation Organizational Identification"
+                             title="Enter the Transportation Organizational Identification"
+                             ngDefaultControl
+                             [charLimit]="6"
+                             pattern="[a-zA-Z0-9]+"
+                             patternMessage="Transportation Organizational Identification must be alphanumeric characters"
+                             (change)="assemblage.transOrgId = assemblage.transOrgId.toUpperCase();"
+                             [(ngModel)]="assemblage.transOrgId">
+              </lc-text-input>
+            </div>
+            <div class="form-group col-4">
+              <lc-loading-icon *ngIf="loadingEquipmentReportingCode"></lc-loading-icon>
+              <div class="form-group" *ngIf="!loadingEquipmentReportingCode">
+                <lc-dropdown inputId="equipmentReportingCodeSelect"
+                             name="equipmentReportingCodeSelect"
+                             label="Equipment Readiness Code"
+                             bindLabel="displayText"
+                             ngDefaultControl
+                             [options]="equipmentReportingCodeRef"
+                             [(ngModel)]="assemblage.equipmentReportingCodeRef"
+                             [virtualScroll]="true"
+                             [multiple]="false"
+                             [closeOnSelect]="true"
+                             [searchUntilTermFound]="true">
+                </lc-dropdown>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="form-group col-4 bold">
+              <lc-checkbox
+                checkBoxId="reportToJmar"
+                name="reportToJmar"
+                label="Report To JMAR"
+                ngDefaultControl
+                [(ngModel)]="reportToJmar">
+              </lc-checkbox>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="displayStandardAssemblageSelectionTable">
+          <div class="form-group col-12 pt-12">
+            <div class="alert alert-info mb-0" role="alert">
+              Select Authoritative Assemblages from the Authoritative Assemblage Selection table to populate your
+              Assemblages.
+            </div>
+          </div>
+          <div class="form-group mt-2 mb-2">
+            <lc-data-wrapper
+              #assemblageSearchWrapper
+              [isLoading]="areResultsLoading"
+              [settings]="assemblageSearchWrapperSettings"
+              [pagingSelections]="assemblageSearchPagingSelections"
+              (allDataUpdated)="assemblageSearchAllDataUpdated($event)"
+              (dataDisplayUpdated)="assemblageSearchDataDisplayUpdated($event)">
+              <table id="sectionTable" role="table" class="table table-hover table-sm m-0"
+                     *ngIf="!areResultsLoading"
+                     [attr.aria-label]="assemblageSearchWrapperSettings.title"
+                     [attr.aria-rowcount]="assemblageSearchWrapper.recordCount + 1">
+                <thead role="rowgroup">
+                <tr>
+                  <th scope="col" class="text-center no-padding switch-column"></th>
+                  <th role="columnheader" scope="col">Identifier</th>
+                  <th role="columnheader" scope="col">Increment</th>
+                  <th role="columnheader" scope="col">Associated Organization</th>
+                  <th role="columnheader" scope="col">Description</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <ng-container
+                  *ngFor="let assemblage of assemblageService.displayedAssemblageSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+                  <tr role="row" id="{{'section' + i}}">
+                    <td role="cell">
+                      <a tabindex="0" class="float-left" (keyup.enter)="toggleCollapse(i)" (click)="toggleCollapse(i)"
+                         [title]="'Expand Collapse Authoritative Identifier '+assemblage.identifier" >
+                        <i class="fas chevron-left margin-2-n"
+                           [ngClass]="(collapsedDetailsFlag[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                      </a>
+                    </td>
+                    <td role="cell">
+                      {{assemblage.identifier}}
+                    </td>
+                    <td role="cell">
+                      {{assemblage.increment}}
+                    </td>
+                    <td role="cell">
+                      {{assemblage.displayAssociatedOrganization}}
+                    </td>
+                    <td role="cell">
+                      {{assemblage.authoritativeAssemblageDescription}}
+                    </td>
+                  </tr>
+                  <tr
+                    [ngClass]="(collapsedDetailsFlag[i]) ? 'collapse':'collapse.show'">
+                    <td></td>
+                    <td role="cell" colspan="4">
+                      <div class="card">
+                        <div class="card-header lc-card-header" role="heading" aria-level="2">
+                          <span class="h5 lc-card-header-text" tabindex="0">Sub Assemblages</span>
+                        </div>
+                        <div class="card-body">
+                          <lc-checkbox checkBoxId="subCheckAllBox{{i}}"
+                                       name="selectAllSubAssemblage{{i}}"
+                                       [(ngModel)]="assemblage.selected"
+                                       (change)="onSelectAllSubAssemblageClick(assemblage)">
+                          </lc-checkbox>
+
+                          Select All
+
+                          <ul style="list-style-type: none;">
+                            <ng-container
+                              *ngFor="let subAssemblage of subAssemblages; trackBy: trackActiveSubSectionSummary; index as iSub">
+                              <li>
+                                <lc-checkbox checkBoxId="subCheckBox{{iSub}}"
+                                             name="selectSubAssemblage{{iSub}}"
+                                             [(ngModel)]="subAssemblage.selected"
+                                             (change)="onSubAssemblageClickChange(subAssemblage.selected)">
+                                </lc-checkbox>
+
+                                {{subAssemblage.subAssemblage}} -  {{subAssemblage.description}}
+                              </li>
+                            </ng-container>
+                          </ul>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
+                <tr *ngIf="assemblageService.displayedAssemblageSearchSummaries?.length === 0">
+                  <td class="text-center" colspan="4">
+                    No records found
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </lc-data-wrapper>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!isNew && !isEditing">
+        <div class="row">
+          <div class="form-group col-12">
+            <div class="row">
+              <div class="form-group col-4">
+                <lc-readonly-label-value label="Associated Organization"
+                                         [value]="assemblage.associatedOrganizationRef.code
+                                         + ' - ' + assemblage.associatedOrganizationRef.name">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group col-3">
+            <lc-readonly-label-value label="Identifier" [value]="assemblage.identifier"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-readonly-label-value label="Increment" [value]="assemblage.increment"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-readonly-label-value label="Instance" [value]="assemblage.instance"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-4">
+            <lc-readonly-label-value label="Sub Assemblage"
+                                     [value]="assemblage.subAssemblage  + ' - ' + assemblage.description"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div  class="form-group col-3">
+            <lc-readonly-label-value label="Published Date" [value]="assemblage.publishedDate | dmlesDate"></lc-readonly-label-value>
+          </div>
+          <div  class="form-group col-3">
+            <lc-readonly-label-value label="Update Date" [value]="assemblage.updateDate | dmlesDate"></lc-readonly-label-value>
+          </div>
+          <div  class="form-group col-3">
+            <lc-readonly-label-value label="Create Date" [value]="assemblage._metadata?.createdDate | dmlesDate"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row" *ngIf="isStandard">
+          <div  class="form-group col-3">
+            <lc-readonly-label-value label="Allowance Standard Manager" [value]="assemblage.allowanceStandardManager"></lc-readonly-label-value>
+          </div>
+          <div  class="form-group col-3">
+            <lc-readonly-label-value label="Unit Type Code" [value]="assemblage.unitTypeCode"></lc-readonly-label-value>
+          </div>
+          <div  class="form-group col-4">
+            <lc-readonly-label-value label="Pilot Unit" [value]="assemblage.pilotUnitOrganizationRef.name"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div  class="form-group col-3" *ngIf="isStandard">
+            <lc-readonly-label-value label="Level of Care" [value]="assemblage.levelOfCare"></lc-readonly-label-value>
+          </div>
+          <div  class="form-group col-4" *ngIf="isStandard">
+            <lc-readonly-label-value label="Manpower and Equipment Force Packaging" [value]="assemblage.manpowerAndEquipmentForcePackaging"></lc-readonly-label-value>
+          </div>
+          <div  class="form-group col-2">
+            <lc-readonly-label-value label="Item Count" [value]="assemblage.itemCount"></lc-readonly-label-value>
+          </div>
+          <div  class="form-group col-2">
+            <lc-readonly-label-value label="Critical Items Count" [value]="assemblage.criticalItemsCount"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group col-3">
+            <lc-readonly-label-value label="Owner" [value]="assemblage.scope"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-3">
+            <lc-readonly-label-value label="Customer"
+                                     [value]="assemblage.customerNodeRef? assemblage.customerNodeRef.name: ''"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-3">
+            <lc-readonly-label-value label="Funding"
+                                     [value]="assemblage.expenseCenter? assemblage.expenseCenter.name: ''"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-3">
+            <lc-readonly-label-value label="Managed"
+                                     [value]="assemblage.managed? assemblage.managed: ''"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group col-3">
+            <lc-readonly-label-value label="Build Control Number"
+                                     [value]="assemblage.buildControlNumber"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-3">
+            <lc-readonly-label-value label="Operational Status"
+                                     [value]="assemblage.operationalStatus"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-3">
+            <lc-readonly-label-value label="Stock Number" [value]="assemblage.stockNumber"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group col-2">
+            <lc-readonly-label-value label="Project Code" [value]="assemblage.projectCode"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-3">
+            <lc-readonly-label-value label="Transportation Organizational Identification" [value]="assemblage.transOrgId"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-3">
+            <lc-readonly-label-value label="Assemblage Location"
+                                     [value]="assemblage.warehouseLocation"></lc-readonly-label-value>
+          </div>
+          <div class="form-group col-4">
+            <lc-readonly-label-value label="Equipment Readiness Code"
+                                     [value]="utilService.formatValueDashValue(assemblage.equipmentReportingCodeRef.code,
+                                   assemblage.equipmentReportingCodeRef.text)"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group col-4 bold">
+            <lc-checkbox
+              checkBoxId="reportToJmar"
+              name="reportToJmar"
+              label="Report To JMAR"
+              [disabled]="true"
+              [(ngModel)]="reportToJmar">
+            </lc-checkbox>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

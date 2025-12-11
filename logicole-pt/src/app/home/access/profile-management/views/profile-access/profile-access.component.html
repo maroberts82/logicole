@@ -1,0 +1,112 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Profile Organization Access panel loaded</span>
+  <div [ngClass]="!editProfileMode && !editGroupInvitationMode && !userRequestMode ? 'card' : ''">
+    <div class="card-header bg-gradient-secondary text-white title" *ngIf="!editProfileMode && !editGroupInvitationMode && !userRequestMode">
+      Organization Access
+    </div>
+    <div class="card-body" role="region" aria-label="Define the Level and Scope of the profile">
+      <form #orgForm="ngForm" id="orgForm" name="orgForm">
+        <div class="row">
+        <div class="col-6">
+          <div class="form-group">
+            <lc-select-input [isRequired]="true" inputId="levelSelect" label="Level" name="levelSelect"
+                             [(ngModel)]="orgTypeIdSelected"
+                             (change)="updateScopeCovered(orgTypeIdSelected)"
+                             [options]="orgTypeRefOptions"
+                             [optionsAsValueAndText]="true"
+                             [excludeBlankOptionTag]="true"
+                             [isDisabled]="!newProfileMode && !userRequestMode"
+                             #levelSelect="ngModel"></lc-select-input>
+          </div>
+        </div>
+        <div class="col-6" *ngIf="editProfileMode">
+          <lc-text-area-input inputId="accessUpdateReason"
+                              name="accessUpdateReason"
+                              label="Update Reason"
+                              title="Update Reason"
+                              ngDefaultControl
+                              [isReadOnly]="false"
+                              [isRequired]="true"
+                              [(ngModel)]="userProfileManagementService.userProfile.recentProfileUpdateReason"
+                              [rows]="2">
+          </lc-text-area-input>
+        </div>
+      </div>
+        <div class="row" *ngIf="userRequestMode && userRequestManagementService.userRequest != null
+        && userRequestManagementService.userRequest.roleRefs != null
+        && userRequestManagementService.userRequest.roleRefs.length > 0">
+        <div class="col-6">
+          <span class="text-danger text-italic">
+            All Roles
+            <span *ngIf="userProfileManagementService.isRoleWithAssignableRolesAssigned">
+              and Assignable Roles
+            </span>
+            in this User Request will be deleted if you change the Organization Level.
+          </span>
+          <i class="ml-1 fas fa-info-circle"
+             popover="Each Organization Level has different available roles. To prevent conflicts, all roles will be deleted and new role(s) will need to be selected."
+             container="body"
+             aria-label="Each Organization Level has different available roles. To prevent conflicts, all roles will be deleted and new role(s) will need to be selected."
+             aria-haspopup="true"
+             triggers="hover focus click"
+             tabindex="0"></i>
+        </div>
+      </div>
+      </form>
+      <hr>
+      <div class="row">
+        <div class="col-md">
+          <div class="form-group">
+            <span tabindex="0" aria-label="The Scope of the profile. The organization tree follows. Please select one or more tree nodes."><label for="scopeSelection"><span class="text-danger">*</span> Scope Of</label></span>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md">
+          <lc-organization-management #organizationManagementComponent
+                                      id="scopeSelection"
+                                      [showCheckboxes]="true"
+                                      [showSelect]="false"
+                                      [selectionTitle]="title"
+                                      [showDetail]="false"
+                                      [showRefresh]="true"
+                                      [showOnlyOrgsHereAndBelow]="true"
+                                      [preSelectionIds]="preSelectionIds">
+          </lc-organization-management>
+        </div>
+        <div class="col-md">
+          <div class="card" *ngIf="isScopeSelected()">
+            <div class="card-body" tabindex="0" aria-label="Selected scopes are listed here.">
+              <strong tabindex="0" aria-label="A list of scopes follows.">Scope Selected</strong>
+              <ul style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                <li *ngFor="let org of getSelectedScopes()" tabindex="0">{{org.name}}</li>
+              </ul>
+            </div>
+            <hr>
+            <div class="card-body" tabindex="0" aria-label="Selected organization access is listed here. The organization access is based on the Level and Scope selected.">
+              <strong tabindex="0" aria-label="A list of organizations follows.">Access To</strong>
+              <ul style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                <lc-loading-icon *ngIf="isLoadingAccessTo"></lc-loading-icon>
+                <li *ngIf="!isScopeCovered() && !isLoadingAccessTo" tabindex="0">NA <br/>
+                  <div class="alert alert-danger animated fadeIn" role="alert" tabindex="0">
+                    The Level and Scope selected permits no organizational access
+                  </div>
+                </li>
+                <ng-container *ngIf="isScopeCovered() && !isLoadingAccessTo">
+                  <li *ngFor="let node of scopeCovers | orderBy:'name'" tabindex="0">{{node.name}}</li>
+                </ng-container>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer" role="navigation" *ngIf="!editProfileMode && !editGroupInvitationMode && !userRequestMode">
+      <lc-button buttonId="backButton" type="back" [titleAsTooltip]="true" (buttonClicked)="goBack()" title="Go Back"></lc-button>
+      <lc-button buttonId="saveButton" type="save" [titleAsTooltip]="true" classes="float-right" (buttonClicked)="saveAccess()" *ngIf="!newProfileMode" tabindex="0"
+                 title="Save Access" [isDisabled]="!isValid()"></lc-button>
+      <lc-button buttonId="nextButton" type="next" [titleAsTooltip]="true" classes="float-right" (buttonClicked)="goToRoles()" *ngIf="newProfileMode" tabindex="0"
+                 title="Next" [isDisabled]="!isValid()"></lc-button>
+    </div>
+  </div>
+</ui-view>

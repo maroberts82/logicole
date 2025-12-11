@@ -1,0 +1,125 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Real Property Space Occupants page loaded</span>
+  <lc-left-side-panel id="spaceManagementLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary m-0" id="searchOptionsHeading">
+        <span class="h6" role="heading" aria-level="2">
+          <button class="btn btn-link text-white p-0 m-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <span class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></span>
+            Search Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <lc-status-filter
+            filterName="Occupant Status"
+            configuredFieldName="recordStatus"
+            (statusChange)="executeSearch(searchText)">
+          </lc-status-filter>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <lc-search-input
+        [newButtonElementCheck]="newButtonElement"
+        newButtonTitle="Click to create a new Occupant"
+        newButtonId="createNewOccupantButton"
+        newButtonText="New"
+        inputId="occupantSearchInput"
+        inputPlaceholder="Enter search text for Site Name, Service Name or Department Name"
+        [inputSearchText]="searchText"
+        (newCallback)="goToNewOccupantView()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()"
+      ></lc-search-input>
+      <div class="mt-2 ml-0" *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><em class="fas fa-info-circle"></em> {{maxRecordInfoMessage}}</p>
+        <lc-data-wrapper
+            #occupantsWrapper
+            [settings]="occupantsWrapperSettings"
+            [pagingSelections]="occupantsPagingSelections"
+            [isLoading]="spaceService.areOccupantsLoading"
+            [dataList]="spaceService.displayedCurrentOccupants"
+            (allDataUpdated)="spaceService.allCurrentOccupants=$event"
+            (dataDisplayUpdated)="spaceService.displayedCurrentOccupants=$event"
+            (headerButtonClicked)="headerButtonClicked($event)"
+            (refreshButtonClicked)="executeSearch(searchText)"
+        >
+          <div id="occupantsTable" class="table-responsive" tabindex="0">
+            <table class="table table-striped table-sm m-0"
+                   [attr.aria-label]="occupantsWrapperSettings.title"
+                   [attr.aria-rowcount]="occupantsWrapper.recordCount + 1">
+              <thead>
+              <tr>
+                <th role="columnheader" *ngIf="isAdvancedOptionsEnabled" scope="col"
+                    class="text-center no-padding switch-column">
+                  <lc-checkbox
+                    checkBoxId="selectAllCheckbox"
+                    ariaLabel="Click to select all or un-select all"
+                    title="Click to select all or un-select all"
+                    (change)="toggleAllCheckboxes(isAllSelected)"
+                    [(ngModel)]="isAllSelected"
+                  >
+                  </lc-checkbox>
+                </th>
+                <th scope="col">Service Identifier</th>
+                <th scope="col">Service Name</th>
+                <th scope="col">Department Identifier</th>
+                <th scope="col">Department Name</th>
+                <th scope="col">Site</th>
+                <th scope="col">Medical Expense and Performance Reporting System Code</th>
+                <th scope="col">Office Symbol</th>
+                <th scope="col">Responsible Organization</th>
+                <th scope="col">Status</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr id="{{'occupant' + i}}"
+                  *ngFor="let occupant of spaceService.displayedCurrentOccupants; trackBy: trackActiveOccupant; index as i">
+                <td *ngIf="isAdvancedOptionsEnabled" class="text-center">
+                  <lc-checkbox
+                    checkBoxId="occupantCheckbox{{i}}"
+                    ariaLabel="{{occupant.customerId + ' ' + (occupant.managedByNodeRef?.name || '')}}"
+                    [(ngModel)]="occupant.selected"
+                    #occupantCheckbox="ngModel"
+                  >
+                  </lc-checkbox>
+                </td>
+                <th scope="row" class="font-weight-normal">
+                  <a title="View occupant details" (click)="onOccupantClick(occupant.occupantId)"
+                     href="javascript:void(0);">{{occupant.customerId}}</a>
+                </th>
+                <td>{{occupant.customerName}}</td>
+                <td>{{occupant.departmentId}}</td>
+                <td>{{occupant.departmentName}}</td>
+                <td>{{occupant.siteRef.name}}</td>
+                <td>{{occupant.meprsCode}}</td>
+                <td>{{occupant.officeSymbol}}</td>
+                <td>{{occupant.managedByNodeRef?.name}}</td>
+                <td [ngClass]="occupant.isActive?'text-success':'text-danger'">
+                  <strong>{{occupant.isActiveFormatted}}</strong>
+                </td>
+              </tr>
+              <tr *ngIf="spaceService.displayedCurrentOccupants === null || spaceService.displayedCurrentOccupants.length === 0">
+                <td colspan="12" [colSpan]="isAdvancedOptionsEnabled ? 13 : 12" class="text-center">No records found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

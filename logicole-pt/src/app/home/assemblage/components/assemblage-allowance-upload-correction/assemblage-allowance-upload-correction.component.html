@@ -1,0 +1,263 @@
+<span class="sr-only" role="alert" aria-live="assertive">Assemblage Allowance File Upload Correction loaded</span>
+
+<div class="card animated" id="assemblage">
+  <div id="assemblageHeader" class="card-header text-white bg-gradient-secondary">
+    <h4 class="float-left mt-1 mb-0" tabindex="0"><i class="fas fa-layer-group"></i>
+      Assemblage Allowance File Upload Correction
+    </h4>
+  </div>
+
+  <div class="card form-group">
+
+    <form #allowanceImportForm="ngForm" id="allowanceImportForm" name="allowanceImportForm">
+
+      <div *ngIf="allowanceImport">
+        <div class="card-header lc-card-header" role="heading" aria-level="2">
+          <span class="h5 lc-card-header-text" tabindex="0">File: {{allowanceImport.fileName}}</span>
+        </div>
+        <div class="col-12 card-body">
+          <div class="row">
+            <div class="col-4">
+              <lc-text-input inputId="headerSerialReference"
+                             name="headerSerialReference"
+                             label="Serial Reference"
+                             title="Enter the Serial Reference"
+                             isRequiredMessage="Serial Reference is required"
+                             ngDefaultControl
+                             pattern="[0-9]+"
+                             patternMessage="Serial Reference must be numeric"
+                             [isReadOnly]="false"
+                             [isRequired]="true"
+                             [(ngModel)]="allowanceImport.serialReference">
+              </lc-text-input>
+            </div>
+            <div class="col-4" *ngIf="!loadingAssociatedOrganization">
+              <lc-select-input inputId="associatedOrganizationSelect"
+                               name="associatedOrganizationSelect"
+                               label="Associated Organization"
+                               ngDefaultControl
+                               [isRequired]="true"
+                               [(ngModel)]="allowanceImport.associatedOrganization"
+                               [options]="associatedOrganizationOptions"
+                               [excludeBlankOptionTag]="true"
+                               [optionsAsValueAndText]="true">
+              </lc-select-input>
+            </div>
+            <div class="col-4">
+              <lc-date-input inputId="publishedDate"
+                             name="publishedDate"
+                             label="Published Date"
+                             ngDefaultControl
+                             [(ngModel)]="allowanceImport.publishedDate"
+                             [lcValue]="allowanceImport.publishedDate"
+                             [placeholder]="''"
+                             [isRequired]="true"
+                             [isReadOnly]="false">
+              </lc-date-input>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-3">
+              <lc-text-input classes="text-uppercase"
+                             inputId="identifier"
+                             name="identifier"
+                             label="Identifier"
+                             title="Enter the Identifier"
+                             isRequiredMessage="Identifier is required"
+                             ngDefaultControl
+                             [charLimit]="4"
+                             pattern="[a-zA-Z0-9]+"
+                             patternMessage="Identifier must be alphanumeric characters"
+                             [isReadOnly]="false"
+                             [isRequired]="true"
+                             (change)="allowanceImport.identifier = allowanceImport.identifier.toUpperCase();"
+                             [(ngModel)]="allowanceImport.identifier">
+              </lc-text-input>
+            </div>
+            <div class="col-3">
+              <lc-text-input classes="text-uppercase"
+                             inputId="increment"
+                             name="increment"
+                             label="Increment"
+                             title="Enter the Increment"
+                             isRequiredMessage="Increment is required"
+                             ngDefaultControl
+                             [charLimit]="13"
+                             pattern="[a-zA-Z0-9]+"
+                             patternMessage="Increment must be alphanumeric characters"
+                             [isReadOnly]="false"
+                             [isRequired]="true"
+                             (change)="allowanceImport.increment = allowanceImport.increment.toUpperCase();"
+                             [(ngModel)]="allowanceImport.increment">
+              </lc-text-input>
+            </div>
+            <div class="col-3">
+              <lc-text-input classes="text-uppercase"
+                             inputId="subAssemblage"
+                             name="subAssemblage"
+                             label="Sub Assemblage"
+                             title="Enter the Sub Assemblage"
+                             isRequiredMessage="Sub Assemblage is required"
+                             ngDefaultControl
+                             [charLimit]="6"
+                             pattern="[a-zA-Z0-9]+"
+                             patternMessage="Sub Assemblage must be alphanumeric characters"
+                             [isReadOnly]="false"
+                             [isRequired]="true"
+                             (change)="allowanceImport.subAssemblage = allowanceImport.subAssemblage.toUpperCase();"
+                             [(ngModel)]="allowanceImport.subAssemblage">
+              </lc-text-input>
+            </div>
+            <div class="col-3">
+              <lc-select-input inputId="type"
+                               name="type"
+                               label="Type"
+                               title="Select the Type"
+                               ngDefaultControl
+                               [isRequired]="true"
+                               [(ngModel)]="allowanceImport.type"
+                               [options]="typeOptions"
+                               [excludeBlankOptionTag]="true"
+                               [optionsAsValueAndText]="true">
+              </lc-select-input>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-text-area-input inputId="description"
+                                  name="description"
+                                  label="Description"
+                                  title="Description"
+                                  ngDefaultControl
+                                  [charLimit]="198"
+                                  [isReadOnly]="false"
+                                  [isRequired]="true"
+                                  [(ngModel)]="allowanceImport.description"
+                                  [rows]="2">
+              </lc-text-area-input>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header bold">
+              Errors
+            </div>
+            <div class="card-body">
+              <span *ngFor="let error of allowanceImport.errors; index as i">
+                {{error}}<br/>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="allowanceItemImport">
+        <div class="card-header lc-card-header" role="heading" aria-level="2">
+          <span class="h5 lc-card-header-text" tabindex="0">File: {{allowanceItemImport.fileName}}</span>
+        </div>
+        <div class="col-11 card-body">
+          <div class="row">
+            <div class="col-3">
+              <lc-text-input inputId="detailSerialReference"
+                             name="detailSerialReference"
+                             label="Serial Reference"
+                             title="Enter the Serial Reference"
+                             isRequiredMessage="Serial Reference is required"
+                             ngDefaultControl
+                             pattern="[0-9]+"
+                             patternMessage="Serial Reference must be numeric"
+                             [isReadOnly]="false"
+                             [isRequired]="true"
+                             [(ngModel)]="allowanceItemImport.serialReference">
+              </lc-text-input>
+            </div>
+            <div class="col-3">
+              <lc-text-input classes="text-uppercase"
+                             inputId="itemId"
+                             name="itemId"
+                             label="Item ID"
+                             title="Enter the Item ID"
+                             isRequiredMessage="Item ID is required."
+                             pattern="[a-zA-Z0-9]+"
+                             patternMessage="Item ID must be alphanumeric characters"
+                             ngDefaultControl
+                             [isReadOnly]="false"
+                             [isRequired]="true"
+                             (change)="allowanceItemImport.itemId = allowanceItemImport.itemId.toUpperCase();"
+                             [(ngModel)]="allowanceItemImport.itemId">
+              </lc-text-input>
+            </div>
+            <div class="col-3">
+              <lc-text-input inputId="minimumQuantityAllowance"
+                             name="minimumQuantityAllowance"
+                             label="Minimum Quantity Allowance"
+                             title="Enter the Minimum Quantity Allowance"
+                             isRequiredMessage="Minimum Quantity Allowance is required"
+                             pattern="[0-9]+"
+                             patternMessage="Minimum Quantity Allowance must be numeric"
+                             ngDefaultControl
+                             [isReadOnly]="false"
+                             [isRequired]="true"
+                             [(ngModel)]="allowanceItemImport.minimumQuantityAllowance">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-3" *ngIf="!loadingCriticalCodes" >
+              <lc-select-input inputId="criticalCodeSelect"
+                               name="criticalCodeSelect"
+                               label="Critical Code"
+                               ngDefaultControl
+                               [(ngModel)]="allowanceItemImport.criticalCode"
+                               [options]="criticalCodeOptions"
+                               [excludeBlankOptionTag]="true"
+                               [optionsAsValueAndText]="true">
+              </lc-select-input>
+            </div>
+            <div class="col-3">
+              <lc-text-input inputId="criticalQuantity"
+                             name="criticalQuantity"
+                             label="Critical Quantity"
+                             title="Enter the Critical Quantity"
+                             isRequiredMessage="Critical Quantity is required"
+                             pattern="[0-9]+"
+                             patternMessage="Critical Quantity must be numeric"
+                             ngDefaultControl
+                             [isReadOnly]="false"
+                             [isRequired]="true"
+                             [(ngModel)]="allowanceItemImport.criticalQuantity">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header bold">
+              Errors
+            </div>
+            <div class="card-body">
+              <span *ngFor="let error of allowanceItemImport.errors; index as i">
+                {{error}}<br/>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-footer">
+    <lc-button buttonId="backButton"
+               type="back"
+               ariaLabel="Back"
+               title="Back"
+               text="Back"
+               classes="float-left"
+               (click)="goBack()">
+    </lc-button>
+    <lc-button buttonId="saveButton"
+               type="save" classes="float-right"
+               ariaLabel="Save"
+               title="Save"
+               text="Save"
+               (buttonClicked)="save()">
+    </lc-button>
+  </div>
+</div>

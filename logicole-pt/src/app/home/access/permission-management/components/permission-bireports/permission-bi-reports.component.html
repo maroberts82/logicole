@@ -1,0 +1,52 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text" tabindex="0">Reports</span>
+    <button type="button" id="editPermissionReportsBtn" class="btn btn-primary float-right" *ngIf="!newPermission && !editReports"
+            title="Edit Reports"
+            (click)="editPermissionReports()">
+      <i class="fas fa-pencil-alt"></i> Edit
+    </button>
+    <div class="form-inline float-right" *ngIf="newPermission || editReports">
+      <input id="reportFilter" class="form-control mr-2 card-filter" placeholder="Filter Reports"
+             [(ngModel)]="reportFilter" aria-label="Filter Reports">
+      <div class="btn-group" role="group" aria-label="Reports options">
+        <button type="button" id="showSelectedReportsBtn" class="btn btn-secondary" (click)="showSelectedReports()"
+                title="Show selected Reports"
+                [class.active]="!isShowAllSelected">Selected
+        </button>
+        <button type="button" id="showAllReportsBtn" class="btn btn-secondary" (click)="showAllReports()"
+                title="Show all Reports"
+                [class.active]="isShowAllSelected">All
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="readonlyReportCardBody" class="card-body" *ngIf="!newPermission && !editReports">
+    <div *ngIf="isReportRefsFound; else noneAssigned">
+      <ul class="no-padding">
+        <li style="list-style: none;" *ngFor="let report of permission.reportRefs; index as i" id="{{'reportRef' + i}}">
+          {{ report.name }}
+        </li>
+      </ul>
+    </div>
+    <ng-template #noneAssigned><div>None Assigned</div></ng-template>
+  </div>
+  <div id="editableReportCardBody" class="card-body" *ngIf="newPermission || editReports">
+    <div class="row">
+      <div class="col-3" *ngFor="let report of getReports(); trackBy: trackByReportId; let index=index" id="{{'perm-report' + index}}">
+        <lc-switch switchId=reportSwitch{{index}} [(ngModel)]="report.selected"
+                   [label]="report.value.name">
+        </lc-switch>
+      </div>
+    </div>
+    <p *ngIf="noReports">No Report(s) Found</p>
+  </div>
+  <div class="card-footer" *ngIf="!newPermission && editReports">
+    <button type="button" id="cancelEditReportsBtn" title="Cancel" class="btn btn-primary" (click)="cancelEditReports()">
+      <i class="fas fa-times"></i> Cancel
+    </button>
+    <button type="button" id="saveReportsBtn" title="Save Reports" class="btn btn-success float-right" (click)="submitReports()">
+      <i class="fas fa-save"></i> Save
+    </button>
+  </div>
+</div>

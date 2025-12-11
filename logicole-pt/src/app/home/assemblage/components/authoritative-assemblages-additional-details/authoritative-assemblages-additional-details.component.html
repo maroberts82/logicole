@@ -1,0 +1,112 @@
+<lc-expand-collapse
+  [collapsed]="itemCollapsed"
+  [id]="'assemblageItemHeader'"
+  headerTitle='Authoritative Assemblage Products'>
+  <div header="assemblageItemHeader" *ngIf="isNew">
+    <lc-button buttonId="addNewItemToAssemblage"
+               type="add" text="Add New Item" classes="float-right"
+               (buttonClicked)="addNewItem()"
+               title="Click to add a new Item to this Authoritative Assemblage"
+               [titleAsTooltip]="true"
+               tooltipPlacement="top">
+    </lc-button>
+  </div>
+  <div section>
+    <lc-data-wrapper
+      #assemblageItemSearchWrapper
+      [isLoading]="areResultsLoading"
+      [settings]="authoritativeAssemblageProductSearchWrapperSettings"
+      [pagingSelections]="assemblageItemSearchPagingSelections"
+      (allDataUpdated)="assemblageItemSearchAllDataUpdated($event)"
+      (dataDisplayUpdated)="assemblageItemSearchDataDisplayUpdated($event)">
+      <table id="sectionTable" role="table" class="table table-hover table-striped table-sm m-0"
+             *ngIf="!areResultsLoading"
+             [attr.aria-label]="authoritativeAssemblageProductSearchWrapperSettings.title"
+             [attr.aria-rowcount]="assemblageItemSearchWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr>
+          <th role="columnheader" scope="col">Product Identifier</th>
+          <th role="columnheader" scope="col">Allowance Quantity</th>
+          <th *ngIf="isNew" role="columnheader" scope="col" class="text-center">Edit</th>
+          <th *ngIf="isNew" role="columnheader" scope="col" class="text-center">Delete</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr role="row" id="{{'section' + i}}" (click)="rowSelected(authoritativeAssemblageProduct);"
+            *ngFor="let authoritativeAssemblageProduct of assemblageService.displayedAuthoritativeAssemblageProductSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+          <td role="cell">
+            {{authoritativeAssemblageProduct.productIdentifier}}
+          </td>
+          <td role="cell">
+            {{authoritativeAssemblageProduct.allowanceQuantity}}
+          </td>
+          <td *ngIf="isNew" class="text-center">
+            <a (click)="editItem(i)"
+               title="Edit this Product"
+               id="editItem{{i}}">
+              <i class="fas fa-edit"></i>
+            </a>
+          </td>
+          <td *ngIf="isNew" class="text-center">
+            <a (click)="removeItem(i)"
+               title="Delete this Product"
+               id="deleteItem{{i}}">
+              <i class="fas fa-trash"></i>
+            </a>
+          </td>
+        </tr>
+        <tr *ngIf="assemblageService.displayedAuthoritativeAssemblageProductSearchSummaries?.length === 0">
+          <td class="text-center" attr.colspan="{{isNew ? 3 : 2}}">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </lc-data-wrapper>
+
+    <div class="card mt-2">
+      <div id="selectedItem" class="card-header text-white bg-gradient-secondary">
+      <span class="h5 float-left mt-1 mb-0 pr-2">
+        Selected Product
+      </span>
+      </div>
+      <div *ngIf="authoritativeAssemblageProduct" class="card-body">
+        <div class="row">
+          <div class="form-group col-12">
+            <div class="row">
+              <div class="form-group col-2">
+                <lc-readonly-label-value label="Product Identifier"
+                                         [value]="authoritativeAssemblageProduct.productIdentifier"></lc-readonly-label-value>
+              </div>
+              <div class="form-group col-2">
+                <lc-readonly-label-value label="Allowance Quantity"
+                                         [value]="authoritativeAssemblageProduct.allowanceQuantity"></lc-readonly-label-value>
+              </div>
+              <div class="form-group col-4">
+                <lc-readonly-label-value label="Associated Support Items Of Equipment Type" [value]="authoritativeAssemblageProduct.associatedSupportItemsOfEquipmentType"></lc-readonly-label-value>
+              </div>
+              <div class="form-group col-3">
+                <lc-readonly-label-value label="Medical Unit Assemblage Group Code"
+                                         [value]="authoritativeAssemblageProduct.medicalUnitAssemblageGroupCode"></lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="row">
+              <div class="form-group col-12">
+                <div class="row">
+                  <div class="form-group col-2">
+                    <lc-readonly-label-value label="Critical Code"
+                                             [value]="authoritativeAssemblageProduct.criticalRef.criticalCode"></lc-readonly-label-value>
+                  </div>
+                  <div class="form-group col-2">
+                    <lc-readonly-label-value label="Critical Code Quantity" [value]="authoritativeAssemblageProduct.criticalQuantity"></lc-readonly-label-value>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+

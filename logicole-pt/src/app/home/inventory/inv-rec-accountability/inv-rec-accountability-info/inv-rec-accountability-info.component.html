@@ -1,0 +1,122 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'inventoryRecordInfoSection'"
+  headerTitle='Inventory Item Details'>
+  <div header="descriptionHeader" class="col-lg-6 float-right">
+  </div>
+  <div section>
+    <form #inventoryRecordInfoForm="ngForm">
+      <div *ngIf="!inventoryService.invRecInformationSectionEditable">
+        <div class="row m-1">
+          <div class="col-md-10">
+            <h2 role="presentation">{{inventoryService.getSelectedInventoryRecord().itemRef.shortItemDescription}}
+              <span class="fa-stack" *ngIf="isCriticalItem">
+                  <i class="fas fa-circle fa-stack-2x"></i>
+                  <i class="fas fa-exclamation fa-stack-1x fa-inverse"></i>
+                </span>
+              <br>
+              <small>Customer Item
+                ID: {{inventoryService.selectedInventoryRecord.catalogRef?.catalogItemIdentifier ?
+                  inventoryService.selectedInventoryRecord.catalogRef.catalogItemIdentifier : null}}</small>
+              <br>
+              <small>Enterprise Product
+                ID:&nbsp;{{inventoryService.selectedInventoryRecord.itemRef?.enterpriseProductIdentifier ?
+                  inventoryService.selectedInventoryRecord.itemRef.enterpriseProductIdentifier : null}}</small>
+              <br>
+              <small>Price:&nbsp;{{(inventoryService.selectedInventoryRecord?.movingAverageCost ?
+                inventoryService.selectedInventoryRecord.movingAverageCost : 0) | currency}}&nbsp;&nbsp;
+                Package
+                Description:&nbsp;{{inventoryService.selectedInventoryRecord?.unitOfInventory?.packageBase.packageUnit}}
+                of
+                {{inventoryService.selectedInventoryRecord?.unitOfInventory?.packageBase?.qty}}
+              </small>
+              <br>
+              <small>On Hand
+                Balance: {{inventoryService.selectedInventoryRecord?.recordTotalOnHandBalance?.onHandQuantity ?
+                  inventoryService.selectedInventoryRecord.recordTotalOnHandBalance.onHandQuantity : 0}}
+                &nbsp;
+                <span [hidden]="inventoryService.canHidePlanningInfoAtRecord">
+                Level: {{inventoryService.selectedInventoryRecord?.inventoryPlanning?.currentLevel ?
+                  inventoryService.selectedInventoryRecord.inventoryPlanning.currentLevel : 0}}
+                  &nbsp;
+                Reorder: {{inventoryService.selectedInventoryRecord?.inventoryPlanning?.currentReorder ?
+                  inventoryService.selectedInventoryRecord.inventoryPlanning.currentReorder : 0}}
+                 </span>
+              </small>
+            </h2>
+          </div>
+        </div>
+        <div class="card ml-2 mr-2 mb-2" *ngIf="isProductInfoDisplayed">
+          <div class="card-header">
+            <h3 class="clearfix margin-2-n d-flex justify-content-center"> Product Information</h3>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="inventoryService.invRecInformationSectionEditable" class="m-2">
+        <div class="row">
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-text-input inputId="enterpriseProductIdentifier"
+                             name="enterpriseProductIdentifier"
+                             [isRequired]="inventoryService.invRecInformationSectionEditable"
+                             label="Enterprise ID"
+                             [title]="'Enterprise ID'"
+                             [(ngModel)]="inventoryRecordCopy.itemRef.enterpriseProductIdentifier">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-text-input inputId="itemDescription"
+                             name="itemDescription"
+                             [isRequired]="inventoryService.invRecInformationSectionEditable"
+                             label="Item Description"
+                             [title]="'Item Description'"
+                             [(ngModel)]="inventoryRecordCopy.itemRef.shortItemDescription">
+              </lc-text-input>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-currency-input
+                name="unitOfInventoryPrice"
+                [(ngModel)]="inventoryRecordCopy.movingAverageCost"
+                inputId="unitOfInventoryPrice"
+                label="Unit of Inventory Price"
+                [isRequired]="inventoryService.invRecInformationSectionEditable"
+                title="Unit of Inventory Price">
+              </lc-currency-input>
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-number-input inputId="unitOfInventoryQuantity"
+                               label="Unit of Inventory Quantity"
+                               name="unitOfInventoryQuantity"
+                               [hideLabel]="false"
+                               [isRequired]="inventoryService.invRecInformationSectionEditable"
+                               minimumValue="1"
+                               maximumValue="10000000"
+                               [(ngModel)]="inventoryRecordCopy.unitOfInventory.packageBase.qty"
+              >
+              </lc-number-input>
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-text-input inputId="unitOfInventory"
+                             name="unitOfInventory"
+                             [isRequired]="inventoryService.invRecInformationSectionEditable"
+                             label="Unit of Inventory"
+                             [title]="'Unit of Inventory'"
+                             [(ngModel)]="inventoryRecordCopy.unitOfInventory.name">
+              </lc-text-input>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

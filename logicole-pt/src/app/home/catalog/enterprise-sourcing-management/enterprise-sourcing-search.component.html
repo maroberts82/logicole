@@ -1,0 +1,128 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Enterprise Sourcing page loaded</span>
+  <lc-left-side-panel id="EnterpriseSourcingSearchLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <h5 class="mb-0">
+          <button class="btn btn-link text-white btn-sm p-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <i class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></i>
+            Search Options
+          </button>
+        </h5>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show" aria-labelledby="searchOptionsHeading"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <lc-search-input
+        inputId="catalogSearchInput"
+        inputPlaceholder="Enter search text for Enterprise Product Identifier, Item Description, Manufacturer, Manufacturer Catalog Number, or Supplier Name"
+        [inputSearchText]="searchInput"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <div class="mt-2" *ngIf="searchButtonClicked">
+        <lc-data-wrapper
+          #itemSearchWrapper
+          [isLoading]="areItemResultsLoading"
+          [settings]="itemSearchWrapperSettings"
+          [pagingSelections]="itemSearchPagingSelections"
+          (allDataUpdated)="itemSearchAllDataUpdated($event)"
+          (dataDisplayUpdated)="itemSearchDataDisplayUpdated($event)"
+          (headerButtonClicked)="headerButtonClicked($event)"
+          (refreshButtonClicked)="executeSearch()">
+          <table id="sectionTable" role="table" class="table table-striped table-sm m-0"
+                 *ngIf="!areItemResultsLoading"
+                 [attr.aria-label]="itemSearchWrapperSettings.title"
+                 [attr.aria-rowcount]="itemSearchWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr>
+              <th *ngIf="isAdvancedOptionsEnabled" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox
+                  checkBoxId="selectAllCheckbox"
+                  ariaLabel="Click to select all or un-select all"
+                  title="Click to select all or un-select all"
+                  (change)="toggleAllCheckboxes(isAllSelected)"
+                  [(ngModel)]="isAllSelected"
+                >
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Description</th>
+              <th role="columnheader" scope="col">Enterprise Product Identifier</th>
+              <th role="columnheader" scope="col">NDC</th>
+              <th role="columnheader" scope="col">Manufacturer</th>
+              <th role="columnheader" scope="col">Manufacturer Catalog Number</th>
+              <th role="columnheader" scope="col">Packaging</th>
+              <th role="columnheader" scope="col">Price</th>
+              <th role="columnheader" scope="col">Seller Name</th>
+              <th role="columnheader" scope="col">Seller Type</th>
+              <th role="columnheader" scope="col">Seller Product Identifier</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" id="{{'section' + i}}"
+                *ngFor="let enterpriseSourceSummary of enterpriseSourcingService.displayedEnterpriseSourceSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+              <td *ngIf="isAdvancedOptionsEnabled" role="cell" class="text-center">
+                <lc-checkbox
+                  checkBoxId="sectionCheckbox{{i}}"
+                  [(ngModel)]="enterpriseSourceSummary.selected"
+                  #sectionCheckbox="ngModel">
+                </lc-checkbox>
+              </td>
+              <td role="cell">
+                {{enterpriseSourceSummary.itemRef?.shortItemDescription}}
+              </td>
+              <td role="cell">
+                <a title="View Item Sourcing Details" (click)="onItemSummaryClick(enterpriseSourceSummary.id)"
+                   tabindex="0">{{enterpriseSourceSummary.enterpriseProductIdentifier}}</a>
+              </td>
+              <td role="cell">
+                {{enterpriseSourceSummary.itemRef?.ndc}}
+              </td>
+              <td role="cell">
+                {{enterpriseSourceSummary.itemRef?.manufacturer}}
+              </td>
+              <td role="cell">
+                {{enterpriseSourceSummary.itemRef?.manufacturerCatalogNumber}}
+              </td>
+              <td role="cell">
+                {{enterpriseSourceSummary.packageUnitDescription}}
+              </td>
+              <td role="cell">
+                {{enterpriseSourceSummary.price | currency}}
+              </td>
+              <td role="cell">
+                {{enterpriseSourceSummary.sellerRef?.sellerName}}
+              </td>
+              <td role="cell">
+                {{enterpriseSourceSummary.sellerRef?.sellerType}}
+              </td>
+              <td role="cell">
+                {{enterpriseSourceSummary.sellerProductIdentifier}}
+              </td>
+            </tr>
+            <tr *ngIf="enterpriseSourcingService.displayedEnterpriseSourceSearchSummaries?.length === 0">
+              <td class="text-center" attr.colspan="{{isAdvancedOptionsEnabled ? 14 : 13}}">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

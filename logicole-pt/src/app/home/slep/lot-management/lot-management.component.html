@@ -1,0 +1,139 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Lot Management page loaded</span>
+
+  <div *ngIf="isSlepAccessGranted">
+
+    <div class="row padding-bottom-5">
+      <div class="col-2">
+        <lc-checkbox
+          checkBoxId="showPendingCheckbox"
+          ariaLabel="Check this option to include only pending lot numbers. Pending lot numbers are lots with a status of NEW - PENDING FOR PRODUCT PHOTO, NEW LOT NUMBER, PENDING APPROVAL, or REJECTED - ADDITIONAL PHOTO REQUIRED FOR VERIFICATION"
+          label="Show Only Lots Pending Approval"
+          [(ngModel)]="showOnlyPendingLots"
+          (change)="loadSlepLots()">
+        </lc-checkbox>
+      </div>
+      <div class="col-2">
+        <lc-checkbox
+          checkBoxId="showOldLotsCheckbox"
+          ariaLabel="Check this option to include old lot numbers. Old lot numbers are lots with a status of FDA DOES NOT TEST or TOO OLD TO TEST or an original expiration date over 10 years in the past"
+          label="Show Old Lot Numbers"
+          [(ngModel)]="showOldLots"
+          (change)="loadSlepLots()">
+        </lc-checkbox>
+      </div>
+    </div>
+
+    <div class="card mt-2" >
+      <lc-data-wrapper
+        #lotManagementDataWrapperComponent
+        [isLoading]="isLoading"
+        [settings]="lotManagementDataWrapperSettings"
+        (refreshButtonClicked)="loadSlepLots()"
+        (allDataUpdated)="allDataUpdatedlSlepLot($event)"
+        (dataDisplayUpdated)="dataDisplayUpdatedSlepLot($event)"
+        (headerButtonClicked)="headerButtonClicked($event)">
+        <div class="table-responsive" tabindex="0">
+          <table role="table" class="table table-hover table-striped table-sm m-0" tabindex="0"
+            [attr.aria-label]="lotManagementDataWrapperSettings.title"
+            [attr.aria-rowcount]="(lotManagementDataWrapperComponent.recordCount ? lotManagementDataWrapperComponent.recordCount + 1 : 0)">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th *ngIf="isAdvancedOptionsEnabled" role="columnheader" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox
+                  checkBoxId="selectAllCheckbox"
+                  ariaLabel="Click to select all or un-select all"
+                  title="Click to select all or un-select all"
+                  (change)="toggleAllCheckboxes(isAllSelected)"
+                  [(ngModel)]="isAllSelected">
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Lot Number</th>
+              <th role="columnheader" scope="col">Lot Status</th>
+              <th role="columnheader" scope="col">NSN</th>
+              <th role="columnheader" scope="col">Nomenclature</th>
+              <th role="columnheader" scope="col">Manufacturer</th>
+              <th role="columnheader" scope="col">NDC</th>
+              <th role="columnheader" scope="col">Original Expiration Date</th>
+              <th role="columnheader" scope="col">Current Expiration Date</th>
+              <th role="columnheader" scope="col">Most Recent Project ID</th>
+              <th role="columnheader" scope="col" style="min-width: 200px">Actions</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" id="{{'logManagementRecord' + i}}" *ngFor="let record of lotManagementStateService.displayedSlepLots; trackBy: trackById; index as i">
+              <td *ngIf="isAdvancedOptionsEnabled" role="cell">
+                <lc-checkbox
+                  checkBoxId="checkBox{{i}}"
+                  ariaLabel="Select Lot"
+                  [(ngModel)]="record.selected">
+                </lc-checkbox>
+              </td>
+              <td role="cell">
+                <a id="{{record.lotNum}}" href="javascript:void(0);"
+                   title="View details for the lot number including status, original and current expiration dates, and manufacturer information"
+                   (click)="goToViewLot(record)">{{record.lotNum}}</a>
+              </td>
+              <td role="cell"><div class="sr-only">Lot Status</div>{{record.status}}</td>
+              <td role="cell"><div class="sr-only">NSN</div>{{record.nsn}}</td>
+              <td role="cell"><div class="sr-only">Nomenclature</div>{{record.nomenclature}}</td>
+              <td role="cell"><div class="sr-only">Manufacturer</div>{{record.manufacturer}}</td>
+              <td role="cell"><div class="sr-only">NDC</div>{{record.ndc}}</td>
+              <td role="cell"><div class="sr-only">Original Expiration Date</div>{{record.origExpDateFormatted}}</td>
+              <td role="cell"><div class="sr-only">Current Expiration Date</div>{{record.expDateFormatted}}</td>
+              <td role="cell"><div class="sr-only">Most Recent Project ID</div>{{record.recentProjectId}}</td>
+              <td role="cell" class="pt-1 pr-0 pb-0 pl-0">
+                <lc-button *ngIf="hasEditPermission"
+                  buttonId="edit{{i}}"
+                  type="edit"
+                  title="Update DoDAAC, manufacturer, original expiration date, NDC, status, and comments for the lot number record."
+                  text=""
+                  tooltipPlacement="top"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="goToEditLot(record)">
+                </lc-button>
+                <lc-button *ngIf="needsApproval(record)"
+                           buttonId="approve{{i}}"
+                           type="approve"
+                           title="Approve, Reject for Additional Photo, or Disapprove the lot."
+                           text =""
+                           tooltipPlacement="top"
+                           [titleAsTooltip]="true"
+                           (buttonClicked)="goToApproveDisapproveLot(record)">
+                </lc-button>
+              </td>
+            </tr>
+            <tr *ngIf="!lotManagementStateService.displayedSlepLots || lotManagementStateService.displayedSlepLots.length === 0">
+              <td colspan="14" class="text-center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+
+  <div *ngIf="!isSlepAccessGranted">
+    <div class="row mb-2">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header" style="border-bottom: none">
+            <div class="btn-toolbar justify-content-between" role="toolbar">
+              <div class="btn-group btn-group-sm mr-2 mb-1" role="group">
+                <lc-button
+                  buttonId="noSlepAccessGrantedBackButton"
+                  text="Go back to previous page"
+                  tooltipPlacement="top"
+                  type="back"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="goBack()">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    Your SLEP user profile has not been assigned.
+  </div>
+</ui-view>

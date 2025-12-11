@@ -1,0 +1,93 @@
+<div class="card">
+  <div class="card-header bg-gradient-secondary text-white">
+    <span class="h4">Bulk Update Confirmation</span>
+  </div>
+  <div class="card-body">
+    <ng-container [ngSwitch]="workLoadBulkUpdateService.fieldToUpdate">
+      <div *ngSwitchCase="workLoadBulkUpdateService.OPEN_FIELD_OPTION">
+        <lc-readonly-label-value [label]="bulkLabel"
+                                 value="Open Work Orders"></lc-readonly-label-value>
+      </div>
+      <div *ngSwitchCase="workLoadBulkUpdateService.DEFER_FIELD_OPTION">
+        <lc-readonly-label-value [label]="bulkLabel"
+                                 value="Defer"></lc-readonly-label-value>
+      </div>
+      <div *ngSwitchCase="workLoadBulkUpdateService.UNDEFER_FIELD_OPTION">
+        <lc-readonly-label-value [label]="bulkLabel"
+                                 value="Un-Defer"></lc-readonly-label-value>
+      </div>
+      <div *ngSwitchCase="workLoadBulkUpdateService.SET_SECTION_INSPECTION_FIELD_OPTION">
+        <lc-readonly-label-value [label]="bulkLabel"
+                                 value="Set Section Inspection"></lc-readonly-label-value>
+      </div>
+      <div *ngSwitchCase="workLoadBulkUpdateService.REMOVE_SECTION_INSPECTION_FIELD_OPTION">
+        <lc-readonly-label-value [label]="bulkLabel"
+                                 value="Remove Section Inspection"></lc-readonly-label-value>
+      </div>
+    </ng-container>
+    <div class="mt-2">
+      <lc-data-wrapper #workOrdersDataWrapper [settings]="workOrdersDataWrapperSettings">
+        <div class="table-responsive" tabindex="0">
+          <table id="workOrdersTable" class="table table-striped"
+                 role="table" [attr.aria-label]="workOrdersDataWrapperSettings.title"
+                 [attr.aria-rowcount]="workOrdersDataWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Equipment</th>
+              <th role="columnheader" scope="col">Schedule Type</th>
+              <th role="columnheader" scope="col">Business Name</th>
+              <th role="columnheader" scope="col">Shop</th>
+              <th role="columnheader" scope="col">Frequency</th>
+              <th role="columnheader" scope="col">Scheduled Date</th>
+              <th role="columnheader" scope="col">Deferred</th>
+              <th role="columnheader" scope="col">Est. Labor Hours</th>
+              <th role="columnheader" scope="col">Est. Cost</th>
+              <th role="columnheader" scope="col">Schedule Identifier</th>
+              <th role="columnheader" scope="col">Section Inspection</th>
+              <th role="columnheader" scope="col">Site</th>
+              <th role="columnheader" scope="col">Facility</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr *ngFor="let record of workLoadBulkUpdateService.workOrders; index as index" role="row"
+                id="work-order-row{{index}}">
+              <td role="cell" *ngIf="record.assetGroupRef">{{record.assetGroupRef?.assetGroupName}}</td>
+              <td role="cell" *ngIf="!record.assetGroupRef">{{record.assetRefs[0]?.identifier}}</td>
+              <td role="cell">{{record.maintenanceProcedureRef?.procedureType}}</td>
+              <td role="cell">{{record.scheduleBusinessContact?.businessContactRef?.name}}</td>
+              <td role="cell">{{record.maintenanceProcedureRef?.skillRef?.name}}</td>
+              <td role="cell">{{record.maintenanceProcedureRef?.frequencyRef?.name}}</td>
+              <td role="cell">{{record.estimatedStartDate | dmlesDate}}</td>
+              <td role="cell">{{record.isDeferred | dmlesTrueFalse}}</td>
+              <td role="cell">
+                {{(record.maintenanceProcedureRef?.estimatedLaborHours ?
+                record.maintenanceProcedureRef.estimatedLaborHours : 0) | number: '1.0-2'}}
+              </td>
+              <td role="cell">{{determineEstimatedCost(record) | currency}}</td>
+              <td role="cell">{{record.scheduleRef.scheduleIdentifier}}</td>
+              <td role="cell">{{record.isSectionInspection | dmlesTrueFalse}}</td>
+              <td role="cell">{{record.siteRef?.name}}</td>
+              <td role="cell">{{record.facilityRef?.name}}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+  <div class="card-footer">
+    <lc-button buttonId="backButton"
+               type="back"
+               (buttonClicked)="onBack()"></lc-button>
+    <div class="float-right">
+      <lc-button buttonId="confirmButton"
+                 type="other"
+                 icon="fa-check"
+                 text="Confirm"
+                 ariaLabel="Confirm bulk update"
+                 title="Confirm bulk update"
+                 [titleAsTooltip]="true"
+                 (buttonClicked)="onConfirm()"></lc-button>
+    </div>
+  </div>
+</div>

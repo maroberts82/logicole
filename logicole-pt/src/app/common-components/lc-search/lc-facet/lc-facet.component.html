@@ -1,0 +1,61 @@
+<div class="card mt-2" id="{{facetId}}" *ngIf="facetOptions.length > 1 && facetOptionsWithNonZeroCounts.length > 1">
+  <div class="card-header bg-gradient-secondary text-white m-1" id="{{facetHeadingId}}Header">
+    <span class="h6" role="heading" aria-level="2" aria-live="polite">
+      <button (click)="toggleFacet()"
+              [attr.aria-expanded]="facetExpanded"
+              class="btn btn-link text-white m-0 p-0"
+              tabindex="0">
+        <span class="fas"
+              [ngClass]="{'fa-caret-right': !facetExpanded, 'fa-caret-down': facetExpanded}"></span>
+        {{configuration.displayLabel}}
+      </button>
+    </span>
+  </div>
+  <div id="collapse{{facetHeadingId}}" class="collapse show" data-parent="#searchOptionsAccordion">
+    <div class="card-body" id="{{facetBodyId}}"
+       [attr.data-parent]="facetDataParent" [collapse]="!facetExpanded" [attr.aria-hidden]="!facetExpanded">
+    <div class="row">
+      <div class="col-4">
+        <button id="{{facetId}}ClearAllSelectionsButton"
+                class="btn btn-primary pull-left" type="button"
+                title="Click to clear {{ configuration.displayLabel }} facet selections"
+                role="button"
+                (click)="clearSelectedFacetOptions()">Clear Selections
+        </button>
+      </div>
+      <div class="col-2 align-self-center pr-0">
+        <label class="float-right">
+          <span aria-hidden="true"><strong>Filter: </strong></span>
+        </label>
+      </div>
+      <div class="col-6">
+        <lc-text-input [(ngModel)]="matchText" [hideLabel]="true" inputId="{{facetId}}FilterContentInput"
+                       label="Filter" placeholder="Filter facet values"
+                       title="Enter text to filter {{ configuration.displayLabel }} facet values">
+        </lc-text-input>
+        <button id="{{facetId}}ClearFilterContentButton"
+                class="btn transparent-button filter-clear" type="button"
+                title="Click to clear text used to filter {{ configuration.displayLabel }} facet values"
+                *ngIf="matchText.length > 0"
+                (click)="matchText=''">
+          <span class="fas fa-times"></span>
+        </button>
+      </div>
+    </div>
+    <div class="mt-2 facet-option-body" [style.height.px]="height">
+      <div class="mr-8" *ngFor="let facetOption of getOptions(); trackBy: trackByValue; index as i">
+        <label class="dmlesFacetValue" *ngIf="facetOption.count">
+          <input id="{{facetId}}FacetCheckbox{{i}}" tabindex="0"
+                 type="checkbox" role="checkbox"
+                 [(ngModel)]="facetOption.selected"
+                 (change)="selectOption(facetOption)"/>
+          <span> {{facetOption.value}} ({{facetOption.count}})</span>
+        </label>
+      </div>
+      <button class="btn btn-link p-0" *ngIf="showLoadAllOptions" (click)="loadAllOptions()" role="button">Load All
+        Options
+      </button>
+    </div>
+  </div>
+  </div>
+</div>

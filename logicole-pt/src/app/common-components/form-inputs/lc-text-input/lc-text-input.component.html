@@ -1,0 +1,30 @@
+<div class="form-group">
+<label [for]="inputId" class="bold no-bottom-margin" [class.sr-only]="hideLabel" *ngIf="label">
+  <span class="text-danger" *ngIf="isRequired && !isReadOnly">*</span> {{label}}
+</label>
+<input type="text" class="form-control {{classes}}"
+       #textInput="ngModel"
+       [id]="inputId"
+       [readonly]="isReadOnly"
+       [(ngModel)]="lcValue"
+       [name]="inputId"
+       [pattern]="pattern"
+       [required]="isRequired && !isReadOnly"
+       [title]="title"
+       [minlength]="charMinimum"
+       [maxlength]="charLimit"
+       [minLength]="minCharLimit"
+       [placeholder]="placeholder"
+       (keyup)="emitUpdate()"
+       (paste)="onPaste($event)"
+       (focus)="hasFocus=true"
+       (blur)="hasFocus=false;addTrim();onTouched();lostFocus.emit();"
+       (change)="emitChange()">
+<small class="form-text text-muted" *ngIf="!isReadOnly && (charLimit>=20 && lcValue?.length >= (charLimit-20)) && hasFocus">
+  {{charLimit}} character limit. Characters left: {{getRemainingChars()}}
+</small>
+<div class="validation-error" tabindex="0" role="alert"
+     *ngIf="(textInput.invalid && (textInput.dirty || textInput.touched)) && !isReadOnly && !hideErrorDisplayLabel">
+  {{errorDisplayMsg}}
+</div>
+</div>

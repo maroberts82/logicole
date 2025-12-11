@@ -1,0 +1,105 @@
+<form #storageAreaForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="storageAreaSection">
+      <div class="row">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseStorageArea" aria-expanded="true"
+             aria-controls="collapseStorageArea" (click)="collapseStorageArea=!collapseStorageArea">
+            <i class="fas" [ngClass]="(collapseStorageArea) ? 'fa-caret-right':'fa-caret-down'">
+            </i> Storage Locations Selected
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" title="Edit this section"
+                  [disabled]="confirmingDelete || !isStorageAreaFormEnabled"
+                  *ngIf="isStorageAreaFormEnabled && !storageAreaSectionEditable && auditType !== 'CREATE'" id="storageAreaEditButton"
+                  (click)="goToStorageAreaEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="save()" [disabled]="confirmingDelete"
+                  *ngIf="storageAreaSectionEditable && auditType !== 'CREATE'" id="storageAreaSaveButton" title="Save this section">
+            <i [ngClass]="!loadingStorageAreas?'fas fa-save':'fas fa-spinner fa-spin'"></i> <b>Save</b>
+          </button>
+          <button type="button" title="Add an item to the list" class="btn btn-primary btn-sm left-margin-20"
+                  onclick="this.blur()" [disabled]="confirmingDelete"
+                  (click)="addStorageArea()" id="addStorageAreaButton"
+                  *ngIf="storageAreaSectionEditable">
+            <i class="fas fa-plus"></i> <b>Add</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelStorageAreaEdit()"
+                  [disabled]="confirmingDelete" *ngIf="storageAreaSectionEditable && auditType !== 'CREATE'" id="storageAreaCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="collapseStorageArea" class="collapse show" data-parent="#accordion">
+      <div *ngIf="!storageAreaSectionEditable">
+        <div *ngIf="invAuditsService.selectedAudit?.storageArea.length !== 0; else noStorageAreas">
+          <div *ngFor="let storageArea of invAuditsService.selectedAudit?.storageArea;index as i">
+            <div class="card">
+              <div class="card-body animated fadeInDown" id="{{'storageAreaInfo'+i}}">
+                <div class="row">
+                  <div class="col-sm-12">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>{{storageArea.name}}</b></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ng-template #noStorageAreas>
+          <div class="card">
+            <div class="card-body">
+              None
+            </div>
+          </div>
+        </ng-template>
+      </div>
+      <div *ngIf="storageAreaSectionEditable">
+        <div class="padding-ew-10"
+             *ngIf="!gettingStorageAreas && storageAreaOptions && storageAreaOptions.length == 0">
+          No Storage Locations Available
+        </div>
+        <lc-loading-icon *ngIf="gettingStorageAreas"></lc-loading-icon>
+        <div *ngFor="let storageArea of invAuditsService.selectedAudit?.storageArea;index as i">
+          <div class="card">
+            <div class="card-body" id="{{'storageArea'+i}}">
+              <div class="row">
+                <div class="col-sm-11">
+                  <div class="form-group">
+                    <lc-select-input
+                      [lcValue]="storageArea.id"
+                      [inputId]="'storageArea'+i"
+                      [label]="'Storage Location Name'"
+                      [isRequired]="storageAreaSectionEditable"
+                      [isDisabled]="!storageAreaSectionEditable"
+                      (valueChange)="selectStorageArea($event, i)"
+                      [title]="'The name of this storage area'"
+                      [options]="storageAreaOptions"
+                      [optionsAsValueAndText]="true">
+                    </lc-select-input>
+                  </div>
+                </div>
+                <div class="col-sm-1">
+                  <lc-button classes="float-right"
+                             type="delete"
+                             text=""
+                             [isDisabled]="!storageAreaSectionEditable && !confirmingDelete"
+                             (click)="removeStorageArea(storageArea)"
+                             [buttonId]="'storageAreaRemoveButton'+i"
+                             [title]="'Remove this Storage Location from the list'">
+                  </lc-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+

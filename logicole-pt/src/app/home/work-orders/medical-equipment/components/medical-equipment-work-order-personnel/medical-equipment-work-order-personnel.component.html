@@ -1,0 +1,80 @@
+<lc-expand-collapse [id]="'personnelCard'" headerTitle="Personnel">
+  <div header>
+    <div class="float-right">
+      <lc-button buttonId="editPersonnelButton" type="edit" ariaLabel="Edit Personnel"
+                 (buttonClicked)="onEditPersonnelClicked()"
+                 [isDisabled]="isEditDisabled"
+                 *ngIf="!isInEdit"></lc-button>
+      <lc-button buttonId="savePersonnelButton" type="save" ariaLabel="Save Personnel"
+                 (buttonClicked)="onSavePersonnelClicked()"
+                 *ngIf="isInEdit"></lc-button>
+      <lc-button buttonId="cancelEditPersonnelButton" type="cancel" ariaLabel="Cancel Personnel Edit"
+                 (buttonClicked)="onCancelEditPersonnelClicked()"
+                 *ngIf="isInEdit"></lc-button>
+    </div>
+  </div>
+  <div section>
+    <form id="personnelForm" name="personnelForm" #personnelForm="ngForm">
+      <div class="row">
+        <div class="col-2">
+          <lc-readonly-label-value label="Custodian"
+                                   [value]="workOrder.medicalEquipmentWrapper.custodianRef?.profileRef?.fullName">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Custodian Phone #"
+                                   [value]="workOrder.medicalEquipmentWrapper.custodianRef?.phoneNumber"></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Requester" [value]="workOrder.requesterName"
+                                   *ngIf="!isInEdit"></lc-readonly-label-value>
+          <lc-text-input inputId="requester"
+                         name="requester"
+                         label="Requester"
+                         [(ngModel)]="workOrder.requesterName"
+                         *ngIf="isInEdit"></lc-text-input>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Requester Phone #"
+                                   [value]="workOrder.requesterContactNumber"
+                                   *ngIf="!isInEdit"></lc-readonly-label-value>
+          <lc-text-input inputId="requesterPhoneNumber"
+                         name="requesterPhoneNumber"
+                         label="Requester Phone #"
+                         [(ngModel)]="workOrder.requesterContactNumber"
+                         *ngIf="isInEdit"></lc-text-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-2">
+          <lc-readonly-label-value label="Team" value=""></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Technician"
+                                   [value]="workOrder.medicalEquipmentWrapper.technicianRef?.fullName"
+                                   *ngIf="!isInEdit"></lc-readonly-label-value>
+          <lc-dropdown inputId="technician"
+                       name="technician"
+                       label="Technician"
+                       loadingText="Loading ..."
+                       bindLabel="fullName"
+                       [loading]="this.isAvailableTechniciansLoading"
+                       [options]="this.availableTechnicians$ | async"
+                       [virtualScroll]="true"
+                       [searchUntilTermFound]="true"
+                       [(ngModel)]="workOrder.medicalEquipmentWrapper.technicianRef"
+                       *ngIf="isInEdit"></lc-dropdown>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Customer Reference #" [value]="workOrder.customerReferenceNumber"
+                                   *ngIf="!isInEdit"></lc-readonly-label-value>
+          <lc-text-input inputId="customerReferenceNumber"
+                         name="customerReferenceNumber"
+                         label="Customer Reference #"
+                         [(ngModel)]="workOrder.customerReferenceNumber"
+                         *ngIf="isInEdit"></lc-text-input>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

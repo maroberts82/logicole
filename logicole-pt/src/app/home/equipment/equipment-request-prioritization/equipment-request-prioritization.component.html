@@ -1,0 +1,237 @@
+<div class="card mb-1">
+  <div class="card-body d-flex justify-content-around align-items-center">
+    <div class="d-flex d-inline align-items-center">
+      <div class="h5 bold mr-3 mb-0" role="heading" aria-level="2">
+        <span>Total sent to DMLSS</span><br/>
+        <span class="bold text-secondary mb-0">{{totalValueofRequests | currency}}
+          <lc-loading-icon *ngIf="loadingTotalOfRequestsSentToDmlss" [hideLoadingMsg]=true></lc-loading-icon>
+        </span>
+      </div>
+      <lc-select-input
+        [ngClass]="dateRangeSelection === 'Custom Dates' ? 'mt-3 mr-2' : 'mr-2'"
+        inputId="dateRangeSelectionSelection"
+        label="{{dateRangeSelection !== 'Custom Dates' ? 'during' : 'Select Time Period'}}"
+        [hideLabel]="dateRangeSelection === 'Custom Dates'"
+        [excludeBlankOptionTag]="true"
+        [options]="dateRangeOptions"
+        (change)="setDateRange()"
+        [(ngModel)]="dateRangeSelection">
+      </lc-select-input>
+      <lc-date-input
+        class="mr-2"
+        *ngIf="dateRangeSelection === 'Custom Dates'"
+        [inputId]="'totalSentStartDate'"
+        label="From:"
+        title="Enter the starting date (yyyy-mm-dd) for the search"
+        [isRequired]="true"
+        (ngModelChange)="setUserSpecifiedStartDate($event)"
+        [(ngModel)]="userSpecifiedStartDate"
+        [placeholder]="ACQUISITION_DATE_PLACEHOLDER"
+        [dateFormat]="ACQUISITION_DATE_FORMAT"
+        [placement]="'right'"
+        [labelBold]="false"
+        [dateFormatAsAriaLabel]="true">
+      </lc-date-input>
+      <lc-date-input
+        *ngIf="dateRangeSelection === 'Custom Dates'"
+        [inputId]="'totalSentEndDate'"
+        label="To:"
+        title="Enter the ending date (yyyy-mm-dd) for the search"
+        [isRequired]="true"
+        (ngModelChange)="setUserSpecifiedEndDate($event)"
+        [(ngModel)]="userSpecifiedEndDate"
+        [placeholder]="ACQUISITION_DATE_PLACEHOLDER"
+        [dateFormat]="ACQUISITION_DATE_FORMAT"
+        [maxDate]="todayDate"
+        [placement]="'right'"
+        [labelBold]="false"
+        [dateFormatAsAriaLabel]="true">
+      </lc-date-input>
+    </div>
+    <div class="h5 bold ml-2 mb-0" role="heading" aria-level="2" *ngIf="canSendRequestsToDmlss">
+      Selected<br/>
+      <span class="bold text-success mb-0">{{totalValueOfPrioritized | currency}}</span>
+    </div>
+    <div class="h5 bold ml-2 mb-0" role="heading" aria-level="2" *ngIf="canSendRequestsToDmlss">
+      Total<br/>
+      <span class="bold text-success mb-0">{{totalValueofRequests + totalValueOfPrioritized | currency}}</span>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+    <div class="card">
+      <div class="card-header bg-gradient-secondary text-white d-flex justify-content-between">
+        <div class="d-flex align-items-center">
+          <span class="mb-0 mr-1">
+            <h2 class="h4 lc-card-header-text">Prioritize Requests</h2>
+          </span>
+          <i *ngIf="canPrioritizeRequests"> (Drag requests)</i>
+          <i *ngIf="canPrioritizeRequests" class="sr-only"> use buttons to move requests</i>
+        </div>
+        <div class="d-flex align-items-center">
+          <lc-button
+            *ngIf="canSendRequestsToDmlss"
+            buttonId="submitListButton"
+            type="other"
+            classes="float-right ml-2"
+            text="Send to DMLSS"
+            icon="fa-paper-plane"
+            title="Submit the selected request to go to DMLSS"
+            [isDisabled]="!isSelected()"
+            (buttonClicked)="sendPrioritizedRequestsToDmlss()">
+          </lc-button>
+          <lc-button
+            *ngIf="canCancelPrioritization"
+            buttonId="cancelButton"
+            classes="float-right"
+            type="cancel"
+            [isDisabled]="!isSelected() || cancellingRequest"
+            (buttonClicked)="cancelRequests()"
+            title="Cancel the selected Requests. They will be removed from Prioritization."
+            text= "Cancel Requests">
+          </lc-button>
+          <lc-button
+            *ngIf="canPrioritizeRequests"
+            buttonId="saveListButton"
+            type="save"
+            text="Save Priority"
+            classes="float-right"
+            title="'Save the priority list'"
+            [isDisabled]="prioritizedRequests == null || prioritizedRequests.length < 1"
+            (buttonClicked)="updatePrioritizedRequests()">
+          </lc-button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div
+          cdkDropList
+          #prioritizedRequestList="cdkDropList"
+          [cdkDropListData]="prioritizedRequests"
+          class="lc-drop-list mt-1 table-responsive container-fluid"
+          style="border: none"
+          [cdkDropListDisabled]="!canPrioritizeRequests"
+          (cdkDropListDropped)="drop($event)">
+          <div class="p-2" *ngIf="prioritizedRequests.length == 0 && !loadingPrioritizedRequests">No Requests</div>
+          <lc-loading-icon class="p-2" *ngIf="loadingPrioritizedRequests"></lc-loading-icon>
+          <div class="pl-1 m-1" *ngIf="prioritizedRequests.length > 0 && !loadingPrioritizedRequests && canPrioritizeRequests">
+            {{(prioritizedRequests | filterOn:'selected':true).length}} of {{prioritizedRequests.length}} selected</div>
+
+          <div role="grid" class="table table-sm mb-0"  id="prioritizedRequestsTable"
+               *ngIf="prioritizedRequests.length > 0 && !loadingPrioritizedRequests">
+            <div role="row" class="row lc-drop-box">
+              <div role="columnheader" class="col-sm-2 d-flex align-items-center">
+                <lc-checkbox *ngIf="canSendRequestsToDmlss || canCancelPrioritization"
+                             checkBoxId="selectAllCheckbox" class="pt-1 pr-2"
+                             ariaLabel="Click to select all or un-select all Requests"
+                             title="Click to select all or un-select all Requests"
+                             (change)="onSelectAllSwitchClick()"
+                             [(ngModel)]="isAllSelected">
+                </lc-checkbox>
+                <b>Request Title</b>
+              </div>
+              <div role="columnheader" class="col-sm-1">
+                <b>Local Priority</b>
+              </div>
+              <div role="columnheader" class="col-sm-1">
+                <b>Critical Code</b>
+              </div>
+              <div role="columnheader" class="col-sm-2">
+                <b>Nomenclature</b>
+              </div>
+              <div role="columnheader" class="col-sm-2">
+                <b>Customer</b>
+              </div>
+              <div role="columnheader" class="col-sm-1">
+                <b>Status</b>
+              </div>
+              <div role="columnheader" class="col-sm-1">
+                <b>DMLSS Status</b>
+              </div>
+              <div role="columnheader" class="col-sm-1 d-flex justify-content-end align-items-center">
+                <b>Total</b>
+              </div>
+              <div role="columnheader" class="col-sm-1" *ngIf="canPrioritizeRequests">
+                <span class="sr-only">Prioritization Controls</span>
+              </div>
+            </div>
+            <div role="row" class="row lc-drop-box" [ngClass]="{'lc-drop-box-hover':canPrioritizeRequests}"
+                 *ngFor="let request of prioritizedRequests;first as first;last as last;index as i;" cdkDrag>
+              <div class="col-sm-12 lc-box-placeholder" *cdkDragPlaceholder></div>
+              <div role="gridcell" class="col-sm-2 d-flex align-items-center">
+                <lc-checkbox checkBoxId="selectButton{{i}}" class="pt-1 pr-1"
+                             ariaLabel="Select Request"
+                             title="Select Request"
+                             *ngIf="request.canSendToDmlssAndCancel && (canSendRequestsToDmlss || canCancelPrioritization)"
+                             [(ngModel)]="request.selected"
+                             (change)="onSelectedRequestChange(request)">
+                </lc-checkbox>
+                <span *ngIf="!request.canSendToDmlssAndCancel && (canSendRequestsToDmlss || canCancelPrioritization)" class="pt-2 ml-3">&nbsp;</span>
+                <a href="javascript:void(0);" (click)="goToNER(request)" class="d-block text-truncate ml-1 mr-1" popover="{{request.equipmentRequestTitle}}, Request #: {{request.equipmentRequestNumber}}"
+                   aria-haspopup="true" triggers="hover" container="body">
+                  <b>{{request.equipmentRequestTitle}}</b></a>
+                <span class="badge badge-primary ml-1" *ngIf="!request.sequence && request.sequence!=0"
+                      popover="Prioritization has not been saved" aria-haspopup="true" triggers="hover" container="body">New</span>
+                <span class="sr-only" *ngIf="!request.sequence && request.sequence!=0">Prioritization has not been saved</span>
+              </div>
+              <div role="gridcell" class="col-sm-1 text-truncate" popover="Local Priority {{i + 1}}" aria-haspopup="true" triggers="hover" container="body">
+                {{i + 1}}
+              </div>
+              <div role="gridcell" class="col-sm-1 text-truncate" popover="Critical Code {{request.criticalCode}}" aria-haspopup="true" triggers="hover" container="body">
+                {{request.criticalCode}}
+              </div>
+              <div role="gridcell" class="col-sm-2 text-truncate" popover="{{request.nomenclature}}" aria-haspopup="true" triggers="hover" container="body">
+                {{request.nomenclature}}
+              </div>
+              <div role="gridcell" class="col-sm-2 text-truncate" popover="{{request.customer}}" aria-haspopup="true" triggers="hover" container="body">
+                {{request.customer}}
+              </div>
+              <div role="gridcell" class="col-sm-1 text-truncate" popover="{{request.requestStatus}}" aria-haspopup="true" triggers="hover" container="body">
+                {{request.requestStatus}}
+              </div>
+              <div role="gridcell" class="col-sm-1 text-truncate" popover="{{request.requestDmlssStatus}}" aria-haspopup="true" triggers="hover" container="body">
+                {{request.requestDmlssStatus}}
+              </div>
+              <div role="gridcell" class="col-sm-1 d-flex justify-content-end align-items-center">
+                <b>{{request.requestTotal | currency}}</b>
+              </div>
+              <div role="gridcell" class="col-sm-1" *ngIf="canPrioritizeRequests">
+                <div class="float-left">
+                  <button #moveDownButton id="{{'moveDownButton' + request.id}}" (click)="moveRequestDown(i)" *ngIf="(first || !last) && !(first && last)"
+                          [attr.aria-label]="'Move request down to position ' + (i+2)"
+                          popover="Move request down to position {{i+2}}" aria-haspopup="true" triggers="hover" container="body"
+                          class="btn-link border-0 fas fa-chevron-down p-0 m-0 bold cursor-pointer"></button>
+                  <span *ngIf="!first && !last">&nbsp;&nbsp;</span>
+                  <button #moveUpButton id="{{'moveUpButton' + request.id}}" (click)="moveRequestUp(i)" *ngIf="(last || !first)  && !(first && last)"
+                          [attr.aria-label]="'Move Request up to position ' + i"
+                          popover="Move request up to position {{i}}" aria-haspopup="true" triggers="hover" container="body"
+                          class="btn-link border-0 fas fa-chevron-up p-0 m-0 bold cursor-pointer"></button>
+                </div>
+                <div class="float-right" role="group">
+                  <div *ngIf="!request.markedForDelete && request.canDelete && !isEditingRequestPrioritization">
+                    <button id="removeRequestPrioritization{{i}}" (click)="onRemoveRequestPrioritization(request)"
+                            [attr.aria-label]="'Remove Request from Prioritization list'"
+                            popover="Remove Request from Prioritization list" aria-haspopup="true" triggers="hover" container="body"
+                            class="btn-link border-0 fas fa-trash p-0 m-0 bold cursor-pointer ml-2"></button>
+                  </div>
+                  <div *ngIf="request.markedForDelete">
+                    <button id="{{'onCancelRemove' + i}}" (click)="onCancelRemove(request)"
+                            [attr.aria-label]="'Cancel Remove'"
+                            popover="Cancel Remove" aria-haspopup="true" triggers="hover" container="body"
+                            class="btn-link border-0 fas fa-times p-0 m-0 bold cursor-pointer mr-2"></button>
+                    <span class="vertical-line-right"></span>
+                    <button id="{{'onConfirmRemove' + i}}" (click)="removeRequestPrioritization(i)"
+                            [attr.aria-label]="'Confirm Remove'"
+                            popover="Confirm Remove" aria-haspopup="true" triggers="hover" container="body"
+                            class="btn-link border-0 fas fa-check p-0 m-0 bold cursor-pointer ml-2"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

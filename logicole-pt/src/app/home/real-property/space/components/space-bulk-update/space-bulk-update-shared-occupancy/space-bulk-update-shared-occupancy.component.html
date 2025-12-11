@@ -1,0 +1,103 @@
+<div>
+  <div class="row">
+    <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+      <lc-checkbox
+        checkBoxId="sharedOccupancyCheckbox"
+        name="sharedOccupancyCheckbox"
+        label="Shared Occupancy"
+        [(ngModel)]="spaceBulkUpdateService.isSharedOccupancySelected"
+        (ngModelChange)="spaceBulkUpdateService.initializeSharedOccupancy()"
+        #sharedOccupancyCheckbox="ngModel"
+      >
+      </lc-checkbox>
+    </div>
+  </div>
+  <div class="row mb-2">
+    <div class="form-group col-xl-12 col-lg-12 col-md-12 col-sm-12 text-danger bold"
+         *ngIf="spaceBulkUpdateService.isSharedOccupancySelected && !this.spaceBulkUpdateService.areRoomsInSameSite">
+      {{roomsNotInSameSiteError}}
+    </div>
+    <div class="col-lg-1"
+         *ngIf="spaceBulkUpdateService.isSharedOccupancySelected && this.spaceBulkUpdateService.areRoomsInSameSite">
+      <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+                 buttonId="bulkUpdateOccupancyAddButton"
+                 [titleAsTooltip]="true"
+                 (click)="addOccupancyUpdate()">
+      </lc-button>
+    </div>
+  </div>
+  <form #editBulkUpdateSharedOccupancyForm="ngForm" id="editBulkUpdateSharedOccupancyForm"
+        name="editBulkUpdateSharedOccupancyForm"
+        *ngIf="spaceBulkUpdateService.isSharedOccupancySelected && this.spaceBulkUpdateService.areRoomsInSameSite">
+    <table class="table table-hover table-striped table-sm m-0">
+      <thead>
+      <tr *ngIf="spaceBulkUpdateService.roomSharedOccupancyUpdates.length > 0">
+        <th scope="col" style="width: 20%">Update Action</th>
+        <th scope="col" style="width: 40%">{{spaceBulkUpdateService.occupancyServiceLabel}}</th>
+        <th scope="col" style="width: 30%">{{spaceBulkUpdateService.occupancySharedSpaceLabel}}</th>
+        <th scope="col" style="width: 10%"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let roomOccupancyUpdate of spaceBulkUpdateService.roomSharedOccupancyUpdates; index as i">
+        <td>
+          <lc-select-input
+            inputId="editUpdateAction{{i}}"
+            name="editUpdateAction{{i}}"
+            label="Update Action"
+            [hideLabel]="true"
+            [isRequired]="false"
+            [excludeBlankOptionTag]="true"
+            [options]="spaceBulkUpdateService.updateActionList"
+            [optionsAsValueAndText]="true"
+            [(ngModel)]="roomOccupancyUpdate.updateAction">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-dropdown
+            bindLabel='customerIdDashName'
+            inputId="sharedOccupancyName{{i}}"
+            loadingText="Loading ..."
+            name="sharedOccupancyName{{i}}"
+            placeHolder='Choose A {{spaceBulkUpdateService.occupancyServiceLabel}}'
+            label="{{spaceBulkUpdateService.occupancyServiceLabel}}"
+            [hideLabel]="true"
+            [closeOnSelect]="true"
+            [isRequired]="true"
+            [multiple]="false"
+            [options]="this.spaceBulkUpdateService.displayedOccupants"
+            [searchUntilTermFound]="true"
+            [virtualScroll]="true"
+            (valueChange)="occupantCustomerName_inputChanged($event,i)"
+            [(ngModel)]="roomOccupancyUpdate.customerIdDashName">
+          </lc-dropdown>
+        </td>
+        <td>
+          <lc-number-input
+            inputId="sharedOccupancySharedSpace{{i}}" name="sharedOccupancySharedSpace{{i}}"
+            title="Value of Shared Space Percentage" [isRequired]="true"
+            [label]="spaceBulkUpdateService.occupancySharedSpaceLabel" [hideLabel]="true" [placeholder]="0"
+            [minimumValue]="minValue" [maximumValue]="maxValue" [step]="1"
+            [(ngModel)]="roomOccupancyUpdate.sharedSpace"
+            [ngModelOptions]="{standalone: true}"
+            #sharedOccupancySharedSpace{{i}}="ngModel">
+          </lc-number-input>
+        </td>
+        <td>
+          <lc-button
+            buttonId="sharedOccupancyUpdateRemoveButton{{i}}"
+            type="other"
+            [otherUseBtnPrimary]="false"
+            text="Remove"
+            classes="float-right btn-danger"
+            (buttonClicked)="removeSharedOccupancy(i)"
+            [title]="'Remove this Shared Occupancy'"
+            [titleAsTooltip]="true"
+            tooltipPlacement="top">
+          </lc-button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </form>
+</div>

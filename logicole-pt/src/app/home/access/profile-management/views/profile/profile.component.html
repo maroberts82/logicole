@@ -1,0 +1,641 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Profile page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h4">Profile</span>
+    </div>
+    <div class="card-body">
+      <div class="card">
+        <div class="card-header lc-card-header">
+
+          <div class="row">
+            <div class="col">
+              <div class="h5 lc-card-header-text">
+                <h5 class="m-1">Identification</h5>
+              </div>
+            </div>
+            <div class="col">
+              <div class="float-right">
+                <lc-button buttonId="editIdentificationButton" type="edit" *ngIf="editAllowed && !editingIdentification"
+                           title="Edit Profile Identification Information"
+                           classes="btn-sm"
+                           [isDisabled]="editingAccess || editingRoles || editingStatus || editingInvitation"
+                           (buttonClicked)="editIdentificationInformation()"></lc-button>
+                <lc-button buttonId="saveIdentificationButton" type="save"
+                           classes="btn-sm"
+                           title="Save Profile Identification Information"
+                           [isDisabled]="profileIdentificationComponent ? profileIdentificationComponent.profileIdentificationForm.invalid : false"
+                           (buttonClicked)="saveIdentification()"
+                           *ngIf="editingIdentification">
+                </lc-button>
+                <lc-button buttonId="cancelIdentificationEditButton" type="cancel"
+                           classes="btn-sm"
+                           title="Cancel"
+                           [isDisabled]="false"
+                           (buttonClicked)="cancelIdentificationEdit()"
+                           *ngIf="editingIdentification">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="card-body">
+          <div class="row" *ngIf="!editingIdentification">
+            <div class="col-lg-3 col-md-3">
+              <dl class="form-row compact-dl">
+                <dt class="col-5 text-right">Profile Name:</dt>
+                <dd class="col-7">{{userProfileManagementService.userProfile.profileName}}</dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-5 text-right">User Name:</dt>
+                <dd class="col-7">{{userProfileManagementService.userProfile.firstName}} {{userProfileManagementService.userProfile.lastName}}</dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-5 text-right">Email:</dt>
+                <dd class="col-7">{{userProfileManagementService.userProfile.email}}</dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-5 text-right">Work Phone Number:</dt>
+                <dd class="col-7">{{userProfileManagementService.userProfile.phoneNumbers[0].value}}</dd>
+              </dl>
+            </div>
+            <div class="col-lg col-md">
+              <dl class="form-row compact-dl">
+                <dt class="col-3 text-right">PKI DN:</dt>
+                <dd class="d-none d-lg-block col-9 text-nowrap">{{userProfileManagementService.userProfile.pkiDn}}</dd>
+                <dd class="d-block d-lg-none col-9">{{userProfileManagementService.userProfile.pkiDn}}</dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-3 text-right">Business Intelligence ID:</dt>
+                <dd class="col-9">{{userProfileManagementService.userProfile.businessIntelligenceId}}</dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-3 text-right">Profile Expiration Date:</dt>
+                <dd class="col-9">{{userProfileManagementService.userProfile.profileExpirationDate | dmlesDate}}</dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-3 text-right">Reason for Access:</dt>
+                <dd class="col-9">{{userProfileManagementService.userProfile.reasonForAccess}}</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="row" *ngIf="editingIdentification">
+            <div class="col-12">
+              <lc-profile-identification
+                [editProfileMode]="true"
+                [(editingIdentification)]="editingIdentification"></lc-profile-identification>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header lc-card-header">
+
+          <div class="row">
+            <div class="col">
+              <div class="h5 lc-card-header-text">
+                <h5 class="m-1">Status</h5>
+              </div>
+            </div>
+            <div class="col">
+              <div class="float-right">
+                <lc-button buttonId="editStatusButton" type="edit"
+                           *ngIf="editAllowed && showStatusActions() && !editingStatus"
+                           title="Edit Profile Status Information"
+                           classes="btn-sm"
+                           [isDisabled]="editingIdentification || editingAccess || editingRoles || editingAssignableRoles || editingInvitation || userProfileManagementService.isInvitationDeclined()"
+                           (buttonClicked)="editStatusInformation()"></lc-button>
+                <lc-button buttonId="saveStatusButton" type="save"
+                           classes="btn-sm"
+                           title="Save Profile Status Information"
+                           [isDisabled]="profileStatusComponent && profileStatusComponent.profileStatusForm ? profileStatusComponent.profileStatusForm.invalid : false"
+                           (buttonClicked)="saveStatus()"
+                           *ngIf="editingStatus && userProfileManagementService.userProfile.profileExpirationDate">
+                </lc-button>
+                <lc-button buttonId="cancelStatusEditButton" type="cancel"
+                           classes="btn-sm"
+                           title="Cancel"
+                           [isDisabled]="false"
+                           (buttonClicked)="cancelStatusEdit()"
+                           *ngIf="editingStatus">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="card-body">
+          <div class="row" *ngIf="!editingStatus">
+            <div class="col-lg-4">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Status:</dt>
+                <dd
+                  class="col-8">{{userProfileManagementService.userProfile.userProfileStatus || 'Pending' | dmlesTitleCase}}</dd>
+              </dl>
+              <dl class="form-row compact-dl" *ngIf="userProfileManagementService.userProfile.deleteReason">
+                <dt class="col-4 text-right">Deletion Reason:</dt>
+                <dd class="col-8">{{userProfileManagementService.userProfile.deleteReason}}</dd>
+              </dl>
+              <div *ngIf="showStatusActions()">
+                <dl class="form-row compact-dl" *ngIf="userProfileManagementService.userProfile.profileExpirationDate">
+                  <dt class="col-4 text-right">Expiration Date:</dt>
+                  <dd class="col-8">{{userProfileManagementService.userProfile.profileExpirationDate | dmlesDate}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right" [ngStyle]="{'margin-top': editAllowed ? '1px' : ''}">Lock Status:</dt>
+                  <dd class="col-8" [ngStyle]="{'margin-top': editAllowed ? '-2px' : ''}">
+                    {{userProfileManagementService.userProfile.lockStartDate ? "Locked" : "Unlocked"}}<span class="ml-2"
+                                                                                                            *ngIf="editAllowed">|</span>
+                    <span style="margin-top:-2px" *ngIf="editAllowed">
+                      <lc-button
+                        buttonId="unlockProfileBtn"
+                        *ngIf="userProfileManagementService.userProfile != null && userProfileManagementService.userProfile.lockStartDate"
+                        classes="btn-success btn-sm ml-2"
+                        type="other"
+                        icon="fa-unlock"
+                        text="Unlock"
+                        title="Click to Unlock this user's profile."
+                        [isDisabled]="userProfileManagementService.isInvitationDeclined()"
+                        (buttonClicked)="userProfileManagementService.clickedUnlockProfile()">
+                      </lc-button>
+                      <lc-button
+                        buttonId="lockProfileBtn"
+                        *ngIf="userProfileManagementService.userProfile != null && userProfileManagementService.userProfile.lockStartDate == null"
+                        classes="btn-danger btn-sm ml-2"
+                        type="other"
+                        icon="fa-lock"
+                        text="Lock"
+                        title="Click to Lock this user's profile."
+                        [isDisabled]="userProfileManagementService.isInvitationDeclined()"
+                        (buttonClicked)="userProfileManagementService.clickedLockProfile()">
+                      </lc-button>
+                    </span>
+                  </dd>
+                </dl>
+                <dl class="form-row compact-dl" *ngIf="userProfileManagementService.userProfile.lockStartDate">
+                  <dt class="col-4 text-right">Lock Date:</dt>
+                  <dd class="col-8">{{userProfileManagementService.userProfile.lockStartDate | dmlesDate}}</dd>
+                </dl>
+                <dl class="form-row compact-dl" *ngIf="userProfileManagementService.userProfile.lockEndDate">
+                  <dt class="col-4 text-right">Suspension Dates:</dt>
+                  <dd class="col-8">
+                    {{userProfileManagementService.userProfile.lockStartDate | dmlesDate}} to
+                    {{userProfileManagementService.userProfile.lockEndDate | dmlesDate}}
+                  </dd>
+                </dl>
+              </div>
+            </div>
+            <div class="col-lg-4"
+                 *ngIf="!isPendingUserProfile || (this.userProfileManagementService.userProfile.userRequestRef != null && !utilService.isNullOrEmpty(this.userProfileManagementService.userProfile.userRequestRef.id))">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Last Login Date:</dt>
+                <dd class="col-8">
+                  <lc-utc-date-time
+                    [dateTimeValue]="userProfileManagementService.userProfile.lastLoginDate"></lc-utc-date-time>
+                </dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Last Updated Date:</dt>
+                <dd class="col-8">
+                  <lc-utc-date-time
+                    [dateTimeValue]="userProfileManagementService.userProfile.updatedDate"></lc-utc-date-time>
+                </dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Last Updated By:</dt>
+                <dd
+                  class="col-8">{{userProfileManagementService.userProfile.updatedBy !== 'Login, Login' ? userProfileManagementService.userProfile.updatedBy : ""}}</dd>
+              </dl>
+            </div>
+            <div class="col-lg-4"
+                 *ngIf="!isPendingUserProfile || (this.userProfileManagementService.userProfile.userRequestRef != null && !utilService.isNullOrEmpty(this.userProfileManagementService.userProfile.userRequestRef.id))">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Created Date:</dt>
+                <dd class="col-8">
+                  <lc-utc-date-time
+                    [dateTimeValue]="userProfileManagementService.userProfile.createdDate"></lc-utc-date-time>
+                </dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Created By:</dt>
+                <dd class="col-8">{{userProfileManagementService.userProfile.createdBy}}</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="row" *ngIf="editingStatus">
+            <div class="col-12">
+              <lc-profile-status
+                [editProfileMode]="true"
+                [(editingStatus)]="editingStatus"></lc-profile-status>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header lc-card-header">
+
+          <div class="row">
+            <div class="col">
+              <div class="h5 lc-card-header-text">
+                <h5 class="m-1">Organization Access</h5>
+              </div>
+            </div>
+            <div class="col">
+              <div class="float-right">
+                <lc-button buttonId="editAccessButton" type="edit" *ngIf="editAllowed && !editingAccess"
+                           title="Edit Organization Access Information"
+                           classes="btn-sm"
+                           [isDisabled]="editingIdentification || editingRoles || editingAssignableRoles || editingStatus || editingInvitation"
+                           (buttonClicked)="editAccessInformation()"></lc-button>
+                <lc-button buttonId="saveAccessButton" type="save"
+                           classes="btn-sm"
+                           title="Save Organization Access Information"
+                           [isDisabled]="!isAccessFormValid()"
+                           (buttonClicked)="saveAccess()"
+                           *ngIf="editingAccess">
+                </lc-button>
+                <lc-button buttonId="cancelAccessEditButton" type="cancel"
+                           classes="btn-sm"
+                           title="Cancel"
+                           [isDisabled]="false"
+                           (buttonClicked)="cancelAccessEdit()"
+                           *ngIf="editingAccess">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="card-body">
+          <div class="row" *ngIf="!editingAccess">
+            <div class="col-lg-4">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Last Accessed:</dt>
+                <dd class="col-8">{{userProfileManagementService.userProfile.currentNodeRef.name}}</dd>
+              </dl>
+              <div class="form-row">
+                <div class="col-4 text-right">
+                  <strong>Access To:</strong>
+                </div>
+                <div tabindex="0" class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                  <lc-loading-icon *ngIf="isLoadingAccessTo"></lc-loading-icon>
+                  <ng-container *ngIf="!isLoadingAccessTo">
+                    <p class="mb-2" *ngFor="let node of accessTo | orderBy:'name'">{{node.name}}</p>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Level:</dt>
+                <dd class="col-8">{{userProfileManagementService.userProfile.nodeTypeRef.name}}</dd>
+              </dl>
+              <div class="form-row">
+                <div class="col-4 text-right">
+                  <strong>Scope Of:</strong>
+                </div>
+                <div tabindex="0" class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                  <p class="mb-2"
+                     *ngFor="let node of userProfileManagementService.userProfile.scopeNodeRefs | orderBy:'name'">{{node.name}}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Managed By:</dt>
+                <dd class="col-8 text-nowrap">{{userProfileManagementService.userProfile.managedByNodeRef.name}}</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="row" *ngIf="editingAccess">
+            <div class="col-12">
+              <lc-profile-access
+                [editProfileMode]="true"
+                [(editingAccess)]="editingAccess"></lc-profile-access>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!--Roles Card-->
+      <div class="card mt-2">
+        <div class="card-header lc-card-header">
+
+          <div class="row">
+            <div class="col">
+              <div class="h5 lc-card-header-text">
+                <h5 class="m-1">Roles</h5>
+              </div>
+            </div>
+            <div class="col">
+              <div class="float-right">
+                <lc-button buttonId="editRolesButton" type="edit" *ngIf="editAllowed && !editingRoles"
+                           title="Edit Profile Roles Information"
+                           classes="btn-sm"
+                           [isDisabled]="editingIdentification || editingAccess || editingAssignableRoles || editingStatus || editingInvitation"
+                           (buttonClicked)="editRolesInformation()"></lc-button>
+                <lc-button buttonId="saveRolesButton" type="save"
+                           classes="btn-sm" title="Save Profile Roles Information"
+                           [isDisabled]="false"
+                           (buttonClicked)="saveRoles()"
+                           *ngIf="editingRoles">
+                </lc-button>
+                <lc-button buttonId="cancelRolesEditButton" type="cancel"
+                           classes="btn-sm"
+                           title="Cancel"
+                           [isDisabled]="false"
+                           (buttonClicked)="cancelRolesEdit()"
+                           *ngIf="editingRoles">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="card-body">
+          <div class="row" *ngIf="!editingRoles">
+            <div class="col-12">
+              <lc-role-collections
+                [roleRefs]="roleRefs"
+                [viewOnly]="true"
+                [isAssignableRoles]="false">
+              </lc-role-collections>
+            </div>
+          </div>
+          <div class="row" *ngIf="editingRoles">
+            <div class="col-12">
+              <lc-profile-roles #rolesComponent
+                                [editProfileMode]="true"
+                                [(editingRoles)]="editingRoles"></lc-profile-roles>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-2" *ngIf="userProfileManagementService.isRoleWithAssignableRolesAssigned">
+        <div class="card-header lc-card-header">
+
+          <div class="row">
+            <div class="col">
+              <div class="h5 lc-card-header-text">
+                <h5 class="m-1">
+                  Assignable Roles
+                  <i class="ml-1 fas fa-info-circle"
+                     style="font-size:14px"
+                     popover="Select the roles that this user will be able to assign to other users"
+                     container="body"
+                     title="Select the roles that this user will be able to assign to other users"
+                     aria-haspopup="true"
+                     triggers="hover focus click"></i>
+                </h5>
+              </div>
+            </div>
+            <div class="col">
+              <div class="float-right">
+                <lc-button buttonId="editAssignableRolesButton" type="edit" *ngIf="editAllowed && !editingAssignableRoles"
+                           title="Edit Profile Assignable Roles Information"
+                           classes="btn-sm"
+                           [isDisabled]="editingIdentification || editingAccess || editingRoles || editingStatus || editingInvitation"
+                           (buttonClicked)="editAssignableRoles()"></lc-button>
+                <lc-button buttonId="saveAssignableRolesButton" type="save"
+                           classes="btn-sm" title="Save Profile Assignable Roles Information"
+                           [isDisabled]="false"
+                           (buttonClicked)="saveAssignableRoles()"
+                           *ngIf="editingAssignableRoles">
+                </lc-button>
+                <lc-button buttonId="cancelAssignableRolesEditButton" type="cancel"
+                           classes="btn-sm"
+                           title="Cancel"
+                           [isDisabled]="false"
+                           (buttonClicked)="cancelAssignableRolesEdit()"
+                           *ngIf="editingAssignableRoles">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="card-body">
+          <div class="row" *ngIf="!editingAssignableRoles">
+            <div class="col">
+              <div class="row">
+                <div class="col-2">
+                  <div class="form-group"
+                       tooltip="If enabled, this user is able to assign all roles to other users within the selected Organization Access scope">
+                    <lc-switch switchId="allAssignableRolesToggleReadOnly"
+                               label="All Assignable Roles"
+                               [isDisabled]="true"
+                               [(ngModel)]="userProfileManagementService.userProfile.isAllAssignableRoles">
+                    </lc-switch>
+                  </div>
+                </div>
+              </div>
+              <lc-role-collections
+                *ngIf="!userProfileManagementService.userProfile.isAllAssignableRoles"
+                [isAssignableRoles]="true"
+                [roleRefs]="userProfileManagementService.userProfile.assignableRoleRefs"
+                [viewOnly]="true"></lc-role-collections>
+            </div>
+          </div>
+          <div class="row" *ngIf="editingAssignableRoles">
+            <div class="col">
+              <div class="row">
+                <div class="col-6">
+                  <div class="form-group"
+                       tooltip="If enabled, this user is able to assign all roles to other users within the selected Organization Access scope. Current user must have All Assignable Roles in order to enable it for other users">
+                    <lc-switch switchId="allAssignableRolesToggle"
+                               label="All Assignable Roles"
+                               [isDisabled]="!currentUser?.profile?.isAllAssignableRoles"
+                               [(ngModel)]="isAllAssignableRoles">
+                    </lc-switch>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <form #assignableRolesForm="ngForm" id="assignableRolesForm" name="assignableRolesForm">
+                  <lc-text-area-input inputId="assignableRoleUpdateReason"
+                                      name="assignableRoleUpdateReason"
+                                      label="Update Reason"
+                                      title="Update Reason"
+                                      ngDefaultControl
+                                      [isReadOnly]="false"
+                                      [isRequired]="true"
+                                      [(ngModel)]="userProfileManagementService.userProfile.recentProfileUpdateReason"
+                                      [rows]="2">
+                  </lc-text-area-input>
+                  </form>
+                </div>
+              </div>
+              <lc-profile-roles
+                #assignableRolesComponent
+                [isAssignableRoles]="true"
+                [allAssignableRolesMode]="isAllAssignableRoles"
+                [(editingRoles)]="editingAssignableRoles"></lc-profile-roles>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2 mb-2" *ngIf="userProfileManagementService.userProfile !== null
+      && userProfileManagementService.userProfile.invitation !== null
+      && !utilService.isNullOrEmpty(userProfileManagementService.userProfile.invitation.id)">
+        <div class="card-header lc-card-header">
+
+          <div class="row">
+            <div class="col">
+              <div class="h5 lc-card-header-text">
+                <h5 class="m-1">Invitation</h5>
+              </div>
+            </div>
+            <div class="col">
+              <div class="float-right">
+                <lc-button buttonId="editInvitationButton" type="edit"
+                           *ngIf="editAllowed && !editingInvitation && showEditInvitationButton()"
+                           title="Edit Invitation Information"
+                           classes="btn-sm"
+                           [isDisabled]="editingIdentification || editingAccess || editingRoles || editingAssignableRoles || editingStatus"
+                           (buttonClicked)="editInvitationInformation()"></lc-button>
+                <lc-button buttonId="saveInvitationButton" type="save"
+                           classes="btn-sm"
+                           title="Save Invitation Information"
+                           [isDisabled]="profileInvitationComponent ? profileInvitationComponent.profileInvitationForm.invalid : false"
+                           (buttonClicked)="saveInvitation()"
+                           *ngIf="editingInvitation">
+                </lc-button>
+                <lc-button buttonId="cancelInvitationEditButton" type="cancel"
+                           classes="btn-sm"
+                           title="Cancel"
+                           [isDisabled]="false"
+                           (buttonClicked)="cancelInvitationEdit()"
+                           *ngIf="editingInvitation">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="card-body">
+          <div class="row" *ngIf="!editingInvitation">
+            <div class="col-lg-4">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Date Sent:</dt>
+                <dd class="col-8">
+                  <lc-utc-date-time
+                    [dateTimeValue]="userProfileManagementService.userProfile.invitation.expirationDate"></lc-utc-date-time>
+                </dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Expiration Date:</dt>
+                <dd class="col-8">{{userProfileManagementService.userProfile.invitation.expirationDate | dmlesDate}}</dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Status:</dt>
+                <dd class="col-8">{{userProfileManagementService.userProfile.invitation.status}}</dd>
+              </dl>
+            </div>
+            <div class="col-lg-4">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Accepted Date:</dt>
+                <dd
+                  class="col-8"><lc-utc-date-time [dateTimeValue]="userProfileManagementService.userProfile.invitation.acceptedDate"></lc-utc-date-time></dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Denied Date:</dt>
+                <dd
+                  class="col-8"><lc-utc-date-time [dateTimeValue]="userProfileManagementService.userProfile.invitation.deniedDate"></lc-utc-date-time></dd>
+              </dl>
+            </div>
+          </div>
+          <div class="row" *ngIf="editingInvitation">
+            <div class="col-12">
+              <lc-profile-invitation
+                [editProfileMode]="true"
+                [(editingInvitation)]="editingInvitation"></lc-profile-invitation>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <lc-data-wrapper #profileUpdateReasonsDataWrapper
+                       [isLoading]="false"
+                       [settings]="profileUpdateReasonsDataWrapperSettings"
+                       (refreshButtonClicked)="onReasonsRefresh()"
+                       [useBuiltInTable]="true"
+                       (dataDisplayUpdated)="displayProfileUpdateReasons=$event"></lc-data-wrapper>
+
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton" type="back" (buttonClicked)="goBack()" title="Go Back">
+      </lc-button>
+      <div class="float-right">
+        <lc-button buttonId="resendInvitationButton" type="other" text="Resend Invitation" icon="fa-paper-plane"
+                   (buttonClicked)="resendInvitation()"
+                   title="Resend the application invitation"
+                   *ngIf="showSingleInvitationButtons() && editAllowed">
+        </lc-button>
+        <lc-button buttonId="cancelInvitationButton" type="other" text="Cancel Invitation" icon="fas fa-times"
+                   (buttonClicked)="openCancelInvitationModal()"
+                   title="Cancel the application invitation"
+                   *ngIf="showSingleInvitationButtons() && editAllowed"
+                   classes="btn-danger">
+        </lc-button>
+        <lc-button buttonId="approveInvitationButton" type="other" text="Approve Invitation" icon="fa-check-circle"
+                   (buttonClicked)="approveInvitation()"
+                   classes="btn-success"
+                   title="Approve the application invitation"
+                   [isDisabled]="userProfileManagementService.userProfile.pkiDn === '' || userProfileManagementService.userProfile.pkiDn === null || userProfileManagementService.userProfile.pkiDn === 'Unregistered Profile'"
+                   *ngIf="showSingleInvitationButtons() && editAllowed">
+        </lc-button>
+        <lc-button buttonId="denyGroupInvitationButton" type="other" text="Deny Invitation" icon="fa-remove"
+                   (buttonClicked)="openDenyGroupInvitationModal()"
+                   classes="btn-danger"
+                   title="Deny the application invitation"
+                   *ngIf="showGroupInvitationButtons() && editAllowed">
+        </lc-button>
+        <lc-button buttonId="approveGroupInvitationButton" type="other" text="Approve Invitation" icon="fa-check-circle"
+                   (buttonClicked)="approveGroupInvitation()"
+                   classes="btn-success"
+                   title="Approve the application invitation"
+                   *ngIf="showGroupInvitationButtons() && editAllowed">
+        </lc-button>
+        <lc-button buttonId="deleteProfile" type="delete" *ngIf="showStatusActions() && editAllowed"
+                   title="Delete this Profile" text="Delete Profile"
+                   classes="float-right"
+                   (buttonClicked)="openConfirmDelete()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <lc-message-box messageBoxId="confirmCancelBox" #confirmCancelBox title="Confirmation"
+                  message="Are you sure you want to cancel this invitation?"
+                  [configuration]="confirmCancelMessageConfig" (buttonClicked)="cancelInvitation($event)">
+    <div class="form-group text-left">
+      <lc-text-input inputId="cancelReason" name="cancelReason" label="Reason"
+                     [isRequired]="true"
+                     [(ngModel)]="cancelReason"
+                     [charLimit]="250"
+                     #cancelReasonInput="ngModel"></lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box messageBoxId="confirmDenyBox" #confirmDenyBox title="Confirmation"
+                  message="Are you sure you want to deny this invitation?"
+                  [configuration]="confirmDenyMessageConfig" (buttonClicked)="denyGroupInvitation($event)">
+    <div class="form-group text-left">
+      <lc-text-input inputId="denyReason" name="denyReason" label="Reason"
+                     [isRequired]="true"
+                     [(ngModel)]="denyReason"
+                     [charLimit]="250"
+                     #denyReasonInput="ngModel"></lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box messageBoxId="confirmDeleteBox" #confirmDeleteBox title="Confirmation"
+                  message="Are you sure you want to delete this user profile?"
+                  [configuration]="deleteConfirmMessageConfig"
+                  (buttonClicked)="deleteProfileConfirm($event)">
+    <div class="form-group text-left">
+      <lc-text-input inputId="deletionReason" name="deletionReason" label="Reason"
+                     [isRequired]="true"
+                     [(ngModel)]="deletionReason"
+                     [charLimit]="250"
+                     #deletionReasonInput="ngModel"></lc-text-input>
+    </div>
+  </lc-message-box>
+</ui-view>

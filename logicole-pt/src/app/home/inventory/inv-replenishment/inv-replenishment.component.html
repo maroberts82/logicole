@@ -1,0 +1,153 @@
+<ui-view>
+  <div class="container-fluid">
+    <span class="sr-only" role="alert" aria-live="assertive">Inventory Replenishment page loaded</span>
+    <lc-left-side-panel id="replenishmentSearchLeftSidePanel" panelwidth="400px">
+      <lc-search-filters
+        [facets]="searchFacets"
+        (searchFiltersUpdated)="searchFacetsUpdated()"
+        [showSearchWithinResults]="false">
+      </lc-search-filters>
+      <div class="card" id="searchOptionsAccordion">
+        <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+
+            <button class="btn btn-link text-white btn-sm p-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                    aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                    (click)="toggleSearchOptsPanel()">
+              <i class="h6 mb-0 fas"
+                 [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></i>
+              <span class="h6 cursor-pointer mb-0" role="heading" aria-level="2"> Item Level Type</span>
+            </button>
+
+        </div>
+        <div id="collapseSearchOptions" class="collapse show"
+             data-parent="#searchOptionsAccordion">
+          <div class="card-body">
+
+
+            <div class="list-group">
+              <div role="group" aria-label="status" id="itemTypeStockNonStock">
+                <div id="itemTypeButtons" class="btn-group">
+                  <button id="allButton" class="btn pt-1 pb-1"
+                          title="Click to retrieve all records" aria-label="Click to retrieve all records"
+                          [ngClass]="{'btn-primary bold':selectedLevelingType === LVL_TYPE_ALL, 'btn-outline-dark':selectedLevelingType !== LVL_TYPE_ALL}"
+                          (click)="setItemType(LVL_TYPE_ALL)">{{LVL_TYPE_ALL}}
+                  </button>
+                  <button id="lvlTypSystemButton" class="btn pt-1 pb-1"
+                          title="Search for items with level type System." aria-label="Search for items with level type System."
+                          [ngClass]="{'btn-primary bold':selectedLevelingType === LVL_TYPE_SYSTEM, 'btn-outline-dark':selectedLevelingType !== LVL_TYPE_SYSTEM}"
+                          (click)="setItemType(LVL_TYPE_SYSTEM)">{{LVL_TYPE_SYSTEM}}
+                  </button>
+                  <button id="nonStockedButton" class="btn pt-1 pb-1"
+                          title="Search for items with level type Non-Stocked" aria-label="Search for items with level type Non-Stocked"
+                          [ngClass]="{'btn-primary bold':selectedLevelingType === LVL_TYPE_NON_STOCKED, 'btn-outline-dark':selectedLevelingType !== LVL_TYPE_NON_STOCKED}"
+                          (click)="setItemType(LVL_TYPE_NON_STOCKED)">{{LVL_TYPE_NON_STOCKED}}
+                  </button>
+                  <button id="systemTypeButton" class="btn pt-1 pb-1"
+                          title="Search for items with level type Manual" aria-label="Search for items with level type Manual"
+                          [ngClass]="{'btn-primary bold':selectedLevelingType === LVL_TYPE_MANUAL, 'btn-outline-dark':selectedLevelingType !== LVL_TYPE_MANUAL}"
+                          (click)="setItemType(LVL_TYPE_MANUAL)">{{LVL_TYPE_MANUAL}}
+                  </button>
+                  <button id="manualTypeButton" class="btn pt-1 pb-1"
+                          title="Search for items with level type Manual or System" aria-label="Search for items with level type Manual or System"
+                          [ngClass]="{'btn-primary bold':selectedLevelingType === LVL_TYPE_STOCKED, 'btn-outline-dark':selectedLevelingType !== LVL_TYPE_STOCKED}"
+                          (click)="setItemType(LVL_TYPE_STOCKED)">{{LVL_TYPE_STOCKED}}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </lc-left-side-panel>
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-9">
+            <lc-search-input
+                inputId="searchInput"
+                [inputPlaceholder]="standardPlaceHolder"
+                (searchCallback)="executeSearch($event)"
+                (clearCallback)="clearSearchInput()">
+            </lc-search-input>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-2" *ngIf="searchButtonClicked">
+        <lc-data-wrapper #replenishSearchWrapper
+                         [isLoading]="gettingItemRecords"
+                         [settings]="wrapperSettings"
+                         (headerButtonClicked)="headerButtonClicked($event)"
+                         [pagingSelections]="searchPagingSelections"
+                         (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                         (refreshButtonClicked)="executeSearch(inputSearchString)">
+            <table id="invReplenishRecordSearchTable" class="table table-striped table-sm m-0"
+                   *ngIf="!gettingItemRecords"
+                   [attr.aria-label]="wrapperSettings.title"
+                   [attr.aria-rowcount]="dataWrapper?.recordCount + 1">
+            <thead role="rowgroup">
+            <div class="sr-only" *ngIf="invReplenishmentService.totalReplenishmentQty > 0">Totals row follows, the total Replenishment quantity and amount from the table are shown here</div>
+            <tr role="row"  *ngIf="invReplenishmentService.totalReplenishmentQty; else spacerBlock">
+              <th colspan="8"></th>
+              <th scope="col" role="columnheader" class="alert-warning text-center pt-2 pb-2" >Total Replenishment Quantity: {{invReplenishmentService.totalReplenishmentQty}}</th>
+              <th  scope="col" role="columnheader" class="alert-warning text-center pt-2 pb-2">Total Replenishment Amount: {{invReplenishmentService.totalReplenishmentCost | currency}}</th>
+            </tr>
+            <ng-template #spacerBlock>
+              <tr role="row" class="border-0"><th class="pt-2 pb-2">&nbsp;</th></tr>
+            </ng-template>
+            <tr role="row">
+              <th scope="col" role="columnheader">Item Description</th>
+              <th scope="col" role="columnheader">Enterprise Product ID</th>
+              <th scope="col" role="columnheader">Item ID</th>
+              <th scope="col" role="columnheader" class="text-center">Price</th>
+              <th scope="col" role="columnheader">Package Description</th>
+              <th scope="col" role="columnheader">Inventory Method</th>
+              <th scope="col" role="columnheader">Location</th>
+<!--              <th scope="col" role="columnheader">Barcode</th>-->
+              <th scope="col" role="columnheader">Level</th>
+              <th scope="col" role="columnheader" class="text-center">Quantity</th>
+              <th scope="col" role="columnheader" class="text-center">Replenishment Amount</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <div class="sr-only">Table data follows</div>
+            <tr *ngFor="let retrievedRecord of invReplenishmentService.returnedSearchResults; index as i" role="row">
+              <td class="width-20" role="cell"><div class="sr-only">Item description</div>{{retrievedRecord.itemDescription}}</td>
+              <td class="width-10" role="cell"><div class="sr-only">Enterprise Product ID</div>{{retrievedRecord.enterpriseProductIdentifier}}</td>
+              <td class="width-5" role="cell"><div class="sr-only">Item ID</div>{{retrievedRecord.customerItemIdentifier}}</td>
+              <td class="read-only-data width-5 text-center" role="cell"><div class="sr-only">Price</div>{{retrievedRecord.unitPrice  | currency}}</td>
+              <td class="read-only-data width-10" role="cell"><div class="sr-only">Package description</div>{{retrievedRecord.packageUnitDescription}}</td>
+              <td class="read-only-data width-10" role="cell"><div class="sr-only">Inventory method</div>{{retrievedRecord.inventoryMethod}}</td>
+              <td class="width-10" role="cell"><div class="sr-only">Location</div>{{retrievedRecord.locationRef.name}}</td>
+<!--              <td class="read-only-data width-5" role="cell">{{retrievedRecord.barcode}}</td>-->
+              <td class="width-5" role="cell"
+                  [ngClass]="{'alert-border': (retrievedRecord.level !== 0 && (retrievedRecord.replenishmentQuantity > retrievedRecord.level)) }"
+              ><div class="sr-only">Inventory level</div>{{retrievedRecord.level}}</td>
+<!--              <td class="width-10 text-center borderstyle-left alert-warning" role="cell">-->
+              <td [ngClass]="{'text-center': true, 'width-10': true, 'borderstyle-left alert-warning': (invReplenishmentService.totalReplenishmentQty)}" role="cell">
+                <div class="replenish-input">
+                  <lc-number-input-no-arrows label="Number of items to replenish"
+                                           [hideLabel]="true"
+                                           [inputId]="'replenishmentInputQty'+i" name="{{'replenishmentInputQty'+i}}"
+                                           [minimumValue]="0"
+                                           [isRequired]="false"
+                                           [maximumValue]="retrievedRecord.level != 0 ? retrievedRecord.level : 100000 "
+                                           [(ngModel)]="retrievedRecord.replenishmentQuantity"
+                                           (callback)="invReplenishmentService.quantityChanges(retrievedRecord)">
+                  </lc-number-input-no-arrows>
+                  <div class="sr-only" *ngIf="!retrievedRecord.replenishmentQuantity || retrievedRecord.replenishmentQuantity <= 0">No quantity selected</div>
+                </div>
+              </td>
+<!--              <td class="read-only-data text-center width-10 borderstyle-left alert-warning" role="cell">{{retrievedRecord.replenishmentAmount | currency}}</td>-->
+              <td [ngClass]="{'text-center': true, 'width-10': true, 'borderstyle-left alert-warning': (invReplenishmentService.totalReplenishmentQty)}" role="cell"><div class="sr-only">Amount, Quantity times Price</div><div class="sr-only" *ngIf="!retrievedRecord.replenishmentAmount || retrievedRecord.replenishmentAmount <= 0">No value</div>{{retrievedRecord.replenishmentAmount | currency}}</td>
+            </tr>
+            <tr *ngIf="invReplenishmentService.returnedSearchResults === null || invReplenishmentService.returnedSearchResults.length === 0" role="row">
+              <td tabindex="0" align="center" colspan="10" role="cell">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

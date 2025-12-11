@@ -1,0 +1,127 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Distribution Review page loaded</span>
+      <lc-data-wrapper
+        #reviewListComponentWrapper
+        [dataList]="buyerOrderItems"
+        [isLoading]="loadingReviewList"
+        [settings]="distributionReviewComponentWrapperSettings"
+        (refreshButtonClicked)="getOrdersForReviewBySite()"
+        (filterChanged)="updateFilterFields($event)"
+        (filterTextChanged)="searchText = $event"
+      >
+        <div class="card">
+          <div *ngIf="!loadingReviewList && buyerOrderItems?.length >= 0">
+            <div *ngFor="let group of buyerOrderItems | cartSearch : filterFields : searchText; index as g; trackBy:trackByBuyerGroup">
+              <span class="sr-only" role="contentinfo" aria-live="polite">{{'Order Items are loaded'}}</span>
+              <lc-expand-collapse
+                id="buyerSection{{g}}"
+                [collapsed]="group.collapsed"
+                headerTitle={{group.buyerName}}
+                [isPrimaryHeader]="false"
+                #buyerSection>
+                <div header>
+                  <div class="row justify-content-end">
+                    <div class="col-3 float-right d-flex justify-content-end">
+                      <lc-button [classes]="'btn-primary btn-sm'" *ngIf="canApproveOrder"
+                                 type="other"
+                                 ariaLabel="Approve Order for {{group.buyerName}}"
+                                 text="Approve Order"
+                                 [isDisabled]="isUpdatingItem || isApprovingOrder"
+                                 [icon]="'fa-check'"
+                                 [buttonId]="'approveOrderButton'+g"
+                                 (buttonClicked)="approveOrder(group)">
+                      </lc-button>
+                    </div>
+                  </div>
+                </div>
+                <div section>
+                  <table class="table table-striped table-sm m-0" role="table"
+                         [attr.aria-label]="distributionReviewComponentWrapperSettings.title"
+                         [attr.aria-rowcount]="reviewListComponentWrapper.recordCount + 1">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader" scope="col" style="width:18%">Item</th>
+                        <th role="columnheader" scope="col" style="width:13%">Enterprise Product Identifier</th>
+                        <th role="columnheader" scope="col" style="width:14%">Manufacturer</th>
+                        <th role="columnheader" scope="col" style="width:10%">Packaging</th>
+                        <th role="columnheader" scope="col" style="width:10%">Price</th>
+                        <th role="columnheader" scope="col" style="width:13%;">Quantity</th>
+                        <th role="columnheader" scope="col" style="width:14%">Supplier</th>
+                        <th role="columnheader" scope="col" class="text-right" aria-label="Actions">
+                          <span class="sr-only">Actions</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                      <tr role="row" *ngFor="let item of group?.items | catalogItemSearch : filterFields :searchText | orderBy:sortOrder; index as i">
+                        <td role="cell">
+                          <a tabindex="0" role="link" (click)="goToDetails(item.catalogPurchase)" (keyup.enter)="goToDetails(item.catalogPurchase)"
+                             [class.non-catalog-item-link-disabled]="item.catalogPurchase?.catalog.itemRef?.enterpriseProductIdentifier ? '': true" label="Click for item details">
+                            <b>{{item.catalogPurchase?.catalog?.shortDescription | dmlesTitleCase}}</b>
+                          </a>
+                          <span *ngIf="item.catalogPurchase?.catalog.itemRef?.latexCode === 'Latex'" class="badge badge-primary ml-1" >
+                            Contains Latex
+                          </span>
+                        </td>
+                        <td role="cell">{{item.catalogPurchase?.catalog?.itemRef?.enterpriseProductIdentifier}}</td>
+                        <td role="cell">{{item.catalogPurchase?.catalog?.itemRef?.manufacturer}}</td>
+                        <td role="cell">{{item.catalogPurchase?.catalog?.itemPackaging?.packageUnitDescription}}</td>
+                        <td role="cell">{{item.price | currency}}</td>
+                        <td role="cell">
+                          <div class="col-7" style="margin-left: -15px;">
+                            <lc-number-input
+                              inputId="itemPurchaseQuantity{{g}}{{i}}"
+                              name="itemPurchaseQuantity{{g}}{{i}}"
+                              label="Quantity"
+                              title="Quantity"
+                              [hideLabel]="true"
+                              [isRequired]="true"
+                              [isReadOnly]="!canUpdateQuantity || isUpdatingItem"
+                              [minimumValue]="minItemQuantity"
+                              [maximumValue]="maxItemQuantity"
+                              [(ngModel)]="item.requestedQuantity"
+                            ></lc-number-input>
+                          </div>
+                        </td>
+                        <td role="cell">
+                          <lc-dropdown placeHolder='Choose a supplier for this order item'
+                                       label="Supplier"
+                                       inputId="supplierSelect{{g}}{{i}}"
+                                       name="supplierSelect{{g}}{{i}}"
+                                       bindLabel="sellerName"
+                                       title="Supplier"
+                                       [isReadOnly]="!canUpdateSupplier || isUpdatingItem"
+                                       [isRequired]="true"
+                                       [hideLabel]="true"
+                                       [(ngModel)]="item.catalogPurchase.catalog.sellerRef"
+                                       [options]="item.sellers"
+                                       [closeOnSelect]="true"
+                                       [multiple]="false"
+                          >
+                          </lc-dropdown>
+                        </td>
+                        <td role="cell">
+                          <div class="small d-flex justify-content-end">
+                            <lc-button [classes]="'btn-sm btn-light'" *ngIf="canRemoveItem"
+                                       [otherUseBtnPrimary]="false"
+                                       type="other"
+                                       ariaLabel="Remove Item {{item.catalogPurchase.catalog.catalogItemIdentifier}}"
+                                       text="Remove"
+                                       [icon]="'fa-trash'"
+                                       [isDisabled]="isUpdatingItem"
+                                       (buttonClicked)="rejectOrderItem(item)"
+                                       [buttonId]="'removeItem'+item.id">
+                            </lc-button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </lc-expand-collapse>
+            </div>
+          </div>
+          <div class="padding-ew-10" *ngIf="buyerOrderItems?.length == 0">No items Found</div>
+        </div>
+      </lc-data-wrapper>
+</ui-view>

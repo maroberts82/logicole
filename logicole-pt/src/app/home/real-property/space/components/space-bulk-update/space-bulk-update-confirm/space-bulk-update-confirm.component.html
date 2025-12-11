@@ -1,0 +1,506 @@
+<ui-view>
+  <span class="sr-only" role="alert"
+        aria-live="assertive">Confirm Bulk Update page loaded</span>
+  <div class="card mt-2">
+    <div class="card-header bg-gradient-secondary lc-card-header text-white" id="spaceBulkUpdateConfirmHeader">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="h5 pt-1 mb-0 mr-2 float-left">
+            {{spaceBulkUpdateService.spaceBulkUpdateConfirmHeaderText}}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body" id="spaceBulkUpdateConfirmSection" aria-labelledby="spaceBulkUpdateConfirmSection">
+      <lc-data-wrapper
+          #fieldsWrapper
+          [settings]="fieldsWrapperSettings"
+      >
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-striped table-sm m-0"
+                 [attr.aria-label]="'Bulk Fields'">
+            <thead>
+            <tr
+              *ngIf="spaceBulkUpdateService.isAttributesSelected">
+              <th scope="col" style="width:10%">Field</th>
+              <th scope="col" style="width:5%">Action</th>
+              <th scope="col" style="width:20%">{{spaceBulkUpdateService.attributeGroupLabel}}</th>
+              <th scope="col" style="width:20%">{{spaceBulkUpdateService.attributeNameLabel}}</th>
+              <th scope="col" style="width:20%">{{spaceBulkUpdateService.attributeValueLabel}}</th>
+              <th scope="col" style="width:25%"></th>
+            </tr>
+            <tr
+              *ngIf="spaceBulkUpdateService.isHazardsSelected">
+              <th scope="col" style="width:10%">Field</th>
+              <th scope="col" style="width:5%">Action</th>
+              <th scope="col" style="width:20%">{{spaceBulkUpdateService.hazardLabel}}</th>
+              <th scope="col" style="width:55%">{{spaceBulkUpdateService.hazardCommentsLabel}}</th>
+              <th scope="col" style="width:5%"></th>
+              <th scope="col" style="width:5%"></th>
+            </tr>
+            <tr
+              *ngIf="spaceBulkUpdateService.isSharedOccupancySelected">
+              <th scope="col" style="width:10%">Field</th>
+              <th scope="col" style="width:5%">Action</th>
+              <th scope="col" style="width:25%">{{spaceBulkUpdateService.occupancyServiceLabel}}</th>
+              <th scope="col" style="width:10%">{{spaceBulkUpdateService.occupancySharedSpaceLabel}}</th>
+              <th scope="col" style="width:25%"></th>
+              <th scope="col" style="width:25%"></th>
+            </tr>
+            <tr
+              *ngIf="spaceBulkUpdateService.isZonesSelected">
+              <th scope="col" style="width:10%">Field</th>
+              <th scope="col" style="width:5%">Action</th>
+              <th scope="col" style="width:20%">{{spaceBulkUpdateService.zoneLabel}}</th>
+              <th scope="col" style="width:55%"></th>
+              <th scope="col" style="width:5%"></th>
+              <th scope="col" style="width:5%"></th>
+            </tr>
+            <tr *ngIf="!spaceBulkUpdateService.isAttributesSelected && !spaceBulkUpdateService.isHazardsSelected
+              && !spaceBulkUpdateService.isSharedOccupancySelected && !spaceBulkUpdateService.isZonesSelected">
+              <th scope="col" style="width:10%">Field</th>
+              <th scope="col" style="width:5%">Action</th>
+              <th scope="col" style="width:30%">New Value(s)</th>
+              <th scope="col" style="width:25%"></th>
+              <th scope="col" style="width:25%"></th>
+              <th scope="col" style="width:5%"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let roomAttributeUpdate of spaceBulkUpdateService.roomAttributeUpdates">
+              <td role="cell">{{spaceBulkUpdateService.ATTRIBUTES}}</td>
+              <td
+                role="cell">{{spaceBulkUpdateService.getUpdateActionTextByValue(roomAttributeUpdate.updateAction)}}
+              </td>
+              <td role="cell">{{roomAttributeUpdate.type}}</td>
+              <td role="cell">{{roomAttributeUpdate.name}}</td>
+              <td role="cell">{{roomAttributeUpdate.value}}</td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isAuditDataSelected">
+              <td role="cell">{{spaceBulkUpdateService.AUDIT_DATA}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.auditDateLabel + ': '}}
+                {{spaceBulkUpdateService.roomLastAuditDateUpdate | dmlesDate}}
+              </td>
+              <td role="cell">
+                {{spaceBulkUpdateService.auditByLabel + ': '}}
+                {{spaceBulkUpdateService.roomLastAuditByUpdate}}
+              </td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isCategoryCodeSelected">
+              <td role="cell">{{spaceBulkUpdateService.CATEGORY_CODE}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.categoryCodeLabel + ': '}}
+                {{spaceBulkUpdateService.roomCategoryCodeUpdate.code + ' - ' +
+              spaceBulkUpdateService.roomCategoryCodeUpdate.name}}
+              </td>
+              <td role="cell">
+                {{spaceBulkUpdateService.categoryCodeFacLabel + ': '}}
+                {{spaceBulkUpdateService.roomCategoryCodeUpdate.facCodeRef.code + ' - ' +
+              spaceBulkUpdateService.roomCategoryCodeUpdate.facCodeRef.name}}
+              </td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isCleaningRequirementSelected">
+              <td role="cell">{{spaceBulkUpdateService.CLEANING_REQUIREMENT}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.cleaningRequirementLabel + ': '}}
+                {{spaceBulkUpdateService.roomCleaningRequirementUpdate.code + ' - ' +
+              spaceBulkUpdateService.roomCleaningRequirementUpdate.description}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isCurrentRoomTypeSelected">
+              <td role="cell">{{'Current Type and Code'}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.currentTypeLabel + ': '}}
+                {{spaceBulkUpdateService.roomCurrentRoomTypeUpdate.name}}
+              </td>
+              <td role="cell">
+                {{spaceBulkUpdateService.currentCodeLabel + ': '}}
+                {{spaceBulkUpdateService.roomCurrentCodeUpdate.optionValue}}
+              </td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isDesignRoomTypeSelected">
+              <td role="cell">{{'Design Type and Code'}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.designTypeLabel + ': '}}
+                {{spaceBulkUpdateService.roomDesignRoomTypeUpdate.name}}
+              </td>
+              <td role="cell">
+                {{spaceBulkUpdateService.designCodeLabel + ': '}}
+                {{spaceBulkUpdateService.roomDesignCodeUpdate.optionValue}}
+              </td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isDmisSelected">
+              <td role="cell">{{spaceBulkUpdateService.DMIS}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.dmisLabel + ': '}}
+                {{spaceBulkUpdateService.roomDmisUpdate.dmisId + ' - ' +
+              spaceBulkUpdateService.roomDmisUpdate.facilityName}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isFloorSelected">
+              <td role="cell">{{spaceBulkUpdateService.FLOOR}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.floorLabel + ': '}}
+                {{spaceBulkUpdateService.roomFloorUpdate.identifier}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngFor="let roomHazardUpdate of spaceBulkUpdateService.roomHazardUpdates">
+              <td role="cell">{{spaceBulkUpdateService.HAZARDS}}</td>
+              <td role="cell">{{spaceBulkUpdateService.getUpdateActionTextByValue(roomHazardUpdate.updateAction)}}</td>
+              <td role="cell">{{roomHazardUpdate.name}}</td>
+              <td role="cell">{{roomHazardUpdate.comments}}</td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isNameSelected">
+              <td role="cell">{{spaceBulkUpdateService.NAME}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.nameLabel + ': '}}
+                {{spaceBulkUpdateService.roomNameUpdate}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isPrimaryOccupantSelected">
+              <td role="cell">{{spaceBulkUpdateService.PRIMARY_OCCUPANT}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.occupancyServiceLabel + ': '}}
+                {{spaceBulkUpdateService.roomPrimaryOccupantUpdate.customerIdDashName}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isRecordStatusActiveSelected">
+              <td role="cell">{{spaceBulkUpdateService.RECORD_STATUS}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.recordStatusLabel + ': '}}
+                {{'Active'}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isRecordStatusInactiveSelected">
+              <td role="cell">{{spaceBulkUpdateService.RECORD_STATUS}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.recordStatusLabel + ': '}}
+                {{'Inactive'}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngFor="let roomOccupancyUpdate of spaceBulkUpdateService.roomSharedOccupancyUpdates">
+              <td role="cell">{{spaceBulkUpdateService.SHARED_OCCUPANCY}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.getUpdateActionTextByValue(roomOccupancyUpdate.updateAction)}}
+              </td>
+              <td role="cell">{{roomOccupancyUpdate.customerIdDashName}}</td>
+              <td role="cell">{{roomOccupancyUpdate.sharedSpace}}</td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isSignageNameSelected">
+              <td role="cell">{{spaceBulkUpdateService.SIGNAGE_NAME}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell" style="white-space: pre-wrap">
+                {{spaceBulkUpdateService.signageNameLabel + ': '}}
+                {{spaceBulkUpdateService.roomSignageNameUpdate}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngFor="let roomTagUpdate of spaceBulkUpdateService.roomTagUpdates">
+              <td role="cell">{{spaceBulkUpdateService.TAG}}</td>
+              <td role="cell">{{spaceBulkUpdateService.getUpdateActionTextByValue(roomTagUpdate.updateAction)}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.tagLabel + ': '}}
+                {{roomTagUpdate.name}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="spaceBulkUpdateService.isVacantSelected">
+              <td role="cell">{{spaceBulkUpdateService.VACANT}}</td>
+              <td role="cell">{{'Update'}}</td>
+              <td role="cell">
+                {{spaceBulkUpdateService.vacantLabel + ': '}}
+                {{spaceBulkUpdateService.roomVacantUpdate ? 'Yes' : 'No'}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngFor="let roomZoneUpdate of spaceBulkUpdateService.roomZoneUpdates">
+              <td role="cell">{{spaceBulkUpdateService.ZONES}}</td>
+              <td role="cell">{{spaceBulkUpdateService.getUpdateActionTextByValue(roomZoneUpdate.updateAction)}}</td>
+              <td role="cell">{{roomZoneUpdate.name}}</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+      <div class="mt-3">
+        <lc-data-wrapper
+            #roomsWrapper
+            [isLoading]="spaceService.areRoomsLoading"
+            [settings]="roomsWrapperSettings"
+            [pagingSelections]="roomsPagingSelections"
+        >
+          <div class="table-responsive" tabindex="0">
+            <table class="table table-striped table-sm m-0"
+                   [attr.aria-label]="roomsWrapperSettings.title"
+                   [attr.aria-rowcount]="roomsWrapperComponent.recordCount + 1">
+              <thead>
+              <tr>
+                <th scope="col">Room Number</th>
+                <th scope="col">Site Name</th>
+                <th scope="col">Facility Name</th>
+                <th scope="col">Facility Number</th>
+                <th scope="col">Floor Number</th>
+                <th scope="col">Name</th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isAuditDataSelected">
+                  {{spaceBulkUpdateService.auditDateLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isAuditDataSelected">
+                  {{spaceBulkUpdateService.auditByLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isCategoryCodeSelected">
+                  {{spaceBulkUpdateService.categoryCodeLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isCleaningRequirementSelected">
+                  {{spaceBulkUpdateService.cleaningRequirementLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isCurrentRoomTypeSelected">
+                  {{spaceBulkUpdateService.currentTypeLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isCurrentRoomTypeSelected">
+                  {{spaceBulkUpdateService.currentCodeLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isDesignRoomTypeSelected">
+                  {{spaceBulkUpdateService.designTypeLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isDesignRoomTypeSelected">
+                  {{spaceBulkUpdateService.designCodeLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isDmisSelected">
+                  {{spaceBulkUpdateService.dmisLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isPrimaryOccupantSelected">
+                  {{'Service Name'}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isSignageNameSelected">
+                  {{spaceBulkUpdateService.signageNameLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isTagSelected">
+                  {{spaceBulkUpdateService.tagLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isVacantSelected">
+                  {{spaceBulkUpdateService.vacantLabel}}
+                </th>
+                <th scope="col"
+                    *ngIf="spaceBulkUpdateService.isRecordStatusActiveSelected || spaceBulkUpdateService.isRecordStatusInactiveSelected">
+                  {{spaceBulkUpdateService.recordStatusLabel}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isAttributesSelected">
+                  {{spaceBulkUpdateService.ATTRIBUTES}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isHazardsSelected">
+                  {{spaceBulkUpdateService.HAZARDS}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isSharedOccupancySelected">
+                  {{'Occupancies'}}
+                </th>
+                <th scope="col" *ngIf="spaceBulkUpdateService.isZonesSelected">
+                  {{spaceBulkUpdateService.ZONES}}
+                </th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr id="{{'room' + i}}" *ngFor="let roomSummary of spaceService.selectedRoomSummaries; index as i">
+                <td role="cell">{{roomSummary.roomNumber}}</td>
+                <td role="cell">{{roomSummary.siteName}}</td>
+                <td role="cell">{{roomSummary.facilityName}}</td>
+                <td role="cell">{{roomSummary.facilityNumber}}</td>
+                <td role="cell">{{roomSummary.floorNumber}}</td>
+                <td role="cell">{{roomSummary.roomName}}</td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isAuditDataSelected">
+                  {{roomSummary.lastAuditDate | dmlesDate}}
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isAuditDataSelected">
+                  {{roomSummary.lastAuditBy}}
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isCategoryCodeSelected">
+                  {{roomSummary.categoryCode}}
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isCleaningRequirementSelected">
+                  {{roomSummary.cleaningRequirementRefName}}
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isCurrentRoomTypeSelected">
+                  {{roomSummary.currentRoomType}}
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isCurrentRoomTypeSelected">
+                  {{roomSummary.currentCode}}
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isDesignRoomTypeSelected">
+                  {{roomSummary.designRoomType}}
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isDesignRoomTypeSelected">
+                  {{roomSummary.designCode}}
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isDmisSelected">
+                  {{roomSummary.dmisName}}
+                </td>
+                <td role="cell" style="white-space: pre-wrap"
+                    *ngIf="spaceBulkUpdateService.isPrimaryOccupantSelected">
+                  {{roomSummary.primaryOrganizationName}}
+                </td>
+                <td role="cell" style="white-space: pre-wrap" *ngIf="spaceBulkUpdateService.isSignageNameSelected">
+                  {{roomSummary.signageName}}
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isTagSelected">
+                  {{''}}
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isVacantSelected">
+                  {{roomSummary.isVacant ? 'Yes' : 'No'}}
+                </td>
+                <td role="cell" [ngClass]="roomSummary.isRoomActive?'text-success':'text-danger'"
+                    *ngIf="spaceBulkUpdateService.isRecordStatusActiveSelected || spaceBulkUpdateService.isRecordStatusInactiveSelected">
+                  <strong>{{roomSummary.isRoomActiveFormatted}}</strong>
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isAttributesSelected">
+                  <table class="table" id="attributeTable" aria-label="Attributes">
+                    <tr *ngIf="spaceBulkUpdateService.selectedRooms[i]?.attributes?.length > 0">
+                      <th scope="col" style="width: 30%">{{spaceBulkUpdateService.attributeGroupLabel}}</th>
+                      <th scope="col" style="width: 40%">{{spaceBulkUpdateService.attributeNameLabel}}</th>
+                      <th scope="col" style="width: 30%">{{spaceBulkUpdateService.attributeValueLabel}}</th>
+                    </tr>
+                    <tr *ngFor="let attribute of spaceBulkUpdateService.selectedRooms[i].attributes; index as j">
+                      <td role="cell">{{attribute.attributeTypeRef.type}}</td>
+                      <td role="cell">{{attribute.attributeTypeRef.name}}</td>
+                      <td role="cell">{{attribute.value}}</td>
+                    </tr>
+                    <tr
+                      *ngIf="spaceBulkUpdateService.selectedRooms[i].attributes === null || spaceBulkUpdateService.selectedRooms[i]?.attributes?.length === 0">
+                      <td colspan="3" class="text-center">The space has no attributes</td>
+                    </tr>
+                  </table>
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isHazardsSelected">
+                  <table class="table" id="hazardTable" aria-label="Hazards">
+                    <tr *ngIf="spaceBulkUpdateService.selectedRooms[i]?.hazards?.length > 0">
+                      <th scope="col" style="width: 50%">{{spaceBulkUpdateService.hazardLabel}}</th>
+                      <th scope="col" style="width: 50%">{{spaceBulkUpdateService.hazardCommentsLabel}}</th>
+                    </tr>
+                    <tr *ngFor="let hazard of spaceBulkUpdateService.selectedRooms[i].hazards; index as j">
+                      <td role="cell">{{hazard.hazardTypeRef.name}}</td>
+                      <td role="cell">{{hazard.comments}}</td>
+                    </tr>
+                    <tr
+                      *ngIf="spaceBulkUpdateService.selectedRooms[i].hazards === null || spaceBulkUpdateService.selectedRooms[i]?.hazards?.length === 0">
+                      <td colspan="2" class="text-center">The space has no hazards</td>
+                    </tr>
+                  </table>
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isSharedOccupancySelected">
+                  <table class="table" id="SharedOccupancyTable" aria-label="Shared Occupancy">
+                    <tr *ngIf="spaceBulkUpdateService.selectedRooms[i]?.retrievedOccupants?.length > 0">
+                      <th scope="col" style="width: 50%">{{spaceBulkUpdateService.occupancyServiceLabel}}</th>
+                      <th scope="col" style="width: 40%">{{spaceBulkUpdateService.occupancySharedSpaceLabel}}</th>
+                      <th scope="col" style="width: 10%">{{'Primary'}}</th>
+                    </tr>
+                    <tr
+                      *ngFor="let occupant of spaceBulkUpdateService.selectedRooms[i].retrievedOccupants; index as j">
+                      <td role="cell">{{occupant.customerId}} - {{occupant.customerName}}</td>
+                      <td role="cell">{{occupant.sharedSpace}}</td>
+                      <td role="cell">{{occupant.isPrimary ? 'Yes' : 'No'}}</td>
+                    </tr>
+                    <tr
+                      *ngIf="spaceBulkUpdateService.selectedRooms[i].retrievedOccupants === null || spaceBulkUpdateService.selectedRooms[i]?.retrievedOccupants?.length === 0">
+                      <td colspan="3" class="text-center">The space has no occupants</td>
+                    </tr>
+                  </table>
+                </td>
+                <td role="cell" *ngIf="spaceBulkUpdateService.isZonesSelected">
+                  <table class="table" id="zoneTable" aria-label="Zones">
+                    <tr *ngIf="spaceBulkUpdateService.selectedRooms[i]?.zoneRefs?.length > 0">
+                      <th scope="col">{{spaceBulkUpdateService.zoneLabel}}</th>
+                    </tr>
+                    <tr *ngFor="let zoneRef of spaceBulkUpdateService.selectedRooms[i].zoneRefs; index as j">
+                      <td role="cell">{{zoneRef.zoneTypeRef.name}} - {{zoneRef.name}}</td>
+                    </tr>
+                    <tr
+                      *ngIf="spaceBulkUpdateService.selectedRooms[i].zoneRefs === null || spaceBulkUpdateService.selectedRooms[i]?.zoneRefs?.length === 0">
+                      <td colspan="1" class="text-center">The space has no zones</td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr
+                *ngIf="spaceService.selectedRoomSummaries === null || spaceService.selectedRoomSummaries.length === 0">
+                <td colspan="12" class="text-center">No records found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button
+        buttonId="backButton"
+        type="back"
+        ariaLabel="Back"
+        (click)="goBack()">
+      </lc-button>
+      <lc-button
+        buttonId="goToBulkUpdateConfirmButton"
+        type="other"
+        text="Confirm"
+        icon="fa-check"
+        ariaLabel="Confirm"
+        title="Click here to confirm to the Bulk Updates"
+        [titleAsTooltip]="true"
+        (buttonClicked)="spaceBulkUpdateService.confirmBulkUpdates()"
+        classes="float-right">
+      </lc-button>
+    </div>
+  </div>
+</ui-view>

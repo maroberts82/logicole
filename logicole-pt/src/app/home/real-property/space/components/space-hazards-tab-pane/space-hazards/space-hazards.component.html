@@ -1,0 +1,113 @@
+<div class="card mt-2">
+  <div class="card-header" id="hazardTypeRefsHeading">
+    <div class="row">
+      <div class="col-lg-6">
+        <h3 class="h5 text-dark pt-1 mb-0 mr-2 float-left"><span tabindex="0">Hazard Information</span></h3>
+      </div>
+      <div class="col-lg-6" *lcElementChecker="'real-property-space-hazard-update'">
+        <lc-button
+          buttonId="hazardTypeRefEditButton"
+          type="edit"
+          ariaLabel="Edit"
+          [titleAsTooltip]="true"
+          [isDisabled]="!spaceService.selectedRoom.isRecordActive || spaceService.editingAnyRoomComponent"
+          classes="btn-sm float-right"
+          (click)="editRoomHazards()"
+          *ngIf="!editingHazards && spaceService.selectedRoom.isRecordActive">
+        </lc-button>
+        <lc-button
+          buttonId="hazardTypeRefCancelButton"
+          type="cancel"
+          ariaLabel="Cancel"
+          [titleAsTooltip]="true"
+          classes="btn-sm ml-2 float-right"
+          (click)="cancelRoomHazardEdit()"
+          *ngIf="editingHazards">
+        </lc-button>
+        <lc-button
+          buttonId="hazardTypeRefSaveButton"
+          type="save"
+          ariaLabel="Save"
+          [isDisabled]="spaceService.loadingHazardTypes"
+          [titleAsTooltip]="true"
+          classes="btn-sm ml-2 float-right"
+          (click)="save()"
+          *ngIf="editingHazards">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="card-body" id="hazardTypeRefsSection" class="collapse" [ngClass]="(collapsed) ? '':'show'"
+       [attr.aria-hidden]="collapsed">
+    <div class="table-responsive" tabindex="0" *ngIf="!editingHazards">
+      <table class="table table-striped" id="hazardTable">
+        <thead>
+        <tr>
+          <th scope="col" style="width:10%">Hazard</th>
+          <th scope="col" style="width:10%" class="text-center">Exists</th>
+          <th scope="col">Comments</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr id="hazard{{index}}"
+            *ngFor="let hazard of spaceService.existingHazards | orderBy:'name'; let index=index"
+            id="{{'hazards' + index}}">
+          <th scope="row" class="font-weight-normal">{{hazard.name}}</th>
+          <td class="text-center" [ngClass]="(hazard.exists) ? 'text-danger bold':'text-success bold'">
+            {{hazard.exists ? 'Yes' : 'No'}}
+          </td>
+          <td>{{hazard.comments}}</td>
+        </tr>
+        <tr
+          *ngIf="spaceService.existingHazards === null || (spaceService.existingHazards?.length || 0) === 0">
+          <td colspan="3" align="center">No hazards exist in this room</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-responsive" tabindex="0" *ngIf="editingHazards">
+      <table class="table table-striped" id="editHazardTable">
+        <thead>
+        <tr>
+          <th scope="col" style="width:10%">Hazard</th>
+          <th scope="col" style="width:10%" class="text-center">Exists in Room</th>
+          <th scope="col">Comments</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr id="editHazard{{index}}"
+            *ngFor="let editHazard of spaceService.editHazards | orderBy:'name'; let index=index"
+            id="{{'spaceService.editHazards' + index}}">
+          <th scope="row" class="font-weight-normal">{{editHazard.name}}</th>
+          <td class="text-center">
+            <lc-switch
+              switchId="{{editHazard.name}}Exists" name="{{editHazard.name}}Exists" [isDisabled]="false"
+              [stateDescription]="editHazard.exists?' Yes':' No'"
+              [stateClasses]="editHazard.exists?'m1-1 text-danger bold':'m1-1 text-success bold'"
+              [(ngModel)]="editHazard.exists" ngDefaultControl
+              (valueChange)="editHazardExistsChanged(index)"
+              [label]="''">
+            </lc-switch>
+          </td>
+          <td *ngIf="editHazard.exists">
+            <lc-text-area-input
+              inputId="editHazardComments"
+              name="editHazardComments"
+              title="Enter hazard comments."
+              label="Hazard Comments"
+              [hideLabel]="true"
+              [rows]="1"
+              (paste)="onPaste($event, index)"
+              [(ngModel)]="editHazard.comments"
+              #editHazardComments="ngModel">
+            </lc-text-area-input>
+          </td>
+          <td *ngIf="!editHazard.exists">
+            {{editHazard.comments}}
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

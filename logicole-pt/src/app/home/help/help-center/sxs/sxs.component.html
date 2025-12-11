@@ -1,0 +1,59 @@
+<div class="sxsContainer" >
+
+  <div class="sxsHeader">
+    <div *ngIf="sxs" class="sxsTitle">{{sxs.title}}</div>
+    <lc-zoom-control #zoomControl [hidden]="sxsService.hideZoomControl"></lc-zoom-control>
+  </div>
+
+  <div #splitPanel class="splitPanel" [ngStyle]="{'cursor': splitBounds.cursor, 'height': splitBounds._maxDimension | px }">
+
+    <div #topPanel class="topPanel" [ngStyle]="{'height': splitBounds.panel1Height | px }">
+      <div class="detailContainer">
+        <lc-view-port #viewPort [zoom]="zoomControl.zoom" [maxScale]="2" [height]="splitBounds.panel1Height" [width]="w" [margin]="7"></lc-view-port>
+      </div>
+
+      <lc-button
+        buttonId="prevStepBtn"
+        type="other"
+        [isDisabled]="currentIdx<=0"
+        icon="fas fa-angle-left"
+        title="Go to Previous Step"
+        titleAsTooltip="true"
+        tooltipPlacement="right"
+        ariaLabel="Go to Previous Step"
+        (click)="sxsService.goToPrevStep()">
+      </lc-button>
+      <lc-button
+        buttonId="nextStepBtn"
+        type="other"
+        [isDisabled]="(currentIdx<0) || (sxs && (currentIdx >= (sxs.steps.length - 1)))"
+        icon="fas fa-angle-right"
+        title="Go to Next Step"
+        titleAsTooltip="true"
+        tooltipPlacement="left"
+        ariaLabel="Go to Next Step"
+        (click)="sxsService.goToNextStep()">
+      </lc-button>
+
+    </div>
+
+    <div class="splitPanelDivider"
+         tabindex="0"
+         (keydown)="onDividerKeyDown($event)"
+         (keyup)="onDividerKeyUp($event)"
+         role="navigation"
+         aria-label="Step-by-step horizontal divider"></div>
+
+    <div #bottomPanel class="bottomPanel" [ngStyle]="{'height': splitBounds.panel2Height | px }">
+      <div *ngIf="sxs" class="stepsContainer">
+        <div *ngFor="let step of sxs.steps" class="sxsStep" [class.current]="currentStep===step">
+          <lc-step [stepModel]="step"></lc-step>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <lc-workflow-thumbnail #workflowComp [bpmnXML]="bpmnXMLStr" [maxSize]="(sxs) ? sxs.maxWFSize : 0"></lc-workflow-thumbnail>
+
+</div>

@@ -1,0 +1,88 @@
+<label class="bold mb-1" *ngIf="label"><span class="text-danger" *ngIf="isRequired && !isReadOnly">*</span> {{label}}</label>
+<div *ngIf="!isReadOnly">
+  <div [hidden]="attachment != null || files.length > 0">
+    <button class="btn btn-link p-0 m-0" (click)="fileUploadInput.click()" aria-label="Browse for Files">Browse Files</button><br/>
+    <input #fileUploadInput ngFileSelect type="file" onclick="this.value = null" [hidden]="true"
+           [options]="options" (uploadOutput)="onUploadOutput($event)" [uploadInput]="uploadInput">
+  </div>
+</div>
+<h6 *ngIf="isReadOnly && !attachment">
+  None
+</h6>
+
+<form #fileToUploadForm="ngForm" name="fileToUploadForm" *ngIf="files.length > 0 && !filesUploading">
+  <div class="row ml-1 mr-1 mb-1">
+    <div class="col-3 file-title-block" title="{{files[0].name}}">
+      <i class="fas fa-file"></i> {{files[0].name}}
+    </div>
+    <div class="col-3" *ngIf="showDocumentTypeSelection">
+      <lc-select-input id="documentType{{files[0].id}}"
+                       name="documentType{{files[0].id}}"
+                       [label]="'Document Type'"
+                       [isRequired]="documentTypeRequired"
+                       [(ngModel)]="fileDocumentTypes[files[0].id]"
+                       [options]="documentTypes"></lc-select-input>
+    </div>
+    <div class="col">
+      <button type="button" class="btn btn-primary" (click)="startUpload()">
+        <i class="fas fa-upload"></i> Start Upload
+      </button>
+      <button type="button" class="btn btn-secondary ml-1" id="removeAllFilesButton" (click)="removeFile(files[0].id)">
+        <i class="fas fa-times"></i> Remove File
+      </button>
+    </div>
+  </div>
+</form>
+
+<div class="form-inline ml-1 mr-1" *ngIf="files.length > 0 && filesUploading">
+  <div class="file-title-block">
+    <span class="fa-stack">
+      <i class="fas fa-circle-notch fa-spin fa-stack-2x text-primary" *ngIf="isFileUploading(files[0].progress.status)"></i>
+      <i class="fas fa-times fa-stack-2x text-danger" *ngIf="isFileDone(files[0].progress.status)"></i>
+      <i class="fas fa-file-upload fa-stack-1x"></i>
+    </span>
+    <div class="sr-only" role="progressbar">{{getFileStatus(files[0].progress.status)}}</div>
+    {{files[0].name}}
+  </div>
+  <i class="text-danger mr-2">{{files[0].response}}</i>
+  <button type="button" class="btn btn-warning btn-sm fas fa-ban" [id]="'cancelFileButton' + elementIndex"
+          *ngIf="isFileUploading(files[0].progress.status)"
+          title="cancel upload" (click)="cancelUpload(files[0].id)"></button>
+  <button type="button" class="btn btn-secondary btn-sm fas fa-trash" [id]="'removeFileButton' + elementIndex"
+          *ngIf="isFileUploadCancelled(files[0].progress.status) || isFileDone(files[0].progress.status) || !autoUpload"
+          title="remove upload" (click)="removeFile(files[0].id)"></button>
+</div>
+<div *ngIf="attachment">
+  <i class="fas fa-file float-left no-underline mt-1"></i>
+  <a class="bold ml-1 float-left file-title-block-afterload" (click)="openFile()" tabindex="" title="{{attachment.fileRef.uploadedFileName}}">
+    {{attachment.fileRef.uploadedFileName}}
+  </a>
+  <i class= "ml-2 mr-2 float-left">{{fileManagerService.formatBytes(attachment.fileRef.fileSize)}}</i>
+  <span class="ml-1 float-left file-title-block-afterload" tabindex="" title="{{attachment.category}}" *ngIf="showDocumentTypeSelection && attachment.category">
+    <strong>Document Type:</strong> {{attachment.category}}
+  </span>
+  <div *ngIf="allowRemove || (!isReadOnly && ((currentUser != null && attachment.fileRef.uploadedBy === currentUser.profile.id) || userCanEdit))">
+    <div class="btn-group center-block">
+      <a *ngIf="!attachment.isMarkedForDelete && !isEditing"
+         class="mr-2 ml-4" (click)="remove()" id="singleAttachmentRemoveButton{{elementIndex}}"
+         href="javascript:void(0);"
+         title="Remove attachment">
+        <i class="fas fa-trash"></i>
+      </a>
+      <a *ngIf="attachment.isMarkedForDelete && isEditing"
+         id="attachmentCancelRemoveButton{{elementIndex}}"
+         class="padding-right-10 cursor-pointer vertical-line-right" (click)="cancelRemove()"
+         title="Cancel Delete" tabindex="0"
+         aria-label="Click to cancel deleting this attachment">
+        <i class="fas fa-times"></i>
+      </a>
+      <a *ngIf="attachment.isMarkedForDelete && isEditing"
+         id="attachmentConfirmRemoveButton{{elementIndex}}"
+         class="margin-10-w cursor-pointer" (click)="confirmRemove()"
+         title="Confirm Delete" tabindex="0"
+         aria-label="Click to confirm deleting this attachment">
+        <i class="fas fa-check"></i>
+      </a>
+    </div>
+  </div>
+</div>

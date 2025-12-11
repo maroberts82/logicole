@@ -1,0 +1,219 @@
+<label class="bold mb-1" *ngIf="label && !isReadOnly" for="fileDropContainer{{uniqueElementIndex}}">{{label}}</label>
+<div class="drop-container is-drop-over pt-1" *ngIf="!isReadOnly" ngFileDrop [options]="options" id="fileDropContainer{{uniqueElementIndex}}" tabindex="0"
+     (uploadOutput)="onUploadOutput($event)" [uploadInput]="uploadInput" [ngClass]="{ 'dragOver': dragOver }">
+  <div class="mb-0 text-center"><span class="fas fa-file-upload"></span> Drop files here, or
+    <button class="btn btn-link p-0 m-0" (click)="fileUploadInput.click()" aria-label="Browse for Files">browse</button><br/>
+    <input #fileUploadInput multiple ngFileSelect type="file" onclick="this.value = null" [hidden]="true"
+           [options]="options" (uploadOutput)="onUploadOutput($event)" [uploadInput]="uploadInput">
+    <em *ngIf="allowedFileExtensions" class="small">Allowed Files: <span *ngFor="let ext of allowedFileExtensions">{{ext}} </span> /</em>
+    <em *ngIf="!allowedFileExtensions && fileManagerService.forbiddenFileExtensions.length > 0" class="small">Forbidden Files: <span *ngFor="let ext of fileManagerService.forbiddenFileExtensions">{{ext}} </span> /</em>
+    <em *ngIf="maxFileSize" class="small"> Max File Size: {{ fileManagerService.formatBytes(maxFileSize) }} </em>
+  </div>
+  <form #filesToUploadForm="ngForm" name="filesToUploadForm">
+    <div class="row ml-1 mr-1 mb-1" *ngFor="let file of files;index as i;trackBy:trackByFileId">
+      <div class="col-3 file-title-block" title="{{file.name}}">
+        <em class="fas fa-file"></em> {{file.name}}
+      </div>
+      <div class="col-3" *ngIf="showDocumentTypeSelection">
+        <lc-select-input id="documentType{{file.id}}"
+                         inputId="documentTypeInput{{file.id}}"
+                         name="documentType{{file.id}}"
+                         label="Document Type"
+                         [isRequired]="documentTypeRequired"
+                         [(ngModel)]="fileDocumentTypes[file.id]"
+                         [options]="documentTypes"></lc-select-input>
+      </div>
+      <div class="col d-flex justify-content-end">
+        <div class="mr-2">
+          <em *ngIf="isFileUploading(file.progress.status) || isFileUploadCancelled(file.progress.status)">
+            {{getFileStatus(file.progress.status)}}
+          </em>
+          <em class="text-danger">{{file.response}}</em>
+        </div>
+        <div class="mr-2" *ngIf="isFileQueued(file.progress.status)">
+          {{fileManagerService.formatBytes(file.size)}}
+        </div>
+        <div class="mr-2" *ngIf="isFileUploading(file.progress.status)">
+          {{file.progress.data.speedHuman}}
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm fas fa-times" id="removeFileButton{{i}}"
+                *ngIf="!isFileUploading(file.progress.status)"
+                title="remove file from queue" (click)="removeFile(file.id)"></button>
+        <button type="button" class="btn btn-warning btn-sm fas fa-ban" id="cancelFileButton{{i}}"
+                *ngIf="isFileUploading(file.progress.status)"
+                title="cancel upload" (click)="cancelUpload(file.id)"></button>
+      </div>
+      <div class="col-3">
+        <div class="progress mt-1" id="progressBar{{i}}" style="height:10px" >
+          <div class="progress-bar bg-gradient-primary"
+               role="progressbar"
+               [ngStyle]="{'width':file.progress.data.percentage+'%'}"
+               aria-label="File Upload Progress Bar"
+               aria-valuemin="0"
+               aria-valuemax="100">
+          </div>
+          <div class="sr-only"
+               role="progressbar"
+               aria-label="File Upload Progress Status">
+            {{getFileStatus(file.progress.status)}} {{file.progress.data.percentage}}%
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="row mt-1 mb-1" *ngIf="files.length > 0 && showDescriptionInput">
+  <div class="col-7 pr-1">
+    <lc-text-input
+      #attachmentsDescriptionInput="ngModel"
+      inputId="attachmentsDescriptionInput" name="attachmentsDescriptionInput"
+      placeholder="Enter description for the file(s) ..." label="File Description"
+      [(ngModel)]="description" [isRequired]="requiredDescription">
+    </lc-text-input>
+  </div>
+  <div class="col-5 pl-1">
+    <button type="button" class="btn btn-primary mt-3" (click)="startUpload()" *ngIf="!filesUploading">
+      <em class="fas fa-upload"></em> Start Upload
+    </button>
+    <button type="button" class="btn btn-secondary mt-3 ml-1" id="removeAllFilesButton"
+            *ngIf="!filesUploading" (click)="removeAllFiles()">
+      <em class="fas fa-times"></em> Remove All Files
+    </button>
+    <button type="button" class="btn btn-secondary mt-3 ml-1" id="cancelAllFilesButton"
+            *ngIf="filesUploading" (click)="cancelAllUploads()">
+      <em class="fas fa-ban"></em> Cancel All Files
+    </button>
+  </div>
+</div>
+<div class="card mt-1">
+  <div *ngIf="!isHeaderHidden" class="{{headerDivClass}}">
+    <div class="h5 mt-2 mb-0 float-left align-content-center" role="heading" aria-level="2"><span class="fas fa-paperclip"></span> Attachments</div>
+    <div class="d-flex justify-content-end form-inline">
+      <div class="input-group width-size-500">
+        <label for="searchInput{{uniqueElementIndex}}">Search:</label> &nbsp;
+        <input type="text" id="searchInput{{uniqueElementIndex}}" name="searchInput{{uniqueElementIndex}}"
+               class="form-control" [(ngModel)]="searchText" placeholder="Search Attachments">
+      </div>
+      <lc-sort-by class="ml-2"
+                  inputId="dataSort{{uniqueElementIndex}}"
+                  [title]="label ? 'Reverse sort direction for ' + label + ' search results' : 'Reverse sort direction for attachment search results'"
+                  [lcSortByFields]="sortFields"
+                  [sortField]="defaultSortField"
+                  [sortDirection]="sortDirection"
+                  (sortOrder)="updateSort($event)">
+      </lc-sort-by>
+    </div>
+  </div>
+  <form #uploadedFilesForm="ngForm" name="uploadedFilesForm">
+    <div class="card-body p-0">
+      <div class="table-responsive" tabindex="0"
+           *ngIf="(attachments | sectionFilter:section:filterBySection | attachmentFilter:searchText).length > 0">
+        <table class="table table-sm table-striped m-0" aria-label="Attachments">
+          <thead>
+          <tr>
+            <th scope="col" *ngIf="showAttachmentSectionCol">Section</th>
+            <th scope="col" class="width-25">Description</th>
+            <th scope="col" *ngIf="showDocumentTypeSelection">Document Type</th>
+            <th scope="col">File</th>
+            <th scope="col">Uploaded Date</th>
+            <th scope="col">Uploaded By</th>
+            <th scope="col">Size</th>
+            <th scope="col" class="d-flex justify-content-end" *ngIf="!isReadOnly">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let attachment of attachments | sectionFilter:section:filterBySection | attachmentFilter:searchText; index as i; trackBy:trackByAttachmentId">
+            <td *ngIf="showAttachmentSectionCol">{{attachment.section}}</td>
+            <td>
+              <span *ngIf="attachmentToEdit == null || attachmentToEdit.fileRef.fileId != attachment.fileRef.fileId">
+                {{attachment.description}}
+              </span>
+              <div *ngIf="attachmentToEdit && attachmentToEdit.fileRef.fileId == attachment.fileRef.fileId">
+                <lc-text-input
+                  #attachmentsDescriptionEditInput="ngModel"
+                  inputId="attachmentsDescriptionEditInput"
+                  name="attachmentsDescriptionEditInput"
+                  placeholder="Enter description for the file ..."
+                  label="Description"
+                  [hideLabel]="true"
+                  [(ngModel)]="attachmentToEdit.description"
+                  [isRequired]="requiredDescription">
+                </lc-text-input>
+              </div>
+            </td>
+            <td *ngIf="showDocumentTypeSelection">
+              <div *ngIf="attachmentToEdit && attachmentToEdit.fileRef.fileId == attachment.fileRef.fileId">
+                <lc-select-input id="documentTypeEdit{{i}}"
+                                 inputId="documentTypeEditInput{{i}}"
+                                 name="documentTypeEdit{{i}}"
+                                 label="Document Type"
+                                 [hideLabel]="true"
+                                 [isRequired]="documentTypeRequired"
+                                 [(ngModel)]="attachmentToEdit.category"
+                                 [options]="documentTypes">
+                </lc-select-input>
+              </div>
+              <span *ngIf="attachmentToEdit == null || attachmentToEdit.fileRef.fileId != attachment.fileRef.fileId">
+                {{attachment.category}}
+              </span>
+            </td>
+            <td><a class="bold text-primary" (click)="openFile(attachment)" (keyup.enter)="openFile(attachment)" tabindex="0">{{attachment.fileRef.uploadedFileName}}</a></td>
+            <td>{{attachment.fileRef.uploadDateTime | dmlesDate}}</td>
+            <td>{{attachment.fileRef.uploadedByName}}</td>
+            <td>{{fileManagerService.formatBytes(attachment.fileRef.fileSize)}}</td>
+            <td style="min-width:70px">
+              <div class="float-right" *ngIf="attachmentToEdit == null">
+                <lc-button (buttonClicked)="editDescription(attachment)"
+                           *ngIf="!attachment.isMarkedForDelete && !isEditing && !isReadOnly"
+                           [otherUseBtnPrimary]="false" classes="btn-link ml-2 p-0" icon="fa-edit"
+                           buttonId="editAttachmentButton{{i}}{{uniqueElementIndex}}" onclick="this.blur()"
+                           title="Edit this attachment" type="other">
+                </lc-button>
+              </div>
+              <div class="float-right" *ngIf="attachmentToEdit && attachmentToEdit.fileRef.fileId == attachment.fileRef.fileId">
+                <lc-button (buttonClicked)="cancelEditDescription()" *ngIf="!attachment.isMarkedForDelete && isEditing"
+                           [otherUseBtnPrimary]="false" aria-label="Click to cancel updating this attachment"
+                           classes="btn-link p-0" icon="fa-times"
+                           buttonId="cancelEditDescriptionButton{{i}}{{uniqueElementIndex}}"
+                           title="Cancel Update" type="other">
+                </lc-button>
+                <lc-button (buttonClicked)="updateAttachmentDescription(attachmentToEdit)" *ngIf="!attachment.isMarkedForDelete && isEditing"
+                           [otherUseBtnPrimary]="false" aria-label="Click to confirm updating this attachment"
+                           classes="btn-link ml-1 p-0" icon="fa-check"
+                           buttonId="updateAttachmentDescriptionButton{{i}}{{uniqueElementIndex}}"
+                           title="Confirm Update" type="other">
+                </lc-button>
+              </div>
+              <div class="float-right" *ngIf="!isReadOnly && (attachment.fileRef.uploadedBy === currentUser.profile.id || userCanEdit)">
+                <lc-button (buttonClicked)="removeAttachmentFromList(attachment)"
+                           *ngIf="!attachment.isMarkedForDelete && !isEditing" [otherUseBtnPrimary]="false"
+                           classes="btn-link p-0" icon="fa-trash"
+                           buttonId="attachmentRemoveButton{{i}}{{uniqueElementIndex}}" title="Remove attachment from the list"
+                           type="other">
+                </lc-button>
+                <lc-button (buttonClicked)="cancelRemoveAttachmentFromList(attachment)"
+                           *ngIf="attachment.isMarkedForDelete && isEditing"
+                           [otherUseBtnPrimary]="false" aria-label="Click to cancel deleting this attachment"
+                           classes="btn-link ml-1 p-0" icon="fa-times"
+                           buttonId="cancelRemoveAttachmentFromListButton{{i}}{{uniqueElementIndex}}" title="Cancel Delete"
+                           type="other">
+                </lc-button>
+                <lc-button (buttonClicked)="confirmRemoveAttachmentFromList(attachment)"
+                           *ngIf="attachment.isMarkedForDelete && isEditing"
+                           [otherUseBtnPrimary]="false" aria-label="Click to confirm deleting this attachment"
+                           classes="btn-link ml-1 p-0" icon="fa-check"
+                           buttonId="{{'confirmRemoveAttachmentButton'+i}}" title="Confirm Delete" type="other">
+                </lc-button>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div *ngIf="(attachments | sectionFilter:section:filterBySection | attachmentFilter:searchText).length === 0" class="p-2 text-center">
+      No attachments found
+    </div>
+  </form>
+</div>
+

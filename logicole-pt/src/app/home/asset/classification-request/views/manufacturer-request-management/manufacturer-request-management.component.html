@@ -1,0 +1,133 @@
+<ui-view>
+  <label class="sr-only">Manufacturer Request Details page loaded</label>
+  <lc-classification-request-status-bar
+    statusBarId="manufacturerStatusBar"
+    [currentStatus]="classificationRequestService.selectedManufacturerRequest.status">
+  </lc-classification-request-status-bar>
+  <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="2">
+    <span class="h4">Manufacturer Request Details</span>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <lc-manufacturer-request-details
+        #manufacturerRequestDetailsComponent
+        [editingCard]="editingCard"
+        (editCardChange)="setEditCard($event)">
+      </lc-manufacturer-request-details>
+      <lc-manufacturer-request-notes
+        [editingCard]="editingCard"
+        (editCardChange)="setEditCard($event)">
+      </lc-manufacturer-request-notes>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton"
+                 type="back"
+                 ariaLabel="Back"
+                 [titleAsTooltip]="true"
+                 (click)="goBack()">
+      </lc-button>
+      <lc-button *ngIf="canCancelRequest"
+                 buttonId="cancelButton"
+                 type="cancel"
+                 text="Cancel"
+                 classes="float-right ml-2"
+                 ariaLabel="Cancel"
+                 [isDisabled]="editingCard"
+                 (click)="showCancelMessageBox()">
+      </lc-button>
+      <lc-button *ngIf="canSubmitRequest"
+                 buttonId="submitButton"
+                 type="save"
+                 text="Submit For Review"
+                 classes="float-right ml-2"
+                 ariaLabel="Submit For Review"
+                 [isDisabled]="editingCard"
+                 (click)="submit()">
+      </lc-button>
+      <lc-button *ngIf="canRejectRequest"
+                 buttonId="rejectButton"
+                 type="cancel"
+                 text="Reject"
+                 classes="float-right ml-2"
+                 ariaLabel="Reject"
+                 [isDisabled]="editingCard"
+                 (click)="showRejectMessageBox()">
+      </lc-button>
+      <lc-button *ngIf="canAcceptRequest"
+                 buttonId="acceptButton"
+                 type="save"
+                 text="Accept"
+                 classes="float-right ml-2"
+                 ariaLabel="Accept"
+                 [isDisabled]="editingCard"
+                 (click)="accept()">
+      </lc-button>
+      <lc-button *ngIf="canRetractRequest"
+                 buttonId="retractButton"
+                 type="other"
+                 icon="fa-reply"
+                 text="Retract"
+                 classes="float-right ml-2"
+                 ariaLabel="Retract"
+                 [isDisabled]="editingCard"
+                 (click)="showReworkMessageBox()">
+      </lc-button>
+      <lc-button *ngIf="canReworkRequest"
+                 buttonId="reworkButton"
+                 type="other"
+                 icon="fa-reply"
+                 text="Rework"
+                 classes="float-right ml-2"
+                 ariaLabel="Rework"
+                 [isDisabled]="editingCard"
+                 (click)="showReworkMessageBox()">
+      </lc-button>
+    </div>
+  </div>
+  <lc-message-box #cancelManufacturerMessageBox
+                  messageBoxId="cancelManufacturerMessageBox"
+                  [title]="'Enter a cancellation reason'"
+                  [configuration]="cancelManufacturerMessageBoxConfig"
+                  (buttonClicked)="cancel($event)">
+    <div class="form-group text-left">
+      <lc-text-input inputId="cancelReason"
+                     name="cancelReason"
+                     label="Cancellation"
+                     [isRequired]="true"
+                     [hideLabel]="true"
+                     [(ngModel)]="classificationRequestService.selectedManufacturerRequest.cancelReason"
+                     [charLimit]="250">
+      </lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box #rejectManufacturerMessageBox
+                  messageBoxId="rejectManufacturerMessageBox"
+                  [title]="'Enter a rejection reason'"
+                  [configuration]="rejectManufacturerMessageBoxConfig"
+                  (buttonClicked)="reject($event)">
+    <div class="form-group text-left">
+      <lc-text-input inputId="rejectReason"
+                     name="rejectReason"
+                     label="Reason"
+                     [isRequired]="true" [hideLabel]="true"
+                     [(ngModel)]="classificationRequestService.selectedManufacturerRequest.rejectReason"
+                     [charLimit]="250">
+      </lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box #reworkManufacturerMessageBox
+                  messageBoxId="reworkManufacturerMessageBox"
+                  [title]="reworkMessageBoxTitle"
+                  [configuration]="reworkManufacturerMessageBoxConfig"
+                  (buttonClicked)="rework($event)">
+    <div class="form-group text-left">
+      <lc-text-input inputId="reworkReason"
+                     name="reworkReason"
+                     label="Rework Note"
+                     [isRequired]="true" [hideLabel]="true"
+                     [(ngModel)]="reworkReason"
+                     [charLimit]="250">
+      </lc-text-input>
+    </div>
+  </lc-message-box>
+</ui-view>

@@ -1,0 +1,125 @@
+<div class="card mt-2">
+  <div class="card-header" id="outgoingTranslationHeader">
+    <h5>Translate Outgoing Document</h5>
+  </div>
+  <div class="card-body">
+    <div class="table">
+      <div class="form-group">
+        <div class="width-25 margin-10-e">
+          <lc-select-input inputId="documentType"
+                           label="Document Type"
+                           [isRequired]="true"
+                           [(ngModel)]="ediTranslationService.documentType"
+                           [options]="ediTranslationService.documentTypes"
+                           [excludeBlankOptionTag]="false"
+                           [optionsAsValueAndText]="true"></lc-select-input>
+        </div>
+        <div class="row form-group">
+          <div class="col">
+            <lc-text-area-input [(ngModel)]="ediTranslationService.translationData"
+                                inputId="translationSource"
+                                label="Input Translation Data"
+                                placeholder="Translation Data (before image)"
+                                [isRequired]=true
+                                [cols]="5"
+                                [rows]="10"
+                                [charLimit]="50000"
+                                #translationSource="ngModel"
+                                title="Input Translation">
+            </lc-text-area-input>
+          </div>
+        </div>
+        <div class="row" *ngIf="ediTranslationService.translationResult">
+          <div class="col">
+            <label for="translationResultTextArea" class="bold no-bottom-margin">
+              <span class="text-danger">*</span>Input Translation Result
+            </label>
+            <textarea class="form-control" id="translationResultTextArea" name="translationResult"
+                      [(ngModel)]="ediTranslationService.translationResult"
+                      readonly title="Translation Result"
+                      maxlength="50000"
+                      [attr.aria-label]="'Input Translation Result'"
+                      rows="10" cols="5"
+                      (scroll)="onResultScrolling($event)"
+                      #translationResultTextArea>
+              </textarea>
+          </div>
+          <div class="col">
+            <label for="expectedResultTextArea" class="bold no-bottom-margin">
+              <span class="text-danger">*</span>Expected Translation Result
+            </label>
+            <textarea class="form-control" id="expectedResultTextArea" name="expectedResult"
+                      [(ngModel)]="ediTranslationService.expectedResult"
+                      title="Translation Result"
+                      placeholder="Translation Result (after image)"
+                      maxlength="50000"
+                      [attr.aria-label]="'Input Translation Result'"
+                      rows="10" cols="5"
+                      (paste)="onPasteResult($event)"
+                      (scroll)="onExpectedScrolling($event)"
+                      #expectedResultTextArea>
+              </textarea>
+          </div>
+        </div>
+        <div class="row margin-5-n" *ngIf="ediTranslationService.translationResult">
+          <div class="col"></div>
+          <div class="col">
+            <div class="float-left">
+              <lc-button
+                *ngIf="ediTranslationService.expectedResult"
+                [type]="'cancel'"
+                [text]="'Clear Expected'"
+                [title]="'Click to clear expected'"
+                [buttonId]="'clearExpectedResultsButton'"
+                classes="center-pill"
+                (buttonClicked)="clearExpected()"></lc-button>
+            </div>
+            <div class="float-right">
+              <lc-button
+                [type]="'refresh'"
+                [text]="'Format & Compare'"
+                [title]="'Click to format and compare'"
+                [buttonId]="'compareTranslationResultsButton'"
+                [isDisabled]="!enableFormatCompare()"
+                classes="center-pill"
+                (buttonClicked)="formatAndCompare()"></lc-button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group" >
+          <h5 class="bold" *ngIf="discrepantResultsNotNullOrNotEmpty()">Translation Discrepancies</h5>
+          <div id="discrepancyArea" *ngIf="discrepantResultsNotNullOrNotEmpty()">
+            <div class="list-view" role="list" *ngFor="let discrepancy of ediTranslationService.discrepantResults">
+              <div>
+                <div>Segment #{{discrepancy.lineNumber}}</div>
+                <div class="text-danger font-weight-bold">Translation: {{discrepancy.translationSegment}}</div>
+                <div class="font-weight-bold">**Expected: {{discrepancy.expectedSegment}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer">
+    <div class="margin-5">
+      <lc-button
+        [type]="'cancel'"
+        [text]="'Clear'"
+        [buttonId]="'clearTranslationButton'"
+        [title]="'Click to clear all'"
+        classes="float-left"
+        (buttonClicked)="ediTranslationService.clearTranslation()"></lc-button>
+      <lc-button
+        [type]="'save'"
+        [text]="'Translate'"
+        [buttonId]="'processTranslationButton'"
+        [title]="'Click to translate'"
+        classes="float-right"
+        [isDisabled]="!enableTranslation()"
+        (buttonClicked)="translate()"></lc-button>
+    </div>
+  </div>
+</div>
+
+

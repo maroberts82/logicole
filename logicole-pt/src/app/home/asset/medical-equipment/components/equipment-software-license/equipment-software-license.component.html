@@ -1,0 +1,343 @@
+<lc-data-wrapper
+  #licenses
+  [settings]="licensesDataWrapperSettings"
+  [dataList]="medicalEquipmentService.selectedSoftware.licenses"
+  (dataDisplayUpdated)="onDataDisplayUpdated($event)"
+  (headerButtonClicked)="onHeaderButtonClicked()">
+  <form #softwareLicenseForm="ngForm" id="softwareLicenseForm" name="softwareLicenseForm">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-sm mb-0" id="licenseTable">
+        <tbody>
+        <tr *ngFor="let license of medicalEquipmentService.selectedSoftware.licenses; index as i"
+            id="{{'license' + i}}">
+          <td class="pre-wrap mb-1"
+              [ngStyle]="{'border-bottom': i != medicalEquipmentService.selectedSoftware.licenses.length - 1? '1px solid black' : ''}">
+            <div class="container-fluid pl-0">
+              <ng-container *ngIf="editIndex != i && !license.newLicense">
+                <div class="row">
+                  <div class="col-3">
+                    <lc-readonly-label-value label="Medium" [value]="license.medium">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Control Number" [value]="license.controlNumber">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Location" [value]="license.location">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3 text-right">
+                      <div class="btn-group center-block" role="group">
+                        <div *ngIf="!license.markedForDelete && !isEditingSoftwareLicense">
+                          <a *lcElementChecker="medicalEquipmentService.editMESoftware"
+                             class="vertical-line-right pr-2 cursor-pointer" (click)="onEditLicense(license, i)"
+                             id="editLicense{{i}}"
+                             title="Edit License"
+                             aria-label="Click to edit the License">
+                            <i class="fas fa-edit"></i>
+                          </a>
+                          <a *lcElementChecker="medicalEquipmentService.editMESoftware"
+                             class="pl-2 cursor-pointer" (click)="onRemoveLicense(license)"
+                             id="removeLicense{{i}}"
+                             title="Delete License"
+                             aria-label="Click to remove the License">
+                            <i class="fas fa-trash"></i>
+                          </a>
+                        </div>
+                        <div *ngIf="license.markedForDelete">
+                          <a class="vertical-line-right pr-2 cursor-pointer" (click)="onCancelRemove(license)"
+                             id="{{'onCancelRemove' + i}}"
+                             title="Cancel Delete"
+                             aria-label="Click to cancel removing the License">
+                            <i class="fas fa-times"></i>
+                          </a>
+                          <a class="pl-2 cursor-pointer" (click)="onConfirmRemove()"
+                             id="{{'onConfirmRemove' + i}}"
+                             title="Confirm Delete"
+                             aria-label="Click to confirm removing the License">
+                            <i class="fas fa-check"></i>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-readonly-label-value label="License Number" [value]="license.licenseNumber">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Acquisition Date" [value]="license.acquisitionDate | dmlesDate">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Expiration Date" [value]="license.expirationDate | dmlesDate">
+                      </lc-readonly-label-value>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Total Quantity" [value]="license.totalQuantity">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Available Quantity" [value]="license.quantityAvailable">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Cost" [value]="license.cost | currency">
+                      </lc-readonly-label-value>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col">
+                      <lc-expand-collapse
+                        #lcExpandCollapse
+                        headerTitle='License Registry ({{license?.registryList?.length}})'
+                        id="License Registry + {{i}}"
+                        [collapsed]="true">
+                        <div section>
+                          <div class="card-body">
+                            <div class="table-responsive" tabindex="0">
+                              <table id="associatedRecordsTable{{i}}" class="table table-striped" role="table">
+                                <tbody>
+                                <tr role="row"
+                                    *ngFor="let registry of license.registryList; index as j"
+                                    id="{{'licenseRegistry' + i + j}}">
+                                  <div class="container-fluid pl-0">
+                                    <div class="row mb-1">
+                                      <div class="col-3">
+                                        <lc-readonly-label-value label="Key Value"
+                                                                 [value]="registry.keyValue">
+                                        </lc-readonly-label-value>
+                                        </div>
+                                        <div class="col-3">
+                                          <dl class="mb-0">
+                                            <dt class="mb-0">ECN</dt>
+                                            <dd>
+                                              <a href="javascript:void(0);"
+                                                 title="View Medical Equipment"
+                                                 (click)="viewMedicalEquipment(registry.assetRef.id)">
+                                                {{registry.assetRef?.identifier}}</a>
+                                            </dd>
+                                          </dl>
+                                        </div>
+                                        <div class="col-3">
+                                          <lc-readonly-label-value label="Nomenclature"
+                                                                   [value]="registry.assetRef?.nomenclatureRef?.nomenclatureText">
+                                          </lc-readonly-label-value>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </tr>
+                                  <tr *ngIf="!license.registryList || license.registryList.length == 0">
+                                    <td class="text-center">
+                                      No Registries Found
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        </div>
+                      </lc-expand-collapse>
+                    </div>
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="editIndex == i || license.newLicense">
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-dropdown
+                        inputId="editMedium{{i}}"
+                        name="editMedium{{i}}"
+                        label="Type"
+                        placeHolder='Select a Medium'
+                        loadingText="Loading ..."
+                        [options]="mediumTypeOptions"
+                        [loading]="isLoadingMediumTypes"
+                        [closeOnSelect]="true"
+                        [isRequired]="true"
+                        [(ngModel)]="license.medium">
+                      </lc-dropdown>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Control Number" [value]="license.controlNumber">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-text-input inputId="editLocation{{i}}"
+                                     label="Location"
+                                     name="editLocation{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="license.location">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-3 text-right">
+                      <div class="btn-group center-block" role="group">
+                        <lc-button type="save" classes="btn-sm float-right ml-2" *ngIf="!newSoftware"
+                                   buttonId="saveButton{{i}}"
+                                   title=""
+                                   ariaLabel="Save"
+                                   (click)="saveSoftwareLicense()">
+                        </lc-button>
+                        <lc-button type="cancel" classes="btn-sm float-right"
+                                   buttonId="cancelButton{{i}}"
+                                   title=""
+                                   ariaLabel="Cancel"
+                                   (click)="onCancelSoftwareLicense(i)">
+                        </lc-button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-text-input inputId="editLicenseNumber{{i}}"
+                                     label="License Number"
+                                     name="editLicenseNumber{{i}}"
+                                     [isRequired]="true"
+                                     [(ngModel)]="license.licenseNumber">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-date-input inputId="editAcquisitionDate{{i}}"
+                                     label="Acquisition Date"
+                                     name="editAcquisitionDate{{i}}"
+                                     title="Enter the acquisition date for this software license."
+                                     [(ngModel)]="license.acquisitionDate">
+                      </lc-date-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-date-input inputId="editExpirationDate{{i}}"
+                                     label="Expiration Date"
+                                     name="editExpirationDate{{i}}"
+                                     title="Enter the expiration date for this software license."
+                                     [(ngModel)]="license.expirationDate">
+                      </lc-date-input>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-number-input inputId="editTotalQuantity{{i}}"
+                                       label="Total Quantity"
+                                       name="editTotalQuantity{{i}}"
+                                       [isRequired]="true"
+                                       [(ngModel)]="license.totalQuantity">
+                      </lc-number-input>
+                    </div>
+                    <div class="col-3">
+
+                    </div>
+                    <div class="col-3">
+                      <lc-currency-input
+                        inputId="editCost{{i}}"
+                        label="Cost"
+                        name="editCost{{i}}"
+                        title="The cost of this software license."
+                        [min]="0"
+                        [max]="9999999999999.99"
+                        [(ngModel)]="license.cost">
+                      </lc-currency-input>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col">
+                      <lc-expand-collapse
+                        #lcExpandCollapse
+                        headerTitle='License Registry ({{license?.registryList?.length}})'
+                        id="Edit License Registry{{i}}"
+                        [collapsed]="false">
+                        <div header="registryHeader">
+                          <div class="float-left">
+                            <lc-button buttonId="addLicenseRegistry{{i}}"
+                                       *ngIf="license.registryList?.length < license.totalQuantity"
+                                       type="add"
+                                       classes="btn-sm"
+                                       title="Add License Registry"
+                                       ariaLabel="Add License Registry"
+                                       (click)="onAddRegistry(license)">
+                            </lc-button>
+                          </div>
+                        </div>
+                        <div section>
+                          <div class="card-body">
+                            <div class="table-responsive" tabindex="0">
+                              <table id="associatedRecordsTableEdit" class="table table-striped" role="table">
+                                <tbody>
+                                <tr role="row"
+                                    *ngFor="let registry of license.registryList; index as j"
+                                    id="{{'licenseRegistryEdit' + j}}">
+                                  <div class="container-fluid pl-0">
+                                    <div class="row mb-1">
+                                      <div class="col-3">
+                                        <lc-text-input inputId="editKeyValue{{i}}{{j}}"
+                                                       label="Key Value"
+                                                       name="editKeyValue{{i}}{{j}}"
+                                                         [isRequired]="true"
+                                                         [(ngModel)]="registry.keyValue">
+                                          </lc-text-input>
+                                        </div>
+                                        <div class="col-3">
+                                          <lc-text-input-button-interactive inputId="editEcn{{i}}{{j}}" name="editEcn{{i}}{{j}}"
+                                                                            label="ECN"
+                                                                            [placeholder]="'Enter an ECN'"
+                                                                            [lcValue]="registry.ecn" [(ngModel)]="registry.ecn"
+                                                                            [buttonIcon]="'fas fa-lg fa-search'"
+                                                                            [charLimit]="6"
+                                                                            [buttonTooltip]="'Search for a Medical Equipment by ECN'"
+                                                                            [buttonPosition]="'right'"
+                                                                            [buttonStyleClasses]="'btn btn-primary btn-outline-primary'"
+                                                                            (keyup.enter)="getMedicalEquipmentByECN(registry)"
+                                                                            (buttonClick)="getMedicalEquipmentByECN(registry)"
+                                                                            [buttonLoading]="registry.searching"
+                                                                            [buttonText]=""
+                                                                            [buttonActionSuccess]="registry.searchSuccess"
+                                                                            [buttonActionFailed]="registry.searchFailed"
+                                                                            [buttonLoadingMsg]="'Searching...'"
+                                                                            (callback)="registry.ecn=$event"></lc-text-input-button-interactive>
+                                        </div>
+                                        <div class="col-3">
+                                          <lc-readonly-label-value label="Nomenclature"
+                                                                   [value]="registry.assetRef?.nomenclatureRef?.nomenclatureText">
+                                          </lc-readonly-label-value>
+                                        </div>
+                                        <div class="col-3 text-right">
+                                          <div class="btn-group center-block" role="group">
+                                            <a class="cursor-pointer" (click)="onRemoveRegistry(license, j)"
+                                               id="onRemoveRegistry{{i}}{{j}}"
+                                               title="Delete License Registry"
+                                               aria-label="Click to remove the License Registry">
+                                              <i class="fas fa-trash"></i>
+                                            </a>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </tr>
+                                  <tr *ngIf="!license.registryList || license.registryList.length == 0">
+                                    <td class="text-center">
+                                      No License Registries
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        </div>
+                      </lc-expand-collapse>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!medicalEquipmentService.selectedSoftware.licenses || medicalEquipmentService.selectedSoftware.licenses.length == 0">
+            <td class="text-center">
+              No Licenses
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </form>
+</lc-data-wrapper>

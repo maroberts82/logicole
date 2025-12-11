@@ -1,0 +1,120 @@
+<form #suggestedSourceForm="ngForm" id="suggestedSourceForm" name="suggestedSourceForm">
+  <div *ngIf="requestService.request.requestInformation.suggestedSources.length>0">
+    <div class="card mb-2"
+         *ngFor="let source of requestService.request.requestInformation.suggestedSources; let index=index"
+         id="source{{index}}">
+      <div class="card-body">
+        <div class="row">
+          <div class="col">
+            <lc-switch switchId="primarySource{{index}}" name="primarySource{{index}}" class="float-left"
+                       [(ngModel)]="source.primarySource"
+                       (valueChange)="setPrimarySource(source)"
+                       label="Primary Source"></lc-switch>
+            <div class="float-right">
+              <lc-button type="delete" text="" classes="btn-light"
+                         (buttonClicked)="requestService.removeSuggestedSource(source)"
+                         buttonId="sourceRemoveButton{{index}}"
+                         title="Remove suggested source from the list">
+              </lc-button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-text-input [(ngModel)]="source.sourceName"
+                             inputId="sourceName{{index}}"
+                             name="sourceName{{index}}"
+                             label="Source Name"
+                             [isRequired]="true"
+                             title="The name of the suggested source">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-select-input inputId="creditCard{{index}}" name="creditCard{{index}}"
+                               label="Credit Card Accepted"
+                               [(ngModel)]="source.creditCard"
+                               [isRequired]="true"
+                               [options]="yesNoBoolean"
+                               [optionsAsValueAndText]="true"></lc-select-input>
+            </div>
+          </div>
+        </div>
+        <div class="row mt-2 mb-2">
+          <div class="col">
+            <lc-single-attachment [uniqueElementIndex]="index"
+                                  label="Justification Letter"
+                                  [section]="suggestedSourcesSectionName"
+                                  attachmentDescription="Justification Letter"
+                                  [isReadOnly]="requestService.request.requestInformation.requestTitle === ''"
+                                  (saveAttachment)="saveAttachment(source, $event)"
+                                  (removeAttachment)="requestService.removeAttachment($event)"
+                                  [attachment]="source.justificationLetter"
+                                  [maxFileSize]="requestService.maxFileSize"
+                                  [uploadApi]="'equipmentRequest/uploadFile'"
+                                  [documentTypes]="requestService.documentTypes"
+                                  [showDocumentTypeSelection]="true"
+                                  [documentTypeRequired]="false"></lc-single-attachment>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-text-input [(ngModel)]="source.pocFirstName"
+                             inputId="pocFirstName{{index}}"
+                             name="pocFirstName{{index}}"
+                             label="POC First Name"
+                             title="The first name of the POC for this source">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-text-input [(ngModel)]="source.pocLastName"
+                             inputId="pocLastName{{index}}"
+                             name="pocLastName{{index}}"
+                             label="POC Last Name"
+                             title="The last name of the POC for this source">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-email-input inputId="pocEmail{{index}}"
+                              name="pocEmail{{index}}"
+                              label="POC Email"
+                              [(ngModel)]="source.pocEmail">
+              </lc-email-input>
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-text-input inputId="pocPhone1{{index}}"
+                             name="pocPhone1{{index}}"
+                             label="Phone"
+                             [(ngModel)]="source.pocPhone1">
+
+              </lc-text-input>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-3">
+            <div class="form-group">
+              <lc-currency-input [(ngModel)]="source.estimatedTransportationCost"
+                                 inputId="estimatedTransportationCost{{index}}"
+                                 name="estimatedTransportationCost{{index}}"
+                                 label="Estimated Transportation Cost"
+                                 title="The estimated transportation cost for this source"
+                                 (callback)="requestService.calculateSuggestedSourceTransportationCost()">
+              </lc-currency-input>
+            </div>
+          </div>
+        </div>
+        <lc-source-additional-info [source]="source" [index]="index"></lc-source-additional-info>
+      </div>
+    </div>
+  </div>
+</form>

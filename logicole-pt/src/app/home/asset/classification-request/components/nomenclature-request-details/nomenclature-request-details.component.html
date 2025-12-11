@@ -1,0 +1,303 @@
+<div class="card">
+  <div class="card-header lc-card-header" role="heading" aria-level="2">
+    <div class="row">
+      <div class="col-6">
+        <span class="h5 lc-card-header-text" tabindex="0">Information</span>
+      </div>
+      <div class="col-6">
+        <div class="float-right" *ngIf="!readOnlyMode && isSiteOwned && !createNew && classificationRequestService.isRequestor && classificationRequestService.selectedNomenclatureRequest.status === classificationRequestService.REWORK_STATUS">
+          <lc-button buttonId="editNomenclatureRequestButton" type="edit" classes="btn-sm"
+                     *ngIf="!classificationRequestService.isEditingRequestDetails"
+                     [isDisabled]="isEditDisabled"
+                     title="Edit Information"
+                     ariaLabel="Edit"
+                     (click)="editInformation()"></lc-button>
+          <lc-button buttonId="saveNomenclatureRequestButton" type="save" classes="btn-sm"
+                     *ngIf="classificationRequestService.isEditingRequestDetails"
+                     title="Save Information"
+                     ariaLabel="Save"
+                     (click)="saveInformation()"></lc-button>
+          <lc-button buttonId="cancelNomenclatureRequestButton" type="cancel" classes="btn-sm"
+                     *ngIf="classificationRequestService.isEditingRequestDetails"
+                     title="Cancel Edit"
+                     ariaLabel="Cancel"
+                     (click)="cancelEdit()"></lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div *ngIf="classificationRequestService.isEditingRequestDetails || createNew">
+      <form #editNomenclatureForm="ngForm" id="editNomenclatureForm" name="editNomenclatureForm">
+        <div class="row">
+          <div class="col-3">
+            <lc-text-input inputId="nomenclatureCode"
+                           label="Nomenclature Code"
+                           name="nomenclatureCode"
+                           [isRequired]="true"
+                           [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.nomenclatureCode">
+            </lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="equipmentNomenclature"
+                           label="Equipment Nomenclature"
+                           name="equipmentNomenclature"
+                           [isRequired]="true"
+                           [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.nomenclatureText">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-dropdown
+              inputId="nomenclatureClassNameRef"
+              name="nomenclatureClassNameRef"
+              label="Nomenclature Class"
+              placeHolder='Select a Nomenclature Class'
+              loadingText="Loading ..."
+              bindLabel="codeText"
+              [options]="nomenclatureClassNameOptions"
+              [loading]="loadingClassNameOptions"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.nomenclatureClassNameRef">
+            </lc-dropdown>
+          </div>
+          <div class="col-3">
+            <lc-number-input inputId="lifeExpectancyYearsQty"
+                             name="lifeExpectancyYearsQty"
+                             label="Life Expectancy (Years)"
+                             [isRequired]="true"
+                             [minimumValue]="1"
+                             onkeydown="if(event.key==='.'){event.preventDefault();}"
+                             [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.lifeExpectancyYearsQty">
+            </lc-number-input>
+          </div>
+          <div class="col-3">
+            <lc-dropdown
+              inputId="specialtyCode"
+              name="specialtyCode"
+              label="Specialty"
+              placeHolder='Select a Specialty'
+              loadingText="Loading ..."
+              bindLabel="name"
+              [options]="specialtyCodeOptions"
+              [loading]="loadingSpecialtyCodeOptions"
+              [closeOnSelect]="false"
+              [isRequired]="false"
+              [multiple]="true"
+              [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.specialtyRefs">
+            </lc-dropdown>
+          </div>
+          <div class="col-3">
+            <lc-dropdown
+              inputId="accountability"
+              name="accountability"
+              label="Accountability Code"
+              placeHolder='Select an Accountability Code'
+              loadingText="Loading ..."
+              bindLabel="accountabilityDescription"
+              [options]="accountabilityOptions"
+              [loading]="loadingAccountabilityOptions"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [(ngModel)]="selectedAccountability"
+              (valueChange)="accountabilityChange($event)">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-dropdown
+              inputId="riskLevel"
+              name="riskLevel"
+              label="Risk Level"
+              placeHolder='Select a Risk Level'
+              loadingText="Loading ..."
+              bindLabel="name"
+              [options]="riskLevelOptions"
+              [loading]="loadingRiskLevelOptions"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [(ngModel)]="selectedRiskLevel"
+              (valueChange)="riskLevelChange($event)">
+            </lc-dropdown>
+          </div>
+          <div class="col-3">
+            <lc-switch switchId="isMaintenanceRequired" name="isMaintenanceRequired"
+                       [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.isMaintenanceRequired" ngDefaultControl
+                       [label]="'Maintenance Required'"></lc-switch>
+          </div>
+        </div>
+        <div class="row mt-2">
+          <div class="col-12">
+            <div class="form-group">
+              <lc-text-area-input
+                name="nomenclatureDefinition"
+                inputId="nomenclatureDefinition"
+                label="Nomenclature Definition"
+                title="Enter the Nomenclature Definition"
+                [charLimit]="200"
+                [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.deviceDefinition"
+                [isReadOnly]="false"
+                [rows]="5">
+              </lc-text-area-input>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div *ngIf="readOnlyMode || !classificationRequestService.isEditingRequestDetails && !createNew">
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value label="Nomenclature Code"
+                         [value]="classificationRequestService.selectedNomenclatureRequest.nomenclatureCode">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Equipment Nomenclature"
+                         [value]="classificationRequestService.selectedNomenclatureRequest.nomenclatureText">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value label="Nomenclature Class"
+                         [value]="classificationRequestService.selectedNomenclatureRequest.nomenclatureClassNameRef.codeText">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Life Expectancy (Years)"
+                         [value]="classificationRequestService.selectedNomenclatureRequest.lifeExpectancyYearsQty">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Specialty"
+                         [value]="classificationRequestService.selectedNomenclatureRequest.specialtyRefs || [] | orderBy: 'name' | pluck:'name' | join:', '">
+          </lc-readonly-label-value>
+        </div>
+
+        <div class="col-3">
+          <lc-readonly-label-value label="Accountability Code"
+                         [value]="classificationRequestService.selectedNomenclatureRequest.accountabilityDescription">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value label="Risk Level"
+                         [value]="classificationRequestService.selectedNomenclatureRequest.riskLevel">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-switch switchId="maintenanceRequiredStatic"
+                     ngDefaultControl
+                     [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.isMaintenanceRequired"
+                     [ngModelOptions]="{standalone: true}"
+                     [isDisabled]="true"
+                     label="Maintenance Required">
+          </lc-switch>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Requested Date"
+                         [value]="classificationRequestService.selectedNomenclatureRequest.enteredDateTime | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Requested By"
+                         [value]="classificationRequestService.selectedNomenclatureRequest.enteredBy?.fullName">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value label="Managed By"
+                         [value]="classificationRequestService.selectedNomenclatureRequest.managedByNodeRef?.name">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div id="deviceDefinitionStatic" class="row">
+        <div class="col-lg-12 col-md-12">
+          <label for="deviceDefStatic"><b>Nomenclature Definition</b></label>
+          <textarea [disabled]=true
+                    rows="6"
+                    cols="50"
+                    class="form-control"
+                    id="deviceDefStatic"
+                    name="deviceDefinition"
+                    [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.deviceDefinition">
+        </textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card mt-2" *ngIf="!createNew">
+  <div class="card-header lc-card-header" role="heading" aria-level="2">
+    <div class="row">
+      <div class="col-12">
+        <span class="h5 lc-card-header-text" tabindex="0">Status</span>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-3">
+        <lc-readonly-label-value label="Status"
+                       [value]="classificationRequestService.selectedNomenclatureRequest.status">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Reviewed By"
+                       [value]="classificationRequestService.selectedNomenclatureRequest.reviewedBy?.fullName">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Reviewed Date"
+                       [value]="classificationRequestService.selectedNomenclatureRequest.reviewedDateTime | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row" *ngIf="showAccepted">
+      <div class="col-3">
+        <lc-readonly-label-value label="Accepted Date"
+                                 [value]="classificationRequestService.selectedNomenclatureRequest.reviewedDateTime | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row" *ngIf="showCancelled">
+      <div class="col-3">
+        <lc-readonly-label-value label="Cancelled Date"
+                                 [value]="classificationRequestService.selectedNomenclatureRequest.updatedDateTime | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Cancelled By"
+                                 [value]="classificationRequestService.selectedNomenclatureRequest.updatedBy">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Cancellation Reason"
+                                 [value]="classificationRequestService.selectedNomenclatureRequest.cancelReason">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row" *ngIf="showRejected">
+      <div class="col-3">
+        <lc-readonly-label-value label="Rejected Date"
+                       [value]="classificationRequestService.selectedNomenclatureRequest.reviewedDateTime | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Rejected By"
+                       [value]="classificationRequestService.selectedNomenclatureRequest.reviewedBy?.fullName">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Rejection Reason"
+                       [value]="classificationRequestService.selectedNomenclatureRequest.rejectReason">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+  </div>
+</div>

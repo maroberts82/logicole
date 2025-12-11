@@ -1,0 +1,84 @@
+<div class="card">
+  <div class="card-header">
+    <span class="h5">Copy Tasks</span>
+  </div>
+  <div class="card-body">
+    <form #copyTaskForm="ngForm" id="copyTaskForm{{procedureTaskId}}" name="copyTaskForm{{procedureTaskId}}">
+      <div class="row">
+        <div class="col-6">
+          <div class="form-group">
+            <lc-dropdown inputId="copyFromMaintenanceProcedure{{procedureTaskId}}"
+                         name="copyFromMaintenanceProcedure{{procedureTaskId}}"
+                         label="Maintenance Procedure"
+                         loadingText="Loading ..."
+                         bindLabel="displayText"
+                         [isRequired]="true"
+                         [virtualScroll]="true"
+                         [searchUntilTermFound]="true"
+                         [(ngModel)]="copyFromMaintenanceProcedure"
+                         [isServerSide]="true"
+                         [apiRequest]="searchForMaintenanceProcedures()"
+                         (valueChange)="onSelectProcedure()">
+            </lc-dropdown>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <div class="form-group">
+            <lc-dropdown inputId="copyFromTaskType{{procedureTaskId}}"
+                         name="copyFromTaskType{{procedureTaskId}}"
+                         label="Task Type"
+                         loadingText="Loading ..."
+                         [isRequired]="true"
+                         [options]="taskTypeOptions"
+                         [searchUntilTermFound]="true"
+                         [(ngModel)]="selectedTaskType"
+                         (valueChange)="onSelectTaskType($event)">
+            </lc-dropdown>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-6">
+          <div class="form-group">
+            <label for="copyTasksAvailable{{procedureTaskId}}" class="bold no-bottom-margin">
+              <span class="text-danger">*</span> Task Statement
+            </label>
+            <select id="copyTasksAvailable{{procedureTaskId}}" name="copyTasksAvailable{{procedureTaskId}}" multiple
+                    class="form-control"
+                    size="6" required #copyTasksAvailableSelect="ngModel"
+                    [(ngModel)]="selectedTasks"
+                    (ngModelChange)="onUpdateSelectedTaskTextToShow()">
+              <option *ngFor="let task of tasks" [ngValue]="task">{{task.statement}}</option>
+            </select>
+            <div class="validation-error" tabindex="0" role="alert"
+                 *ngIf="copyTasksAvailableSelect.invalid && (copyTasksAvailableSelect.dirty || copyTasksAvailableSelect.touched)">
+              Task Statement is required
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <lc-text-area-input inputId="copyTaskText{{procedureTaskId}}"
+                              name="copyTaskText{{procedureTaskId}}"
+                              label="Task Text"
+                              [rows]="5"
+                              [isReadOnly]="true"
+                              [(ngModel)]="selectedTaskTextToShow"></lc-text-area-input>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="card-footer">
+    <lc-button buttonId="cancelCopy{{procedureTaskId}}"
+               type="cancel"
+               ariaLabel="Cancel Copy {{taskType}} Tasks"
+               (buttonClicked)="onCancelCopy()"></lc-button>
+    <div class="float-right">
+      <lc-button buttonId="saveCopy{{procedureTaskId}}"
+                 type="save"
+                 ariaLabel="Save Copy {{taskType}} Tasks"
+                 (buttonClicked)="onSaveCopy()"></lc-button>
+    </div>
+  </div>
+</div>

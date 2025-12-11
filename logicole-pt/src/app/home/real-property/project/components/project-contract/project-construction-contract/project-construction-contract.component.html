@@ -1,0 +1,188 @@
+<lc-expand-collapse
+  [id]="'projectConstructionContractSection'"
+  [collapsed]="collapsed"
+  headerTitle='Construction Contract'>
+  <div header="projectConstructionContractHeader" *lcElementChecker="hasEditProjectConstructionContractPermission">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editConstructionContract"
+      title="Edit Construction Contract Information"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditable"
+      (click)="editProjectConstructionContract()"
+      *ngIf="!editingConstructionContract">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelConstructionContractUpdate"
+      title="Cancel Edit Construction Contract Information"
+      ariaLabel="Cancel"
+      (click)="cancelEditProjectConstructionContract()"
+      *ngIf="!newProject && editingConstructionContract">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveConstructionContract"
+      title="Save Construction Contract"
+      ariaLabel="Save"
+      (click)="saveProjectConstructionContractPanel()"
+      *ngIf="!newProject && editingConstructionContract">
+    </lc-button>
+  </div>
+  <div section>
+    <div *ngIf="!editingConstructionContract" tabindex="0">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Contract Number'
+            [value]="projectConstructionContract?.contractNumber">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Contract Title'
+            [value]="projectConstructionContract?.contractTitle">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Call/DO Number'
+            [value]="projectConstructionContract?.callDoNumber">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Funding Document'
+            [value]="projectConstructionContract?.fundingDocument">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Contractor'
+            [value]="projectConstructionContract?.contractor">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Award Date'
+            [value]="projectConstructionContract?.awardDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value
+            label='Duration'
+            [value]="projectConstructionContract?.duration">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value
+            label='Total Award Amount'
+            [value]="totalAmount | currency">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="editingConstructionContract">
+      <form #projectConstructionContractForm="ngForm" id="projectConstructionContractForm" name="projectConstructionContractForm">
+        <div class="card-body">
+          <div class="row">
+            <div class="col">
+              <lc-text-input inputId="contractNumber"
+                             name="contractNumber"
+                             label="Contract Number"
+                             [isRequired]="true"
+                             #contractNumber="ngModel"
+                             [(ngModel)]="constructionContractsToEdit[index].contractNumber">
+              </lc-text-input>
+            </div>
+            <div class="col">
+              <lc-text-input inputId="contractTitle"
+                             name="contractTitle"
+                             label="Contract Title"
+                             [isRequired]="true"
+                             #contractTitle="ngModel"
+                             [(ngModel)]="constructionContractsToEdit[index].contractTitle">
+              </lc-text-input>
+            </div>
+            <div class="col">
+              <lc-text-input inputId="callDoNumber"
+                             name="callDoNumber"
+                             label="Call/DO Number"
+                             #callDoNumber="ngModel"
+                             [(ngModel)]="constructionContractsToEdit[index].callDoNumber">
+              </lc-text-input>
+            </div>
+            <div class="col">
+              <lc-text-input inputId="fundingDocument"
+                             name="fundingDocument"
+                             label="Funding Document"
+                             #fundingDocument="ngModel"
+                             [(ngModel)]="constructionContractsToEdit[index].fundingDocument">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-text-input inputId="contractor"
+                             name="contractor"
+                             label="Contractor"
+                             [isRequired]="true"
+                             #contractor="ngModel"
+                             [(ngModel)]="constructionContractsToEdit[index].contractor">
+              </lc-text-input>
+            </div>
+            <div class="col">
+              <lc-date-input inputId="awardDate"
+                             name="awardDate"
+                             label="Award Date"
+                             #awardDate="ngModel"
+                             [isRequired]="true"
+                             [(ngModel)]="constructionContractsToEdit[index].awardDate">
+              </lc-date-input>
+            </div>
+            <div class="col">
+              <lc-text-input inputId="duration"
+                             name="duration"
+                             label="Duration"
+                             #duration="ngModel"
+                             [(ngModel)]="constructionContractsToEdit[index].duration">
+              </lc-text-input>
+            </div>
+            <div class="col">
+              <lc-readonly-label-value
+                label='Total Award Amount'
+                [value]="totalAmount | currency">
+              </lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col align-self-end">
+              <lc-delete-button-set
+                class="btn-sm"
+                [uniqueIdPrefix]="'projectMilestone'"
+                [uniqueTextDescription]="'Project Milestone'"
+                [recordIndex]="index"
+                [showMarkedForDeleteAndUndoButton]="constructionContractsToEdit[index].isMarkedForDelete"
+                (undoCallback)="constructionContractsToEdit[index].isMarkedForDelete = false"
+                [showDeleteButton]="!constructionContractsToEdit[index].isMarkedForDelete && !constructionContractsToEdit[index].isNewRecord"
+                (deleteCallback)="constructionContractsToEdit[index].isMarkedForDelete = true"
+                *ngIf="!newProject && editingConstructionContract && !constructionContractsToEdit[index].isNewRecord">
+              </lc-delete-button-set>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <lc-project-contract-funding
+      (fundsSaved)="fundsSaved($event)"
+      *ngIf="(projectConstructionContract?.contractNumber || '') !== ''"
+      [contract]="projectConstructionContract"
+      [isEditable]="isEditable"
+      [project]="project">
+    </lc-project-contract-funding>
+    <lc-project-change-order [project]="project" [isEditable]="isEditable"></lc-project-change-order>
+  </div>
+</lc-expand-collapse>
+

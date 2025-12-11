@@ -1,0 +1,426 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Inbound Items page loaded</span>
+  <div class="modal fade" id="ackHARModal" role="dialog">
+    <div class="modal-dialog modal-lg width-size-500" role="document">
+      <div class="modal-content">
+        <div class="modal-header bg-gradient-secondary text-light pt-1 pb-1">
+          <h5 class="modal-title">Acknowledge Hazards, Alerts and Recalls for this item</h5>
+        </div>
+        <div class="modal-body text-left pt-1 pb-1">
+          <form role="form">
+            <div class="form-group">
+              <label>The following Hazard, Alert or Recall information has been provided about this item. The item cannot
+                be received until you acknowledge that you have read the notice:</label>
+              <!--<p>MFR ISSUED RECALL ON FOL MATL. REASON: DURING SHIPPING, SOME UNITS IN THE 5-PACK BOX MAY EXPERIENCE A PHYSICAL INTERACTION BETWEEN THE CARTON AND THE AREA ON THE POUCH WHERE THE HUB IS LOCATED (SEE NOTE 2). DISP: COMPLY W/MFR/DIST INSTRS IF RECD. CONSIGNEES WERE SENT A BOSTON SCIENTIFIC LTR DATED 14 MARCH 2012. LTR DESCRIBED THE PROBLEM AND PRODUCT INVOLVED IN RECALL. ADVISED CONSIGNEES TO CEASE DISTRIBUTION OF ANY REMAINING UNUSED PRODUCT AFFECTED. ADVISED DISTRIBUTORS THAT RECALL NOTIFICATION SHOULD BE FORWARDED TO CUSTOMERS (SEE NOTE 2). QUESTIONS, CALL 763-494-2895 OR 763-494-1700.</p>-->
+              <p>REASON: King Pharmaceuticals, subsidiary of Pfizer Inc, issued a recall on the following product on 30
+                April 2013. Reason: It was determined that the product may not meet the specification for potency
+                throughout shelf life (See Image on Message under Additional Documentation/Attachments). DISPOSITION:
+                Check inventory. If you have the affected product in your inventory, stop distribution and promptly return
+                it to King Pharmaceuticals Inc., 2670 Executive Dr., Suite A, Indianapolis, IN 46241; ATTN: 2959, using
+                the pre-paid UPS label. If you received this information without the prepaid UPS label and Business Reply
+                Card (BRC), please call (317) 860-1500 for further instructions.</p>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer pt-1 pb-1">
+          <lc-button buttonId="cancelHARButton"
+                     title="Cancel"
+                     ariaLabel="Cancel"
+                     classes="btn btn-light btn-sm"
+                     type="cancel"
+                     [titleAsTooltip]="true"
+                     data-dismiss="modal">
+          </lc-button>
+          <lc-button [classes]="'btn btn-primary btn-sm'"
+                     type="other"
+                     ariaLabel="Click to acknowledge that you have read the Hazard, Alert or Recall documentation for this item"
+                     text="Acknowledge"
+                     [icon]="'fa-thumbs-up'"
+                     (click)="acknowledgeHARWasRead()"
+                     [buttonId]="'confirmHARReadButton'"
+                     [titleAsTooltip]="true"
+                     data-dismiss="modal"
+                     [title]="'Click to acknowledge that you have read the Hazard, Alert or Recall documentation for this item'">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="ackRestrictionAlertModal" role="dialog">
+    <div class="modal-dialog modal-lg width-size-500" role="document">
+      <div class="modal-content">
+        <div class="modal-header bg-gradient-secondary text-light pt-1 pb-1">
+          <h5 class="modal-title">Acknowledge Frozen or Refrigerated restriction for this item</h5>
+        </div>
+        <div class="modal-body text-left pt-1 pb-1">
+          <form role="form">
+            <div class="form-group">
+              <label>The following frozen or refrigerated restriction information has been provided about this item. The item cannot
+                be received until you acknowledge that you have read the notice:</label>
+              <p>REASON: This item has been flagged with a restriction of needing refrigeration or to be frozen.
+                Refrigerated items need to be kept at 36-46 degrees Fahrenheit (2-8 degrees Celsius) and
+                frozen items need to be kept below 32 degrees Fahrenheit (0 degrees Celsius).</p>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer pt-1 pb-1">
+          <lc-button buttonId="cancelRestrictionButton"
+                     title="Cancel"
+                     ariaLabel="Cancel"
+                     classes="btn btn-light btn-sm"
+                     type="cancel"
+                     [titleAsTooltip]="true"
+                     data-dismiss="modal">
+          </lc-button>
+          <lc-button [classes]="'btn btn-primary btn-sm'"
+                     type="other"
+                     ariaLabel="Click to acknowledge that you have read the Frozen or Refrigerated restriction for this item"
+                     text="Acknowledge"
+                     [icon]="'fa-thumbs-up'"
+                     (click)="ackRestrictionAlertWasRead()"
+                     [buttonId]="'confirmRestrictionReadButton'"
+                     [titleAsTooltip]="true"
+                     data-dismiss="modal"
+                     [title]="'Click to acknowledge that you have read the Frozen or Refrigerated restriction for this item'">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <lc-left-side-panel id="InboundItemsSearchLeftSidePanel" panelWidth="400px">
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <lc-search-input
+        inputId="inboundItemsSearchInput"
+        [inputPlaceholder]="inputPlaceHolderText"
+        [inputSearchText]="dueInService.searchInput"
+        [validateEvent]="scannerMode"
+        [showScannerSwitch]="true"
+        (searchCallback)="executeSearch($event)"
+        (setScanModeCallBack)="setScanMode($event)"
+        (clearCallback)="clearSearchInput()"
+        [scannerSwitchValue]="scannerMode">
+      </lc-search-input>
+      <div class="mt-2" *ngIf="searchButtonClicked">
+        <lc-data-wrapper
+          #receiptsListComponentWrapper
+          [settings]="receiptsListWrapperSettings"
+          [pagingSelections]="receiptsListPagingSelections"
+          (dataDisplayUpdated)="receiptsListDataDisplayUpdated($event)"
+          (headerButtonClicked)="headerButtonClicked($event)"
+          [isLoading]="loadingItems"
+        >
+          <div class="padding-ew-10" *ngIf="!loadingItems && dueIns.length == 0">No items</div>
+          <div  *ngIf="!loadingItems">
+            <div class="form-check-inline no-padding" *ngIf="receipts?.length > 0">
+              <input type="checkbox" class="form-check-input" id="selectAllCheckbox"
+                     name="selectAllCheckbox"
+                     [ngModelOptions]="{standalone:true}"
+                     [(ngModel)]="isAllSelected"
+                     title="Select receipts that are good for processing"
+                     (click)="toggleAllCheckboxes($event)">
+              <label class="form-check-label" for="selectAllCheckbox"
+                     title="Select to process receipt">Select/Un-select All</label>
+            </div>
+            <form #inboundItemsProcessingForm="ngForm" id="inboundItemsProcessingForm" name="inboundItemsProcessingForm">
+              <div class="card mb-2" *ngFor="let item of receipts;index as i">
+                <div class="card-header lc-bg-darker-gray-header pt-0 pb-0">
+                  <div class="row">
+                    <div class="col-10 pt-1">
+                      <input type="checkbox" id="receiptDueInCheckbox{{i}}"
+                             name="receiptDueInCheckbox{{i}}"
+                             [ngModelOptions]="{standalone:true}"
+                             [(ngModel)]="item.dueIn.selected"
+                             title="Select to process receipt"
+                             aria-label="Select to process receipt"
+                             (click)="onCheckboxChangeForSelected(i, item, $event)">
+                      <span class="pl-1">
+                        <label class="form-check-label" for="receiptDueInCheckbox{{i}}">
+                        </label>
+                      </span>
+                      <span tabindex="0" class="ml-1 font-weight-bold">
+                        <span role="note" class="font-weight-bold" style="font-size: larger"
+                              [attr.aria-label]="'Description ' + (item.dueIn.catalog?.itemRef?.id ?item.dueIn.catalog?.itemRef?.longItemDescription
+                                : item.dueIn.catalog?.itemRef?.longItemDescription)">
+                          {{ item.dueIn.catalog?.itemRef?.longItemDescription | dmlesTitleCase}}
+                        </span>
+                        <span *ngIf="item.dueIn.catalog?.itemRef?.latexCode === 'Latex'">
+                            (Contains Latex)
+                        </span>
+                        <span role="note" class="font-weight-normal"
+                              [attr.aria-label]="' - Packaging Description ' + item.dueIn.catalog?.itemPackaging?.packageUnitDescription">
+                          - ({{item.dueIn.catalog?.itemPackaging?.packageUnitDescription}})
+                        </span>
+                      </span>
+                      <span class="font-weight-bold pl-3"  tabindex="0" role="note" [attr.aria-label]="'Document Number: ' + item.dueIn.documentNumber">
+                          Document #:
+                      </span>{{item.dueIn.documentNumber}}
+                      <span role="note" tabindex="0" class="font-weight-bold pl-3" style="white-space: nowrap"
+                            [attr.aria-label]="' Customer Item Number ' + item.dueIn.catalog?.catalogItemIdentifier +
+                           (item.dueIn?.sellerRef?.sellerType === 'NON' || item.dueIn?.sellerRef?.sellerType === 'DPV'
+                           ? ' Call Number ' + item.dueIn.orderInformationRef.callNumber  : '')">Customer Item #:
+                      </span>
+                      {{item.dueIn.catalog?.catalogItemIdentifier}}
+                      {{(item.dueIn?.sellerRef?.sellerType === 'NON' || item.dueIn?.sellerRef?.sellerType === 'DPV' ? ' Call #: ' + item.dueIn.orderInformationRef.callNumber : '')}}
+                      <span role="note" tabindex="0" class="font-weight-bold pl-3"
+                            [attr.aria-label]="' Order Number ' + item.dueIn?.orderInformationRef?.orderIdentifier">
+                          Order #:
+                      </span>
+                      <a tabindex="0" href="javascript:void(0);" (click)="goToOrderDetails(item.dueIn?.orderInformationRef)" (keyup.enter)="goToOrderDetails(item.dueIn?.orderInformationRef)">
+                        {{item.dueIn?.orderInformationRef?.orderIdentifier}}
+                      </a>
+                      <span role="note" tabindex="0" class="font-weight-bold pl-3"
+                            [attr.aria-label]="'Supplier ' + item.dueIn.sellerRef.sellerName">
+                        Supplier:
+                      </span>
+                      {{item.dueIn.sellerRef.sellerName}}
+                    </div>
+                    <div class="col-lg-2 text-right" id="hazardsId{{i}}">
+                      <span *ngIf="item.dueIn.hasHARAlerts"  class="mr-2"
+                        id="specialHandlingRestrictions{{i}}"
+                        aria-haspopup="true"
+                        role="dialog"
+                        popoverTitle="Handling Restrictions"
+                        placement="left"
+                        [popover]="hazardInfoTemplate"
+                        tabindex="0"
+                        triggers="hover focus"
+                        aria-label="Handling Restrictions">
+                        Handling Restrictions
+                          <i class="text-danger fas fa-exclamation-triangle"></i>
+                          <label class="sr-only">This item has one or more handling restrictions</label>
+                      </span>
+                      <ng-template  role="list" #hazardInfoTemplate tabindex="0">
+                        <ul class="list-group list-group-flush" aria-activedescendant="listItem_1" id="hazardsList" aria-labelledby="hazardsId"  role="menu" aria-live="polite" >
+                          <li class="list-group-item list-group-item-action" id="listItem_1" role="menuitem" *ngFor="let haz of hazards | orderBy:'name'; index as idx">
+                            {{haz.name}}
+                          </li>
+                        </ul>
+                      </ng-template>
+                      <span role="note" [attr.aria-label]="'Created Date '" class="font-normal text-italic text-nowrap">Created Date: {{item.dueIn.createdDateFormatted}}</span>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-10">
+                      <div class="d-inline-flex align-items-center">
+                        <div class="ml-4">
+                          <span tabindex="0" role="note" [attr.aria-label]="'DueIn Quantity ' + item.dueIn.quantity + ', '" class="bold mr-2">
+                            DueIn: {{item.dueIn.quantity}}
+                          </span>
+                        </div>
+                        <div class="ml-4">
+                          <span role="note" tabindex="0" [attr.aria-label]="'DueOut Quantity label'" class="bold">
+                            DueOut:
+                          </span>
+                          <span class="bold" *ngIf="item.dueOutQuantity && item.dueOutQuantity > 0">
+                            <a  [attr.aria-label]="'DueOut Quantity'  + item.dueOutQuantity + ', click to view dueout data'"
+                               href="javascript:void(0);" (click)="loadReceiptDetailDueOuts(item)" (keyup.enter)="loadReceiptDetailDueOuts(item)">&nbsp;{{item.dueOutQuantity}}&nbsp;</a>
+                          </span>
+                           <span *ngIf="!item.dueOutQuantity || item.dueOutQuantity < 1">
+                            {{item.dueOutQuantity}}
+                          </span>
+                        </div>
+                        <div class="ml-4">
+                          <span tabindex="0" role="note" [attr.aria-label]="'Receipt Quantity ' + item.receiptQty + ', '" class="bold">
+                            Receipt Quantity: {{item.receiptQty}}
+                          </span>
+                        </div>
+                        <div class="d-inline-flex  align-items-center ml-4">
+                          <div class="margin-right-5px">
+                            Cancel Quantity:
+                          </div>
+                          <div class="small">
+                            <lc-number-input
+                              inputId="cancelQuantity{{i}}"
+                              name="cancelQuantity{{i}}"
+                              label="Cancel Quantity:"
+                              title="Cancel Quantity"
+                              [hideLabel]="true"
+                              [minimumValue]="0"
+                              [(ngModel)]="item.cancelledQuantity" #uiVal
+                              (inFocus)="onFocusSetOriginalValue(uiVal.lcValue)"
+                              (change)="uiCancelQuantityChange(i, uiVal.lcValue)"
+                            >
+                            </lc-number-input>
+                          </div>
+                        </div>
+                        <div class="d-inline-flex  align-items-center ml-4">
+                          <div class="margin-right-5px">
+                            Unit Price:
+                          </div>
+                          <div *ngIf="item.dueIn?.sellerRef?.sellerType !== 'DPV'; else viewPrimeVendorPrice">
+                            <lc-currency-input
+                              [(ngModel)]="item.price"
+                              label="Unit Price"
+                              [inputId]="'inboundPrice'+i" name="{{'inboundPrice'+i}}"
+                              [isRequired]="true"
+                              (isValueValid)="isPriceValid = $event"
+                              [isReadOnly]="false"
+                              [hideLabel]="true"
+                              [title]="'Unit Price'">
+                            </lc-currency-input>
+                          </div>
+                          <ng-template #viewPrimeVendorPrice>
+                            <div tabindex="0">
+                              <span role="note" [attr.aria-label]="'Unit Price'">{{item.price | currency}}</span>
+                            </div>
+                          </ng-template>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-1 offset-1 text-right">
+                      <lc-button [classes]="'btn btn-primary'"
+                                 type="other"
+                                 ariaLabel="Edit additional details of the receipt such as discrepancies or due outs"
+                                 text="Details"
+                                 [icon]="'fa-pencil-alt'"
+                                 (click)="loadReceiptDetail(item)"
+                                 [buttonId]="'editReceiptDetail'+i"
+                                 [titleAsTooltip]="true"
+                                 [title]="'Edit additional details of the receipt such as discrepancies or due outs'">
+                      </lc-button>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-body pt-1 pb-1">
+                  <div  class="row" *ngFor="let manifestItem of item.manifestItems; index as j;last as isLast;first as isFirst">
+                    <div class="col-10">
+                      <div class="d-inline-flex align-items-center">
+                        <div class="d-inline-flex align-items-center ml-4">
+                          <div class="margin-right-5px  text-nowrap">
+                            <span class="text-danger">* </span>Quantity:
+                          </div>
+                          <div class="small">
+                            <lc-number-input
+                            (inFocus)="onFocusSetOriginalValue(uiVal.lcValue)"
+                            inputId="locationQuantity{{i}}{{j}}"
+                            name="locationQuantity{{i}}{{j}}"
+                            label="Please enter a quantity. This is a required field. Quantity:"
+                            title="Quantity"
+                            [horizontalRow]="true"
+                            [hideLabel]="true"
+                            [(ngModel)]="receipts[i].manifestItems[j].quantity" #uiVal
+                            (change)="uiManifestQuantityChange(i, j, uiVal.lcValue)">
+                          </lc-number-input>
+                          </div>
+                        </div>
+                        <div class="d-inline-flex align-items-center ml-4">
+                          <div class="margin-right-5px text-nowrap">
+                            <span class="text-danger">* </span>Location:
+                          </div>
+                          <div class="small">
+                            <select class="form-control form-control-sm" id="locationSelection{{i}}{{j}}" name="locationSelection{{i}}{{j}}" title="Select a location for this item" aria-label="Select a location for this item. This is a required field."
+                                  [disabled]="!item.dueIn.catalog?.itemRef?.enterpriseProductIdentifier"
+                                  [(ngModel)]="manifestItem.inventoryLocationRef">
+                            <option *ngFor='let location of item.dueIn.inventoryLocationRefList' [ngValue]="location">{{location.name}}</option>
+                          </select>
+                          </div>
+                        </div>
+                        <div class="d-inline-flex align-items-center ml-4" >
+                          <div class="margin-right-5px text-nowrap">
+                            <span class="text-danger">* </span>Condition:
+                          </div>
+                          <div class="small">
+                            <select class="form-control form-control-sm" id="conditionSelection{{i}}{{j}}" name="conditionSelection{{i}}{{j}}" title="Select a condition for this item" aria-label="Select a condition for this item. This is a required field."
+                                    [(ngModel)]="manifestItem.stratification">
+                              <option *ngFor='let stratificationState of item.dueIn.stratificationList' [ngValue]="stratificationState">{{stratificationState.name}}</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="d-inline-flex align-items-center text-nowrap ml-4">
+                          <div class="margin-right-5px">
+                            Lot Number:
+                          </div>
+                          <div class="small">
+                            <lc-text-input
+                              [(ngModel)]="manifestItem.lotNumber"
+                              classes="form-control-sm"
+                              [inputId]="'receiptLotNumber'+i+j"
+                              name="{{'receiptLotNumber'+i+j}}"
+                              label="{{'receiptLotNumber'+i+j}}"
+                              [placeholder]="'Lot Number'"
+                              [isRequired]="false"
+                              [isReadOnly]="false"
+                              [hideLabel]="true"
+                              [title]="'The lot number received'">
+                            </lc-text-input>
+                          </div>
+                        </div>
+                        <div class="d-inline-flex align-items-center text-nowrap ml-4">
+                          <div class="margin-right-5px">
+                            Manufacturer Date:
+                          </div>
+                          <lc-date-input
+                            inputId="manufacturerDate{{i}}{{j}}"
+                            [label]="'Enter or Select Manufacturer Date'"
+                            name="manufacturerDateID{{i}}{{j}}"
+                            hideLabel="true"
+                            [isRequired]="false"
+                            [minDate]="minManufacturerDate"
+                            [maxDate]="maxDate"
+                            (ngModelChange)="setManufacturerDate(manifestItem, $event)"
+                            [(ngModel)]="manifestItem.manufacturerDate"
+                            #manufacturerDate{{i}}{{j}}="ngModel">
+                          </lc-date-input>
+                        </div>
+                        <div class="d-inline-flex align-items-center text-nowrap ml-4">
+                          <div class="margin-right-5px">
+                            Expiration Date:
+                          </div>
+                          <lc-date-input
+                            inputId="expirationDate{{i}}{{j}}"
+                            [label]="'Enter or Select Expiration Date'"
+                            name="expirationDate{{i}}{{j}}"
+                            hideLabel="true"
+                            [isRequired]="false"
+                            [minDate]="minExpirationDate"
+                            [maxDate]="maxDate"
+                            (ngModelChange)="setExpirationDate(manifestItem, $event)"
+                            [(ngModel)]="manifestItem.expirationDate"
+                            #expirationDate{{i}}{{j}}="ngModel">
+                          </lc-date-input>
+                        </div>
+                      </div>
+                    </div>
+                    <div  class="col-1 offset-1 text-right">
+                      <div class="d-flex justify-content-end">
+                        <lc-button *ngIf="!isFirst"
+                                   classes="btn-sm float-left"
+                                   ariaLabel="Remove this manifest line from the list"
+                                   type="delete"
+                                   text=""
+                                   [titleAsTooltip]="true"
+                                   (click)="removeManifestItem(item, j)"
+                                   [buttonId]="'manifestRemoveButton'+j"
+                                   [isDisabled]="!item.dueIn.catalog?.itemRef?.enterpriseProductIdentifier"
+                                   [title]="'Remove this manifest line from the list'">
+                        </lc-button>
+                        <lc-button *ngIf="isFirst"
+                                   classes="btn-sm btn-secondary float-left"
+                                   ariaLabel="Add some quantity to a different location"
+                                   type="new"
+                                   text=""
+                                   [isDisabled]="item.dueIn.quantity < 2 || !item.dueIn.catalog?.itemRef?.enterpriseProductIdentifier || item.manifestItems.length === item.dueIn.quantity"
+                                   [titleAsTooltip]="true"
+                                   (click)="addManifestItem(item)"
+                                   [buttonId]="'manifestAddButton'+i"
+                                   [title]="'Add some quantity to a different location'">
+                        </lc-button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

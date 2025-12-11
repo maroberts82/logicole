@@ -1,0 +1,82 @@
+<div class="org-selector">
+  <div class="selected-orgs">
+
+    <lc-data-wrapper #selectedOrgListWrapper
+                     [settings]="selectedListWrapperSettings"
+                     (dataDisplayUpdated)="onSelectedListDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0 table-clickable">
+          <thead>
+          <tr>
+            <th scope="col">Name</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let org of _selectedOrgs; trackBy: trackContent; index as i" id="{{'includedOrg' + i}}"
+              (click)="onSelectedOrgClicked(org)"
+              [ngClass]="{'current': selectedIncludedOrg && org.id===selectedIncludedOrg.id }">
+            <td>{{org.name}}</td>
+          </tr>
+          <tr *ngIf="(_selectedOrgs && _selectedOrgs.length <= 0)">
+            <td>Applies to all organizations.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+
+  </div>
+
+  <div class="add-remove-container" *ngIf="editable">
+
+    <lc-button buttonId="selectOrgBtn"
+               type="other"
+               text="<<&nbsp;Add"
+               title="Add Selected Organization"
+               ariaLabel="Add Selected Organization"
+               [isDisabled]="!selectedAvailableOrg"
+               (click)="onAddToIncludedClicked()">
+    </lc-button>
+
+    <lc-button buttonId="unselectOrgBtn"
+               type="other"
+               text="Remove&nbsp;>>"
+               title="Remove Selected Organization"
+               ariaLabel="Remove Selected Organization"
+               [isDisabled]="!selectedIncludedOrg"
+               (click)="onRemoveFromIncludedClicked()">
+    </lc-button>
+
+  </div>
+
+  <!-- Note:  We can't hide this section using *ngIf.  If we do, the component can't get a ref to #orgListWrapper and the table does not function properly. -->
+  <div class="all-orgs-container" [hidden]="!editable">
+
+    <lc-data-wrapper #orgListWrapper
+                     [settings]="orgListWrapperSettings"
+                     (dataDisplayUpdated)="onOrgListDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0 table-clickable">
+          <thead>
+          <tr>
+            <th scope="col">Name</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let org of _orgList; trackBy: trackContent; index as i" id="{{'availableOrg' + i}}"
+              (click)="onAvailableOrgClicked(org)"
+              [ngClass]="{'current': selectedAvailableOrg && org.id===selectedAvailableOrg.id, 'not-available': !isAvailable(org) }">
+            <td>{{org.name}}</td>
+          </tr>
+          <tr *ngIf="(_orgList && _orgList.length <= 0)">
+            <td>No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+
+
+  </div>
+
+</div>

@@ -1,0 +1,220 @@
+<form #scheduledAuditInfoForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="scheduledAuditInfoSection">
+      <div class="row">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseScheduledAuditInfo" aria-expanded="true"
+             aria-controls="collapseScheduledAuditInfo"
+             (click)="collapseScheduledAuditInfoIsOpen=!collapseScheduledAuditInfoIsOpen">
+            <i class="fas fa-caret-down"
+               [ngClass]="(collapseScheduledAuditInfoIsOpen) ? 'fa-caret-right':'fa-caret-down'">
+            </i>
+            Physical Inventory Information
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" [disabled]="confirmingDelete"
+                  *ngIf="isScheduledAuditInfoFormEnabled && !informationSectionEditable && auditType !== 'CREATE'"
+                  id="scheduledAuditInfoEditButton"
+                  (click)="goToInformationEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="save()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable && auditType !== 'CREATE'" id="scheduledAuditInfoSaveButton" title="Save this section">
+            <i class="fas fa-save"></i> <b>Save</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelInformationEdit()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable && auditType !== 'CREATE'" id="scheduledAuditInfoCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="collapseScheduledAuditInfo" class="collapse show" aria-labelledby="scheduledAuditInfoSection"
+         data-parent="#accordion">
+      <div class="card-body">
+        <div *ngIf="!informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-3" *ngIf="invAuditsService.selectedAudit.controlNumber.length > 0">
+              <ul class="list-unstyled">
+                <li><strong>Control Number</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit.controlNumber}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Inventory Type</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit.auditTypeRef.name}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Start Date</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit.scheduledStartDate | date:'dd MMM yyyy'}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Count Method</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit.countMethod}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-1">
+              <ul class="list-unstyled">
+                <li><strong>Official</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit.isOfficial? 'Yes' : 'No'}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="row" *ngIf="invAuditsService.selectedAudit.auditTypeRef.name === 'Statistical Sample'">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Statistical Sample Percent</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit.samplePercentage}}%</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>End Date</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit.scheduledEndDate | date:'dd MMM yyyy'}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="row" *ngIf="invAuditsService.selectedAudit.auditStatusRef.name === 'Canceled'">
+            <div class="col-sm-3">
+              <lc-readonly-label-value [label]="'Cancelled Reason'" [value]="invAuditsService.selectedAudit.cancelledReason"></lc-readonly-label-value>
+            </div>
+            <div class="col-sm-3">
+              <lc-readonly-label-value [label]="'Cancelled By'" [value]="invAuditsService.selectedAudit.cancelledBy"></lc-readonly-label-value>
+            </div>
+            <div class="col-sm-3">
+              <lc-readonly-label-value [label]="'Cancelled Date'" [value]="invAuditsService.selectedAudit.cancelledDate | date:'dd MMM yyyy'"></lc-readonly-label-value>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="informationSectionEditable">
+          <div class="row">
+            <!-- <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedScheduledAudit.controlNumber"
+                  [inputId]="'scheduledAuditTrackingNumber'"
+                  [label]="'Control Number'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedScheduledAudit.controlNumber = $event"
+                  (quantityChange)="verifyScheduledAuditInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'Control Number'">
+                </lc-text-input>
+              </div>
+            </div> -->
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="scheduledAuditType">
+                  <strong> <span class="text-danger">* </span>
+                    Inventory Type
+                  </strong>
+                </label>
+                <select class="form-control" id="scheduledAuditType" name="scheduledAuditType"
+                        [compareWith]="compareAuditTypeById" [(ngModel)]="invAuditsService.selectedAudit.auditTypeRef">
+                  <option *ngFor="let acceptedInventoryType of acceptedInventoryTypes" [ngValue]="acceptedInventoryType">{{acceptedInventoryType.name}}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="startDate" aria-label="Start Date"><span class="text-danger">*</span> Start Date</label>
+                <input id="startDate" type="text" class="form-control" name="startDate"
+                       [required]="informationSectionEditable" [readOnly]="!informationSectionEditable"
+                       [minDate]="minDate" [maxDate]="maxDate"
+                       #dp="bsDatepicker" bsDatepicker [(ngModel)]="invAuditsService.selectedAudit.scheduledStartDate">
+              </div>
+            </div>
+            <div class="col-sm-2">
+              <div class="form-group">
+                <label for="scheduledAuditCountMethod">
+                  <strong> <span class="text-danger">* </span>
+                    Count Method
+                  </strong>
+                </label>
+                <select class="form-control" id="scheduledAuditCountMethod" name="scheduledAuditCountMethod"
+                        [(ngModel)]="invAuditsService.selectedAudit.countMethod">
+                  <option *ngFor="let countOption of countOptions" [ngValue]="countOption">{{countOption}}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-1">
+              <div class="form-check mb-0">
+                <label for="isOfficialCheckbox">
+                  <strong><input class="form-check-input" type='checkbox' id="isOfficialCheckbox"
+                                 [(ngModel)]="invAuditsService.selectedAudit.isOfficial"
+                                 name="isOfficial">
+                    Official
+                  </strong>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="row" *ngIf="invAuditsService.selectedAudit.auditTypeRef.name === 'Statistical Sample'">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-number-input
+                  [lcValue]="invAuditsService.selectedAudit.samplePercentage"
+                  [inputId]="'samplePercentage'"
+                  [label]="'Statistical Sample Percent'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="invAuditsService.selectedAudit.samplePercentage = $event"
+                  (quantityChange)="verifyScheduledAuditInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'Statistical Sample Percent'">
+                </lc-number-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="statisticalEndDate" aria-label="Start Date"><span class="text-danger">*</span> End Date</label>
+                <input id="statisticalEndDate" type="text" class="form-control" name="endDate"
+                       [required]="informationSectionEditable" [readOnly]="!informationSectionEditable"
+                       [minDate]="minDate" [maxDate]="maxDate"
+                       #dp="bsDatepicker" bsDatepicker [(ngModel)]="invAuditsService.selectedAudit.scheduledEndDate">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+

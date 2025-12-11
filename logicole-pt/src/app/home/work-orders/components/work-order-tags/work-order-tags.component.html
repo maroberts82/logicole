@@ -1,0 +1,81 @@
+<lc-expand-collapse
+  *ngIf="!isTagsEditing"
+  [collapsed]="collapsed"
+  [id]="'tagsInformation'"
+  headerTitle='Tags'>
+  <div header>
+    <div class="float-right" *ngIf="isAllowedToUpdateTagsElement">
+      <lc-button buttonId="editTagsButton"
+                 type="edit"
+                 title="Edit Work Order Tags"
+                 ariaLabel="Edit Work Order Tags"
+                 (click)="onEditTags()"
+                 [isDisabled]="isEditDisabled">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <ul class="list-group" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+        <li class="list-group-item" *ngIf="loadingTags">
+          <lc-loading-icon></lc-loading-icon>
+        </li>
+        <ng-container *ngIf="workOrder.tagRefList?.length > 0 && !loadingTags">
+          <li class="list-group-item" *ngFor="let tag of workOrder.tagRefList | orderByCaseInsensitive:'name'">
+            {{tag.name}}
+          </li>
+        </ng-container>
+        <li class="list-group-item"
+            *ngIf="workOrder.tagRefList == null || workOrder.tagRefList?.length == 0 && !loadingTags">
+          No Tags found
+        </li>
+      </ul>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isTagsEditing"
+  [collapsed]="collapsed"
+  [id]="'editTags'"
+  headerTitle='Edit Tags'>
+  <div header>
+    <div class="float-right">
+      <lc-button buttonId="saveTags" type="save" *ngIf="isTagsEditing"
+                 title="Save Tags"
+                 ariaLabel="Save Tags"
+                 (click)="onSaveTags()">
+      </lc-button>
+      <lc-button buttonId="cancelEditTags" type="cancel" *ngIf="isTagsEditing"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="onCancelTagsEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col-12" aria-label="Tags Information Panel">
+      <div class="row p-1">
+        <div class="col">
+          <div *ngIf="isAllowedToUpdateTagsElement">
+            <lc-dropdown
+              inputId="selectedTagList"
+              label="Tags"
+              placeHolder='Select a Tag'
+              loadingText="Loading ..."
+              name="selectedTagList"
+              bindLabel='name'
+              [options]="workOrderTags"
+              [loading]="loadingTags"
+              [virtualScroll]="true"
+              [multiple]="true"
+              [closeOnSelect]="false"
+              [searchUntilTermFound]="true"
+              [addTag]="true"
+              [(ngModel)]="workOrderCopy.tagRefList">
+            </lc-dropdown>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

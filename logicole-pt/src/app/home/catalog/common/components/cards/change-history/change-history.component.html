@@ -1,0 +1,51 @@
+
+  <div section>
+    <lc-data-wrapper #changeHistoryWrapper
+                     [isLoading]="isLoading"
+                     [settings]="wrapperSettings"
+                     (refreshButtonClicked)="onRefreshClick()"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+    <div id="changeHistoryDiv" class="table-responsive">
+      <table id="changeHistoryTable" class="table table-bordered table-striped table-sm m-0" role="table"
+             aria-label="Change History Table">
+        <thead class="bg-gradient-secondary text-white">
+        <tr role="row">
+          <th role="columnheader" scope="col" style="width:10%">Change Date</th>
+          <th role="columnheader" scope="col" style="width:15%">Changed By</th>
+          <th role="columnheader" scope="col" style="width:5%">Operation</th>
+          <th role="columnheader" scope="col" style="width:20%">Field Name</th>
+          <th role="columnheader" scope="col" style="width:25%">Initial Value</th>
+          <th role="columnheader" scope="col" style="width:25%">Updated Value</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr role="row" *ngFor="let changeHistoryRow of changeHistoriesGroupedByFields; index as i" id="changeHistory{{i}}" tabIndex="0">
+          <td>{{changeHistoryRow.createdDate | dmlesDateTime}}</td>
+          <td>{{changeHistoryRow.fullName}}</td>
+          <td>{{getOperation(changeHistoryRow.operation)}}</td>
+          <td>{{changeHistoryRow.fieldName}}</td>
+          <td>
+          <div *ngIf="this.utilService.isStringNullOrEmpty(changeHistoryRow.initialValue)">
+            No Value
+          </div>
+            <div style="white-space: pre-line" *ngIf="!this.utilService.isStringNullOrEmpty(changeHistoryRow.initialValue)">
+              {{changeHistoryRow.initialValue.trim()}}
+            </div>
+          </td>
+          <td>
+            <div *ngIf="this.utilService.isStringNullOrEmpty(changeHistoryRow.updatedValue)">
+              No Value
+            </div>
+            <div style="white-space: pre-line" *ngIf="!this.utilService.isStringNullOrEmpty(changeHistoryRow.updatedValue)">
+              {{changeHistoryRow.updatedValue.trim()}}
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="changeHistoriesGroupedByFields && changeHistoriesGroupedByFields.length === 0">
+          <td tabindex="0" class="text-center" colspan="8">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    </lc-data-wrapper>
+  </div>

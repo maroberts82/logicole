@@ -1,0 +1,47 @@
+<ui-view>
+  <label class="sr-only">Site details page loaded</label>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white d-flex justify-content-between">
+      <span id="siteManagementHeader" class="h5 mb-0 mt-1" role="heading" aria-level="2" tabindex="0" *ngIf="installationSiteService.currentSite.name">
+        <span class="fas fa-map-marked-alt"></span> {{installationSiteService.currentSite.name}}
+      </span>
+
+      <div class="float-right">
+        <lc-pagination2
+          [boundaryLinks]="true"
+          [totalItems]="installationSiteService.selectedSiteList.length"
+          [maxSize]="5"
+          [rotate]="true"
+          (pageChanged)="currentSiteChanged($event.page-1)"
+          [itemsPerPage]="1"
+          previousText="&lsaquo;" nextText="&rsaquo;" firstText="&laquo;" lastText="&raquo;"
+          class="float-right mb-0 mr-5"
+          *ngIf="isPaginationVisible()"
+          [(ngModel)]="currentPage">
+        </lc-pagination2>
+      </div>
+    </div>
+    <div class="card-body">
+      <lc-site-details
+        #siteDetails>
+      </lc-site-details>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton" type="back" ariaLabel="Back" (buttonClicked)="goBack()"></lc-button>
+      <lc-button type="delete" *ngIf="permissionService.checkElements('real-property-site-delete')"
+                 title="Delete this Site" classes="float-right" text="Delete Site" buttonId="deleteButton"
+                 [isDisabled]="installationSiteService.loadingInstallationForSite || !installationSiteService.siteFacilitiesLoadedSuccessfully || !installationSiteService.currentSite.isRecordActive"
+                 (buttonClicked)="confirmationDeleteSite()"></lc-button>
+    </div>
+  </div>
+  <lc-message-box messageBoxId="siteHasFacilitiesBox" #siteHasFacilitiesBox
+                  message="This Site has {{installationSiteService.allFacilities.length}} Facilit{{installationSiteService.allFacilities.length > 1 ? 'ies' : 'y'}} associated with it. This Site cannot be deleted until all associated Facility records are deleted. Select Close to continue."
+                  title="Delete Site Warning"
+                  [configuration]="siteHasFacilitiesBoxConfig"
+                  (buttonClicked)="siteHasFacilitiesBoxShown($event)"></lc-message-box>
+  <lc-message-box messageBoxId="confirmSiteDeleteBox" #confirmSiteDeleteBox
+                  message="This Site will be deleted. Select Yes to continue."
+                  title="Delete Site Confirmation"
+                  [configuration]="confirmSiteDeleteBoxConfig"
+                  (buttonClicked)="deleteSite($event)"></lc-message-box>
+</ui-view>

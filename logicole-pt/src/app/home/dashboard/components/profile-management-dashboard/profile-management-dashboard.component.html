@@ -1,0 +1,115 @@
+<lc-dashboard-card-wrapper #cardWrapperComponent
+                           cardId="profileManagement"
+                           cardName="Profile Management"
+                           [isFlipCard]="true"
+                           flipCardToolTip="Flip to graphical view"
+                           flipCardToolTipFlipped="Flip to textual view"
+                           [isLoading]="isLoadingProfileData"
+                           (goToButtonClicked)="goTo(accessManagementRoute)"
+                           (refreshButtonClicked)="onRefreshProfileManagement()">
+
+  <div class="project-front-content mt-1">
+    <div class="row">
+      <div class="col-6">
+        <div class="form-group">
+          <lc-select-input
+            inputId="managedByDropdownCardTextual"
+            label="Managed"
+            name="status"
+            title="Load Profile stats based on whether the Profiles are managed both above and below the current user's Organization level, at the same level, above, or below."
+            [excludeBlankOptionTag]="true"
+            [isDisabled]="cardWrapperComponent.isFlipped"
+            [options]="managedByList"
+            (change)="onRefreshProfileManagement()"
+            [(ngModel)]="managedBy">
+          </lc-select-input>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2">
+        <lc-dashboard-badge class="list-group-item list-group-item-action"
+                            textValue="Active Profiles"
+                            [numberValue]="dashboardService.profileStats.activeUsers"
+                            [useLink]="!cardWrapperComponent.isFlipped"
+                            (linkClicked)="goToUserProfileTableByStatus('Active')"></lc-dashboard-badge>
+        <lc-dashboard-badge class="list-group-item list-group-item-action"
+                            textValue="Inactive Profiles"
+                            [numberValue]="dashboardService.profileStats.inactiveUsers"
+                            [useLink]="!cardWrapperComponent.isFlipped"
+                            (linkClicked)="goToUserProfileTableByStatus('Inactive')"></lc-dashboard-badge>
+        <lc-dashboard-badge class="list-group-item list-group-item-action"
+                            textValue="Expired Profiles"
+                            [numberValue]="dashboardService.profileStats.expiredUsers"
+                            [useLink]="!cardWrapperComponent.isFlipped"
+                            (linkClicked)="goToUserProfileTableByStatus('Expired')"></lc-dashboard-badge>
+        <lc-dashboard-badge class="list-group-item list-group-item-action"
+                            textValue="Locked Profiles"
+                            [numberValue]="dashboardService.profileStats.lockedUsers"
+                            [useLink]="!cardWrapperComponent.isFlipped"
+                            (linkClicked)="goToUserProfileTableByStatus('Locked')"></lc-dashboard-badge>
+        <lc-dashboard-badge class="list-group-item list-group-item-action"
+                            textValue="Relocked Profiles"
+                            [numberValue]="dashboardService.profileStats.relockedUsers"
+                            [useLink]="!cardWrapperComponent.isFlipped"
+                            (linkClicked)="goToUserProfileTableByStatus('Relocked')"></lc-dashboard-badge>
+        <lc-dashboard-badge class="list-group-item list-group-item-action"
+                            textValue="Total Profiles"
+                            [numberValue]="dashboardService.profileStats.totalUsers"
+                            [useLink]="!cardWrapperComponent.isFlipped"
+                            (linkClicked)="goToUserProfileTableByStatus(null)"></lc-dashboard-badge>
+    </div>
+
+    <div class="row mt-4">
+      <div class="col">
+        <div>
+          <lc-dashboard-badge class="list-group-item list-group-item-action"
+                              [textValue]="'Profiles Expiring Within ' + userProfileManagementService.DAYS_TO_PROFILE_EXPIRATION + ' Days'"
+                              [numberValue]="dashboardService.profileStats.almostExpiringUsers"
+                              [useLink]="!cardWrapperComponent.isFlipped"
+                              (linkClicked)="goToUserProfileTableByStatus('Expiring Within ' + userProfileManagementService.DAYS_TO_PROFILE_EXPIRATION + ' Days')"></lc-dashboard-badge>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="project-back-content mt-1">
+    <div class="row mb-2">
+      <div class="col-6">
+        <div class="form-group">
+          <lc-select-input
+            inputId="managedByDropdownCardGraphical"
+            label="Managed"
+            name="status"
+            title="Load Profile statistics based on whether the Profiles are managed both above and below the current user's Organization level, at the same level, above, or below."
+            [excludeBlankOptionTag]="true"
+            [isDisabled]="!cardWrapperComponent.isFlipped"
+            [options]="managedByList"
+            (change)="onRefreshProfileManagement()"
+            [(ngModel)]="managedBy">
+          </lc-select-input>
+        </div>
+      </div>
+    </div>
+
+    <lc-bar-chart-horizontal
+      [view]="view"
+      [headerLabel]="'User Profiles'"
+      [chartData]="userProfileBarChartData"
+      [showXAxis]="true"
+      [showYAxis]="true"
+      [xAxisLabel]="'Profiles'"
+      [yAxisLabel]="'Status'"
+      [showLegend]="true"
+      [legendPosition]="'below'"
+      [showXAxisLabel]="true"
+      [showYAxisLabel]="true"
+      [useColorGradient]="false"
+      [showGridLines]="true"
+      [colorScheme]="profileColorScheme"
+      (chartClicked)="goToUserProfileTableByStatus(null, $event)"
+    >
+    </lc-bar-chart-horizontal>
+  </div>
+
+</lc-dashboard-card-wrapper>

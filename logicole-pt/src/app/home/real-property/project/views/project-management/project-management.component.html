@@ -1,0 +1,135 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Real Property Projects Management page loaded</span>
+  <lc-left-side-panel id="projectsManagementLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary m-0" id="searchOptionsHeading">
+        <span class="h6" role="heading" aria-level="2">
+          <button class="btn btn-link text-white p-0 m-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <span class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></span>
+            Search Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+              <lc-status-filter
+                      filterName="Project Status"
+                      configuredFieldName="status"
+                      (statusChange)="executeSearch(searchText)">
+              </lc-status-filter>
+
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+            [facets]="searchFacets"
+            (searchFiltersUpdated)="searchFacetsUpdated()"
+            [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <lc-search-input
+              newButtonElementCheck="real-property-project-create"
+              newButtonTitle="Click to add a New Project"
+              newButtonId="newProjectButton"
+              newButtonText="New"
+              inputId="projectSearchInput"
+              inputPlaceholder="Search for Project Number, Project Title, Site Name, Design Fiscal Year or Construction Fiscal Year"
+              [inputSearchText]="searchText"
+              (newCallback)="goToNewProjectView()"
+              (searchCallback)="executeSearch($event)"
+              (clearCallback)="clearSearchInput()"
+      ></lc-search-input>
+      <div class="mt-2 ml-0" *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><em class="fas fa-info-circle"></em> {{maxRecordInfoMessage}}</p>
+        <lc-data-wrapper
+                #projectsWrapper
+                [settings]="projectsWrapperSettings"
+                [pagingSelections]="projectsPagingSelections"
+                [isLoading]="projectService.areProjectsLoading"
+                [dataList]="projectService.displayedProjectSummaries"
+                (allDataUpdated)="projectService.allProjectSummaries=$event"
+                (dataDisplayUpdated)="projectService.displayedProjectSummaries=$event"
+                (headerButtonClicked)="headerButtonClicked($event)"
+                (refreshButtonClicked)="executeSearch(searchText)">
+          <div class="table-responsive" tabindex="0">
+            <table id="projectsTable" class="table table-striped table-sm m-0"
+                   [attr.aria-label]="projectsWrapperSettings.title"
+                   [attr.aria-rowcount]="projectsWrapper.recordCount + 1">
+              <thead>
+              <tr>
+                <th *ngIf="isAdvancedOptionsEnabled" scope="col"
+                    class="text-center no-padding switch-column">
+                  <lc-checkbox
+                    checkBoxId="selectAllCheckbox"
+                    ariaLabel="Click to select all or un-select all"
+                          title="Click to select all or un-select all"
+                          (change)="toggleAllCheckboxes(isAllSelected)"
+                          [(ngModel)]="isAllSelected"
+                  >
+                  </lc-checkbox>
+                </th>
+                <th scope="col">Project Number</th>
+                <th scope="col">Project Title</th>
+                <th scope="col">Project Types</th>
+                <th scope="col">Project Code</th>
+                <th scope="col">Site Name</th>
+                <th scope="col">Design Fiscal Year</th>
+                <th scope="col">Construction Fiscal Year</th>
+                <th scope="col">Last Completed Milestone</th>
+                <th scope="col">Current Status</th>
+                <th scope="col">Last Action</th>
+                <th scope="col">Record Status</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr id="{{'project' + i}}"
+                  *ngFor="let projectSummary of projectService.displayedProjectSummaries; trackBy: trackActiveProjectSummary; index as i">
+                <td *ngIf="isAdvancedOptionsEnabled" class="text-center">
+                  <lc-checkbox
+                    checkBoxId="projectCheckbox{{i}}"
+                    ariaLabel="{{projectSummary.projectNumber + ' - ' + projectSummary.projectTitle}}"
+                    [(ngModel)]="projectSummary.selected"
+                  >
+                  </lc-checkbox>
+                </td>
+                <th scope="row" class="font-weight-normal">
+                  <a id="{{'projectNumber' + i}}"
+                     href="javascript:void(0);"
+                     title="View project details for {{projectSummary.projectTitle}}"
+                     (click)="displaySingleProject(projectSummary)">
+                    {{projectSummary.projectNumber}}
+                  </a>
+                </th>
+                <td>{{projectSummary.projectTitle}}</td>
+                <td>{{projectSummary.projectType + ((projectSummary.projectType || '') != '' && (projectSummary.rpirProjectType || '') != '' ? ', ' : '') + projectSummary.rpirProjectType}}</td>
+                <td>{{projectSummary.projectCode}}</td>
+                <td>{{projectSummary.siteName}}</td>
+                <td>{{projectSummary.designFiscalYear}}</td>
+                <td>{{projectSummary.constructionFiscalYear}}</td>
+                <td>{{projectSummary.lastCompletedMilestoneCode}}</td>
+                <td>{{projectSummary.workflowCurrentStepName}}</td>
+                <td>{{projectSummary.workflowPreviousActionName}}</td>
+                <td [ngClass]="projectSummary.isProjectActive?'text-success':'text-danger'">
+                  <strong>{{projectSummary.isProjectActiveFormatted}}</strong>
+                </td>
+              </tr>
+              <tr
+                  *ngIf="projectService.displayedProjectSummaries === null || projectService.displayedProjectSummaries.length === 0">
+                <td class="text-center" [colSpan]="isAdvancedOptionsEnabled ? 12 : 11">
+                  No records found
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

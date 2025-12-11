@@ -1,0 +1,36 @@
+<lc-data-wrapper #fundingSourceWrapper [settings]="fundingSourceSettings"
+                 [isLoading]="isLoadingFundingSources" [dataList]="fundingSourceDataList"
+                 (dataDisplayUpdated)="fundingSourceDisplayData=$event">
+  <div class="table-responsive" tabindex="0">
+    <table role="table" class="table table-sm table-striped table-hover"
+           [attr.aria-label]="fundingSourceSettings.title" [attr.aria-rowcount]="fundingSourceWrapper.recordCount + 1">
+      <tbody role="rowgroup">
+      <ng-container *ngFor="let item of fundingSourceDisplayData; index as i; trackBy: trackByFundingSourceId">
+        <tr role="row" class="cursor-pointer" (click)="onFundingSourceSelected(item, i)"
+            [ngClass]="{'row-selected':(fundingSourceDisplayData.length===1 || clicked[i]===true)}">
+          <td>
+            <div>
+              <strong>
+                <span [ngClass]="(item.status==='Active') ? 'text-success':'text-danger'">{{item.status}}</span>
+                </strong>
+                <span>{{item.subType}} {{item.type}} for </span>
+                <strong>{{item?.owningOrg?.name}}</strong>
+              </div>
+              <lc-sloa-line-display [sloa] = "item.sloa"
+                                    [startFiscalYear] = "item.startFiscalYear"
+                                    [endFiscalYear] = "item.endFiscalYear">
+              </lc-sloa-line-display>
+              <div *ngIf="item.beginDate && item.endDate" class="pt-2">
+                <strong>Start:</strong> {{item.beginDate | dmlesDate}}
+                <strong> End:</strong> {{item.endDate | dmlesDate}}
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+        <tr role="row" *ngIf="fundingSourceDisplayData == null || fundingSourceDisplayData.length === 0">
+          <td class="text-left">No Funding Sources found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>

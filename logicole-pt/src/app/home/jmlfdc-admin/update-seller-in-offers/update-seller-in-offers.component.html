@@ -1,0 +1,166 @@
+<ui-view>
+  <div class="row">
+  </div>
+  <br>
+  <div class="row">
+    <div class="col-6">
+      <h6><b><i>Use this page to update Suppliers and Offers.  Select the Supplier name you wish to use (on the left), and then select the Supplier names to be replaced (on the right).  The Suppliers selected on the right will be deleted.  Offers referring to those suppliers will be updated with the supplier selected on the left.</i></b></h6>
+    </div>
+    <div class="col-6">
+      <div class="input-group mb-2">
+        <!--<div class="input-group-prepend">-->
+            <!--<span class="input-group-text" id="manualSupplierName">-->
+              <!--Supplier Name to use-->
+            <!--</span>-->
+        <!--</div>-->
+        <!--<input-->
+                <!--type="text"-->
+                <!--class="form-control"-->
+                <!--id="supplierNameEntry"-->
+                <!--name="supplierNameEntry"-->
+                <!--name="Enter a Supplier Name or select from the list"-->
+                <!--placeholder="Enter a Supplier Name or select from the list below"-->
+                <!--(change)="supplierNameWasEntered()"-->
+                <!--[(ngModel)]="supplierNameEntered">-->
+        <button type="button" class="btn btn-primary ml-1" (click)="updateSellerNames()"><i
+                class="fas fa-upload"></i> Update Suppliers and Offers
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="numberOfferDocsUpdated > 0 || numberSellerDocsUpdated > 0 || numberBuyerAccountDocsUpdated > 0">
+    <div class="col-12">
+      <h6><b><i>{{numberOfferDocsUpdated + ' Offers where updated, ' + numberSellerDocsUpdated + ' Suppliers were deleted, ' + numberBuyerAccountDocsUpdated + ' Associated Suppliers were updated'}}</i></b></h6>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="card" id="singleSuppliersList">
+        <div class="card-header bg-gradient-secondary text-light" id="singleSuppliersHeader">
+          <div class="row">
+            <div class="col-4">
+              <h5 class="margin-5-n">
+                <a class="pull-left text-light" aria-expanded="true" data-target="#collapseSingleSupplier" aria-controls="collapseSingleSupplier" data-toggle="collapse" (click)="collapseSingleSupplier = !collapseSingleSupplier">
+                  Supplier to use
+                </a>
+              </h5>
+            </div>
+            <div class="col-4 form-row justify-content-end">
+              <div class="form-inline">
+                <label class="margin-10-e" for="singleSupplierSortOrder">Sort by: </label>
+                <select class="form-control" id="singleSupplierSortOrder" [(ngModel)]="singleSupplierSortOrder">
+                  <option value="name">Supplier: A to Z</option>
+                  <option value="-name">Supplier: Z to A</option>
+                  <option value="sellerType">Supplier Type: A to Z</option>
+                  <option value="-sellerType">Supplier Type: Z to A</option>
+                </select>
+              </div>
+            </div>
+            <!--</div>-->
+            <div class="col-4 form-inline">
+              <div class="input-group width-100">
+                <div class="input-group-prepend">
+                  <select class="form-control bg-light" aria-label="Search supplier options"
+                          id="searchSingleSuppliersFieldsSelect" [(ngModel)]="fieldToSearchSingleSuppliers"
+                          style="border-bottom-right-radius: 0;border-top-right-radius: 0">
+                    <option *ngFor="let searchField of searchFieldsSingleSuppliers" value="{{searchField.field}}">{{searchField.label}}</option>
+                  </select>
+                </div>
+                <input type="text" class="form-control" [(ngModel)]="searchSingleSuppliersText" id="searchSingleSuppliersInput"
+                       title="Search Suppliers" aria-label="Search Suppliers" placeholder="Search ...">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body no-padding collapse show" id="collapseSingleSupplier" aria-labelledby="singleSuppliersHeader" data-parent="#singleSuppliersList">
+          <lc-loading-icon *ngIf="loadingSingleSellers"></lc-loading-icon>
+          <ul class="list-group list-group-flush" >
+            <li class="list-group-item" data-target="#collapseAddSingleSupplier" data-toggle="collapse" [ngClass]="{'active bg-gradient-primary text-dark': item.selected === true}"
+                (click)="pickSingleSupplier(item)"*ngFor="let item of singleSellers | updateSellerInOffers:fieldToSearchSingleSuppliers:searchSingleSuppliersText | filterOn:fieldToSearchSingleSuppliers:searchSingleSuppliersText | orderBy:singleSupplierSortOrder | limitTo: listStartIndexSingleSeller: listEndIndexSingleSeller; index as i">
+              <div class="row">
+                <div class="col-6">
+                  <b>{{item.name}}</b>
+                </div>
+                <div class="col-6">
+                  <b>{{item.sellerType}}</b>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <lc-pagination
+              [align] = "'right'"
+              [setPageSize] = "PAGE_SIZE_SINGLE_SELLER"
+              [setListSize] = "( singleSellers | updateSellerInOffers:fieldToSearchSingleSuppliers:searchSingleSuppliersText | filterOn:fieldToSearchSingleSuppliers:searchSingleSuppliersText | orderBy:singleSupplierSortOrder).length"
+              (listLimitEnd)= "listEndIndexSingleSeller = $event"
+              (listLimitStart)= "listStartIndexSingleSeller = $event"
+      >
+      </lc-pagination>
+    </div>
+    <div class="col-lg-6">
+      <div class="card" id="allSuppliersList">
+        <div class="card-header bg-gradient-secondary text-light" id="allSuppliersHeader">
+          <div class="row">
+            <div class="col-4">
+              <h5 class="margin-5-n">
+                <a class="pull-left text-light" aria-expanded="true" data-target="#collapseAllSuppliers" aria-controls="collapseAllSuppliers" data-toggle="collapse" (click)="collapseAllSuppliers = !collapseAllSuppliers">
+                  Suppliers to be updated
+                </a>
+              </h5>
+            </div>
+            <div class="col-4 form-row justify-content-end">
+              <div class="form-inline">
+                <label class="margin-10-e" for="supplierSortOrder">Sort by: </label>
+                <select class="form-control" id="supplierSortOrder" [(ngModel)]="supplierSortOrder">
+                  <option value="name">Supplier: A to Z</option>
+                  <option value="-name">Supplier: Z to A</option>
+                  <option value="sellerType">Supplier Type: A to Z</option>
+                  <option value="-sellerType">Supplier Type: Z to A</option>
+                </select>
+              </div>
+            </div>
+            <!--</div>-->
+            <div class="col-4 form-inline">
+              <div class="input-group width-100">
+                <div class="input-group-prepend">
+                  <select class="form-control bg-light" aria-label="Search suppliers options"
+                          id="searchSuppliersFieldsSelect" [(ngModel)]="fieldToSearchSuppliers"
+                          style="border-bottom-right-radius: 0;border-top-right-radius: 0">
+                    <option *ngFor="let searchField of searchFieldsSuppliers" value="{{searchField.field}}">{{searchField.label}}</option>
+                  </select>
+                </div>
+                <input type="text" class="form-control" [(ngModel)]="searchSuppliersText" id="searchSuppliersInput"
+                       title="Search Suppliers" aria-label="Search Suppliers" placeholder="Search ...">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body no-padding collapse show" id="collapseAllSuppliers" aria-labelledby="allSuppliersHeader" data-parent="#allSuppliersList">
+          <lc-loading-icon *ngIf="loadingSellers"></lc-loading-icon>
+          <ul class="list-group list-group-flush" >
+            <li class="list-group-item" data-target="#collapseAddCommodity" data-toggle="collapse" [ngClass]="{'active bg-gradient-primary text-dark': item.selected === true}"
+                (click)="pickMultipleSuppliers(item)"*ngFor="let item of sellers | updateSellerInOffers:fieldToSearchSuppliers:searchSuppliersText | filterOn:fieldToSearchSuppliers:searchSuppliersText | orderBy:supplierSortOrder | limitTo: listStartIndexAllSellers: listEndIndexAllSellers; index as i">
+              <div class="row">
+                <div class="col-6">
+                  <b>{{item.name}}</b>
+                </div>
+                <div class="col-6">
+                  <b>{{item.sellerType}}</b>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <lc-pagination
+              [align] = "'right'"
+              [setPageSize] = "PAGE_SIZE_ALL_SELLERS"
+              [setListSize] = "( sellers | updateSellerInOffers:fieldToSearchSuppliers:searchSuppliersText | filterOn:fieldToSearchSuppliers:searchSuppliersText | orderBy:supplierSortOrder).length"
+              (listLimitEnd)= "listEndIndexAllSellers = $event"
+              (listLimitStart)= "listStartIndexAllSellers = $event"
+      >
+      </lc-pagination>
+    </div>
+  </div>
+</ui-view>

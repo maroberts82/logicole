@@ -1,0 +1,78 @@
+<ng-container *ngIf="isCardEditable">
+  <div class="row" #cardNumbers="ngModelGroup"
+       ngModelGroup="cards"
+       lcCrossFieldValidator
+       [firstField]="cardNumber"
+       [secondField]="confirmCardNumber">
+    <div class="col-3 form-group">
+      <lc-text-input #cardNumber
+                     name="cardNumber"
+                     inputId="cardNumberId"
+                     label="Card Number"
+                     charLimit="19"
+                     placeholder="xxxx-xxxx-xxxx-xxxx"
+                     pattern="([0-9]{4}-){3}[0-9]{4}"
+                     patternMessage="Invalid Card Number. Value must be 16 numeric characters"
+                     [ngModel]="purchaseCard.cardNumber | creditCardInputPipe"
+                     [isRequired]="true"
+                     (ngModelChange)="purchaseCard.cardNumber = $event">
+      </lc-text-input>
+    </div>
+    <div class="col-3 form-group">
+      <lc-text-input #confirmCardNumber
+                     name="confirmCardNumber"
+                     inputId="confirmCardNumberId"
+                     label="Confirm Card Number"
+                     charLimit="19"
+                     placeholder="xxxx-xxxx-xxxx-xxxx"
+                     pattern="([0-9]{4}-){3}[0-9]{4}"
+                     patternMessage="Invalid Card Number. Value must be 16 numeric characters"
+                     [ngModel]="purchaseCard.confirmCardNumber | creditCardInputPipe"
+                     [isRequired]="true"
+                     (ngModelChange)="purchaseCard.confirmCardNumber = $event">
+      </lc-text-input>
+    </div>
+    <ng-container
+      [ngTemplateOutlet]="workflowTemplate">
+    </ng-container>
+
+    <div class="validation-error col-12" tabindex="0" role="alert"
+         *ngIf="cardNumbers.errors?.errorMsg && (cardNumbers.touched || cardNumbers.dirty)">
+      {{cardNumbers.errors?.errorMsg}}
+    </div>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="!isCardEditable">
+  <div class="row">
+    <div class="col-3 form-group">
+      <lc-readonly-label-value label="Card Number"
+                               value="{{purchaseCard.cardNumber | creditCardInputPipe}}">
+      </lc-readonly-label-value>
+    </div>
+    <ng-container
+      [ngTemplateOutlet]="workflowTemplate">
+    </ng-container>
+  </div>
+</ng-container>
+
+<ng-template #workflowTemplate>
+  <div class="col-3 form-group" *ngIf="(workflowActions?.length || 0) > 0">
+    <div class="dropdown d-inline-block mr-1 mt-3">
+      <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown"
+              aria-haspopup="true" aria-expanded="false">
+        Workflow
+      </button>
+      <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+        <ng-container *ngFor="let action of workflowActions">
+          <a *ngIf="!isProcessing"
+             (click)="onButtonAction(action)"
+             class="dropdown-item"
+             href="javascript:void(0)">
+            <span *ngIf="action.icon" class="{{action.icon}}"></span> {{action.name}}
+          </a>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</ng-template>

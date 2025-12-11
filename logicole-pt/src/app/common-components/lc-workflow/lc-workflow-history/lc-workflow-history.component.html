@@ -1,0 +1,47 @@
+<lc-data-wrapper *ngIf="workflowStepHistories"
+                 [settings]="historyDataWrapperSettings"
+                 [dataList]="workflowStepHistories"
+                 (dataDisplayUpdated)="onHistoryDisplayUpdated($event)">
+  <div class="table-responsive" tabindex="0">
+    <table class="table table-sm table-striped mb-0" id="workflowHistory" aria-label="Workflow History">
+      <thead>
+      <tr>
+        <th scope="col">Step</th>
+        <th scope="col">Action</th>
+        <th scope="col">Message</th>
+        <th scope="col">Entry Date</th>
+        <th scope="col">Action Date</th>
+        <th scope="col">Action By</th>
+        <th scope="col">Calendar Days</th>
+        <th scope="col">Business Days</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngIf="!!currentStep">
+        <ng-container [ngTemplateOutlet]="workflowStepTemplate"
+                      [ngTemplateOutletContext]="{step: currentStep}"></ng-container>
+      </tr>
+      <tr *ngFor="let workflowStep of displaySteps">
+        <ng-container [ngTemplateOutlet]="workflowStepTemplate"
+                      [ngTemplateOutletContext]="{step: workflowStep}"></ng-container>
+      </tr>
+      <tr *ngIf="!!!currentStep && (displaySteps && displaySteps.length === 0)">
+        <td role="cell" colspan="8" class="text-center">No workflow history found.</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>
+
+<ng-template #workflowStepTemplate let-step="step">
+  <td role="cell">{{step.workflowStepDefinition.name}}</td>
+  <td role="cell">{{step.workflowActionName}}</td>
+  <td role="cell">{{step.message}}</td>
+  <td role="cell">{{step.stepEntryDate | dmlesDate}}</td>
+  <td role="cell">{{step.actionDate | dmlesDate}}</td>
+  <td role="cell">{{step.currentUserBtRef?.fullName}}</td>
+  <td role="cell" *ngIf="step.workflowStepDuration !== null">{{step.workflowStepDuration.calendarDays}} Days {{step.workflowStepDuration.calendarHours}}
+    Hours {{step.workflowStepDuration.calendarMinutes}} Minutes</td>
+  <td role="cell" *ngIf="step.workflowStepDuration === null"></td>
+  <td role="cell">{{step.workflowStepDuration?.businessDays}}</td>
+</ng-template>

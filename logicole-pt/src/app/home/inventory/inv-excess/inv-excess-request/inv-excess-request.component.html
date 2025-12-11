@@ -1,0 +1,470 @@
+<ui-view>
+  <div class="card animated fadeIn">
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-orientation="horizontal" tabindex="0"
+          aria-label="Inventory Excess Request tabs.  Tabs include Requests For Excess Items from My Organizationk, Requests from My Organization Excess and Requests from My Customers">
+        <li class="nav-item" role="presentation">
+          <a id="tabRequestsForMyOrganizationsExcessItems" data-toggle="tab"
+             href="#paneRequestsForMyOrganizationsExcessItems"
+             aria-controls="paneRequestsForMyOrganizationsExcessItems" aria-expanded="true" role="tab"
+             (click)="goToRequestsForMyOrganizationsExcessItems()" title="Requests For My Organization's Excess Items">
+            Requests For My Organization's Excess Items
+          </a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a id="tabMyOrganizationsRequestsForExcessItems" data-toggle="tab"
+             href="#paneMyOrganizationsRequestsForExcessItems"
+             aria-controls="paneMyOrganizationsRequestsForExcessItems" aria-expanded="true" role="tab"
+             (click)="goToMyOrganizationsRequestsForExcessItems()" title="My Organization's Requests">
+            My Organization's Requests
+          </a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a id="tabMyCustomersRequestsForExcessItems" data-toggle="tab"
+             href="#paneMyCustomersRequestsForExcessItems"
+             aria-controls="paneMyCustomersRequestsForExcessItems" aria-expanded="true" role="tab"
+             (click)="goToMyCustomersRequestsForExcessItems()" title="My Customer's Requests">
+            My Customer's Requests
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body tab-content p-0">
+      <div id="paneRequestsForMyOrganizationsExcessItems" class="tab-pane show active"
+           aria-labelledby="tabRequestsForMyOrganizationsExcessItems">
+        <div class="form-row bottom-margin-5 animated slideInDown">
+          <div class="col-6 form-inline ">
+          </div>
+          <div class="col-3 form-inline justify-content-end">
+            <label id="sort-by-text" class="margin-10-e" for="sortOrder">Sort by: </label>
+            <select class="form-control margin-left-5px float-right" style="vertical-align: baseline;" id="sortOrder"
+                    [(ngModel)]="sortOrder" aria-labelledby="sort-by-text">
+              <option value="itemDescription"> Description A-Z</option>
+              <option value="-itemDescription"> Description Z-A</option>
+              <option value="itemId"> Item ID Ascending</option>
+              <option value="-itemId"> Item ID Descending</option>
+            </select>
+          </div>
+          <div class="col-3 form-inline">
+            <div class="input-group width-100">
+              <div class="input-group-prepend">
+                <select class="form-control bg-light" id="searchFieldsSelect" aria-label="select search field"
+                        [(ngModel)]="fieldToSearch" style="border-bottom-right-radius: 0;border-top-right-radius: 0">
+                  <option *ngFor="let searchField of searchFields" value="{{searchField.field}}">{{searchField.label}}
+                  </option>
+                </select>
+              </div>
+              <input type="text" class="form-control" [(ngModel)]="searchText" id="searchText"
+                     title="Filter Excess Requests" aria-label="Filter Excess Reguests" placeholder="Filter ...">
+            </div>
+          </div>
+        </div>
+        <div *ngIf="cardShowHeader" class="app-table-header card-header bg-secondary text-white">
+          <div class="d-flex align-items-center justify-content-end">
+            <div class="mr-auto"><i *ngIf="cardTitleIcon" [ngClass]="cardTitleIcon" class="pr-1"></i>{{cardTitle}}</div>
+            <form class="form-inline">
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <input #search type="text" *ngIf="cardShowGlobalSearch" class="app-table-search form-control mr-1"
+                           placeholder="Search ..." (keyup)="onSearch(search.value)" aria-label="Search table results">
+                    <button type="button" *ngIf="cardShowDownload" class="btn btn-primary mr-1" (click)="exportClick()"
+                            title="Download to file"><i class="fas fa-download"></i></button>
+                    <button type="button" *ngIf="cardShowRefresh" class="btn btn-primary" (click)="refreshClick()"
+                            title="Refresh {{cardTitle}}"><i class="fas fa-sync"></i></button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="padding-ew-10"
+               *ngIf="!gettingRequestsForMyOrganizationsExcessItems && invExcessService.getRequestsForMyOrgsExcessItems() && invExcessService.getRequestsForMyOrgsExcessItems().length == 0">
+            No Requests to Display
+          </div>
+          <lc-loading-icon *ngIf="gettingRequestsForMyOrganizationsExcessItems"></lc-loading-icon>
+          <div
+            *ngFor="let excessRequest of invExcessService.getRequestsForMyOrgsExcessItems() | invExcessRequestFilterPipe:searchText | filterOn:fieldToSearch:searchText | orderBy:sortOrder | limitTo: listStartIndex: listEndIndex;index as i">
+            <div class="card" id="excessItem">
+              <div class="card-header" id="excessItemList">
+                <div class="row">
+                  <a class='col-2 text-dark' data-toggle="collapse" tabindex=""
+                     [attr.aria-expanded]="!collapsedExcessRequestFlags[i]" (click)="iconChange(i)"
+                     [attr.data-target]="'#collapseExcessRequest'+i"
+                     [attr.aria-controls]="'collapseExcessRequest'+i">
+                    <i class="fas float-left margin-5-n mr-1"
+                       [ngClass]="(collapsedExcessRequestFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>{{excessRequest.itemDescription}}</b></li>
+                    </ul>
+                  </a>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Item ID</b></li>
+                      <li>{{excessRequest.itemId}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Product Identifier</b></li>
+                      <li>{{excessRequest.enterpriseProductIdentifier}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Quantity Requested</b></li>
+                      <li>{{invExcessService.totalQuantityOfRequestsForMyOrgsExcessItems[i]}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Unit of Inventory</b></li>
+                      <li>{{excessRequest.unitOfSale}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Unit of Inventory Price</b></li>
+                      <li>{{excessRequest.unitOfSalePriceQty | currency}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Quantity Reported</b></li>
+                      <li>{{excessRequest.reportedQty}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Quantity Remaining</b></li>
+                      <li>{{excessRequest.availableQty}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin text-right">
+                      <li><a tabindex="" (click)="goToExcessDetails(excessRequest)">View Details</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div id="{{'collapseExcessRequest'+i}}" class="collapse">
+                <div class="card-body">
+                  <div class="row">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <lc-pagination
+            [align]="'right'"
+            [setPageSize]="PAGE_SIZE"
+            [setListSize]="(invExcessService.getRequestsForMyOrgsExcessItems() | invExcessRequestFilterPipe:searchText | filterOn:fieldToSearch:searchText).length"
+            (listLimitEnd)="listEndIndex = $event"
+            (listLimitStart)="listStartIndex = $event"
+            class="float-right"
+          >
+          </lc-pagination>
+        </div>
+      </div>
+
+      <div id="paneMyOrganizationsRequestsForExcessItems" class="tab-pane"
+           aria-labelledby="tabMyOrganizationsRequestsForExcessItems">
+        <div class="form-row bottom-margin-5 animated slideInDown">
+          <div class="col-6 form-inline ">
+          </div>
+          <div class="col-3 form-inline justify-content-end">
+            <label id="sort-by-text-mr" class="margin-10-e" for="sortOrder">Sort by: </label>
+            <select class="form-control margin-left-5px float-right" style="vertical-align: baseline;" id="sortOrder-mr"
+                    [(ngModel)]="sortOrder" aria-labelledby="sort-by-text">
+              <option value="itemDescription"> Description A-Z</option>
+              <option value="-itemDescription"> Description Z-A</option>
+              <option value="itemId"> Item ID Ascending</option>
+              <option value="-itemId"> Item ID Descending</option>
+            </select>
+          </div>
+          <div class="col-3 form-inline">
+            <div class="input-group width-100">
+              <div class="input-group-prepend">
+                <select class="form-control bg-light" id="searchFieldsSelect-mr" aria-label="select search field"
+                        [(ngModel)]="fieldToSearch" style="border-bottom-right-radius: 0;border-top-right-radius: 0">
+                  <option *ngFor="let searchField of searchFields" value="{{searchField.field}}">{{searchField.label}}
+                  </option>
+                </select>
+              </div>
+              <input type="text" class="form-control" [(ngModel)]="searchText" id="searchText-mr"
+                     title="Filter Excess Requests" aria-label="Filter Excess Reguests" placeholder="Filter ...">
+            </div>
+          </div>
+        </div>
+        <div *ngIf="cardShowHeader" class="app-table-header card-header bg-secondary text-white">
+          <div class="d-flex align-items-center justify-content-end">
+            <div class="mr-auto"><i *ngIf="cardTitleIcon" [ngClass]="cardTitleIcon" class="pr-1"></i>{{cardTitleMyOrgsRequests}}
+            </div>
+            <form class="form-inline">
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <input #search type="text" *ngIf="cardShowGlobalSearch" class="app-table-search form-control mr-1"
+                           placeholder="Search ..." (keyup)="onSearch(search.value)" aria-label="Search table results">
+                    <button type="button" *ngIf="cardShowDownload" class="btn btn-primary mr-1" (click)="exportClick()"
+                            title="Download to file"><i class="fas fa-download"></i></button>
+                    <button type="button" *ngIf="cardShowRefresh" class="btn btn-primary" (click)="refreshClick()"
+                            title="Refresh {{cardTitle}}"><i class="fas fa-sync"></i></button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="padding-ew-10"
+               *ngIf="!gettingMyOrganizationsRequestsForExcessItems && invExcessService.getMyOrgsRequestsForExcessItems() && invExcessService.getMyOrgsRequestsForExcessItems().length == 0">
+            No Items to Display
+          </div>
+          <lc-loading-icon *ngIf="gettingMyOrganizationsRequestsForExcessItems"></lc-loading-icon>
+          <div
+            *ngFor="let excessRequest of invExcessService.getMyOrgsRequestsForExcessItems() | invExcessRequestFilterPipe:searchText | filterOn:fieldToSearch:searchText | orderBy:sortOrder | limitTo: listStartIndex: listEndIndex;index as i">
+            <div class="card" id="excessItem-mr">
+              <div class="card-header" id="excessItemList-mr">
+                <div class="row">
+                  <a class='col-2 text-dark' data-toggle="collapse" tabindex=""
+                     [attr.aria-expanded]="!collapsedMyOrgsRequestsFlags[i]" (click)="iconMyOrgsRequestsChange(i)"
+                     [attr.data-target]="'#collapsedMyOrgsRequests'+i"
+                     [attr.aria-controls]="'collapsedMyOrgsRequests'+i">
+                    <i class="fas float-left margin-5-n mr-1"
+                       [ngClass]="(collapsedMyOrgsRequestsFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>{{excessRequest.itemDescription}}</b></li>
+                    </ul>
+                  </a>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Item ID</b></li>
+                      <li>{{excessRequest.itemId}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Product Identifier</b></li>
+                      <li>{{excessRequest.enterpriseProductIdentifier}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1" *ngIf="excessRequest.excessRequests.length < 2">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Quantity Requested</b></li>
+                      <li>{{invExcessService.totalQuantityOfMyOrgsRequestsForExcessItems[i]}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Unit of Inventory</b></li>
+                      <li>{{excessRequest.unitOfSale}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Unit of Inventory Price</b></li>
+                      <li>{{excessRequest.unitOfSalePriceQty | currency}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Reporting Organization</b></li>
+                      <li>{{excessRequest.reportingOrgRef.name}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Quantity Reported</b></li>
+                      <li>{{excessRequest.reportedQty}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Quantity Remaining</b></li>
+                      <li>{{excessRequest.availableQty}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Status</b></li>
+                      <li>{{'TBD'}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin text-right">
+                      <li><a tabindex="" (click)="goToExcessStatusDetails(excessRequest)">View Details</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div id="{{'collapsedMyOrgsRequests'+i}}" class="collapse">
+                <div class="card-body">
+                  <div class="row">
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <lc-pagination
+            [align]="'right'"
+            [setPageSize]="PAGE_SIZE"
+            [setListSize]="(invExcessService.getMyOrgsRequestsForExcessItems() | invExcessRequestFilterPipe:searchText | filterOn:fieldToSearch:searchText).length"
+            (listLimitEnd)="listEndIndex = $event"
+            (listLimitStart)="listStartIndex = $event"
+            class="float-right"
+          >
+          </lc-pagination>
+        </div>
+      </div>
+
+      <div id="paneMyCustomersRequestsForExcessItems" class="tab-pane"
+           aria-labelledby="tabMyCustomersRequestsForExcessItems">
+        <div class="form-row bottom-margin-5 animated slideInDown">
+          <div class="col-6 form-inline ">
+          </div>
+          <div class="col-3 form-inline justify-content-end">
+            <label id="sort-by-text-cr" class="margin-10-e" for="sortOrder">Sort by: </label>
+            <select class="form-control margin-left-5px float-right" style="vertical-align: baseline;" id="sortOrder-cr"
+                    [(ngModel)]="sortOrder" aria-labelledby="sort-by-text">
+              <option value="itemDescription"> Description A-Z</option>
+              <option value="-itemDescription"> Description Z-A</option>
+              <option value="itemId"> Item ID Ascending</option>
+              <option value="-itemId"> Item ID Descending</option>
+            </select>
+          </div>
+          <div class="col-3 form-inline">
+            <div class="input-group width-100">
+              <div class="input-group-prepend">
+                <select class="form-control bg-light" id="searchFieldsSelect-cr" aria-label="select search field"
+                        [(ngModel)]="fieldToSearch" style="border-bottom-right-radius: 0;border-top-right-radius: 0">
+                  <option *ngFor="let searchField of searchFields" value="{{searchField.field}}">{{searchField.label}}
+                  </option>
+                </select>
+              </div>
+              <input type="text" class="form-control" [(ngModel)]="searchText" id="searchText-cr"
+                     title="Filter Excess Requests" aria-label="Filter Excess Reguests" placeholder="Filter ...">
+            </div>
+          </div>
+        </div>
+        <div *ngIf="cardShowHeader" class="app-table-header card-header bg-secondary text-white">
+          <div class="d-flex align-items-center justify-content-end">
+            <div class="mr-auto"><i *ngIf="cardTitleIcon" [ngClass]="cardTitleIcon" class="pr-1"></i>{{cardTitleMyCustomersRequests}}
+            </div>
+            <form class="form-inline">
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <input #search type="text" *ngIf="cardShowGlobalSearch" class="app-table-search form-control mr-1"
+                           placeholder="Search ..." (keyup)="onSearch(search.value)" aria-label="Search table results">
+                    <button type="button" *ngIf="cardShowDownload" class="btn btn-primary mr-1" (click)="exportClick()"
+                            title="Download to file"><i class="fas fa-download"></i></button>
+                    <button type="button" *ngIf="cardShowRefresh" class="btn btn-primary" (click)="refreshClick()"
+                            title="Refresh {{cardTitle}}"><i class="fas fa-sync"></i></button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="padding-ew-10"
+               *ngIf="!gettingMyCustomersRequestsForExcessItems && invExcessService.getMyCustomersRequestsForExcessItemsNeedingLogDecision() && invExcessService.getMyCustomersRequestsForExcessItemsNeedingLogDecision().length == 0">
+            No Items to Display
+          </div>
+          <lc-loading-icon *ngIf="gettingMyCustomersRequestsForExcessItems"></lc-loading-icon>
+          <div
+            *ngFor="let excessRequest of invExcessService.getMyCustomersRequestsForExcessItemsNeedingLogDecision() | invExcessRequestFilterPipe:searchText | filterOn:fieldToSearch:searchText | orderBy:sortOrder | limitTo: listStartIndex: listEndIndex;index as i">
+            <div class="card" id="excessItem-cr">
+              <div class="card-header" id="excessItemList-cr">
+                <div class="row">
+                  <a class='col-2 text-dark' data-toggle="collapse" tabindex=""
+                     [attr.aria-expanded]="!collapsedMyCustomersRequestsFlags[i]" (click)="iconMyCustomersRequestsChange(i)"
+                     [attr.data-target]="'#collapsedMyCustomersRequests'+i"
+                     [attr.aria-controls]="'collapsedMyCustomersRequests'+i">
+                    <i class="fas float-left margin-5-n mr-1"
+                       [ngClass]="(collapsedMyCustomersRequestsFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>{{excessRequest.itemDescription}}</b></li>
+                    </ul>
+                  </a>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Item ID</b></li>
+                      <li>{{excessRequest.itemId}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Product Identifier</b></li>
+                      <li>{{excessRequest.enterpriseProductIdentifier}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1" *ngIf="excessRequest.excessRequests.length < 2">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Quantity Requested</b></li>
+                      <li>{{invExcessService.totalQuantityOfMyCustomersRequestsForExcessItems[i]}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Unit of Inventory</b></li>
+                      <li>{{excessRequest.unitOfSale}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Unit of Inventory Price</b></li>
+                      <li>{{excessRequest.unitOfSalePriceQty | currency}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Reporting Organization</b></li>
+                      <li>{{excessRequest.reportingOrgRef.name}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Quantity Reported</b></li>
+                      <li>{{excessRequest.reportedQty}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Quantity Remaining</b></li>
+                      <li>{{excessRequest.availableQty}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin text-right">
+                      <li><a tabindex="" (click)="goToCustomerExcessDetails(excessRequest)">View Details</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div id="{{'collapsedMyCustomersRequests'+i}}" class="collapse">
+                <div class="card-body">
+                  <div class="row">
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <lc-pagination
+            [align]="'right'"
+            [setPageSize]="PAGE_SIZE"
+            [setListSize]="(invExcessService.getMyCustomersRequestsForExcessItemsNeedingLogDecision() | invExcessRequestFilterPipe:searchText | filterOn:fieldToSearch:searchText).length"
+            (listLimitEnd)="listEndIndex = $event"
+            (listLimitStart)="listStartIndex = $event"
+            class="float-right"
+          >
+          </lc-pagination>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

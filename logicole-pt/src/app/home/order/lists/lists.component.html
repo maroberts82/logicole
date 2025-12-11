@@ -1,0 +1,296 @@
+<ui-view>
+  <lc-add-new-list-message-box #messageBox (saveList)="setActiveWishListFlag($event)"></lc-add-new-list-message-box>
+  <span class="sr-only" role="alert" aria-live="assertive">Customer Item Lists page loaded</span>
+  <div class="form-row bottom-margin-5 animated slideInDown">
+    <div class="col-6 form-inline ">
+    </div>
+    <div class="col-6 form-inline justify-content-end">
+      <div class="float-right">
+        <div class="btn-group btn-group-lg mr-2" role="group">
+          <button id="customerItemListsButton" type="button" class="btn btn-outline-secondary"
+                  [class.active]="isShowingCustomerList"
+                  (click)="setListGroup(true)"
+                  popover="View Customer Item Lists"
+                  aria-label="View Customer Item Lists"
+                  placement="top"
+                  aria-haspopup="true"
+                  container="body"
+                  triggers="hover">
+            <em class="fas fa-list-alt"></em> Customer Item Lists
+          </button>
+          <button id="withListsButton" type="button" class="btn btn-outline-secondary"
+                  [class.active]="!isShowingCustomerList"
+                  (click)="setListGroup(false)"
+                  popover="View Wish Lists"
+                  aria-label="View Wish Lists"
+                  placement="top"
+                  aria-haspopup="true"
+                  container="body"
+                  triggers="hover">
+            <em class="fas fa-list-alt"></em> Wish Lists
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <lc-data-wrapper
+    #listComponentWrapper
+    [isLoading]="loadingLists"
+    [settings]="listComponentWrapperSettings"
+    (filterChanged)="updateFilterFields($event)"
+    (filterTextChanged)="searchText = $event"
+  >
+    <!--<div class="card animated fadeIn">
+      <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="5" tabindex="0">
+        <div class="row">
+          <div class="col-4">
+            <h5 class="float-left margin-5-n"><i class="fas fa-list-alt"></i> {{(isShowingCustomerList ? 'Customer Item Lists' : 'Wish Lists')}}</h5>
+          </div>
+          <div class="col-8 form-row justify-content-end mb-1">
+            <div class="form-inline justify-content-end">
+              <label class="margin-10-e" for="sortOrder">Sort by: </label>
+              <select class="form-control" id="sortOrder" [(ngModel)]="sortOrder">
+                <option value="sellerName">Supplier: A to Z</option>
+                <option value="-sellerName">Supplier: Z to A</option>
+              </select>
+            </div>
+            <div class="col-3 form-inline">
+              <div class="input-group width-100">
+                <div class="input-group-prepend">
+                  <select class="form-control bg-light" id="searchFieldsSelect" aria-label="select search field" [(ngModel)]="fieldToSearch" style="border-bottom-right-radius: 0;border-top-right-radius: 0">
+                    <option *ngFor="let searchField of searchFields" value="{{searchField.field}}">{{searchField.label}}</option>
+                  </select>
+                </div>
+                <input type="text" class="form-control" [(ngModel)]="searchText" id="searchInput"
+                       title="Search Orders" aria-label="Search Order" placeholder="Filter...">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>-->
+    <div class="card-body p-0" id="yourCustomersItemsList">
+      <div *ngIf="isShowingCustomerList">
+        <div class="row mr-0 ml-0">
+          <nav class="col-xl-3 pr-0 nav nav-pills flex-column vertical-line-right" aria-label="Replenishment Items List" id="replenishmentLists">
+            <a class="nav-item nav-link bold" aria-label="Items for Replenishment List" tabindex="0"
+               [ngClass]="{'active': activeListFlag === 'Items for Replenishment'}" id="itemsForReplenishmentTab"
+               (click)="getList('Items for Replenishment')" onclick="this.blur()"
+               (keyup.enter)="getList('Items for Replenishment')">
+              Items for Replenishment <em class="fas fa-refresh" title="Refresh List"></em><br/>
+              <span *ngIf="!loadingReplenishmentList">({{getReplenishmentItemCount()}} items)</span>
+              <span *ngIf="loadingReplenishmentList"><em class="fas fa-spinner fa-pulse"></em> Loading</span>
+            </a>
+            <a class="nav-item nav-link bold horizontal-line-bottom" aria-label="Passthrough Items List" tabindex="0"
+               [ngClass]="{'active': activeListFlag === 'Passthrough Items'}" id="passThroughItemTab" (click)="getList('Passthrough Items')" onclick="this.blur()" (keyup.enter)="getList('Passthrough Items')">
+              Passthrough Items <em class="fas fa-refresh" title="Refresh List"></em><br/>
+              <span *ngIf="!loadingPassThroughLists">({{getPassThroughItemCount()}} items)</span>
+              <span *ngIf="loadingPassThroughLists"><em class="fas fa-spinner fa-pulse"></em> Loading</span>
+            </a>
+            <!--<a class="nav-item nav-link bold"-->
+            <!--id="exceptionsTab" onclick="this.blur()">-->
+            <!--Exceptions (0 items)</a>-->
+            <!--<a class="nav-link pt-1 pb-1 d-flex justify-content-center horizontal-line-bottom" tabindex=""-->
+            <!--*ngIf="!isShowingCustomerList" data-toggle="modal" data-target="#newListModal" id="createNewListButton">-->
+            <!--<i class="fa fa-plus fa-2x"></i>-->
+            <!--<div class="left-margin-10 d-flex bold align-items-center">Create New List</div>-->
+            <!--</a>-->
+          </nav>
+          <div class="tab-content col-xl-9 animated fadeIn" id="itemsList" *ngIf="lists">
+            <div
+              *ngIf="lists.sellerGroups.length == 0 && !loadingPassThroughLists && !loadingReplenishmentList && (lists.sellerGroups | cartSearch:filterFields:searchText).length == 0">
+              <h5 class="text-center margin-10-n"><strong>No Items in List</strong></h5>
+            </div>
+            <span *ngIf="loadingPassThroughLists || loadingReplenishmentList"><em class="fas fa-spinner fa-spin"></em> Loading</span>
+            <div *ngIf="!loadingPassThroughLists && !loadingReplenishmentList">
+              <div
+                *ngFor="let group of lists.sellerGroups | cartSearch : filterFields : searchText | orderBy:sortOrder;index as g">
+                <div class="card">
+                  <div class="card-header bg-gradient-light pt-1 pb-1" tabindex="0">
+                    <h6 class="float-left margin-5-n" role="heading" aria-level="6">
+                      <strong>Supplier: {{group.sellerName}}</strong> ({{group.items.length}}
+                      record{{(group.items.length === 1 ? '' : 's')}})</h6>
+<!--                    <lc-button classes="btn btn-sm btn-primary float-right"-->
+<!--                               type="other"-->
+<!--                               aria-label="Add All Items to Cart"-->
+<!--                               [icon]="'fa fa-shopping-cart'"-->
+<!--                               text="Add All Items to Cart"-->
+<!--                               [buttonId]="'moveAllItemsButton{{g}}'"-->
+<!--                               [titleAsTooltip]="true"-->
+<!--                               [otherUseBtnPrimary]="false"-->
+<!--                               (buttonClicked)="moveAllItemsToCart(group.items)()">-->
+<!--                    </lc-button>-->
+                  </div>
+                  <ul class="list-group list-group-flush">
+                    <li class="list-group-item disabled no-cursor-pointer text-dark"
+                        *ngFor="let cartItem of group.items | catalogItemSearch : filterFields :searchText |orderBy:sortOrder;index as i">
+                      <div class="row" *ngIf="cartItem.catalogPurchase.catalog">
+                        <div class="col-5">
+                          <a tabindex="0" aria-label="Item Description"
+                             (click)="goToDetails(cartItem.catalogPurchase)">
+                            <strong>{{cartItem.catalogPurchase.catalog.longDescription | dmlesTitleCase}}</strong>
+                          </a><br/>
+                          <span
+                            *ngIf="cartItem.isPassThroughItem">requested by: <strong>{{cartItem.dueOut.buyerRef.name}}</strong></span>
+                        </div>
+                        <div class="col-3">
+                          {{cartItem.cartPrice | currency}}
+                          ({{cartItem.catalogPurchase.catalog.itemPackaging.packageUnitDescription}})<br/>
+                          Enterprise Product # : <span
+                          aria-label="Item Identifier">{{cartItem.catalogPurchase.item.enterpriseProductIdentifier}}</span>
+                        </div>
+                        <div class="col-2">
+                          Replenishment Quantity: {{cartItem.isReplenishmentItem ? getReplenishmentQuantitySum(cartItem) : cartItem.quantityRequested}}
+                        </div>
+                        <div class="col-2">
+                            <div class="d-flex justify-content-end align-items-start" *ngIf="!cartItem.isInCart">
+                              <lc-button [classes]="'btn-sm btn-primary margin-10-n'"
+                                         *ngIf="canReplenishmentItemAddToCart"
+                                         type="other"
+                                         ariaLabel="Add to cart"
+                                         text="Add to cart"
+                                         [icon]="'fa-cart-plus'"
+                                         (buttonClicked)="addReplenishmentItemToCart(cartItem)"
+                                         [buttonId]="'moveItemButton'+i"
+                                         [titleAsTooltip]="true"
+                                         [title]="'Add this item to the Cart'">
+                              </lc-button>
+                            </div>
+                          <div class="float-right" *ngIf="cartItem.isInCart">
+                            <strong class="text-success bold float-right">In Cart</strong><br/>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!isShowingCustomerList">
+        <div class="row mr-0 ml-0">
+          <nav class="col-xl-2 pr-0 nav flex-column vertical-line-right" id="wishlists" aria-label="Replenishment Items List">
+            <a class="nav-link pt-1 pb-1" data-toggle="tab" id="wishlist{{i}}"
+               *ngFor="let wishlist of listService.wishLists; index as i"
+               aria-selected="true" (click)="setActiveWishListFlag(wishlist)"
+               (keyup.enter)="setActiveWishListFlag(wishlist)" tabindex="0"
+               [ngClass]="{'bg-gradient-primary text-dark': (activeWishList && activeWishList.id === wishlist.id)}"
+               onclick="this.blur()">
+              <span><strong>{{wishlist.name}}</strong></span>
+              <span class="font-weight-light float-right" *ngIf="wishlist.userIdentifier"> Private</span>
+              <span class="font-weight-light float-right" *ngIf="!wishlist.userIdentifier"> Public</span>
+              <br/>
+              <span *ngIf="!loadingLists">({{(wishlist.customerItemSourcings).length}} items)</span>
+              <span *ngIf="loadingLists"><em class="fas fa-spinner fa-pulse"></em> Loading</span>
+            </a>
+            <lc-button classes="btn btn-lg btn-block nav-link"
+                       type="other"
+                       [otherUseBtnPrimary]="false"
+                       aria-label="Create a List"
+                       [icon]="'fa-plus'"
+                       *ngIf="!loadingLists"
+                       text="Create a List"
+                       [buttonId]="'createNewListButton'"
+                       [titleAsTooltip]="true"
+                       [title]="'Create a List'"
+                       (buttonClicked)="openModal()">
+            </lc-button>
+          </nav>
+          <div class="tab-content col-xl-10 animated fadeIn" id="wishlistItemsList">
+            <div *ngIf="activeWishList && activeWishList.customerItemSourcings.length == 0 && !loadingLists">
+              <h5 class="text-center margin-10-n"><strong>No Items in List. Add Items to your List from the
+                Catalog</strong></h5>
+            </div>
+            <span *ngIf="activeWishList && loadingLists"><em class="fas fa-spinner fa-pulse"></em> Loading</span>
+            <div *ngIf="activeWishList && activeWishList.customerItemSourcings.length > 0 && !loadingLists">
+              <div class="card margin-10-n">
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item disabled no-cursor-pointer text-dark"
+                      *ngFor="let wishlistItem of activeWishList.customerItemSourcings;index as i">
+                    <div class="row">
+                      <div class="col-5">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li>
+                            <a tabindex="0" (click)="goToDetails(wishlistItem)"
+                               (keyup.enter)="goToDetails(wishlistItem)">
+                              <strong>{{wishlistItem.productDescription | dmlesTitleCase}}</strong>
+                            </a>
+                          </li>
+                          <li>
+                            <em class="text-sm-center">
+                              Item added {{wishlistItem.addedDate | date:'dd MMM yyyy'}}
+                            </em>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="col-2">
+                        Enterprise Product # : <span
+                        aria-label="Enterprise Product Identifier">{{wishlistItem.enterpriseProductIdentifier}}</span>
+                      </div>
+                      <div class="col-1">
+                        {{wishlistItem.price | currency}} ({{wishlistItem.packageUnitDescription}})
+                      </div>
+                      <div class="col-2">
+                        Quantity Requested: {{wishlistItem.quantity}}
+                      </div>
+                      <div class="col-2 text-right">
+                        <div class="row margin-5-s">
+                          <div class="col-12">
+                            <lc-button [classes]="'btn-block btn-secondary'"
+                                       type="other"
+                                       [otherUseBtnPrimary]="false"
+                                       ariaLabel="Add this Item to the Cart"
+                                       text="Add to Cart"
+                                       (buttonClicked)="moveToCart(wishlistItem)"
+                                       [icon]="'fa-shopping-cart'"
+                                       [buttonId]="'moveItemButton'+i"
+                                       [titleAsTooltip]="true"
+                                       [title]="'Add this Item to the Cart'">
+                            </lc-button>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="col-6">
+                            <div class="btn-block dropdown">
+                              <lc-button [classes]="'btn-sm btn-block btn-primary dropdown-toggle'"
+                                         type="other"
+                                         ariaLabel="Move to List"
+                                         text="Move"
+                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                                         [buttonId]="'moveToList'+i"
+                                         [titleAsTooltip]="true"
+                                         [title]="'Move to List'">
+                              </lc-button>
+                              <div class="dropdown-menu dropdown-menu-right" aria-labelledby="moveToList">
+                                <div *ngFor="let newlist of listService.wishLists;index as l">
+                                  <a class="dropdown-item" id="listSelection{{l}}"
+                                     *ngIf="newlist.id != activeWishList.id"
+                                     (click)="moveToList(activeWishList, newlist, wishlistItem)">{{newlist.name}}</a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="col-6">
+                            <lc-button [classes]="'btn-sm btn-block'"
+                                       type="delete"
+                                       ariaLabel="Delete this Item"
+                                       (buttonClicked)="deleteWishlistItem(activeWishList, wishlistItem)"
+                                       [buttonId]="'deleteWishlistItem'+i"
+                                       [titleAsTooltip]="true"
+                                       [title]="'Delete this Item'">
+                            </lc-button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </lc-data-wrapper>
+</ui-view>

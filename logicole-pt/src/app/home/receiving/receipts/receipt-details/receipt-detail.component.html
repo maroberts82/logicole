@@ -1,0 +1,137 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Receipt Details page loaded</span>
+    <div tabindex="0" class="card">
+      <div class="card-header bg-gradient-secondary text-white" id="receiptDetailsHeading">
+        <span class="float-left title"><i class="fas fa-box-open"></i> {{"Receipt Details"}}</span>
+      </div>
+      <div class="card-body pt-0 pb-0">
+        <div class="row">
+          <div class="col-10 pt-1">
+            <span tabindex="0" class="ml-1 font-weight-bold">
+              <span role="note" class="font-weight-bold" style="font-size: larger"
+                    [attr.aria-label]="'Description ' + (receiptDetailService.selectedReceipt.dueIn?.catalog?.itemRef?.id ? receiptDetailService.selectedReceipt?.dueIn?.catalog?.itemRef?.longItemDescription
+                      : receiptDetailService.selectedReceipt.dueIn?.catalog?.itemRef?.longItemDescription) + 'Packaging Description ' + receiptDetailService.selectedReceipt?.dueIn?.catalog?.itemPackaging?.packageUnitDescription">
+                {{ receiptDetailService.selectedReceipt?.dueIn?.catalog?.itemRef?.longItemDescription | dmlesTitleCase}}
+              </span>
+              <span *ngIf="receiptDetailService.selectedReceipt?.dueIn?.catalog?.itemRef?.latexCode === 'Latex'">
+                  (Contains Latex)
+              </span>
+              <span role="note" class="font-weight-normal">
+                - ({{receiptDetailService.selectedReceipt?.dueIn?.catalog?.itemPackaging?.packageUnitDescription}})
+              </span>
+            </span>
+            <span role="note" class="font-weight-bold pl-3"  tabindex="0"  [attr.aria-label]="'Document Number: ' + receiptDetailService.selectedReceipt?.dueIn?.documentNumber">
+                  Document #:
+            </span>{{receiptDetailService.selectedReceipt?.dueIn?.documentNumber}}
+            <span role="note" tabindex="0" class="font-weight-bold pl-3" style="white-space: nowrap"
+                  [attr.aria-label]="' Customer Item Number ' + receiptDetailService.selectedReceipt?.dueIn?.catalog?.catalogItemIdentifier +
+                           (receiptDetailService.selectedReceipt.dueIn?.sellerRef?.sellerType === 'NON' || receiptDetailService.selectedReceipt.dueIn?.sellerRef?.sellerType === 'DPV'
+                           ? ' Call Number ' + receiptDetailService.selectedReceipt?.dueIn?.orderInformationRef.callNumber  : '')">Customer Item #:
+                        </span>
+              {{receiptDetailService.selectedReceipt?.dueIn?.catalog?.catalogItemIdentifier}}
+              {{(receiptDetailService.selectedReceipt.dueIn?.sellerRef?.sellerType === 'NON' || receiptDetailService.selectedReceipt.dueIn?.sellerRef?.sellerType === 'DPV' ? ' Call #: ' + receiptDetailService.selectedReceipt?.dueIn?.orderInformationRef.callNumber : '')}}
+            <span role="note" tabindex="0" class="font-weight-bold pl-3"
+                  [attr.aria-label]="' Order Number ' + receiptDetailService.selectedReceipt.dueIn?.orderInformationRef?.orderIdentifier">
+                          Order #:
+                        </span>
+              {{receiptDetailService.selectedReceipt.dueIn?.orderInformationRef?.orderIdentifier}}
+            <span role="note" tabindex="0" class="font-weight-bold pl-3"
+                  [attr.aria-label]="'Supplier ' + receiptDetailService.selectedReceipt?.dueIn?.sellerRef?.sellerName">
+                        Supplier:
+                      </span>
+            {{receiptDetailService.selectedReceipt?.dueIn?.sellerRef?.sellerName}}
+          </div>
+          <div class="col-lg-2 text-right">
+          </div>
+        </div>
+        <div class="row pb-2"><!--empty spacer row--></div>
+      </div>
+    </div>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary"
+         id="facilityDetailsTabHeader">
+      <ul class="nav nav-tabs card-header-tabs"
+          role="tablist"
+          aria-orientation="horizontal"
+          tabindex="0"
+          aria-label="Receipt Details tabs.  Tabs include Discrepancies, Dueouts, Attachments, Notes">
+        <li class="nav-item"
+            role="presentation">
+          <a id="discrepancyTab"
+             class="nav-link"
+             [ngClass]="receiptDetailService.receiptDetailActiveTab ===  receiptDetailTabNames.DISCREPANCY ? 'active':''"
+             role="tab"
+             aria-selected="true"
+             data-toggle="tab"
+             href="#discrepancyPane"
+             (click)="receiptDetailService.receiptDetailActiveTab = receiptDetailTabNames.DISCREPANCY;">Discrepancies</a>
+        </li>
+        <li class="nav-item"
+            role="presentation">
+          <a id="attachmentsTab"
+             class="nav-link"
+             [ngClass]="receiptDetailService.receiptDetailActiveTab ===  receiptDetailTabNames.ATTACHMENTS ? 'active':''"
+             role="tab"
+             aria-selected="false"
+             aria-controls="attachmentsPane"
+             data-toggle="tab"
+             href="#attachmentsPane"
+             (click)="receiptDetailService.receiptDetailActiveTab = receiptDetailTabNames.ATTACHMENTS;">Attachments</a>
+        </li>
+        <li class="nav-item"
+            role="presentation">
+          <a id="notesTab"
+             class="nav-link"
+             [ngClass]="receiptDetailService.receiptDetailActiveTab ===  receiptDetailTabNames.NOTES ? 'active':''"
+             role="tab"
+             aria-selected="false"
+             aria-controls="notesPane"
+             data-toggle="tab"
+             href="#notesPane"
+             (click)="receiptDetailService.receiptDetailActiveTab = receiptDetailTabNames.NOTES;">Notes</a>
+        </li>
+        <li class="nav-item"
+            role="presentation">
+          <a id="dueOutsTab"
+             class="nav-link"
+             [ngClass]="receiptDetailService.receiptDetailActiveTab ===  receiptDetailTabNames.DUEOUTS ? 'active':''"
+             role="tab"
+             aria-selected="false"
+             aria-controls="dueOutsPane"
+             data-toggle="tab"
+             href="#dueOutsPane"
+             (click)="receiptDetailService.receiptDetailActiveTab = receiptDetailTabNames.DUEOUTS;">Dueouts</a>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body tab-content p-0">
+      <div id="discrepancyPane"
+           class="tab-pane"
+           [ngClass]="receiptDetailService.receiptDetailActiveTab === receiptDetailTabNames.DISCREPANCY  ? 'show active':''"
+           role="tabpanel"
+           aria-labelledby="addressTab">
+        <lc-discrepancies-list [isNewReceiptDetail]="isNewReceiptDetail" ></lc-discrepancies-list>
+      </div>
+      <div id="attachmentsPane" class="tab-pane"
+           [ngClass]="receiptDetailService.receiptDetailActiveTab === receiptDetailTabNames.ATTACHMENTS  ? 'show active':''"
+           role="tabpanel" aria-labelledby="attachmentsTab">
+        <lc-receipt-attachments></lc-receipt-attachments>
+      </div>
+      <div id="notesPane" class="tab-pane" [ngClass]="receiptDetailService.receiptDetailActiveTab === receiptDetailTabNames.NOTES  ? 'show active':''"
+           role="tabpanel" aria-labelledby="notesTab">
+        <lc-receipt-notes></lc-receipt-notes>
+      </div>
+      <div id="dueOutsPane"
+           class="tab-pane"
+           [ngClass]="receiptDetailService.receiptDetailActiveTab === receiptDetailTabNames.DUEOUTS ? 'show active':''"
+           role="tabpanel"
+           aria-labelledby="dueOutsTab">
+        <lc-receipt-dueouts></lc-receipt-dueouts>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-footer">
+        <lc-button buttonId="backButton" type="back" ariaLabel="Back" (click)="goBack()"></lc-button>
+  </div>
+</ui-view>

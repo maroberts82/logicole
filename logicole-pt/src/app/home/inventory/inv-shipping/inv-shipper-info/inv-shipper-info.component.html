@@ -1,0 +1,437 @@
+<form #shipperInfoForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="shipperInfoSection">
+      <div class="row">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseInfo" aria-expanded="true"
+             aria-controls="collapseInfo" (click)="collapseInfoIsOpen=!collapseInfoIsOpen">
+            <i class="fas fa-caret-down" [ngClass]="(collapseInfoIsOpen) ? 'fa-caret-right':'fa-caret-down'">
+            </i>
+            Shipper Information
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" [disabled]="confirmingDelete"
+                  *ngIf="isShipperInfoFormEnabled && !informationSectionEditable" id="shipperInfoEditButton"
+                  (click)="goToInformationEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="saveInformationSection()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="shipperInfoSaveButton" title="Save this section">
+            <i class="fas fa-save"></i> <b>Save</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelInformationEdit()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="shipperInfoCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="collapseInfo" class="collapse show" aria-labelledby="shipperInfoSection" data-parent="#accordion">
+      <div class="card-body" *ngIf="addingNewShipper">
+        <div *ngIf="!informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.name}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Account Number</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.shipperAccountNumber}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper URL</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.shipperUrl}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class='checkbox col-sm-3 h6'>
+              <label for="shipperAddActiveCheckboxReadOnly" title="Is the shipper currently active?">
+                <strong><input type='checkbox' id="shipperAddActiveCheckboxReadOnly"
+                               [(ngModel)]="selectedShipper.isActive" name="checkboxAddShipperActive"
+                               [attr.disabled]="!informationSectionEditable?'':null"> Shipper Active</strong>
+              </label>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper First Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.shipperPointOfContact.firstName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper Last Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.shipperPointOfContact.lastName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper Phone</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <!--<li class="list-inline-item">{{selectedShipper.shipperPointOfContact.workPhone}}</li>-->
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper Email</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.shipperPointOfContact.email}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipper.name"
+                  [inputId]="'name'"
+                  [label]="'Shipper Name'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipper.name = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The name of the Shipper'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipper.shipperAccountNumber"
+                  [inputId]="'shipperAccountNumber'"
+                  [label]="'Account Number'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipper.shipperAccountNumber = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The account number associated with the Shipper'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipper.shipperUrl"
+                  [inputId]="'shipperUrl'"
+                  [label]="'Shipper URL'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipper.shipperUrl = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The Shipper URL'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class='checkbox col-sm-3 h6'>
+              <label for="shipperAddActiveCheckbox" title="Is the shipper currently active?">
+                <input type='checkbox' id="shipperAddActiveCheckbox" [(ngModel)]="selectedShipper.isActive"
+                       name="checkboxAddShipperActive"
+                       [attr.disabled]="!informationSectionEditable?'':null"> Shipper Active
+              </label>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipper.shipperPointOfContact.firstName"
+                  [inputId]="'shipperFirstName'"
+                  [label]="'Shipper First Name'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipper.shipperPointOfContact.firstName = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The first name associated with the Shipper'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipper.shipperPointOfContact.lastName"
+                  [inputId]="'shipperLastName'"
+                  [label]="'Shipper Last Name'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipper.shipperPointOfContact.lastName = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The last name associated with the Shipper'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <!--[lcValue]="selectedShipper.shipperPointOfContact.workPhone"-->
+                <!--(callback)="selectedShipper.shipperPointOfContact.workPhone = $event"-->
+                <lc-text-input
+                  [inputId]="'shipperPhone'"
+                  [label]="'Shipper Phone'"
+                  [isRequired]="informationSectionEditable"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The phone number associated with the Shipper'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-email-input
+                  [lcValue]="selectedShipper.shipperPointOfContact.email"
+                  [inputId]="'shipperEmail'"
+                  [label]="'Shipper Email'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedShipper.shipperPointOfContact.email = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The email address associated with the Shipper'">
+                </lc-email-input>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body" *ngIf="!addingNewShipper">
+        <div *ngIf="!informationSectionEditable && selectedShipper != undefined">
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">
+                      {{selectedShipper.name}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3" *ngIf="selectedShipper.name.length != 0">
+              <ul class="list-unstyled">
+                <li><strong>Account Number</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.shipperAccountNumber}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3" *ngIf="selectedShipper.name.length != 0">
+              <ul class="list-unstyled">
+                <li><strong>Shipper URL</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.shipperUrl}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class='checkbox col-sm-3 h6' *ngIf="selectedShipper.name.length != 0">
+              <label for="shipperActiveCheckboxReadOnly" title="Is the shipper currently active?">
+                <strong><input type='checkbox' id="shipperActiveCheckboxReadOnly"
+                               [(ngModel)]="selectedShipper.isActive" name="checkboxShipperActive"
+                               [attr.disabled]="!informationSectionEditable?'':null"> Shipper Active</strong>
+              </label>
+            </div>
+          </div>
+          <div class="row" *ngIf="selectedShipper.name.length != 0">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper First Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.shipperPointOfContact.firstName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper Last Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.shipperPointOfContact.lastName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper Phone</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <!--<li class="list-inline-item">{{selectedShipper.shipperPointOfContact.workPhone}}</li>-->
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Shipper Email</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedShipper.shipperPointOfContact.email}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group" *ngIf="!editShipper">
+                <label for="shippers"><span class="text-danger">* </span><b>Shipper Name</b></label>
+                <select class="form-control" id="shippers" name="shippers"
+                        [compareWith]="compareShipperByName" [(ngModel)]="selectedShipper">
+                  <option *ngFor="let shipper of shippers" [ngValue]="shipper">
+                    {{shipper.name}}
+                  </option>
+                </select>
+              </div>
+              <div class="form-group" *ngIf="editShipper">
+                <lc-text-input
+                  [lcValue]="selectedShipper.name"
+                  [inputId]="'name'"
+                  [label]="'Shipper Name'"
+                  [isRequired]="editShipper"
+                  (callback)="selectedShipper.name = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!editShipper"
+                  [title]="'The name of the Shipper'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3" *ngIf="selectedShipper.name.length != 0">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipper.shipperAccountNumber"
+                  [inputId]="'shipperAccountNumber'"
+                  [label]="'Account Number'"
+                  [isRequired]="editShipper"
+                  (callback)="selectedShipper.shipperAccountNumber = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!editShipper"
+                  [title]="'The account number associated with the Shipper'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3" *ngIf="selectedShipper.name.length != 0">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipper.shipperUrl"
+                  [inputId]="'shipperUrl'"
+                  [label]="'Shipper URL'"
+                  [isRequired]="editShipper"
+                  (callback)="selectedShipper.shipperUrl = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!editShipper"
+                  [title]="'The Shipper URL'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class='checkbox col-sm-3 h6' *ngIf="selectedShipper.name.length != 0">
+              <label for="shipperActiveCheckbox" title="Is the shipper currently active?">
+                <strong><input type='checkbox' id="shipperActiveCheckbox"
+                               [(ngModel)]="selectedShipper.isActive" name="checkboxShipperActive"
+                               [attr.disabled]="!editShipper?'':null"> Shipper Active</strong>
+              </label>
+            </div>
+          </div>
+          <div class="row" *ngIf="selectedShipper.name.length != 0">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipper.shipperPointOfContact.firstName"
+                  [inputId]="'shipperFirstName'"
+                  [label]="'Shipper First Name'"
+                  [isRequired]="editShipper"
+                  (callback)="selectedShipper.shipperPointOfContact.firstName = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!editShipper"
+                  [title]="'The first name associated with the Shipper'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedShipper.shipperPointOfContact.lastName"
+                  [inputId]="'shipperLastName'"
+                  [label]="'Shipper Last Name'"
+                  [isRequired]="editShipper"
+                  (callback)="selectedShipper.shipperPointOfContact.lastName = $event"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!editShipper"
+                  [title]="'The last name associated with the Shipper'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <!--[lcValue]="selectedShipper.shipperPointOfContact.workPhone"-->
+                <!--(callback)="selectedShipper.shipperPointOfContact.workPhone = $event"-->
+
+                <lc-text-input
+                  [inputId]="'shipperPhone'"
+                  [label]="'Shipper Phone'"
+                  [isRequired]="editShipper"
+                  (quantityChange)="verifyShipperInformationForm()"
+                  [isReadOnly]="!editShipper"
+                  [title]="'The phone number associated with the Shipper'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-email-input inputId="shipperEmail"
+                                label="Shipper Email"
+                                [isRequired]="editShipper"
+                                [lcValue]="selectedShipper.shipperPointOfContact.email"
+                                (callback)="selectedShipper.shipperPointOfContact.email = $event"
+                                (quantityChange)="verifyShipperInformationForm()"
+                                [isReadOnly]="!editShipper"
+                                [title]="'The email address associated with the Shipper'">
+                </lc-email-input>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+

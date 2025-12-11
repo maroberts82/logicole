@@ -1,0 +1,253 @@
+<div class="card mr-0 ml-0">
+  <div class="{{_headerDivClass}}" *ngIf="showHeading">
+    <ng-container *ngIf="isCollapsible else defaultHeader">
+      <ng-container *ngTemplateOutlet="collapsibleHeader"></ng-container>
+    </ng-container>
+    <ng-container *ngIf="!isCollapsed">
+      <button type="button"
+              role="button"
+              class="btn btn-primary mr-2"
+              *ngFor="let button of settings.headerButtons; index as i"
+              id="{{settings.id}}{{'headerButton' + i}}{{uniqueElementIndex}}"
+              title="{{button.tooltipSettings?.text}}"
+              [disabled]="button.isDisabled"
+              [attr.aria-label]="button.tooltipSettings?.ariaLabel"
+              (click)="_headerButtonClicked(button.actionId, button.callback)">
+        <i *ngIf="button.icon"
+           class="fas {{button.icon}} mr-1"></i>{{button.text}}
+      </button>
+      <lc-loading-icon *ngIf="isLoading"></lc-loading-icon>
+      <div class="float-right form-inline">
+        <label [for]="'viewSelect_' + settings.id + uniqueElementIndex"
+               class="mr-1"
+               *ngIf="settings.contentSettings">View:</label>
+        <select [id]="'viewSelect_' + settings.id + uniqueElementIndex"
+                class="form-control"
+                *ngIf="settings.contentSettings"
+                (change)="contentSelectionChanged()"
+                [(ngModel)]="currentViewId"
+                [attr.aria-label]="settings.contentSettings.ariaLabel + (settings.contentSettings.currentSelectionInAriaLabel ? ' The current view is ' + currentViewId + '.' : '')">
+          <option *ngFor="let content of settings.contentSettings.contentViews; index as i"
+                  label="{{content.label}}"
+                  value="{{content.id}}"
+                  id="{{'content-setting' + i + uniqueElementIndex}}"></option>
+        </select>
+
+        <ng-container *ngIf="showFilter">
+          <ng-container *ngIf="showSimpleFilter else fullFilter">
+            <label class="mr-1" [for]="'tableFilter_' + settings.id + uniqueElementIndex">Filter:</label>
+            <input [id]="'tableFilter_' + settings.id + uniqueElementIndex" class="form-control" style="width: 300px"
+                   placeholder="{{settings.filterSettings.placeholder || 'Filter...'}}" type="text"
+                   [attr.title]="(settings.filterSettings.ariaLabel ? settings.filterSettings.ariaLabel : 'Filter results')"
+                   (keyup)="filterResults()" [(ngModel)]="filterText">
+          </ng-container>
+          <ng-template #fullFilter>
+            <div class="input-group ml-2">
+              <div class="input-group-prepend btn-group" dropdown [insideClick]="true"
+                   (isOpenChange)="filterOpenChanged($event)">
+                <button dropdownToggle type="button"
+                        class="btn btn-primary dropdown-toggle"
+                        [title]="'Filters For ' + settings.title">
+                  Filters <span class="caret"></span>
+                </button>
+                <ul *dropdownMenu class="dropdown-menu" role="menu">
+                  <li role="menuitem" *ngFor="let field of settings.filterSettings.filterFields"
+                      (click)="field.selected=!field.selected"
+                      (keyup.enter)="field.selected=!field.selected"
+                      tabindex="0">
+                    <a class="dropdown-item" role="checkbox"
+                       [attr.aria-label]=" (field.selected ? 'Clear ' : 'Select ') + field.label + ' filter selection'">
+                      <i class="far" [ngClass]="field.selected ? 'fa-check-square': 'fa-square'"></i> {{field.label}}
+                    </a>
+                  </li>
+                  <li role="menuitem">
+                    <a class="dropdown-item text-center">
+                      <button id="{{settings.id}}SelectAllFiltersButton{{uniqueElementIndex}}" type="button"
+                              role="button"
+                              class="btn btn-link"
+                              (click)="selectAllFilters()" title="Select All Filters">
+                        Select All
+                      </button>
+                      <button id="{{settings.id}}ClearAllFiltersButton{{uniqueElementIndex}}" type="button"
+                              role="button" class="btn btn-link"
+                              (click)="clearAllFilters()" title="Clear All Filters">
+                        Clear All
+                      </button>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <input [id]="'tableFilter_' + settings.id + uniqueElementIndex" class="form-control" style="width: 300px"
+                     placeholder="{{settings.filterSettings.placeholder || 'Filter...'}}" type="text"
+                     [attr.aria-label]="(settings.filterSettings.ariaLabel ? settings.filterSettings.ariaLabel : 'Filter results')"
+                     (keyup)="filterResults()" [(ngModel)]="filterText">
+            </div>
+          </ng-template>
+        </ng-container>
+
+        <lc-sort-by *ngIf="showSort"
+                    class="ml-2"
+                    [inputId]="'wrapperSort_' + settings.id + uniqueElementIndex"
+                    [title]="'Reverse Sort Direction For ' + settings.title + ' Table'"
+                    [lcSortByFields]="settings.sortSettings.sortFields"
+                    [sortField]="settings.sortSettings.defaultSortField"
+                    [sortDirection]="settings.sortSettings.sortDirection"
+                    (sortOrder)="updateSort($event)">
+        </lc-sort-by>
+
+        <lc-export-file *ngIf="showExport && settings.exportSettings"
+                        class="ml-2"
+                        [title]="getExportButtonTitle()"
+                        [jsonData]="workingDataList"
+                        [fileName]="settings.exportSettings.fileName"
+                        [generateHeaders]="settings.exportSettings.generateHeaders"
+                        [lcExportJsonColumns]="settings.exportSettings.columns"
+                        [exportAsExcelCsv]="settings.exportSettings.exportAsExcelCsv"
+                        [forOfficialUseOnlyHeader]="settings.exportSettings.forOfficialUseOnlyHeader"
+                        [filterRowsWithNullValue]="settings.exportSettings.filterRowsWithNullValue"
+                        [jsonDotNotationPathToNonNullFieldToFilter]="settings.exportSettings.jsonDotNotationPathToNonNullFieldToFilter"
+                        [extraRows]="settings.exportSettings.extraRows">
+        </lc-export-file>
+
+        <button *ngIf="showRefresh"
+                [id]="'refresh_' + settings.id + uniqueElementIndex"
+                type="button"
+                role="button"
+                class="btn btn-primary ml-2"
+                (click)="refreshList()"
+                [title]="settings.title ? 'Refresh ' + settings.title + ' table results' : 'Refresh results'"
+                [attr.aria-label]="settings.title ? 'Refresh ' + settings.title + ' Table Results' : 'Refresh Results'">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+        <button *ngIf="showDisableActions"
+                [id]="'disableEnableActionsButton' + settings.id + uniqueElementIndex"
+                type="button"
+                role="button"
+                (click)="disableEnableActions()"
+                title="{{disableActionsText}}"
+                class="btn btn-primary ml-2"
+                [attr.aria-label]="disableActionsText">
+          <i class="fas fa-lock-open"
+             *ngIf="actionsEnabled"></i>
+          <i class="fas fa-lock"
+             *ngIf="!actionsEnabled"></i>
+        </button>
+      </div>
+    </ng-container>
+  </div>
+  <span *ngIf="showButtonGroup || showSelectInput"
+        tabindex="0"
+        role="toolbar"
+        [title]="settings.title ? 'Use Quick Filters to filter the ' + settings.title + ' table' : 'Use Quick Filters to filter the table' "></span>
+  <div class="vertical-align"
+       *ngIf="showButtonGroup || showSelectInput">
+    <label *ngIf="showSelectInput" aria-hidden="true"
+           for="{{settings.inputSelectorSettings.inputId}}Id{{uniqueElementIndex}}"
+           class="{{settings.inputSelectorSettings ? settings.inputSelectorSettings.selectLabelClasses : ''}}">
+      {{settings.inputSelectorSettings ? settings.inputSelectorSettings.selectLabel : ''}}</label>
+    <lc-select-input *ngIf="showSelectInput"
+                     inputId="{{settings.inputSelectorSettings.inputId}}{{uniqueElementIndex}}"
+                     id="{{settings.inputSelectorSettings.inputId}}Id{{uniqueElementIndex}}"
+                     [hideLabel]="true"
+                     [label]="settings.inputSelectorSettings ? settings.inputSelectorSettings.selectLabel : 'Selected Item'"
+                     [options]="selectInputOptions"
+                     [optionsAsValueAndText]="false"
+                     [excludeBlankOptionTag]="true"
+                     [isDisabled]="false"
+                     [isRequired]="false"
+                     [lcValue]="selectedItem"
+                     class="mr-2"
+                     (valueChange)="onSelectValueChanged($event)"
+                     [preSelectedValue]="settings.inputSelectorSettings ? settings.inputSelectorSettings.preSelectedValue : []">
+    </lc-select-input>
+    <lc-button-group style="height: auto;"
+                     *ngIf="showButtonGroup"
+                     [buttonGroupId]="settings.buttonGroupSettings ? settings.buttonGroupSettings.buttonGroupId : ''"
+                     [containerClasses]="settings.buttonGroupSettings ? settings.buttonGroupSettings.containerClasses : ''"
+                     [buttonId]="settings.buttonGroupSettings ? settings.buttonGroupSettings.buttonIdPrefix : ''"
+                     [buttonGroupData]="buttonGroupData"
+                     [buttonGroupLabel]="settings.buttonGroupSettings ? settings.buttonGroupSettings.buttonGroupLabel : ''"
+                     [buttonGroupTitle]="settings.buttonGroupSettings ? settings.buttonGroupSettings.buttonGroupTitle : ''"
+                     [preSelectedButtons]="settings.buttonGroupSettings ? settings.buttonGroupSettings.preSelectedButtons : []"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="top"
+                     (groupValuesChanged)="onButtonGroupSelectionChanged($event)">
+    </lc-button-group>
+  </div>
+  <div [collapse]="isCollapsed" class="card-body p-0" role="complementary" [attr.aria-label]="'compDivLabel' + settings.id + uniqueElementIndex" [id]="'compDivId' + settings.id + uniqueElementIndex">
+    <div class="card-body p-0 wrapper-content">
+      <ng-container *ngIf="!useBuiltInTable else builtInTableTemplate">
+        <ng-content></ng-content>
+      </ng-container>
+    </div>
+    <div class="card-footer"
+         *ngIf="showPaging && recordCount">
+      <div class="row">
+        <div class="col no-gutters">
+          <div class="form-inline">
+            <span class="bold pr-1">Per Page:</span>
+            <lc-select-input [inputId]="'perPage_' + settings.id + uniqueElementIndex"
+                             name="fieldName"
+                             ngDefaultControl
+                             hideLabel="true"
+                             [label]="'Items per Page'"
+                             [(ngModel)]="itemsPerPage"
+                             [options]="pagingSelections"
+                             (valueChange)="pagingSelectionChanged()">
+            </lc-select-input>
+            <span *ngIf="recordCount"
+                  class="bold pl-2">{{settings.totalCountLabel ? settings.totalCountLabel : 'Total Items'}}:&nbsp;{{recordCount}}</span>
+          </div>
+        </div>
+        <div role="group" class="col no-gutters float-right"
+             [attr.aria-label]="settings.title ? settings.title + ' Table Pagination' : 'Table Pagination'">
+          <lc-pagination2 (pageChanged)="pageChanged($event)"
+                          [(ngModel)]="currentPageNumber"
+                          [boundaryLinks]="true"
+                          [contextLabel]="settings.title"
+                          [id]="'pagination_' + settings.id + uniqueElementIndex"
+                          [itemsPerPage]="itemsPerPage ? itemsPerPage : settings.paginationSettings.itemsPerPage"
+                          [maxSize]="maxPagingSize"
+                          [totalItems]="totalDataListCount"
+                          class="mb-0 float-right"
+                          firstText="&laquo;"
+                          lastText="&raquo;"
+                          nextText="&rsaquo;"
+                          previousText="&lsaquo;">
+          </lc-pagination2>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #defaultHeader>
+  <h2 class="{{titleTextSize}} lc-card-header-text pr-2" *ngIf="settings.title">
+    <ng-container *ngTemplateOutlet="baseHeaderText"></ng-container>
+  </h2>
+</ng-template>
+
+<ng-template #collapsibleHeader>
+  <h2 class="{{titleTextSize}} lc-card-header-text pr-2" *ngIf="settings.title">
+    <span tabindex="0" role="link" (keyup.enter)="isCollapsed = !isCollapsed">
+      <a (click)="isCollapsed = !isCollapsed" (keyup.enter)="isCollapsed = !isCollapsed"
+         [attr.aria-expanded]=!isCollapsed>
+      <i class="fas mr-1" [ngClass]="(isCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+      <ng-container *ngTemplateOutlet="baseHeaderText"></ng-container>
+    </a>
+    </span>
+  </h2>
+</ng-template>
+
+<ng-template #baseHeaderText>
+  <i *ngIf="settings.titleIcon"
+     class="{{settings.titleIcon}}"></i>{{(settings.titleIcon ? ' ' : '') + settings.title}}
+</ng-template>
+
+<ng-template #builtInTableTemplate>
+  <lc-data-wrapper-table tableId="{{settings.id}}Table{{uniqueElementIndex}}"
+                         [dataFields]="settings.dataFields"
+                         [dataList]="displayedDataList"
+                         [recordIdentifier]="recordIdentifier"
+                         [isMultiSelectEnabled]="isMultiSelectEnabled"></lc-data-wrapper-table>
+</ng-template>

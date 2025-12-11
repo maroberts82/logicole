@@ -1,0 +1,55 @@
+<div class="card">
+  <div class="card-header bg-gradient-secondary text-white">
+    Search Criteria
+  </div>
+  <div class="card-body">
+    <div class="form-group">
+      <lc-text-input inputId="startsWithCode"
+                     label="Starts with Code"
+                     pattern="[0-9]{4,8}"
+                     patternMessage="Please specify between 4 to 8 digits"
+                     [(ngModel)]="startsWithCode">
+      </lc-text-input>
+    </div>
+    <div class="form-group">
+      <lc-text-input inputId="titlesContain"
+                     label="Commodity Title or Definition Contain"
+                     [(ngModel)]="titlesContain"></lc-text-input>
+    </div>
+    <div>
+      <lc-button buttonId="searchUnspscButton"
+                 type="search"
+                 [isDisabled]="isSearchButtonDisabled()"
+                 (buttonClicked)="onSearchUnspsc()">
+      </lc-button>
+    </div>
+    <div class="input-group mt-2">
+      <div class="input-group-prepend">
+        <span class="input-group-text">
+          <i class="fas fa-filter"></i>
+        </span>
+      </div>
+      <input type="text" class="form-control" id="searchTaxonomyFilter" [(ngModel)]="filter"
+             aria-label="filter taxonomy results"/>
+    </div>
+    <div class="mt-1" *ngIf="(taxonomyDataService.records !== null)">
+      <span><strong>Records Found:</strong> {{ taxonomyDataService.records?.length }}</span>
+    </div>
+    <div class="text-danger text-italic my-1" *ngIf="taxonomyDataService.records?.length >= 1000">
+      <i class="fas fa-exclamation-triangle"></i> More than 1000 records were returned. Please refine your search.
+    </div>
+    <hr>
+    <lc-loading-icon *ngIf="taxonomyDataService.isBusy"></lc-loading-icon>
+    <div style="overflow-y: auto; height: 300px">
+      <div class="dmles-simple-tree">
+        <ul class="p-0" *ngIf="hasData()">
+          <li class="p-0" *ngFor="let record of taxonomyDataService.records | filter: filter; trackBy trackByKey; index as i"
+          id="{{'taxonomy-rec' + i}}">
+            <a [ngClass]="{highlight: record.checked}"
+               (click)="itemClicked(record)">{{ taxonomyDataService.getDisplayName(record) }}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

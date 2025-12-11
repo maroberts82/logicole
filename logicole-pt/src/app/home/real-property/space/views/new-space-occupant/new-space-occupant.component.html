@@ -1,0 +1,194 @@
+<div class="card animated fadeIn">
+  <div class="card-header text-white bg-gradient-secondary" id="newOccupantHeader">
+    <span class="h4 float-left mt-1 mb-0" role="heading" aria-level="2" tabindex="0">
+      New Occupant
+    </span>
+  </div>
+
+  <div class="card-body" id="newOccupantBody">
+    <form #newOccupantForm="ngForm" id="newOccupantForm" name="newOccupantForm">
+      <div>
+        <div class="row p-1">
+          <div class="col-4 form-group">
+            <lc-dropdown
+              bindLabel='optionValue'
+              inputId="editSite"
+              label="Site"
+              loadingText="Loading ..."
+              name="editSite"
+              placeHolder="Choose A Site"
+              [closeOnSelect]="true"
+              [loading]="loadingSites"
+              [isRequired]="true"
+              [multiple]="false"
+              [options]="siteList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="onSiteChanged($event)"
+              [(ngModel)]="selectedSite">
+            </lc-dropdown>
+          </div>
+
+          <ng-container *ngIf="isNewDepartment">
+            <div class="col-4 form-group">
+              <lc-text-input
+                inputId="departmentId"
+                label="Department Identifier"
+                name="departmentId"
+                title="Department Identifier"
+                [isRequired]="true"
+                [lcValue]="newOccupant.departmentId"
+                [(ngModel)]="newOccupant.departmentId">
+              </lc-text-input>
+            </div>
+            <div class="col-4 form-group">
+              <lc-text-input-button-interactive
+                buttonPosition="right"
+                buttonText="Use Existing"
+                inputId="departmentName"
+                label="Department Name"
+                name="departmentName"
+                title="Department Name"
+                [isRequired]="true"
+                [lcValue]="newOccupant.departmentName"
+                [(ngModel)]="newOccupant.departmentName"
+                (buttonClick)="toggleNewDepartment()">
+              </lc-text-input-button-interactive>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="!isNewDepartment">
+            <div  class="col-4 form-group">
+              <label  class="bold no-bottom-margin mr-1">
+                <span class="text-danger">*</span>
+                Department Identifier - Name
+              </label>
+              <div class="input-group">
+                <lc-dropdown
+                  bindLabel="optionValue"
+                  class="flex-grow-1"
+                  inputId="editDepartment"
+                  label="Department Identifier - Name"
+                  loadingText="Loading ..."
+                  name="editDepartment"
+                  placeHolder="Choose A Department"
+                  [closeOnSelect]="true"
+                  [hideLabel]="true"
+                  [isReadOnly]="!selectedSite"
+                  [isRequired]="true"
+                  [loading]="loadingDepartments"
+                  [multiple]="false"
+                  [options]="departmentList"
+                  [searchUntilTermFound]="true"
+                  [virtualScroll]="true"
+                  (valueChange)="onDepartmentChanged($event)"
+                  [(ngModel)]="selectedDepartment">
+                </lc-dropdown>
+                <div class="input-group-append">
+                  <lc-button
+                    buttonId="newDepartmentButton"
+                    text="Add New"
+                    type="other"
+                    (click)="toggleNewDepartment()">
+                  </lc-button>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <div class="row p-1">
+          <div class="col-4 form-group">
+            <lc-text-input
+              inputId="customerId"
+              label="Service Identifier"
+              name="customerId"
+              title="Service Identifier"
+              [isRequired]="true"
+              [lcValue]="newOccupant.customerId"
+              [(ngModel)]="newOccupant.customerId">
+            </lc-text-input>
+          </div>
+          <div class="col-4 form-group">
+            <lc-text-input
+              inputId="customerName"
+              label="Service Name"
+              name="customerName"
+              title="Service Name"
+              [isRequired]="true"
+              [lcValue]="newOccupant.customerName"
+              [(ngModel)]="newOccupant.customerName">
+            </lc-text-input>
+          </div>
+          <div class="col-4 form-group">
+            <lc-text-input
+              inputId="meprsCode"
+              label="Medical Expense and Performance Reporting System (MEPRS) Code"
+              name="meprsCode"
+              title="Medical Expense and Performance Reporting System (MEPRS) Code"
+              [isRequired]="false"
+              [lcValue]="newOccupant.meprsCode"
+              [(ngModel)]="newOccupant.meprsCode">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-4 form-group">
+            <lc-text-input
+              inputId="officeSymbol"
+              name="officeSymbol"
+              label="Office Symbol"
+              title="Office Symbol"
+              [isRequired]="false"
+              [lcValue]="newOccupant.officeSymbol"
+              [(ngModel)]="newOccupant.officeSymbol">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-4 form-group">
+            <div class="">
+              <div class="row">
+                <div class="col-lg">
+                  <lc-org-finder [expandFindTxt]="'Expand Find an Organization [-]'"
+                                 [collapseFindTxt]="'Collapse Find an Organization [-]'"
+                                 [popoverPlacement]="'auto'" (orgFoundEmitter)="onOrgFound($event)"></lc-org-finder>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md form-group">
+                  <lc-text-input
+                          [name]="'managedByOrganizationInput'"
+                          [placeholder]=""
+                          [(ngModel)]="newOccupant.managedByNodeRef.name"
+                          [inputId]="'managedByOrganizationRefName'"
+                          [label]="'Responsible Organization'"
+                          [isRequired]="true"
+                          [isReadOnly]=false
+                          [title]="'Selected Responsible Organization'">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-footer">
+    <lc-button
+      buttonId="backButton"
+      type="back"
+      ariaLabel="Back"
+      (click)="goBack()">
+    </lc-button>
+    <lc-button
+      buttonId="saveNewOccupantButton"
+      type="save"
+      ariaLabel="Save"
+      classes="float-right"
+      [isDisabled]="newOccupantForm.invalid || !managedByValid()"
+      (click)="createOccupant()">
+    </lc-button>
+  </div>
+</div>

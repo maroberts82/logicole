@@ -1,0 +1,66 @@
+<lc-expand-collapse *lcElementChecker="canViewSections"
+  [id]="'projectSectionsSection'"
+  [collapsed]="collapsed"
+  headerTitle='Sections'>
+  <div header="projectSectionsHeader"></div>
+  <div section class="card-body">
+    <div class="row">
+      <div class="col">
+        <lc-data-wrapper
+          #projectSectionsTableWrapper
+          [settings]="projectSectionsTableWrapperSettings"
+          [pagingSelections]="projectSectionsPagingSelections"
+          (allDataUpdated)="availableSectionsAllDataUpdated($event)"
+          (dataDisplayUpdated)="availableSectionsDataUpdated($event)"
+          (refreshButtonClicked)="populateSectionList()">
+          <div class="table-responsive" tabindex="0">
+            <lc-loading-icon *ngIf="loadingSections"></lc-loading-icon>
+            <table role="table" class="table table-striped table-sm m-0"
+                   *ngIf="!loadingSections"
+                   [attr.aria-label]="projectSectionsTableWrapperSettings.title"
+                   [attr.aria-rowcount]="projectSectionsTableWrapper.recordCount + 1">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Section Name</th>
+                <th role="columnheader" scope="col">Install Year</th>
+                <th role="columnheader" scope="col">Facility</th>
+                <th role="columnheader" scope="col">Facility System</th>
+                <th role="columnheader" scope="col">Facility Subsystem</th>
+                <th role="columnheader" scope="col">Assembly Category</th>
+                <th role="columnheader" scope="col">Component Subtype</th>
+                <th role="columnheader" scope="col">Record Status</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr role="row" id="{{'availableSection' + i}}"
+                  *ngFor="let sectionSummary of sectionSummaries; trackBy: trackById; index as i">
+                <td role="cell">
+                  <a id="{{'section' + i}}"
+                     href="javascript:void(0);"
+                     title="View Section details"
+                     aria-label="View Section details"
+                     (click)="onRequirementSummaryClick(sectionSummary)">
+                    {{sectionSummary.sectionName}}
+                  </a>
+                </td>
+                <td role="cell">{{sectionSummary.installYear}}</td>
+                <td role="cell">{{sectionSummary.facilityRef?.name}}</td>
+                <td role="cell">{{sectionSummary.systemRef?.description}}</td>
+                <td role="cell">{{sectionSummary.subsystemRef?.description}}</td>
+                <td role="cell">{{sectionSummary.assemblyCategoryRef?.description}}</td>
+                <td role="cell">{{sectionSummary.componentSubtypeRef?.description}}</td>
+                <td role="cell" [ngClass]="sectionSummary.isRecordActive?'text-success':'text-danger'">
+                  <strong>{{sectionSummary.isRecordActiveFormatted}}</strong>
+                </td>
+              </tr>
+              <tr *ngIf="sectionSummaries.length < 1" role="row">
+                <td role="cell" colspan="8" class="text-center">No sections found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

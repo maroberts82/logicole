@@ -1,0 +1,76 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'additionalInformation'"
+  headerTitle='Additional'>
+  <div header="additionalInformationHeader">
+    <div *ngIf="hasEditAdditionalPermission">
+      <lc-button type="edit" classes="btn-sm float-right" ariaLabel="Edit"
+                 buttonId="editAdditionalInfo"
+                 title="Edit Additional Information"
+                 [isDisabled]="!sectionService.selectedSection.isRecordActive || sectionService.editingAnyComponent || sectionService.editingCustomFields"
+                 (click)="editSectionAdditional()"
+                 *ngIf="!newSection && !sectionService.editingAdditional">
+      </lc-button>
+      <lc-button type="cancel" ariaLabel="Cancel" classes="btn-sm float-right ml-2"
+                 buttonId="cancelAdditionalUpdate"
+                 title="Cancel Edit Additional Information"
+                 (click)="cancelEditSectionAdditional()"
+                 *ngIf="!newSection && sectionService.editingAdditional">
+      </lc-button>
+      <lc-button type="save" classes="btn-sm float-right" ariaLabel="Save"
+                 buttonId="saveAuditInfo"
+                 title="Save Audit Information"
+                 (click)="saveSectionAdditional()"
+                 *ngIf="!newSection && sectionService.editingAdditional">
+      </lc-button>
+    </div>
+  </div>
+  <div section>
+    <div class="row p-1" *ngIf="!newSection && !sectionService.editingAdditional">
+      <div class="col-12">
+        <div>
+          <dl class="mb-0">
+            <dt>Tags</dt>
+            <dd></dd>
+          </dl>
+        </div>
+        <ul class="list-group">
+          <ng-container *ngIf="sectionService.selectedSection?.tagRefList?.length > 0">
+            <li class="list-group-item"
+                *ngFor="let tag of sectionService.selectedSection.tagRefList | orderByCaseInsensitive:'name'">
+              {{tag.name}}
+            </li>
+          </ng-container>
+          <li class="list-group-item"
+              *ngIf="sectionService.selectedSection?.tagRefList == null || sectionService.selectedSection?.tagRefList?.length == 0">
+            No tags found
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div *ngIf="newSection || sectionService.editingAdditional">
+      <form #sectionAdditionalForm="ngForm" id="sectionAdditionalForm" name="sectionAdditionalForm">
+        <div class="row p-1">
+          <div class="col-12 form-group">
+            <lc-dropdown
+              inputId="editTagList"
+              label="Tags"
+              bindLabel='name'
+              placeHolder='Select a Tag'
+              loadingText="Loading ..."
+              name="editTagList"
+              [options]="tagRefList"
+              [loading]="loadingTagRefList"
+              [virtualScroll]="true"
+              [multiple]="true"
+              [closeOnSelect]="false"
+              [searchUntilTermFound]="true"
+              [addTag]="true"
+              [(ngModel)]="sectionAdditionEdit.tagRefList">
+            </lc-dropdown>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

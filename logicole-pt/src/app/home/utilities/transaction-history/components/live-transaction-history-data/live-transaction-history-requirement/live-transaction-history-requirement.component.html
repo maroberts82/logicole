@@ -1,0 +1,58 @@
+<lc-data-wrapper #transactionHistoryWrapper
+                 (dataDisplayUpdated)="displayData=$event"
+                 (refreshButtonClicked)="onRefreshButtonClicked()"
+                 [isLoading]="isLoading"
+                 [settings]="transactionHistoryWrapperSettings">
+  <div class="table-responsive">
+    <table id="requirementsTable" class="table table-striped table-sm m-0"
+           [attr.aria-label]="transactionHistoryWrapperSettings.title"
+           [attr.aria-rowcount]="transactionHistoryWrapper.recordCount + 1">
+      <thead>
+      <tr>
+        <ng-container>
+          <th scope="col">Document Number</th>
+          <th scope="col">Type</th>
+          <th scope="col">Date</th>
+          <th scope="col">Subject</th>
+          <th scope="col">Fiscal Year</th>
+          <th scope="col">Facility</th>
+          <th scope="col">Project Center</th>
+          <th scope="col">Expense Center</th>
+          <th scope="col">Comm. Class/EOR</th>
+          <th scope="col">Amount</th>
+        </ng-container>
+      </tr>
+      </thead>
+      <tbody>
+      <tr id="{{'project' + i}}" *ngFor="let transaction of displayData; index as i;">
+        <ng-container>
+          <th scope="row" class="font-weight-normal"><a href="#" (click)="onDetailClick(transaction)"
+                                                        title="View Document Details">{{transaction.rpRequirementBusinessEvent.requirementRef.requirementNumber}}</a>
+          </th>
+          <td>{{transaction.businessEventType}}</td>
+          <td>{{transaction.eventDate | dmlesDateTime}}</td>
+          <td>{{transaction.rpRequirementBusinessEvent?.requirementRef?.title}}</td>
+          <td>{{transaction.fiscalYear}}</td>
+          <td>{{transaction.facility}}</td>
+          <td *ngIf="{pc: transaction.rpRequirementBusinessEvent?.realPropertyProjectFund?.funding?.projectFundingNodeRef} as local">
+            {{[local.pc?.name, local?.pc?.description] | stringArrayConcat: ' - '}}
+          </td>
+          <td *ngIf="{ec: transaction.rpRequirementBusinessEvent?.realPropertyProjectFund?.funding?.expenseFundingNodeRef} as local">
+            {{[local.ec?.name, local.ec?.description] | stringArrayConcat: ' - '}}
+          </td>
+          <td *ngIf="{cc: transaction.rpRequirementBusinessEvent?.realPropertyProjectFund?.funding?.commodityCodeRef} as local">
+            {{[local.cc?.code, local.cc?.name] | stringArrayConcat: ' - '}}
+          </td>
+          <td>{{transaction.rpRequirementBusinessEvent.transactionalAmount | currency}}</td>
+        </ng-container>
+      </tr>
+      <tr *ngIf="displayData === null || displayData?.length === 0">
+        <td class="text-center" colspan="10">
+          No records found
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>
+

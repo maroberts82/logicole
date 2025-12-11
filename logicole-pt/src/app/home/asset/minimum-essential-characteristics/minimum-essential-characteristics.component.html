@@ -1,0 +1,186 @@
+<div *ngIf="hasEditPermission">
+  <lc-button [buttonId]="'addMecButton'" *ngIf="addingMec(); else addMecTemplate" type="new"
+             text="New MEC"
+             classes="mb-2" (buttonClicked)="addMec()"></lc-button>
+  <ng-template #addMecTemplate>
+    <form #addMecForm="ngForm">
+      <div class="card padding-5">
+        <div class="card-header">Add MEC
+        </div>
+        <div class="card-body">
+          <lc-text-input
+            inputId="newJsn"
+            name="newJsn"
+            label="Agency Joint Schedule Number"
+            [isRequired]="true"
+            [(ngModel)]="newMecRecord.jsn"></lc-text-input>
+          <div class="form-group">
+            <lc-dropdown
+              inputId="newDeviceCodes"
+              name="newDeviceCodes"
+              label="Device Codes"
+              placeHolder='Select Device Code(s)'
+              loadingText="Loading ..."
+              bindLabel='deviceCode'
+              bindValue='deviceCode'
+              [options]="deviceCodes"
+              [loading]="isLoadingDeviceCodes"
+              [virtualScroll]="true"
+              [multiple]="true"
+              [closeOnSelect]="false"
+              [searchUntilTermFound]="true"
+              [addTag]="true"
+              [(ngModel)]="newMecRecord.deviceCodes">
+            </lc-dropdown>
+          </div>
+          <lc-text-input
+            inputId="newNomenclature"
+            name="newNomenclature"
+            label="Nomenclature"
+            [isRequired]="true"
+            [(ngModel)]="newMecRecord.nomenclature"></lc-text-input>
+          <lc-text-area-input
+            inputId="newDescription"
+            name="newDescription"
+            label="Description"
+            [isRequired]="true"
+            [(ngModel)]="newMecRecord.description"></lc-text-area-input>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            [classes]="'float-left'"
+            buttonId="cancelSaveNewMecButton"
+            type="cancel"
+            [isDisabled]="false"
+            (buttonClicked)="cancelSaveNewMec()">
+          </lc-button>
+          <lc-button
+            [classes]="'float-right'"
+            buttonId="saveNewMecButton"
+            type="save"
+            [isDisabled]="addMecForm.invalid || !addMecForm.dirty"
+            (buttonClicked)="saveNewMec()">
+          </lc-button>
+        </div>
+      </div>
+    </form>
+  </ng-template>
+</div>
+<lc-data-wrapper #mecDataWrapper [settings]="mecDataWrapperSettings"
+                 [isLoading]="isLoading"
+                 (dataDisplayUpdated)="displayData=$event">
+  <div class="table-responsive" tabindex="0">
+    <form #mecForm="ngForm" id="mecForm" name="mecForm">
+      <table role="table" class="table table-striped table-sm m-0"
+             [attr.aria-label]="mecDataWrapperSettings.title"
+             [attr.aria-rowcount]="mecDataWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">JSN</th>
+          <th role="columnheader" scope="col">Device Codes</th>
+          <th role="columnheader" scope="col">Nomenclature</th>
+          <th role="columnheader" scope="col">Description</th>
+          <th role="columnheader" scope="col">Managed By</th>
+          <th role="columnheader" scope="col">Action</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row" id="{{'mec' + i}}" *ngFor="let item of displayData; index as i; trackBy: trackById">
+            <ng-container *ngIf="isEditingThisRow(item); else viewRows">
+              <td role="cell" *ngIf="item.isEditAndDeleteAllowed" style="min-width:64px">
+                <lc-text-input
+                  inputId="editJsn"
+                  name="editJsn"
+                  label="Agency Joint Schedule Number"
+                  [hideLabel]="true"
+                  [isRequired]="true"
+                  [(ngModel)]="item.jsn"></lc-text-input>
+              </td>
+              <td role="cell" *ngIf="!item.isEditAndDeleteAllowed">{{item.jsn}}</td>
+              <td role="cell" style="width:14%">
+                <lc-dropdown
+                  inputId="editDeviceCodes{{i}}"
+                  name="editDeviceCodes{{i}}"
+                  label="Device Codes"
+                  [hideLabel]="true"
+                  placeHolder='Select Device Code(s)'
+                  loadingText="Loading ..."
+                  [options]="deviceCodes"
+                  [loading]="isLoadingDeviceCodes"
+                  [multiple]="true"
+                  [closeOnSelect]="false"
+                  [virtualScroll]="true"
+                  [searchUntilTermFound]="true"
+                  [(ngModel)]="item.deviceCodes">
+                </lc-dropdown>
+              </td>
+              <td role="cell">{{item.nomenclature}}</td>
+              <td role="cell">{{item.description}}</td>
+              <td role="cell" class="align-middle"></td>
+            </ng-container>
+            <ng-template #viewRows>
+              <td role="cell" *ngIf="hasViewSelected1691Permission">
+                <a id="{{'milStd1691Identifier' + i}}"
+                   href="javascript:void(0);"
+                   title="View Military Standard 1691 details"
+                   aria-label="View Military Standard 1691 details"
+                   (click)="onViewDetails($event, item.jsn)">
+                  {{item.jsn}}
+                </a>
+              </td>
+              <td role="cell" *ngIf="!hasViewSelected1691Permission">{{item.jsn}}</td>
+              <td role="cell">{{item.deviceCodes}}</td>
+              <td role="cell">{{item.nomenclature}}</td>
+              <td role="cell">{{item.description}}</td>
+              <td role="cell">{{item.managedByNodeRef.name}}</td>
+            </ng-template>
+            <td role="cell" class="align-middle" *ngIf="hasEditPermission">
+                <span *ngIf="isEditingThisRow(item); else editButton" class="float-right" style="min-width:130px">
+                  <lc-button buttonId="saveButton{{i}}"
+                             type="save"
+                             classes="btn-sm"
+                             [isDisabled]="mecForm.invalid || !mecForm.dirty"
+                             (buttonClicked)="saveClicked(item)"></lc-button>
+                  <lc-button buttonId="cancelButton{{i}}"
+                             type="cancel"
+                             classes="btn-sm"
+                             [isDisabled]="false"
+                             (buttonClicked)="cancelClicked()"></lc-button>
+                </span>
+              <ng-template #editButton>
+                  <span class="float-right" style="min-width:100px">
+                    <lc-button buttonId="editButton{{i}}"
+                               type="edit"
+                               classes="btn-sm float-left"
+                               [isDisabled]="isEditingAnyRow()"
+                               (buttonClicked)="editClicked(item)"></lc-button>
+                    <lc-button buttonId="deleteMecButton{{i}}"
+                               *ngIf="item.isEditAndDeleteAllowed"
+                               type="delete"
+                               title="Delete"
+                               [titleAsTooltip]="false"
+                               tooltipPlacement="top"
+                               class="float-right"
+                               text=""
+                               (buttonClicked)="checkIfMecRefExistsInActiveEquipmentRequests(item)">
+                    </lc-button>
+                  </span>
+              </ng-template>
+            </td>
+          </tr>
+          <tr role="row" *ngIf="displayData == null || displayData.length === 0">
+            <td colspan="6" class="text-center">No data found</td>
+          </tr>
+        </tbody>
+      </table>
+    </form>
+  </div>
+</lc-data-wrapper>
+<lc-message-box messageBoxId="existsInNerMessageBox" #existsInNerMessageBox
+                [title]="'Confirmation'"
+                [message]="'Warning: This record is used in at 1 or more Active Equipment Request(s). Are you sure you want to delete' + mecRecordForDeletion.nomenclature"
+                [configuration]="messageConfig" (buttonClicked)="confirmDeletion($event)">
+</lc-message-box>
+<lc-message-box messageBoxId="messageBox" #messageBox [title]="'Deletion Confirmation'"
+                [message]="getDeletionConfirmationMessage()"
+                [configuration]="messageConfig" (buttonClicked)="confirmDeletion($event)"></lc-message-box>

@@ -1,0 +1,92 @@
+<div class="row align-top">
+  <div class="col-sm-4">
+    <div *ngIf="displayMode === 'add' || displayMode === 'update'">
+      <div class="form-group">
+        <lc-text-input inputId="newProductIdentifier{{pilpId}}"
+                       label="Identifier"
+                       [(ngModel)]="productIdentifier.identifier"></lc-text-input>
+      </div>
+      <div class="form-group">
+        <lc-text-input inputId="newProductIdentifierType{{pilpId}}"
+                       label="Identifier Type"
+                       [(ngModel)]="productIdentifier.identifierType"></lc-text-input>
+      </div>
+      <div>
+        <div class="float-right" *ngIf="displayMode === 'add'">
+          <lc-button classes="btn-sm" buttonId="confirmAddButton{{pilpId}}" type="save"
+                     text="Add"
+                     (buttonClicked)="onConfirmAddButtonClicked()">
+          </lc-button>
+          <lc-button classes="btn-sm" buttonId="cancelAddButton{{pilpId}}" type="cancel"
+                     (buttonClicked)="onCancelAddButtonClicked()">
+          </lc-button>
+        </div>
+        <div class="float-right" *ngIf="displayMode === 'update'">
+          <lc-button classes="btn-sm" buttonId="confirmUpdateButton{{pilpId}}" type="save"
+                     text="Update"
+                     (buttonClicked)="onConfirmUpdateButtonClicked()">
+          </lc-button>
+          <lc-button classes="btn-sm" buttonId="cancelUpdateButton{{pilpId}}" type="cancel"
+                     (buttonClicked)="onCancelUpdateButtonClicked()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="displayMode === 'delete'">
+      <p>Are you sure you wish to delete '{{valueToDelete}}'?</p>
+      <lc-button classes="btn-sm" buttonId="deleteYesButton{{pilpId}}" type="yes"
+                 (buttonClicked)="onDeleteYesButtonClicked()">
+      </lc-button>
+      <lc-button classes="btn-sm" buttonId="deleteNoButton{{pilpId}}" type="no"
+                 (buttonClicked)="onDeleteNoButtonClicked()">
+      </lc-button>
+    </div>
+    <div *ngIf="((displayMode === null) || (displayMode === ''))">
+      <div class="form-group">
+        <label for="{{pilpId}}" class="bold no-bottom-margin">{{pilpLabel}}</label>
+        <select id={{pilpId}} size=6 multiple class="form-control" [(ngModel)]="leftSelectedItems">
+          <option *ngFor="let value of leftList; index as index" [value]="index" id="joinProductIdentifierListPickerLeft{{index}}">{{getListBoxText(value)}}</option>
+        </select>
+      </div>
+      <div class="float-right">
+        <lc-button buttonId="addButton{{pilpId}}" classes="btn-sm" [isDisabled]="valueToAdd === ''"
+                   type="new"
+                   text="Add"
+                   (buttonClicked)="addValueToLeftList()">
+        </lc-button>
+        <lc-button buttonId="editButton{{pilpId}}" classes="btn-sm" [isDisabled]="leftSelectedItems.length != 1"
+                   type="edit"
+                   (buttonClicked)="editSelectedLeftListValue()">
+        </lc-button>
+        <lc-button buttonId="deleteButton{{pilpId}}" classes="btn-sm" [isDisabled]="leftSelectedItems.length <= 0"
+                   type="delete"
+                   (buttonClicked)="deleteSelectedLeftListValues()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-1 col-xs-1">
+    <button id="{{pilpId}}moveRightButton" class="btn btn-primary btn-block"
+            [disabled]="(leftSelectedItems.length === 0)"
+            title="Move selected items in the left list to the right list"
+            (click)="moveSelectedRight()"><span class="bold">></span></button>
+    <button id="{{pilpId}}moveLeftButton" class="btn btn-primary btn-block"
+            [disabled]="(rightSelectedItems.length === 0)"
+            title="Move selected items in the right list to the left list"
+            (click)="moveSelectedLeft()"><span class="bold"><</span></button>
+    <button id="{{pilpId}}moveAllRightButton" class="btn btn-primary btn-block" [disabled]="(leftList.length === 0)"
+            title="Move all of the items in the left list to the right list"
+            (click)="moveAllRight()"><span class="bold">>></span></button>
+    <button id="{{pilpId}}moveAllLeftButton" class="btn btn-primary btn-block" [disabled]="(rightList.length === 0)"
+            title="Move all of the items in the right list to the left list"
+            (click)="moveAllLeft()"><span class="bold"><<</span></button>
+  </div>
+  <div class="col-sm-4">
+    <div class="form-group">
+      <label for="rightListbox{{pilpId}}" class="bold no-bottom-margin">Additional Values</label>
+      <select id="rightListbox{{pilpId}}" size="6" multiple class="form-control" [(ngModel)]="rightSelectedItems">
+        <option *ngFor="let value of rightList; index as index" [value]="index" id="joinProductIdentifierListPickerRight{{index}}">{{getListBoxText(value)}}</option>
+      </select>
+    </div>
+  </div>
+</div>

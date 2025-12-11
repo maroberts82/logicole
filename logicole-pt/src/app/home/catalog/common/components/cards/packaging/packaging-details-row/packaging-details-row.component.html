@@ -1,0 +1,315 @@
+<div class="card mt-2" *ngIf="displayMode === 'add' || displayMode === 'edit'">
+  <div class="card-header lc-card-header text-white bg-gradient-secondary">
+    <span class="h4 lc-card-header-text">{{displayMode | dmlesTitleCase }} Packaging Detail</span>
+    <span class="float-right">
+          <lc-button buttonId="addEditConfirmOKButton"
+                     type="yes"
+                     text="OK"
+                     (buttonClicked)="onAddEditConfirmClicked()">
+          </lc-button>
+          <lc-button buttonId="addEditConfirmCancelButton"
+                     type="cancel"
+                     (buttonClicked)="onAddEditCancelClicked()">
+          </lc-button>
+      </span>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-sm-4">
+        <div class="form-group">
+          <lc-text-input inputId="enterprisePackageIdentifier"
+                         [isReadOnly]="isNsnManager"
+                         (callback)="onEnterprisePackageIdentifierChanged()"
+                         name="enterprisePackageIdentifier"
+                         label="{{ labels.enterprisePackageIdentifier }}"
+                         [(ngModel)]="workingPackaging.enterprisePackageIdentifier">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="gtin"
+                         name="gtin"
+                         [isReadOnly]="isNsnManager"
+                         label="{{ labels.gtin }}"
+                         [(ngModel)]="workingPackaging.gtin"
+                         [charLimit]="14"
+                         pattern="[0-9]{14}"
+                         patternMessage="Field must be 14 numeric characters"
+                         title="GTIN: 14 character numeric string">
+          </lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-string-list-builder slId="nsn"
+                                  slLabel="{{ labels.nsns }}"
+                                  [slModel]="workingPackaging.nsn"
+                                  [slValueMaxLength]="13"
+                                  slPattern="[0-9]{13}"
+                                  slPatternMessage="Field must be 13 numeric characters"
+                                  slTooltip="NSN: 13 character numeric string"></lc-string-list-builder>
+        </div>
+        <div class="form-group">
+          <lc-string-list-builder slId="otherPackageIdentifiers"
+                                  [isReadOnly]="isNsnManager"
+                                  slLabel="{{ labels.otherPackageIdentifiers }}"
+                                  applyCasingWithExceptions="true"
+                                  [uppercaseInput]="true"
+                                  [slModel]="workingPackaging.otherPackageIdentifiers">
+          </lc-string-list-builder>
+        </div>
+        <div class="form-group">
+          <lc-barcode inputId="barcodesList"
+                      [isReadOnly]="isNsnManager"
+                      [packaging]="workingPackaging"
+                      [label]="labels.barcodes"
+                      tooltip="manage barcodes for this packaging level">
+          </lc-barcode>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <!--        <div class="form-group" *ngIf="hasQuantityDivisibleError">-->
+        <!--          <div role="alert" class="alert alert-danger mb-0">-->
+        <!--            Packaging Quantity for <b>{{ currentPackaging }}</b> must be larger and evenly divisible by previous-->
+        <!--            level packaging quantity for <b>{{ previousLevelPackaging }}</b>.-->
+        <!--          </div>-->
+        <!--        </div>-->
+        <div class="form-group" *ngIf="hasDuplicatePackagingUnitError">
+          <div role="alert" class="alert alert-danger mb-0">
+            <b>Packaging Unit must be unique for each row of packaging.</b><br/>
+            Unit <b>'{{ duplicatePackagingUnit }}'</b> is not unique.
+          </div>
+        </div>
+        <div class="form-group" *ngIf="hasDuplicatePackagingQuantityError">
+          <div role="alert" class="alert alert-danger mb-0">
+            Packaging Quantity for <b>'{{ currentDuplicateQuantityPackaging }}'</b>
+              must be larger than previous level packaging quantity for
+              <b>'{{ previousDuplicateQuantityPackaging }}'</b>.
+          </div>
+        </div>
+        <div class="form-group" *ngIf="hasRequiredFieldsMissing">
+          <div role="alert" class="alert alert-danger mb-0">
+            <b>Packaging Unit and Packaging Quantity must be specified.</b><br/>
+          </div>
+        </div>
+        <div class="form-group" *ngIf="packagingQuantityNotGreaterThanZero">
+          <div role="alert" class="alert alert-danger mb-0">
+            <b>Packaging Quantity must be greater than 0.</b><br/>
+          </div>
+        </div>
+        <div class="form-group">
+          <lc-package-unit #packageUnitComponent
+                           [isEditable]="!isNsnManager"
+                           inputId="packageUnitQuantity"
+                           [label]="labels.packageUnitQuantity"
+                           mode="PackageUnit"
+                           [(unit)]="workingPackaging.packageUnit"
+                           [(unitText)]="workingPackaging.packageUnitText"
+                           [(quantity)]="workingPackaging.packageQuantity"
+                           (quantityChange)="onPackageQuantityChanged($event)"
+                           (unitChange)="onPackageUnitChanged($event)"
+                           tooltip="manage packaging unit and amount"
+                           [isRequired]="true">
+          </lc-package-unit>
+        </div>
+        <div class="form-group">
+          <lc-number-input inputId="innerPackMultiple"
+                           [isReadOnly]="isNsnManager"
+                           name="innerPackMultiple"
+                           label="{{ labels.innerPackMultiple }}"
+                           [(ngModel)]="workingPackaging.innerPackMultiple"
+                           [maximumValue]="999999999">
+          </lc-number-input>
+        </div>
+        <div class="form-group">
+          <lc-number-input inputId="doseOrUseCount"
+                           name="doseOrUseCount"
+                           label="{{ labels.doseOrUseCount }}"
+                           [(ngModel)]="workingPackaging.doseOrUseCount">
+          </lc-number-input>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="form-group">
+          <lc-package-unit #packageCubeComponent
+                           inputId="packCubeUnitAmount"
+                           [label]="labels.packCubeUnitAmount"
+                           mode="size"
+                           [(unit)]="workingPackaging.packCubeUomCd"
+                           [(quantity)]="workingPackaging.packCubeVol"
+                           [minimumUnitQuantity]="0"
+                           [maximumUnitQuantity]="9999999999999.999"
+                           tooltip="manage pack cube unit and amount">
+          </lc-package-unit>
+        </div>
+        <div class="form-group">
+          <lc-package-unit #packageWeightComponent
+                           inputId="packWeightUnitAmount"
+                           [label]="labels.packWeightUnitAmount"
+                           mode="weight"
+                           [(unit)]="workingPackaging.packGrossWeightUomCd"
+                           [(quantity)]="workingPackaging.packGrossWeight"
+                           [minimumUnitQuantity]="0"
+                           [maximumUnitQuantity]="99999.999"
+                           tooltip="manage pack weight unit and amount">
+          </lc-package-unit>
+        </div>
+        <div class="form-group">
+          <lc-package-unit #packageHeightComponent
+                           inputId="packHeightUnitAmount"
+                           [label]="labels.packHeightUnitAmount"
+                           mode="size"
+                           [(unit)]="workingPackaging.packHeightUomCd"
+                           [(quantity)]="workingPackaging.packHeightDm"
+                           [minimumUnitQuantity]="0"
+                           [maximumUnitQuantity]="99999.999"
+                           tooltip="manage pack height unit and amount">
+          </lc-package-unit>
+        </div>
+        <div class="form-group">
+          <lc-package-unit #packageWidthComponent
+                           inputId="packWidthUnitAmount"
+                           [label]="labels.packWidthUnitAmount"
+                           mode="size"
+                           [(unit)]="workingPackaging.packWidthUomCd"
+                           [(quantity)]="workingPackaging.packWidthDm"
+                           [minimumUnitQuantity]="0"
+                           [maximumUnitQuantity]="99999.999"
+                           tooltip="manage pack width unit and amount">
+          </lc-package-unit>
+        </div>
+        <div class="form-group">
+          <lc-package-unit #packageLengthComponent
+                           inputId="packLengthUnitAmount"
+                           [label]="labels.packLengthUnitAmount"
+                           mode="size"
+                           [(unit)]="workingPackaging.packLengthUomCd"
+                           [(quantity)]="workingPackaging.packLengthDm"
+                           [minimumUnitQuantity]="0"
+                           [maximumUnitQuantity]="99999.999"
+                           tooltip="manage pack length unit and amount">
+          </lc-package-unit>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-2" *ngIf="displayMode === 'view'">
+  <div class="card-header lc-card-header text-white bg-gradient-secondary">
+    <span class="h4 lc-card-header-text">{{displayMode | dmlesTitleCase }} Packaging Detail</span>
+    <span class="float-right">
+      <lc-button buttonId="closeButton"
+                 type="close"
+                 text="Close"
+                 (buttonClicked)="onCloseButtonClicked()">
+      </lc-button>
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-4">
+        <dl class="form-row" id="enterprisePackageIdentifier-readOnly">
+          <dt class="col-6 text-right">{{ labels.enterprisePackageIdentifier }}:</dt>
+          <dd class="col-6 text-left">{{ workingPackaging.enterprisePackageIdentifier }}</dd>
+        </dl>
+        <dl class="form-row" id="gtin-readOnly">
+          <dt class="col-6 text-right">{{ labels.gtin }}:</dt>
+          <dd class="col-6 text-left">{{ workingPackaging.gtin }}</dd>
+        </dl>
+        <dl class="form-row" id="nsn-readOnly">
+          <dt class="col-6 text-right">{{ labels.nsns }}:</dt>
+          <dd class="col-6 text-left">
+            <ul class="pl-3 mb-0">
+              <li *ngFor="let n of workingPackaging.nsn">{{ n }}</li>
+            </ul>
+          </dd>
+        </dl>
+        <dl class="form-row" id="otherPackageIdentifiers-readOnly">
+          <dt class="col-6 text-right">{{ labels.otherPackageIdentifiers }}:</dt>
+          <dd class="col-6 text-left">
+            <ul class="pl-3 mb-0">
+              <li *ngFor="let opi of workingPackaging.otherPackageIdentifiers">{{ opi }}</li>
+            </ul>
+          </dd>
+        </dl>
+        <dl class="form-row" id="barcodes-readOnly">
+          <dt class="col-6 text-right">{{ labels.barcodes }}:</dt>
+          <dd class="col-6 text-left">
+            <ul class="pl-3 mb-0">
+              <li *ngFor="let b of workingPackaging.barcodes">{{ b }}</li>
+            </ul>
+          </dd>
+        </dl>
+        <dl class="form-row" id="gudid-readOnly">
+          <dt class="col-6 text-right">{{ labels.gudidIdentifierType }}:</dt>
+          <dd class="col-6 text-left">{{ workingPackaging.gudidIdentifierType }}</dd>
+        </dl>
+      </div>
+      <div class="col-md-4">
+        <lc-package-unit
+          [isReadOnly]="true"
+          inputId="packageUnitQuantity"
+          [label]="labels.packageUnitQuantity"
+          mode="PackageUnit"
+          [(unit)]="workingPackaging.packageUnit"
+          [(unitText)]="workingPackaging.packageUnitText"
+          [(quantity)]="workingPackaging.packageQuantity"
+          tooltip="manage packaging unit and amount">
+        </lc-package-unit>
+        <dl class="form-row" id="innerPackMultiple-readOnly">
+          <dt class="col-6 text-right">{{ labels.innerPackMultiple }}:</dt>
+          <dd class="col-6 text-left">{{ workingPackaging.innerPackMultiple }}</dd>
+        </dl>
+        <dl class="form-row" id="doseOrUseCount-readOnly">
+          <dt class="col-6 text-right">{{ labels.doseOrUseCount }}:</dt>
+          <dd class="col-6 text-left">{{ workingPackaging.doseOrUseCount }}</dd>
+        </dl>
+      </div>
+      <div class="col-md-4">
+        <lc-package-unit
+          inputId="packCubeUnitAmount"
+          [isReadOnly]="true"
+          [label]="labels.packCubeUnitAmount"
+          mode="size"
+          [(unit)]="workingPackaging.packCubeUomCd"
+          [(quantity)]="workingPackaging.packCubeVol"
+          tooltip="manage pack cube unit and amount">
+        </lc-package-unit>
+        <lc-package-unit
+          inputId="packWeightUnitAmount"
+          [isReadOnly]="true"
+          [label]="labels.packWeightUnitAmount"
+          mode="weight"
+          [(unit)]="workingPackaging.packGrossWeightUomCd"
+          [(quantity)]="workingPackaging.packGrossWeight"
+          tooltip="manage pack weight unit and amount">
+        </lc-package-unit>
+        <lc-package-unit
+          inputId="packHeightUnitAmount"
+          [isReadOnly]="true"
+          [label]="labels.packHeightUnitAmount"
+          mode="size"
+          [(unit)]="workingPackaging.packHeightUomCd"
+          [(quantity)]="workingPackaging.packHeightDm"
+          tooltip="manage pack height unit and amount">
+        </lc-package-unit>
+        <lc-package-unit
+          inputId="packWidthUnitAmount"
+          [isReadOnly]="true"
+          [label]="labels.packWidthUnitAmount"
+          mode="size"
+          [(unit)]="workingPackaging.packWidthUomCd"
+          [(quantity)]="workingPackaging.packWidthDm"
+          tooltip="manage pack width unit and amount">
+        </lc-package-unit>
+        <lc-package-unit
+          inputId="packLengthUnitAmount"
+          [isReadOnly]="true"
+          [label]="labels.packLengthUnitAmount"
+          mode="size"
+          [(unit)]="workingPackaging.packLengthUomCd"
+          [(quantity)]="workingPackaging.packLengthDm"
+          tooltip="manage pack length unit and amount">
+        </lc-package-unit>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,114 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'paintInformation'"
+  headerTitle='Paint Information'>
+  <div header="patinInformationHeader">
+    <div *lcElementChecker="updateElement">
+      <lc-button type="edit" classes="btn-sm float-right" ariaLabel="Edit"
+                 buttonId="editPaintInformation"
+                 title="Edit Paint Information"
+                 [isDisabled]="!sectionService.selectedSection.isRecordActive || sectionService.editingAnyComponent || sectionService.editingCustomFields"
+                 (click)="editSectionPaintInformation()"
+                 *ngIf="!sectionService.editingPaintInformation">
+      </lc-button>
+      <lc-button type="cancel" ariaLabel="Cancel" classes="btn-sm float-right ml-2"
+                 buttonId="cancelPaintInformationUpdate"
+                 title="Cancel Edit Paint Information"
+                 (click)="cancelEditSectionPaintInformation()"
+                 *ngIf="sectionService.editingPaintInformation">
+      </lc-button>
+      <lc-button type="save" classes="btn-sm float-right" ariaLabel="Save"
+                 buttonId="savePaintInformationInfo"
+                 title="Save Paint Information"
+                 (click)="save()"
+                 *ngIf="sectionService.editingPaintInformation">
+      </lc-button>
+    </div>
+  </div>
+  <div section>
+    <div *ngIf="!sectionService.editingPaintInformation">
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Year Painted'"
+                                   [value]="sectionService.selectedSection.paintedYear">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Painted'"
+                                   [value]="sectionService.selectedSection.paintedInd | dmlesTrueFalse">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Paint Type'"
+                                   [value]="sectionService.selectedSection.paintTypeRef.type">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Remaining Paint Life (RPL)'"
+                                   [value]="sectionService.selectedSection.remainingPaintLife.toString()">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="sectionService.editingPaintInformation">
+      <form #editSectionPaintInformationForm="ngForm" id="editSectionPaintInformationForm"
+            name="editSectionPaintInformationForm">
+        <div class="row p-1">
+          <div class="form-group col-2">
+            <lc-text-input
+              inputId="paintedYear"
+              name="paintedYear"
+              [isRequired]="false"
+              label="Year Painted"
+              [(ngModel)]="sectionPaintInformationEdit.paintedYear"
+              pattern="[0-9]{4}"
+              patternMessage="Year must be a 4 character numeric string">
+            </lc-text-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-switch
+              switchId="paintedInd"
+              name="paintedInd"
+              [isRequired]="false"
+              [(ngModel)]="sectionPaintInformationEdit.paintedInd"
+              ngDefaultControl
+              [label]="'Painted'">
+            </lc-switch>
+          </div>
+          <div class="col-2 form-group">
+            <lc-dropdown
+              bindLabel='type'
+              inputId="selectedPaintTypeRef"
+              label="Paint Type"
+              loadingText="Loading ..."
+              name="selectedPaintTypeRef"
+              placeHolder='Choose A Paint Type'
+              [closeOnSelect]="true"
+              [isRequired]="false"
+              [loading]="sectionService.loadingPaintTypes"
+              [multiple]="false"
+              [options]="sectionService.paintTypes"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="paintTypeChanged()"
+              [(ngModel)]="sectionPaintInformationEdit.paintTypeRef">
+            </lc-dropdown>
+          </div>
+          <div class="col-2 form-group">
+            <lc-number-input
+              inputId="remainingPaintLife"
+              name="remainingPaintLife"
+              [isRequired]="false"
+              [minimumValue]="minQuantityValue"
+              [maximumValue]="maxQuantityValue"
+              label="Remaining Paint Life (RPL)" [hideLabel]="false"
+              title="Remaining Paint Life (RPL)"
+              [(ngModel)]="sectionPaintInformationEdit.remainingPaintLife"
+              (change)="onChange($event, 'remainingPaintLife')">
+            </lc-number-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

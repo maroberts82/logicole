@@ -1,0 +1,317 @@
+<span class="sr-only" role="alert" aria-live="assertive">Assemblage Allowance File Upload loaded</span>
+<div class="card mt-2">
+  <div class="card-header bg-gradient-secondary lc-card-header text-white">
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="h5 pt-1 mb-0 mr-2 float-left">
+          Import Allowance File
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-12">
+    <lc-file-upload
+      [label]="'Select a file to import:'"
+      [maxFileSize]="maxFileSize"
+      [maxUploads]=10
+      [uploadUrl]="'allowanceImport/importAllowanceFile'"
+      (uploadComplete)="refreshView()">
+    </lc-file-upload>
+    <div class="alert alert-info" role="alert">
+      <i class="fas fa-exclamation-circle"></i> Allowable file types are .del, .txt, and .xlsx.
+      Files with .del or .txt extensions must start with AS (header) or ASI (detail) and files must be a pipe-delineated.
+      Files with .xlsx extension must follow the provided Excel template.
+      <br/>
+      <i class="fas fa-exclamation-circle"></i> Upon successful upload of an Allowance Update file, check the Allowance Update table for errors encountered while importing the file.
+      All errors must be resolved prior to processing an Allowance Update.
+      <br/>
+      <i class="fas fa-exclamation-circle"></i> To process an Allowance Update, select the header file from the Allowance Update table.
+      Upon successful processing of the update, the record will be updated in the Allowance Update table.  Status will either be 'Processed' or 'Error'.
+      An error will be displayed if there are no detail files related to the selected header file.
+    </div>
+  </div>
+</div>
+
+<div class="card mt-2">
+  <lc-data-wrapper
+    #importWrapper
+    [isLoading]="importsLoading"
+    [settings]="importWrapperSettings"
+    [pagingSelections]="importPagingSelections"
+    (allDataUpdated)="importAllDataUpdated($event)"
+    (dataDisplayUpdated)="importDisplayDataUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <table role="table" class="table table-hover table-striped table-sm m-0"
+             *ngIf="!importsLoading"
+             [attr.aria-label]="importWrapperSettings.title"
+             [attr.aria-rowcount]="importWrapperComponent?.recordCount + 1">
+        <thead role="rowgroup">
+        <tr>
+          <th role="columnheader" scope="col">Assemblage</th>
+          <th role="columnheader" scope="col">Published Date</th>
+          <th role="columnheader" scope="col">Associated Organization</th>
+          <th role="columnheader" scope="col">Description</th>
+            <th role="columnheader" scope="col">Type</th>
+            <th role="columnheader" scope="col">File Name</th>
+            <th role="columnheader" scope="col">Uploaded By</th>
+            <th role="columnheader" scope="col">Status</th>
+            <th role="columnheader" scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup" *ngIf="allowanceUploadService.displayedAllowanceImports">
+        <tr *ngFor="let allowanceImport of allowanceUploadService.displayedAllowanceImports; trackBy: trackActiveSectionSummary; index as i"
+            id="{{'allowanceImport' + i}}" role="row" >
+          <td role="cell">
+            <a id="{{'allowanceImportAssemblage' + i}}"
+               href="javascript:void(0);"
+               title="View Allowance Import details"
+               (click)="rowSelected(allowanceImport)">
+              {{allowanceImport.assemblage}}
+            </a>
+          </td>
+          <td role="cell">
+            {{allowanceImport.publishedDate | dmlesDate }}
+          </td>
+          <td role="cell">
+            {{allowanceImport.associatedOrganization}}
+          </td>
+          <td role="cell">
+            {{allowanceImport.description}}
+          </td>
+          <td role="cell">
+            {{allowanceImport.type}}
+          </td>
+          <td role="cell">
+            {{allowanceImport.fileName}}
+          </td>
+          <td role="cell">
+            {{allowanceImport.uploadedBy}}
+          </td>
+          <td role="cell" *ngIf="allowanceImport.processingStatus !== 'Error'">
+            {{allowanceImport.processingStatus}}
+          </td>
+          <td role="cell" *ngIf="allowanceImport.processingStatus === 'Error'">
+            <a id="{{'allowanceImportError' + i}}"
+               href="javascript:void(0);"
+               title="View Allowance Import Errors"
+               (click)="viewAllowanceImportErrors(allowanceImport)">
+              {{allowanceImport.processingStatus}}
+            </a>
+          </td>
+          <td role="cell">
+            <lc-button buttonId="deleteImportButton{{i}}"
+                       type="delete"
+                       title="Delete Allowance Import"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       class="float-right"
+                       text=""
+                       (buttonClicked)="deleteAllowanceImport(allowanceImport)">
+            </lc-button>
+            <lc-button *ngIf="allowanceImport.processingStatus === 'Error' && !allowanceImport.formatError"
+                       buttonId="editImportButton{{i}}"
+                       type="edit"
+                       title="Edit Allowance Import"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       class="float-right"
+                       text=""
+                       (buttonClicked)="editImport(allowanceImport)">
+            </lc-button>
+          </td>
+        </tr>
+        <tr *ngIf="allowanceUploadService.displayedAllowanceImports?.length === 0">
+          <td class="text-center" colspan="9">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+
+<div class="card mt-2">
+  <lc-data-wrapper
+    #itemImportWrapper
+    [isLoading]="itemImportsLoading"
+    [settings]="itemImportWrapperSettings"
+    [pagingSelections]="itemImportPagingSelections"
+    (allDataUpdated)="itemImportAllDataUpdated($event)"
+    (dataDisplayUpdated)="itemImportDisplayDataUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <table role="table" class="table table-hover table-striped table-sm m-0"
+             *ngIf="!itemImportsLoading"
+             [attr.aria-label]="itemImportWrapperSettings.title"
+             [attr.aria-rowcount]="itemImportWrapperComponent?.recordCount + 1">
+        <thead role="rowgroup">
+        <tr>
+          <th role="columnheader" scope="col">Item ID</th>
+          <th role="columnheader" scope="col">Allow Quantity</th>
+          <th role="columnheader" scope="col">Critical Code</th>
+          <th role="columnheader" scope="col">Critical Quantity</th>
+            <th role="columnheader" scope="col">File Name</th>
+            <th role="columnheader" scope="col">Uploaded By</th>
+            <th role="columnheader" scope="col">Status</th>
+            <th role="columnheader" scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup" *ngIf="allowanceUploadService.displayedAllowanceItemImports">
+        <tr id="{{'allowanceItemImport' + iSub}}" role="row" *ngFor="let allowanceItemImport of allowanceUploadService.displayedAllowanceItemImports; index as iSub">
+          <td>{{allowanceItemImport.itemId}}</td>
+          <td>{{allowanceItemImport.minimumQuantityAllowance}}</td>
+          <td>{{allowanceItemImport.criticalCode}}</td>
+          <td>{{allowanceItemImport.criticalQuantity}}</td>
+          <td>{{allowanceItemImport.fileName}}</td>
+          <td>{{allowanceItemImport.uploadedBy}}</td>
+          <td role="cell" *ngIf="allowanceItemImport.processingStatus !== 'Processed with Errors' && allowanceItemImport.processingStatus !== 'Error'">
+            {{allowanceItemImport.processingStatus}}
+          </td>
+          <td role="cell" *ngIf="allowanceItemImport.processingStatus === 'Processed with Errors' || allowanceItemImport.processingStatus === 'Error'">
+            <a id="{{'allowanceItemError' + iSub}}"
+               href="javascript:void(0);"
+               title="View Allowance Item Errors"
+               (click)="viewAllowanceItemImportErrors(allowanceItemImport)">
+              {{allowanceItemImport.processingStatus}}
+            </a>
+          </td>
+          <td role="cell">
+            <lc-button buttonId="deleteItemImportButton{{iSub}}"
+                       type="delete"
+                       title="Delete Allowance Item Import"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       class="float-right"
+                       text=""
+                       (buttonClicked)="deleteAllowanceItemImport(allowanceItemImport)">
+            </lc-button>
+            <lc-button *ngIf="allowanceItemImport.processingStatus === 'Error'"
+                       buttonId="editItemImportButton{{iSub}}"
+                       type="edit"
+                       title="Edit Allowance Item Import"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       class="float-right"
+                       text=""
+                       (buttonClicked)="editItemImport(allowanceItemImport)">
+            </lc-button>
+          </td>
+        </tr>
+        <tr *ngIf="allowanceUploadService.displayedAllowanceItemImports?.length === 0">
+          <td class="text-center" colspan="9">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+
+<div class="card mt-2" >
+  <lc-data-wrapper
+    #instancesWrapper
+    [isLoading]="instancesLoading"
+    [settings]="instancesWrapperSettings"
+    [pagingSelections]="instancesPagingSelections"
+    (allDataUpdated)="instancesAllDataUpdated($event)"
+    (dataDisplayUpdated)="instancesDisplayDataUpdated($event)">
+    <div class="table-responsive" tabindex="0" *ngIf="assemblageService.displayedAssemblageInstances">
+      <table role="table" class="table table-hover table-striped table-sm m-0"
+             *ngIf="!instancesLoading && displayInstances"
+             [attr.aria-label]="instancesWrapperSettings.title"
+             [attr.aria-rowcount]="instancesWrapperComponent?.recordCount + 1">
+        <thead role="rowgroup">
+        <tr>
+          <th role="columnheader" scope="col" class="text-center no-padding switch-column">
+            <lc-checkbox checkBoxId="selectAllCheckbox"
+                         ariaLabel="Click to select all or un-select all"
+                         title="Click to select all or un-select all"
+                         (change)="onSelectAllSwitchClick()"
+                         [(ngModel)]="isAllSelected">
+            </lc-checkbox>
+          </th>
+          <th role="columnheader" scope="col">Assemblage</th>
+          <th role="columnheader" scope="col">Published Date</th>
+          <th role="columnheader" scope="col">Associated Organization</th>
+          <th role="columnheader" scope="col">Description</th>
+          <th role="columnheader" scope="col">Type</th>
+          <th role="columnheader" scope="col">Build Control Number</th>
+          <th role="columnheader" scope="col">Stock Number</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup" >
+        <tr role="row" id="{{'aiSection' + i}}" *ngFor="let assemblageInstance of assemblageService.displayedAssemblageInstances; index as i">
+          <td role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+            <lc-checkbox checkBoxId="checkBox{{i}}"
+                         ariaLabel="Select Assemblage Instance"
+                         [(ngModel)]="assemblageInstance.selected">
+            </lc-checkbox>
+          </td>
+          <td role="cell">
+            {{assemblageInstance.assemblage}}
+          </td>
+          <td role="cell">
+            {{assemblageInstance.publishedDate | dmlesDate }}
+          </td>
+          <td role="cell">
+            {{assemblageInstance.associatedOrganizationRef.code}} - {{assemblageInstance.associatedOrganizationRef.name}}
+          </td>
+          <td role="cell">
+            {{assemblageInstance.description}}
+          </td>
+          <td role="cell">
+            {{assemblageInstance.type}}
+          </td>
+          <td role="cell">
+            {{assemblageInstance.buildControlNumber}}
+          </td>
+          <td role="cell">
+            {{assemblageInstance.stockNumber}}
+          </td>
+        </tr>
+        <tr *ngIf="assemblageService.displayedAssemblageInstances?.length === 0">
+          <td class="text-center" colspan="9">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+  <div class="card-footer">
+    <lc-button buttonId="backButton"
+               type="back"
+               ariaLabel="Back"
+               title="Back"
+               text="Back"
+               classes="float-left"
+               (click)="goBack()">
+    </lc-button>
+    <lc-button buttonId="processChangesButton"
+               type="save"
+               ariaLabel="Process Changes"
+               title="Process Changes"
+               text="Process Changes"
+               classes="float-right"
+               [isDisabled]="processChangesDisabled()"
+               (click)="processChanges()">
+    </lc-button>
+  </div>
+</div>
+
+<lc-message-box messageBoxId="deleteAllowanceImportMessageBox" #deleteAllowanceImportMessageBox [title]="'Deletion Confirmation'"
+                [message]="getAllowanceImportDeletionConfirmationMessage()"
+                [configuration]="deleteAllowanceImportMessageConfig" (buttonClicked)="confirmAllowanceImportDeletion($event)"></lc-message-box>
+<lc-message-box messageBoxId="deleteAllowanceItemImportMessageBox" #deleteAllowanceItemImportMessageBox [title]="'Deletion Confirmation'"
+                [message]="getAllowanceItemImportDeletionConfirmationMessage()"
+                [configuration]="deleteAllowanceItemImportMessageConfig" (buttonClicked)="confirmAllowanceItemImportDeletion($event)"></lc-message-box>
+<lc-message-box messageBoxId="viewAllowanceImportErrorsMessageBox" #viewAllowanceImportErrorsMessageBox [title]="'Allowance Import Errors'"
+                [message]="getAllowanceImportErrorMessages()"
+                [configuration]="viewAllowanceImportErrorsMessageConfig"></lc-message-box>
+<lc-message-box messageBoxId="viewAllowanceItemImportErrorsMessageBox" #viewAllowanceItemImportErrorsMessageBox [title]="'Allowance Item Import Errors'"
+                [message]="getAllowanceItemImportErrorMessages()"
+                [configuration]="viewAllowanceItemImportErrorsMessageConfig"></lc-message-box>
+<lc-message-box messageBoxId="publishedDateMessageBox" #publishedDateMessageBox [title]="'Warning'"
+                [message]="getProcessChangesConfirmationMessage()"
+                [configuration]="publishedDateMessageConfig" (buttonClicked)="confirmProcessChanges($event)"></lc-message-box>

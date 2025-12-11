@@ -1,0 +1,22 @@
+<div class="form-group">
+<label [for]="inputId" class="bold no-bottom-margin" [class.sr-only]="hideLabel">
+  <span class="text-danger" *ngIf="isRequired && !isReadOnly">*</span> {{label}}
+</label>
+<textarea class={{_textAreaClassString}} [id]="inputId" [name]="inputId" [readonly]="isReadOnly"
+          [(ngModel)]="lcValue" (keyup)="emitUpdate()"
+          [required]="isRequired && !isReadOnly" [title]="title" (focus)="hasFocus=true"
+          (blur)="hasFocus=false;addTrim();onTouched();lostFocus.emit();"
+          [maxlength]="charLimit" [placeholder]="placeholder"
+          [minLength]="minCharLimit"
+          [attr.aria-label]="label"
+          [rows]="rows" [cols]="cols"
+          #textAreaInput="ngModel">
+</textarea>
+<small class="form-text text-muted" *ngIf="!isReadOnly && (lcValue?.length >= (charLimit-20)) && hasFocus">
+  {{charLimit}} character limit. Characters left: {{getRemainingChars()}}
+</small>
+<div class="validation-error" tabindex="0" role="alert"
+     *ngIf="(textAreaInput.invalid && (textAreaInput.dirty || textAreaInput.touched)) && !isReadOnly">
+  {{errorDisplayMsg}}
+</div>
+</div>

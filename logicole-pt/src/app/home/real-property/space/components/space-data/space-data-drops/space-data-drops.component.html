@@ -1,0 +1,89 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'roomDataDropsHeader'"
+  headerTitle='Data Drops'>
+  <div header="descriptionHeader">
+    <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+               buttonId="roomDataDropAddButton"
+               [titleAsTooltip]="true"
+               (click)="addRoomDataDrop()"
+               *ngIf="canAdd && editingDataDrops">
+    </lc-button>
+    <lc-button type="edit" ariaLabel="Edit" classes="btn-sm float-right"
+               buttonId="editRoomDataDropsInfo"
+               title="Edit Room Data Drops"
+               [isDisabled]="!spaceService.selectedRoom.isRecordActive || spaceService.editingAnyRoomComponent"
+               (click)="editRoomDataDrops()"
+               *ngIf="canEdit && !editingDataDrops">
+    </lc-button>
+    <lc-button type="cancel" ariaLabel="Cancel" classes="btn-sm float-right ml-2"
+               buttonId="cancelRoomDataDropsUpdate"
+               title="Cancel Edit Room Data Drops"
+               (click)="cancelEditRoomDataDrops()"
+               *ngIf="editingDataDrops">
+    </lc-button>
+    <lc-button type="save" ariaLabel="Save" classes="btn-sm float-right"
+               buttonId="saveRoomDataDrops"
+               title="Save Room Data Drops"
+               (click)="save()"
+               *ngIf="editingDataDrops">
+    </lc-button>
+  </div>
+  <div section>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped table-sm m-0"
+             *ngIf="!editingDataDrops && spaceService.selectedRoom.dataDrops?.length > 0">
+        <thead>
+        <tr *ngIf="spaceService.selectedRoom.dataDrops?.length > 0">
+          <th scope="col" style="width: 90%">Data Drop Identifier</th>
+          <th scope="col" style="width: 10%"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let dataDrop of spaceService.selectedRoom.dataDrops">
+          <td>{{dataDrop.dataDropId}}</td>
+          <td></td>
+        </tr>
+        <tr *ngIf="spaceService.selectedRoom.dataDrops === null || spaceService.selectedRoom.dataDrops.length === 0">
+          <td colspan="2" class="text-center">No data drops found</td>
+        </tr>
+        </tbody>
+      </table>
+      <table class="table table-hover table-striped table-sm m-0" *ngIf="editingDataDrops">
+        <thead>
+        <tr *ngIf="roomDataDropEdit.length > 0">
+          <th></th>
+          <th scope="col" style="width: 90%"><span class="text-danger">*</span> Data Drop Identifier</th>
+          <th scope="col" style="width: 10%"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let roomDataDrop of roomDataDropEdit; index as i">
+          <td>
+            <span class="text-italic text-success" style="font-size: 10px" *ngIf="roomDataDrop.isNewRecord">NEW</span>
+          </td>
+          <td>
+            <lc-text-input inputId="dataDropId{{i}}" name="dataDropId{{i}}"
+                           title="Data Drop Identifier" label="Data Drop Identifier"
+                           hideLabel="true" [isRequired]="true" [charLimit]="120"
+                           [(ngModel)]="roomDataDrop.dataDropId">
+            </lc-text-input>
+          </td>
+          <td>
+            <lc-delete-button-set [uniqueIdPrefix]="'dataDrop'"
+                                  [uniqueTextDescription]="'Data Drop'"
+                                  [recordIndex]="i"
+                                  [showMarkedForDeleteAndUndoButton]="roomDataDrop.isMarkedForDelete"
+                                  [showDeleteButton]="!roomDataDrop.isMarkedForDelete && !roomDataDrop.isNewRecord"
+                                  [showRemoveButton]="!roomDataDrop.isMarkedForDelete && roomDataDrop.isNewRecord"
+                                  (undoCallback)="roomDataDrop.isMarkedForDelete = false"
+                                  (deleteCallback)="roomDataDrop.isMarkedForDelete = true"
+                                  (removeCallback)="markForDelete(i)">
+            </lc-delete-button-set>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-expand-collapse>

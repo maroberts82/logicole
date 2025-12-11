@@ -1,0 +1,122 @@
+<form #catalogInfoForm="ngForm" name="catalogDetailsInfoForm" id="catalogDetailsInfoForm">
+  <div class="row">
+    <div class="col">
+      <div id="catalogDetails" class="col-lg-12">
+        <lc-catalog-details-header
+          *ngIf="(catalogService.addingCatalogRecordToCatalog) ? false : true"
+          [catalogItemRecord]="this.catalogService.selectedCatalogItemRecord"
+          [isReadOnly]="true">
+        </lc-catalog-details-header>
+
+        <lc-tabs
+          (activeTabChanged)="this.onActiveTabChanged($event)">
+          <lc-tab tabId="detailsTab" text="Details">
+            <lc-basic-product-information
+              [item]="this.catalogService.selectedCatalogItemRecord.item"
+              [isReadOnly]="isFormReadOnly"
+              (enterpriseProductIdentifierUpdated)="onEnterpriseProductIdentifierUpdated($event)"
+              (shortItemDescriptionChanged)="onShortItemDescriptionChanged($event)"
+              (longItemDescriptionChanged)="onLongItemDescriptionChanged($event)"
+              (basicCardUpdated)="onBasicCardUpdated($event)"
+              [pageDisplayMode]="pageDisplayMode">
+            </lc-basic-product-information>
+
+            <lc-local-item-information
+              #localItemInformationComponent
+              [catalogItemRecord]="this.catalogService.selectedCatalogItemRecord"
+              (fundCategoryUpdated)="onFundCategoryUpdated($event)"
+              [isReadOnly]="isFormReadOnly">
+            </lc-local-item-information>
+
+            <lc-packaging #packagingComponent
+                          [item]="this.catalogService.selectedCatalogItemRecord.item"
+                          [isReadOnly]="isFormReadOnly"
+                          [pageDisplayMode]="pageDisplayMode">
+            </lc-packaging>
+
+            <lc-descriptive-attributes
+              [item]="this.catalogService.selectedCatalogItemRecord.item"
+              [isReadOnly]="isFormReadOnly"
+              [pageDisplayMode]="pageDisplayMode">
+            </lc-descriptive-attributes>
+
+            <lc-clinical-attributes
+              #clinicalAttributesComponent
+              [item]="this.catalogService.selectedCatalogItemRecord.item"
+              [isReadOnly]="isFormReadOnly"
+              [pageDisplayMode]="pageDisplayMode">
+            </lc-clinical-attributes>
+
+            <lc-equipment-attributes
+              [item]="this.catalogService.selectedCatalogItemRecord.item"
+              [isCommodityEquipment]="this.catalogService.isCommodityEquipment"
+              [isReadOnly]="isFormReadOnly"
+              [pageDisplayMode]="pageDisplayMode">
+            </lc-equipment-attributes>
+
+            <lc-product-documentation
+              inputId="productDocumentation"
+              [itemDropDownListsService]="abiDropDownListsService"
+              [itemManagementService]="abiStagingManagementApiService"
+              (productDocumentationUpdated)="productDocumentationFilesUpdated($event)"
+              [isReadOnly]="isFormReadOnly"
+              [pageDisplayMode]="pageDisplayMode"
+              [item]="this.catalogService.selectedCatalogItemRecord.item">
+            </lc-product-documentation>
+
+            <div class="card">
+              <div class="card-footer">
+                <lc-button
+                  buttonId="goBackFromProductsRelatedSiteRecordsButton"
+                  type="back"
+                  (buttonClicked)="goToPreviousState()"
+                  classes="float-left">
+                </lc-button>
+                <lc-button
+                  type="save"
+                  (buttonClicked)="saveNewCatalogRecord()"
+                  buttonId="saveButtonBottom"
+                  title="Save Item"
+                  classes="float-right"
+                  *ngIf="(catalogService.addingCatalogRecordToCatalog) ? true : false">
+                </lc-button>
+              </div>
+            </div>
+          </lc-tab>
+
+          <lc-tab tabId="catalogSourcingTab" text="Sourcing"
+                  *ngIf="hasCatalogSourcingViewPermission && ((catalogService.addingCatalogRecordToCatalog) ? false : true)">
+
+            <lc-catalog-sourcing
+              [catalogItemRecord]="this.catalogService.selectedCatalogItemRecord"
+              [currentlyActive]="activeTabName === 'catalogSourcingTab'">
+            </lc-catalog-sourcing>
+
+          </lc-tab>
+
+          <lc-tab tabId="catalogNotesTab" text="Notes"
+                  *ngIf="(catalogService.addingCatalogRecordToCatalog) ? false : true">
+
+            <lc-catalog-notes
+              [associatedRecordId]="this.catalogService.selectedCatalogItemRecord.id"
+              [pageDisplayMode]="pageDisplayMode"
+              [currentlyActive]="activeTabName === 'catalogNotesTab'">
+            </lc-catalog-notes>
+
+          </lc-tab>
+
+          <lc-tab tabId="changeHistoryTab" text="Change History"
+                  *ngIf="(catalogService.addingCatalogRecordToCatalog) ? false : true">
+
+            <lc-change-history
+              [changedRecordId]="this.catalogService.selectedCatalogItemRecord.id"
+              [pageDisplayMode]="pageDisplayMode"
+              [currentlyActive]="activeTabName === 'changeHistoryTab'">
+            </lc-change-history>
+
+          </lc-tab>
+        </lc-tabs>
+      </div>
+    </div>
+  </div>
+</form>

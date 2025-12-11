@@ -1,0 +1,222 @@
+<div class="card mt-2">
+  <div class="card-header bg-gradient-secondary lc-card-header text-white">
+    <span class="h4 float-left mt-1 mb-0">Upload Set Gain Files</span>
+      <lc-button buttonId="clearUploadedFiles"
+                 type="delete" text="Clear Uploaded Files" classes="float-right"
+                 (buttonClicked)="onRemoveAllAttachments()"
+                 title="Click to clear all uploaded files"
+                 [titleAsTooltip]="true"
+                 tooltipPlacement="top">
+      </lc-button>
+  </div>
+  <div class="col-lg-12">
+    <lc-attachments
+      [label]="'Upload Set Gain Files'"
+      [isReadOnly]="false"
+      [requiredDescription]=false
+      [showDescriptionInput]=false
+      [isInnerObject]=true
+      (addAttachment)="onAddAttachment($event)"
+      (removeAttachment)="onRemoveAttachment($event)"
+      [attachments]="attachments"
+      [maxFileSize]="maxFileSize"
+      [uploadApi]="'assemblageShipment/uploadInShipmentFile'"
+      [allowedFileExtensions]="['txt','TXT']"
+      [attachmentDescription]="'Assemblage In-Shipment'"
+      [showDocumentTypeSelection]="false">
+    </lc-attachments>
+    <div class="alert alert-info" role="alert">
+      <i class="fas fa-exclamation-circle"></i> Allowable file type is .txt
+      <br/>
+      <i class="fas fa-exclamation-circle"></i> All 21 files must be uploaded to begin the gain process.
+      If all 21 files are not present, request the losing organization resend the out-shipment files.
+      <br/>
+      <span *ngIf="missingFileMessage.length > 0"><i class="fas fa-exclamation-circle"></i> The following files still need to be imported: {{missingFileMessage}}</span>
+      <br/>
+    </div>
+  </div>
+</div>
+<div class="card mt-2">
+  <lc-data-wrapper
+    #instancesWrapper
+    [isLoading]="instancesLoading"
+    [settings]="instancesWrapperSettings"
+    [pagingSelections]="instancesPagingSelections"
+    (allDataUpdated)="instancesAllDataUpdated($event)"
+    (dataDisplayUpdated)="instancesDisplayDataUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <table role="table" class="table table-hover table-striped table-sm m-0"
+             *ngIf="!instancesLoading"
+             [attr.aria-label]="instancesWrapperSettings.title"
+             [attr.aria-rowcount]="instancesWrapperComponent?.recordCount + 1">
+        <thead role="rowgroup">
+        <tr>
+          <th role="columnheader" scope="col" class="text-center no-padding switch-column">
+            <lc-checkbox checkBoxId="selectAllCheckbox"
+                         ariaLabel="Click to select all or un-select all"
+                         title="Click to select all or un-select all"
+                         (change)="onSelectAllSwitchClick()"
+                         [(ngModel)]="isAllSelected">
+            </lc-checkbox>
+          </th>
+          <th role="columnheader" scope="col">Assemblage</th>
+          <th role="columnheader" scope="col">Associated Organization</th>
+          <th role="columnheader" scope="col">Description</th>
+          <th role="columnheader" scope="col">Build Control Number</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr role="row" id="{{'aiSection' + i}}" *ngFor="let assemblageInstance of assemblagesToImport; index as i">
+          <td role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+            <lc-checkbox checkBoxId="checkBox{{i}}"
+                         ariaLabel="Select Assemblage Instance"
+                         [(ngModel)]="assemblageInstance.selected">
+            </lc-checkbox>
+          </td>
+          <td role="cell">
+            {{assemblageInstance.identifier + ' ' + assemblageInstance.increment + ' ' + assemblageInstance.instance + ' ' + assemblageInstance.subAssemblage}}
+          </td>
+          <td role="cell">
+            {{assemblageInstance.associatedOrganizationRef.code}}
+            - {{assemblageInstance.associatedOrganizationRef.name}}
+          </td>
+          <td role="cell">
+            {{assemblageInstance.description}}
+          </td>
+          <td role="cell">
+            {{assemblageInstance.buildControlNumber}}
+          </td>
+        </tr>
+        <tr *ngIf="assemblagesToImport?.length === 0">
+          <td class="text-center" colspan="9">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+<div class="card mt-2" *ngIf="isAllFilesUploaded">
+  <div class="card-header lc-card-header" role="heading" aria-level="2">
+    <span class="h5 lc-card-header-text" tabindex="0">Assemblage Information</span>
+  </div>
+  <form #assemblageInShipmentForm="ngForm"
+        id="assemblageInShipmentForm"
+        name="assemblageInShipmentForm">
+
+  <div class="card-body">
+    <div class="row">
+      <div class="form-group col-3">
+        <lc-loading-icon *ngIf="loadingScope"></lc-loading-icon>
+        <div class="form-group" *ngIf="!loadingScope">
+          <lc-select-input inputId="ownerSelect"
+                           name="ownerSelect"
+                           label="Owner"
+                           title="Enter the Owner"
+                           ngDefaultControl
+                           [isRequired]="true"
+                           [(ngModel)]="selectedScope"
+                           [options]="scopeOptions"
+                           [excludeBlankOptionTag]="true"
+                           [optionsAsValueAndText]="true"
+                           (valueChange)="setScopeValues($event)">
+          </lc-select-input>
+        </div>
+      </div>
+      <div class="form-group col-3">
+        <lc-loading-icon *ngIf="loadingCustomer"></lc-loading-icon>
+        <div class="form-group" *ngIf="!loadingCustomer">
+          <lc-select-input inputId="customerSelect"
+                           name="customerSelect"
+                           label="Customer"
+                           title="Enter the Customer"
+                           ngDefaultControl
+                           [isRequired]="true"
+                           [(ngModel)]="selectedCustomer"
+                           [options]="customerOptions"
+                           [excludeBlankOptionTag]="true"
+                           [optionsAsValueAndText]="true"
+                           (valueChange)="setFundValues($event)">
+          </lc-select-input>
+        </div>
+      </div>
+      <div class="form-group col-3">
+        <lc-loading-icon *ngIf="loadingExpenseCenter"></lc-loading-icon>
+        <div class="form-group" *ngIf="!loadingExpenseCenter">
+          <lc-select-input inputId="fundSelect"
+                           name="fundSelect"
+                           label="Fund"
+                           title="Enter the Fund"
+                           ngDefaultControl
+                           [isRequired]="true"
+                           [options]="expenseCenterOptions"
+                           [excludeBlankOptionTag]="true"
+                           [optionsAsValueAndText]="true"
+                           [(ngModel)]="selectedExpenseCenter"
+                           (valueChange)="setFundValuesOnSelect($event)">
+          </lc-select-input>
+        </div>
+      </div>
+      <div class="form-group col-3">
+        <lc-loading-icon *ngIf="loadingManaged"></lc-loading-icon>
+        <div class="form-group" *ngIf="!loadingManaged">
+          <lc-select-input inputId="managedSelect"
+                           name="managedSelect"
+                           label="Managed"
+                           title="Enter the Managed By"
+                           ngDefaultControl
+                           [isRequired]="true"
+                           [(ngModel)]="selectedManaged"
+                           [options]="managedOptionsDisplayed"
+                           [excludeBlankOptionTag]="true"
+                           [optionsAsValueAndText]="true">
+          </lc-select-input>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="form-group col-3">
+        <lc-loading-icon *ngIf="loadingMaintenanceActivities"></lc-loading-icon>
+        <div class="form-group" *ngIf="!loadingMaintenanceActivities">
+          <lc-select-input inputId="maintenanceSelect"
+                           name="maintenanceSelect"
+                           label="Maintenance Activity"
+                           title="Enter the Maintenance Activity"
+                           ngDefaultControl
+                           [isRequired]="true"
+                           [options]="maintenanceActivityOptions"
+                           [excludeBlankOptionTag]="true"
+                           [optionsAsValueAndText]="true"
+                           [(ngModel)]="selectedMaintenanceActivity">
+          </lc-select-input>
+        </div>
+      </div>
+      <div class="form-group col-2">
+        <lc-text-input classes="text-uppercase"
+                       inputId="projectCode"
+                       name="projectCode"
+                       label="Project Code"
+                       title="Enter the Project Code"
+                       ngDefaultControl
+                       [charLimit]="3"
+                       pattern="[a-zA-Z0-9]+"
+                       patternMessage="Project Code must be alphanumeric characters"
+                       (change)="selectedProjectCode = selectedProjectCode.toUpperCase();"
+                       [(ngModel)]="selectedProjectCode">
+        </lc-text-input>
+      </div>
+    </div>
+  </div>
+  </form>
+  <div class="card-footer">
+    <lc-button buttonId="importSelectedAssemblages"
+               type="save"
+               ariaLabel="Import Selected Assemblages"
+               title="Import Selected Assemblages"
+               text="Import Selected Assemblages"
+               classes="float-right"
+               (click)="importSelectedAssemblages()">
+    </lc-button>
+  </div>
+</div>

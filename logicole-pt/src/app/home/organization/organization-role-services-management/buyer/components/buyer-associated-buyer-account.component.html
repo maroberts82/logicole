@@ -1,0 +1,41 @@
+<form #associatedBuyerAccountForm="ngForm">
+  <div id="customerAssociatedBuyerAccounts">
+    <lc-data-wrapper
+            #supplierListComponentWrapper
+            [settings]="supplierListWrapperSettings"
+            [pagingSelections]="authorizedSuppliersListPagingSelections"
+            (dataDisplayUpdated)="suppliersDataDisplayUpdated($event)"
+            (refreshButtonClicked)="buyerService.loadBuyerAccounts()"
+            (headerButtonClicked)="headerButtonClicked($event)"
+    >
+      <div class="table-responsive" tabindex="0" *ngIf="!buyerService.isAssociatedBuyerAccountsLoading">
+        <label id="authorizedSuppliersList" class="sr-only">Supplier Accounts</label>
+        <table class="table table-striped table-sm m-0" role="table"
+               [attr.aria-label]="supplierListWrapperSettings.title"
+               [attr.aria-rowcount]="(supplierListWrapperComponent.recordCount ? supplierListWrapperComponent.recordCount + 1 : 0)">
+          <thead>
+          <tr>
+            <th scope="col" role="columnheader">Name</th>
+            <th scope="col" role="columnheader">Type</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr role="row" id="{{'authorizedSupplier' + i}}" *ngFor="let item of buyerService.associatedBuyerSellerAccounts; index as i">
+            <td role="cell">{{item.sellerName}}</td>
+            <td role="cell">
+              {{item.sellerTypeDescription}}
+              <span *ngIf="item.customerContract">
+                Contract Date: {{item.customerContract.contractEffectiveDate | dmlesDate}} - {{item.customerContract.contractExpirationDate | dmlesDate}}
+              </span>
+            </td>
+          </tr>
+          <tr role="row" *ngIf="!buyerService.isAssociatedBuyerAccountsLoading && (buyerService.associatedBuyerSellerAccounts === null || buyerService.associatedBuyerSellerAccounts.length === 0)">
+            <td tabindex="0" colspan="8" align="center" role="cell">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <lc-loading-icon *ngIf="buyerService.isAssociatedBuyerAccountsLoading"></lc-loading-icon>
+    </lc-data-wrapper>
+  </div>
+</form>

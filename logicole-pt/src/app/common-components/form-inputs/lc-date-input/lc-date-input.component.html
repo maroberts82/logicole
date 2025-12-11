@@ -1,0 +1,34 @@
+<label [for]="inputId" class="{{(labelBold ? 'bold no-bottom-margin' : 'no-bottom-margin')}}" *ngIf="!hideLabel">
+  <span *ngIf="isRequired && !isReadOnly" class="text-danger">*</span> {{label}}
+</label>
+<div class="input-group" [title]="title">
+  <input type="text" [id]="inputId" [name]="inputId"
+         [required]="isRequired && !isReadOnly"
+         class="form-control"
+         #datePickerValue="ngModel"
+         #datePicker="bsDatepicker"
+         [(ngModel)]="lcValue"
+         bsDatepicker
+         (ngModelChange)="emitUpdate($event)"
+         (blur)="onTouched(); checkDefault();"
+         [minDate]="minDate"
+         [maxDate]="maxDate"
+         [readonly]="isReadOnly"
+         [disabled]="isReadOnly"
+         [attr.aria-label]="(dateFormatAsAriaLabel ? label + '. Date format is ' + dateFormat : label) + '.'"
+         [bsConfig]="{ dateInputFormat: dateFormat, containerClass: 'theme-darker-blue', showWeekNumbers: false }"
+         [placeholder]="placeholder"
+         [placement]="placement"
+      >
+  <div class="input-group-append">
+    <lc-button buttonId="{{inputId}}Button" type="other" title="Open {{label}} Calendar" icon="fa-calendar-alt"
+               [isDisabled]="isReadOnly || element.nativeElement.disabled"
+               classes="btn-outline-primary" (buttonClicked)="datePicker.toggle()"
+               [attr.aria-expanded]="datePicker.isOpen">
+    </lc-button>
+  </div>
+</div>
+<div class="validation-error" tabindex="0" role="alert"
+     *ngIf="datePickerValue.invalid && (datePickerValue.dirty || datePickerValue.touched) && !isReadOnly">
+  {{errorDisplayMsg}}
+</div>

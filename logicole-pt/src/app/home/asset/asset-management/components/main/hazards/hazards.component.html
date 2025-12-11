@@ -1,0 +1,67 @@
+<lc-expand-collapse
+  *ngIf="!isHazardsEditing"
+  [collapsed]="collapsed"
+  [id]="'hazardsInformation'"
+  headerTitle='Hazards'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="editHazardsButton" type="edit" classes="btn-sm"
+                 title="Edit Hazards Information"
+                 ariaLabel="Edit Hazards Information"
+                 [isDisabled]="assetService.editingAnyComponent"
+                 (click)="editHazardsInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col" aria-label="Hazards Information Panel">
+      <ul class="list-group" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+        <li class="list-group-item" *ngIf="loadingHazards"><lc-loading-icon ></lc-loading-icon></li>
+        <ng-container *ngIf="assetService.selectedAsset.features?.hazards?.length > 0 && !loadingHazards">
+          <li class="list-group-item" *ngFor="let hazard of assetService.selectedAsset.features.hazards.sort()">
+            {{hazard}}
+          </li>
+        </ng-container>
+        <li class="list-group-item" *ngIf="assetService.selectedAsset.features?.hazards == null || assetService.selectedAsset.features?.hazards?.length == 0 && !loadingHazards">
+          No hazards found
+        </li>
+      </ul>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isHazardsEditing"
+  [collapsed]="collapsed"
+  [id]="'editHazardsInformation'"
+  headerTitle='Edit Hazards'>
+  <div header>
+    <div class="float-right">
+      <lc-button buttonId="saveHazards" type="save" classes="btn-sm"
+                 title="Save Hazards Information"
+                 ariaLabel="Save Hazards Information"
+                 (click)="saveHazardsInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditHazards" type="cancel" classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="cancelHazardsEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col-12" aria-label="Hazards Information Panel">
+      <lc-dropdown
+        inputId="selectedHazards"
+        label="Hazards"
+        loadingText="Loading ..."
+        name="selectedHazards"
+        placeHolder="Choose Applicable Hazard(s)"
+        [loading]="loadingHazards"
+        [multiple]="true"
+        [options]="hazardsList"
+        [closeOnSelect]="false"
+        [(ngModel)]="assetService.selectedAsset.features.hazards">
+      </lc-dropdown>
+    </div>
+  </div>
+</lc-expand-collapse>

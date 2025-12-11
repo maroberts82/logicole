@@ -1,0 +1,186 @@
+<lc-expand-collapse
+  [collapsed]="requirementsCollapsed"
+  [id]="'projectAssociatedRequirementsSection'"
+  headerTitle='Requirements'>
+  <div header="descriptionHeader" *ngIf="canEditAssociatedRequirements">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editRequirements"
+      title="Edit Requirements"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditing"
+      (click)="editProjectRequirements()"
+      *ngIf="!editingRequirements">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelRequirements"
+      title="Cancel Edit Requirements"
+      ariaLabel="Cancel"
+      (click)="cancelEditRequirements()"
+      *ngIf="!newProject && editingRequirements">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveRequirements"
+      title="Save Requirements"
+      ariaLabel="Save"
+      (click)="saveRequirements()"
+      *ngIf="!newProject && editingRequirements">
+    </lc-button>
+  </div>
+  <div section class="card-body">
+    <table class="table table-hover table-striped table-sm m-0" *ngIf="!editingRequirements" aria-label="Associated Requirements">
+      <thead>
+      <tr *ngIf="associatedRequirementList.length > 0">
+        <th scope="col">Requirement Number</th>
+        <th scope="col">Site</th>
+        <th scope="col">Facility Number</th>
+        <th scope="col">Facility Name</th>
+        <th scope="col">Design Estimate</th>
+        <th scope="col">Work Estimate</th>
+        <th scope="col">Total Estimate</th>
+        <th scope="col">Requester</th>
+        <th scope="col">Title</th>
+        <th scope="col">Class</th>
+        <th scope="col">Type</th>
+        <th scope="col">Code</th>
+        <th scope="col">Design FY</th>
+        <th scope="col">Work FY</th>
+        <th scope="col">Priority Level</th>
+        <th scope="col">Criticality</th>
+        <th scope="col">Status</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr role="row" id="{{'requirement' + i }}" *ngFor="let requirementSummary of associatedRequirementList; index as i">
+        <td role="cell" *ngIf="canViewSelectedRequirements">
+          <span class="text-nowrap">
+            <a id="{{'requirementSummary' + i}}"
+               href="javascript:void(0);"
+               title="View requirement details"
+               aria-label="View Requirement details"
+               (click)="onRequirementSummaryClick(requirementSummary.id)">
+              {{requirementSummary.requirementNumber}}
+            </a>
+          </span>
+        </td>
+        <td role="cell" *ngIf="!canViewSelectedRequirements"><span class="text-nowrap">{{requirementSummary.requirementNumber}}</span></td>
+        <td role="cell">{{requirementSummary.siteName}}</td>
+        <td role="cell">{{requirementSummary.facilityNumber}}</td>
+        <td role="cell">{{requirementSummary.facilityName}}</td>
+        <td role="cell">{{requirementSummary.estimateDesignAmt | currency}}</td>
+        <td role="cell">{{requirementSummary.estimateWorkAmt | currency}}</td>
+        <td role="cell">{{requirementSummary.totalEstimate | currency}}</td>
+        <td role="cell">{{requirementSummary.requester}}</td>
+        <td role="cell">{{requirementSummary.title}}</td>
+        <td role="cell">{{requirementSummary.requirementClass}}</td>
+        <td role="cell">{{requirementSummary.requirementType}}</td>
+        <td role="cell">{{requirementSummary.requirementCode}}</td>
+        <td role="cell">{{requirementSummary.designFiscalYear}}</td>
+        <td role="cell">{{requirementSummary.programFiscalYear}}</td>
+        <td role="cell">{{requirementSummary.requirementPriority}}</td>
+        <td role="cell">{{requirementSummary.criticality}}</td>
+        <td role="cell">{{requirementSummary.isRecordActiveFormatted}}</td>
+      </tr>
+      </tbody>
+      <tfoot>
+      <tr *ngIf="associatedRequirementList.length > 0">
+        <td colspan="3" role="cell"></td>
+        <td role="cell"><strong>Totals</strong></td>
+        <td role="cell"><strong>{{totalEstimateDesignAmount | currency}}</strong></td>
+        <td role="cell"><strong>{{totalEstimateWorkAmount | currency}}</strong></td>
+        <td role="cell"><strong>{{totalEstimateAmount | currency}}</strong></td>
+        <td colspan="10" role="cell"></td>
+      </tr>
+      </tfoot>
+    </table>
+    <div class="col" *ngIf="editingRequirements">
+      <div class="row">
+        <div class="col">
+          <div class="ml-0">
+            <lc-data-wrapper
+                #availableRequirementsTableWrapper
+                [settings]="availableRequirementsTableWrapperSettings"
+                [pagingSelections]="availableRequirementsPagingSelections"
+                (allDataUpdated)="availableRequirementsAllDataUpdated($event)"
+                (dataDisplayUpdated)="availableRequirementsDataUpdated($event)"
+                (refreshButtonClicked)="loadRequirements()">
+              <div class="table-responsive" tabindex="0">
+                <lc-loading-icon *ngIf="loadingRequirements"></lc-loading-icon>
+                <table role="table" class="table table-striped table-sm m-0"
+                       *ngIf="!loadingRequirements"
+                       [attr.aria-label]="availableRequirementsTableWrapperSettings.title"
+                       [attr.aria-rowcount]="availableRequirementsTableWrapperComponent.recordCount + 1">
+                  <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader" scope="col">
+                      <lc-checkbox
+                        checkBoxId="selectAllCheckbox"
+                        ariaLabel="Click to select all or un-select all"
+                        title="Click to select all or un-select all"
+                        (change)="toggleAllCheckboxes(isAllSelected)"
+                        [(ngModel)]="isAllSelected">
+                      </lc-checkbox>
+                    </th>
+                    <th scope="col">Requirement Number</th>
+                    <th scope="col">Site</th>
+                    <th scope="col">Facility Number</th>
+                    <th scope="col">Facility Name</th>
+                    <th scope="col">Design Estimate</th>
+                    <th scope="col">Work Estimate</th>
+                    <th scope="col">Total Estimate</th>
+                    <th scope="col">Requester</th>
+                    <th scope="col">Title</th>
+                    <th scope="col" title="Requirement Class">Class</th>
+                    <th scope="col" title="Requirement Type">Type</th>
+                    <th scope="col" title="Requirement Code">Code</th>
+                    <th scope="col">Design FY</th>
+                    <th scope="col">Work FY</th>
+                    <th scope="col">Priority Level</th>
+                    <th scope="col">Criticality</th>
+                    <th scope="col" title="Requirement Status">Status</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr role="row" id="{{'requirement' + i}}"
+                      *ngFor="let requirementSummary of currentAvailableRequirements; trackBy: trackById; index as i">
+                    <td role="cell">
+                      <lc-checkbox
+                        checkBoxId="availableRequirementsCheckbox{{i}}"
+                        [(ngModel)]="requirementSummary.selected"
+                        ariaLabel="{{'Associate Requirement ' + requirementSummary.requirementNumber + ', ' + requirementSummary.title}}"
+                        (change)='onCheckboxChange($event, requirementSummary)'>
+                      </lc-checkbox>
+                    </td>
+                    <td role="cell"><span class="text-nowrap">{{requirementSummary.requirementNumber}}</span></td>
+                    <td role="cell">{{requirementSummary.siteName}}</td>
+                    <td role="cell">{{requirementSummary.facilityNumber}}</td>
+                    <td role="cell">{{requirementSummary.facilityName}}</td>
+                    <td role="cell">{{requirementSummary.estimateDesignAmt | currency}}</td>
+                    <td role="cell">{{requirementSummary.estimateWorkAmt | currency}}</td>
+                    <td role="cell">{{requirementSummary.totalEstimate | currency}}</td>
+                    <td role="cell">{{requirementSummary.requester}}</td>
+                    <td role="cell">{{requirementSummary.title}}</td>
+                    <td role="cell">{{requirementSummary.requirementClass}}</td>
+                    <td role="cell">{{requirementSummary.requirementType}}</td>
+                    <td role="cell">{{requirementSummary.requirementCode}}</td>
+                    <td role="cell">{{requirementSummary.designFiscalYear}}</td>
+                    <td role="cell">{{requirementSummary.programFiscalYear}}</td>
+                    <td role="cell">{{requirementSummary.requirementPriority}}</td>
+                    <td role="cell">{{requirementSummary.criticality}}</td>
+                    <td role="cell">{{requirementSummary.isRecordActiveFormatted}}</td>
+                  </tr>
+                  <tr *ngIf="currentAvailableRequirements.length < 1" role="row">
+                    <td role="cell" colspan="18" class="text-center">No Requirements found</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </lc-data-wrapper>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

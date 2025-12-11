@@ -1,0 +1,263 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Edit Inventory page loaded</span>
+
+  <div *ngIf="isSlepAccessGranted">
+    <div class="row mb-2">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-gradient-secondary text-white" id="editSlepInventoryDetailsHeading">
+            <span class="float-left title"><i class="fas fa-boxes"></i> Edit Inventory</span>
+          </div>
+          <div class="card-body">
+            <div class="card w-100 mb-2 mt-2" *ngIf="userHasMoreThanOneDodaac">
+              <div class="card-header bg-secondary text-white">
+          <span class="lc-card-header-text" (click)="collapsed=!collapsed">
+            <i class="fas" [ngClass]="collapsed ? 'fa-caret-right':'fa-caret-down'"></i>
+            Select a DoDAAC to Edit Inventory for
+          </span>
+              </div>
+              <div class="card-body" [collapse]="collapsed">
+                <div class="row">
+                  <div class="col-3" *ngIf="hasSelectServiceAgencyPermission">
+                    <div title="The Service / Agency to show inventory for">
+                      <label class="font-weight-bold" for="serviceAgency">Service / Agency</label>
+
+                      <div>
+                        <div class="input-group input-group-sm mb-1 mr-2">
+                          <div class="input-group-prepend">
+                            <i class="input-group-text input-group-fa fas fa-filter"></i>
+                          </div>
+                          <input
+                            aria-label="Enter a Service / Agency"
+                            class="form-control"
+                            placeholder="Enter a Service / Agency"
+                            type="search"
+                            [(ngModel)]="serviceAgencyFilterValue">
+                        </div>
+                        <select
+                          class="form-control"
+                          id="serviceAgency"
+                          size="7"
+                          title="Select a Service/Agency.  When selecting multiple, use SHIFT+left click to select a consecutive block of values.  Use CTRL+left click to select non-consecutive values from the list."
+                          [(ngModel)]="selectedServiceAgency"
+                          (change)="initDodaacList()">
+                          <option
+                            *ngFor="let serviceAgency of serviceAgencyList | serviceFilterPipe:serviceAgencyFilterValue"
+                            [ngValue]="serviceAgency"
+                            [title]="serviceAgency">
+                            {{serviceAgency}}
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-3">
+                    <div title="The DoDAAC to show inventory for">
+                      <label class="font-weight-bold" for="dodaac">DoDAAC</label>
+
+                      <div>
+                        <div class="input-group input-group-sm mb-1 mr-2">
+                          <div class="input-group-prepend">
+                            <i class="input-group-text input-group-fa fas fa-filter"></i>
+                          </div>
+                          <input
+                            aria-label="Enter a DoDAAC"
+                            class="form-control"
+                            placeholder="Enter a DoDAAC"
+                            type="search"
+                            [(ngModel)]="dodaacFilterValue">
+                        </div>
+                        <select
+                          id="dodaac"
+                          class="form-control"
+                          size="7"
+                          title="Select a DoDAAC.  When selecting multiple, use SHIFT+left click to select a consecutive block of values.  Use CTRL+left click to select non-consecutive values from the list."
+                          [(ngModel)]="selectedDodaac">
+                          <option
+                            *ngFor="let dodaacOption of dodaacList | dodaacFilterPipe:dodaacFilterValue"
+                            [ngValue]="dodaacOption"
+                            [title]="dodaacOption.dodaacId + ' - ' + dodaacOption.dodaacName">
+                            {{dodaacOption.dodaacId}} - {{dodaacOption.dodaacName}}
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-1" style="margin-top: 1.6rem !important; margin-left: -10px;">
+                    <lc-button
+                      buttonId="applyFiltersButton"
+                      text="Apply"
+                      title="Apply selected filter values to view inventory.  A Service/Agency and a DoDAAC must be selected to view inventory for editing."
+                      tooltipPlacement="top"
+                      type="other"
+                      [isDisabled]="selectedDodaac == null"
+                      [titleAsTooltip]="true"
+                      (buttonClicked)="openRetrieveGridDataModal()">
+                    </lc-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="editInventoryStateService.currentDodaac != null">
+
+              <div class="row mb-2 mt-3">
+                <div class="col-4">
+                  <b>Selected DoDAAC:</b> {{editInventoryStateService.currentDodaac.dodaacId}} -
+                  {{editInventoryStateService.currentDodaac.dodaacName}}
+                </div>
+                <div class="col-4" [hidden]="lastUpdatedDate == null">
+                  <b>Inventory Last Updated On:</b> {{lastUpdatedDate | dmlesDate}}
+                </div>
+                <div class="col-4" [hidden]="markedCurrentDate == null">
+                  <b>Inventory Marked Current On:</b> {{markedCurrentDate | dmlesDate}}
+                  <span [hidden]="!isInventoryOutdated" class="text-danger text-italic">Inventory is not current</span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-12 mt-1">
+          <span class="sr-only">
+            The Inventory Management - Edit table shows all lots that will belong to the current site after saving.
+            There are filters beneath each column header that can be used to reduce the rows in the table.
+          </span>
+                  <div id="editInventoryGridContainer" class="collapse show">
+                    <lc-data-wrapper #inventoryManagementDataWrapper [settings]="inventoryManagementDataWrapperSettings"
+                                     [isLoading]="gridLoading"
+                                     (dataDisplayUpdated)="inventoryData = $event || []"
+                                     (headerButtonClicked)="goToAddLotsToInventory()"
+                                     (refreshButtonClicked)="retrieveGridData()">
+                      <div class="table-responsive" tabindex="0">
+                        <table class="table table-striped m-0" [attr.aria-label]="inventoryManagementDataWrapperSettings.title" tabindex="0">
+                          <thead>
+                          <tr>
+                            <th scope="col">Lot Status</th>
+                            <th scope="col">NSN</th>
+                            <th scope="col">Nomenclature</th>
+                            <th scope="col">Lot Number</th>
+                            <th scope="col">Manufacturer</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Unit of Issue Code</th>
+                            <th scope="col">Unit of Issue Quantity</th>
+                            <th scope="col">NDC</th>
+                            <th scope="col">Original Expiration Date</th>
+                            <th scope="col">Current Expiration Date</th>
+                            <th scope="col">Most Recent Project ID</th>
+                            <th scope="col">Comments</th>
+                            <th scope="col">Updated Date</th>
+                          </tr>
+                          </thead>
+                          <tbody>
+                          <tr *ngFor="let record of inventoryData; index as index; trackBy: trackById"
+                              [class.rowUpdated]="isNewRecord(record)">
+                            <td>{{record.status}}</td>
+                            <td>{{record.nsn}}</td>
+                            <td>{{record.nomenclature}}</td>
+                            <td>{{record.lotNum}}</td>
+                            <td>{{record.manufacturer}}</td>
+                            <ng-container *ngIf="isQuantityEditable(record) else quantityReadonly">
+                              <td [class.cellUpdated]="isFieldUpdated(record, 'ohQuantity')">
+                                <lc-number-input inputId="ohQuantity{{index}}" [(ngModel)]="record.ohQuantity"
+                                                 label="Quantity"
+                                                 [hideLabel]="true" [minimumValue]="0"
+                                                 [maximumValue]="9999999"
+                                                 (ngModelChange)="editInventoryStateService.setGridDirtyValue()"></lc-number-input>
+                              </td>
+                            </ng-container>
+                            <ng-template #quantityReadonly>
+                              <td>{{record.ohQuantity}}</td>
+                            </ng-template>
+                            <td>{{record.unitOfIssueCode}}</td>
+                            <td>{{record.unitOfIssueQty}}</td>
+                            <td>{{record.ndc}}</td>
+                            <td>{{record.origExpDate | dmlesDate}}</td>
+                            <td>{{record.expDate | dmlesDate}}</td>
+                            <td>{{record.recentProjectId}}</td>
+                            <td [class.cellUpdated]="isFieldUpdated(record, 'comment')">
+                              <lc-text-input inputId="comment{{index}}" label="Comment" [hideLabel]="true"
+                                             [charLimit]="1000" [(ngModel)]="record.comment"
+                                             (ngModelChange)="editInventoryStateService.setGridDirtyValue()"></lc-text-input>
+                            </td>
+                            <td>{{record.updatedDate | dmlesDate}}</td>
+                          </tr>
+                          <tr *ngIf="!inventoryData || inventoryData.length === 0">
+                            <td colspan="14" class="text-center">No records found</td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </lc-data-wrapper>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <lc-button
+              buttonId="goBackToInventoryManagementButton"
+              title="Go back to Inventory Management."
+              tooltipPlacement="top"
+              type="back"
+              ariaLabel="Go back to Inventory Management."
+              [titleAsTooltip]="true"
+              (click)="goToInventoryManagement()">
+            </lc-button>
+            <div class="form-inline float-right">
+              <lc-button
+                buttonId="saveInventoryButton"
+                text="Save"
+                title="Save updated data. Lot records that have a quantity of zero will be removed."
+                tooltipPlacement="top"
+                type="save"
+                [isDisabled]="editInventoryStateService.currentDodaac == null || !this.editInventoryStateService.gridHasUnsavedChanges"
+                [titleAsTooltip]="true"
+                (buttonClicked)="openZeroQuantityModal()">
+              </lc-button>
+              <lc-button
+                buttonId="markInventoryCurrentButton"
+                classes="btn-success"
+                text="Mark Inventory as Current"
+                title="Mark all inventory in Inventory Management - Edit list as current."
+                tooltipPlacement="top"
+                type="yes"
+                [isDisabled]="editInventoryStateService.currentDodaac == null"
+                [titleAsTooltip]="true"
+                (buttonClicked)="openUnsavedChangesModal()">
+              </lc-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div *ngIf="isSlepAccessGranted === false">
+    <div class="row mb-2">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header" style="border-bottom: none">
+            <div class="btn-toolbar justify-content-between" role="toolbar">
+              <div class="btn-group btn-group-sm mr-2 mb-1" role="group">
+                <lc-button
+                  buttonId="noSlepAccessGrantedBackButton"
+                  title="Go back to Inventory Management."
+                  tooltipPlacement="top"
+                  type="back"
+                  ariaLabel="Go back to Inventory Management."
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="goToInventoryManagement()">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    Your SLEP user profile has not been assigned.
+  </div>
+
+</ui-view>
+

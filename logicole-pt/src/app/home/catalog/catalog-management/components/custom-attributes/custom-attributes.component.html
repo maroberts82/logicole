@@ -1,0 +1,138 @@
+<label class="bold mb-0" [for]="inputId">{{label}}</label>
+<div class="input-group">
+  <input type="text" class="form-control" [readOnly]="true" [id]="inputId"
+         [(ngModel)]="listSummary"
+         [disabled]="isDisabled" aria-label="Product Identifiers">
+  <div class="input-group-append">
+    <button class="input-group-text"
+            (click)="onClick()"
+            title="manage list of product identifiers"
+            aria-label="manage list of Custom Attributes">
+      <i class="fas fa-cube mr-1"></i>
+      <i class="fas"
+         [ngClass]="showPanel ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+    </button>
+  </div>
+</div>
+<div class="card" *ngIf="showPanel">
+  <div class="card-body">
+    <div class="row">
+      <div class="col" *ngIf="topRowMode === 'add' || topRowMode === 'update'">
+        <div class="row">
+          <div class="col-12">
+            <div class="form-group">
+              <lc-text-input inputId="name.{{inputId}}"
+                             label="{{labels.name}}"
+                             [charMinimum]="1"
+                             [charLimit]="40"
+                             [isRequired]="true"
+                             (callback)="onNameChanged()"
+                             [(ngModel)]="customAttribute.name">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-group">
+              <lc-text-area-input inputId="value.{{inputId}}"
+                                  label="{{labels.value}}"
+                                  name="valueAddOrUpdate"
+                                  [charLimit]="120"
+                                  [isRequired]="true"
+                                  [rows]="2"
+                                  (callback)="onValueChanged()"
+                                  [(ngModel)]="customAttribute.value">
+              </lc-text-area-input>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12 float-right" *ngIf="topRowMode === 'add'">
+            <lc-button buttonId="cancelAddButton.{{inputId}}"
+                       type="cancel"
+                       classes="btn-sm float-left m-1"
+                       (buttonClicked)="onCancelAddButtonClicked()">
+            </lc-button>
+            <lc-button buttonId="confirmAddButton.{{inputId}}"
+                       type="save"
+                       text="Save"
+                       classes="btn-sm float-right m-1"
+                       (buttonClicked)="onConfirmAddButtonClicked()">
+            </lc-button>
+          </div>
+          <div class="col-12 float-right" *ngIf="topRowMode === 'update'">
+            <lc-button buttonId="cancelUpdateButton.{{inputId}}"
+                       type="cancel"
+                       classes="btn-sm float-left m-1"
+                       (buttonClicked)="onCancelUpdateButtonClicked()">
+            </lc-button>
+            <lc-button buttonId="confirmUpdateButton.{{inputId}}"
+                       type="save"
+                       text="Update"
+                       classes="btn-sm float-right m-1"
+                       (buttonClicked)="onConfirmUpdateButtonClicked()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+      <div class="col" *ngIf="topRowMode === 'delete'">
+        <div class="form-group">
+          <p>Are you sure you wish to delete '{{valueToDelete}}'?</p>
+          <lc-button buttonId="deleteYesButton{{inputId}}"
+                     type="yes"
+                     classes="btn-sm"
+                     (buttonClicked)="onDeleteYesButtonClicked()">
+          </lc-button>
+          <lc-button buttonId="deleteNoButton{{inputId}}"
+                     type="no"
+                     classes="btn-sm"
+                     (buttonClicked)="onDeleteNoButtonClicked()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="topRowMode === null || topRowMode === ''">
+      <div class="row mt-1">
+        <div class="col">
+          <lc-button buttonId="addButton{{inputId}}"
+                     type="new"
+                     text="New Custom Attribute"
+                     title="Click to add a new Custom Attribute"
+                     classes="btn-sm float-left m-1"
+                     (buttonClicked)="onAddButtonClicked()">
+          </lc-button>
+          <lc-button buttonId="editButton.{{inputId}}"
+                     type="edit"
+                     title="Click to edit selected Custom Attribute"
+                     classes="btn-sm float-right m-1"
+                     [hidden]="!selectedCustomAttribute"
+                     (buttonClicked)="onEditButtonClicked()">
+          </lc-button>
+          <lc-button buttonId="deleteButton{{inputId}}"
+                     type="delete"
+                     title="Click to delete selected Custom Attribute"
+                     classes="btn-sm float-right m-1"
+                     [hidden]="!selectedCustomAttribute"
+                     (buttonClicked)="onDeleteButtonClicked()">
+          </lc-button>
+        </div>
+      </div>
+      <div class="row mt-1">
+        <div class="col-sm-4">
+          <label for="valueListBox" class="sr-only">{{label}}</label>
+          <select class="form-control" size="3"
+                  id="valueListBox"
+                  (change)="onSelectedListItemChanged()"
+                  [(ngModel)]="selectedListItem">
+            <option *ngFor="let attr of customAttributes" [value]="attr.name">{{attr.name}}</option>
+          </select>
+        </div>
+        <div class="col-sm-8" *ngIf="!!selectedCustomAttribute">
+          <lc-readonly-label-value label="Name"
+                                   [value]="selectedCustomAttribute.name"></lc-readonly-label-value>
+          <lc-readonly-label-value label="Value"
+                                   [value]="selectedCustomAttribute.value"></lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

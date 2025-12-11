@@ -1,0 +1,38 @@
+<ui-view>
+    <lc-button *ngIf="!showDetailPanel" type="new" text="New Critical Code" classes="mb-2" (buttonClicked)="addNewCriticalCode()"
+               [titleAsTooltip]="false"></lc-button>
+    <lc-critical-code-detail #criticalCodeDetailComponent (canceled)="hideDetailPanel()" (saved)="submit($event)" (deleted)="delete($event)" [criticalCode]="selectedCriticalCode">
+    </lc-critical-code-detail>
+  <div class="mt-2">
+    <lc-data-wrapper #criticalCodeWrapper
+                     [isLoading]="isLoading"
+                     [settings]="wrapperSettings"
+                     (refreshButtonClicked)="onRefreshClick()"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0" *ngIf="criticalCodes">
+        <table role="table" class="table table-hover table-striped table-sm m-0 table-clickable"
+               tabindex="0"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="criticalCodeWrapperComponent.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Code</th>
+            <th role="columnheader" scope="col">Description</th>
+            <th role="columnheader" scope="col">Managed By</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row" (click)="showDetails(criticalCode)" *ngFor="let criticalCode of criticalCodes; index as i">
+            <td role="cell">{{criticalCode.code}}</td>
+            <td role="cell">{{criticalCode.description}}</td>
+            <td role="cell">{{criticalCode.managedByNodeRef.name}}</td>
+          </tr>
+          <tr role="row" *ngIf="criticalCodes.length === 0">
+            <td class="text-center" colspan="3">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

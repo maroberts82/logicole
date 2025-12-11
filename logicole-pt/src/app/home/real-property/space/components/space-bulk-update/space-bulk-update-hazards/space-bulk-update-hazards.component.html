@@ -1,0 +1,95 @@
+<div>
+  <div class="row">
+    <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+      <lc-checkbox
+        checkBoxId="hazardsCheckbox"
+        name="hazardsCheckbox"
+        [label]="spaceBulkUpdateService.HAZARDS"
+        [(ngModel)]="spaceBulkUpdateService.isHazardsSelected"
+        (ngModelChange)="spaceBulkUpdateService.initializeHazards()"
+        #hazardsCheckbox="ngModel"
+      >
+      </lc-checkbox>
+    </div>
+  </div>
+  <div class="row mb-2">
+    <div class="col-lg-1" *ngIf="spaceBulkUpdateService.isHazardsSelected">
+      <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+                 buttonId="bulkUpdateHazardAddButton"
+                 [titleAsTooltip]="true"
+                 (click)="addHazardUpdate()">
+      </lc-button>
+    </div>
+  </div>
+  <form #editBulkUpdateHazardsForm="ngForm" id="editBulkUpdateHazardsForm" name="editBulkUpdateHazardsForm"
+        *ngIf="spaceBulkUpdateService.isHazardsSelected">
+    <table class="table table-hover table-striped table-sm m-0">
+      <thead>
+      <tr *ngIf="spaceBulkUpdateService.roomHazardUpdates.length > 0">
+        <th scope="col" style="width: 20%">Update Action</th>
+        <th scope="col" style="width: 20%">{{spaceBulkUpdateService.hazardLabel}}</th>
+        <th scope="col" style="width: 50%">{{spaceBulkUpdateService.hazardCommentsLabel}}</th>
+        <th scope="col" style="width: 10%"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let roomHazardUpdate of spaceBulkUpdateService.roomHazardUpdates; index as i">
+        <td>
+          <lc-select-input
+            inputId="editUpdateAction{{i}}"
+            name="editUpdateAction{{i}}"
+            label="Update Action"
+            [hideLabel]="true"
+            [isRequired]="false"
+            [excludeBlankOptionTag]="true"
+            [options]="spaceBulkUpdateService.updateActionList"
+            [optionsAsValueAndText]="true"
+            [(ngModel)]="roomHazardUpdate.updateAction">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-select-input
+            inputId="hazardType{{i}}"
+            name="hazardType{{i}}"
+            title="Hazard Type"
+            label="Hazard Type"
+            hideLabel="true"
+            [isRequired]="false"
+            [excludeBlankOptionTag]="true"
+            [(ngModel)]="roomHazardUpdate.id"
+            (ngModelChange)="setRoomHazardUpdateName(roomHazardUpdate.id, i)"
+            [optionsAsValueAndText]="true"
+            [options]="hazardTypeList">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-text-area-input
+            *ngIf="roomHazardUpdate.updateAction === 'ADD' ||roomHazardUpdate.updateAction === 'UPDATE'"
+            inputId="roomHazardUpdateComments{{i}}"
+            name="roomHazardUpdateComments{{i}}"
+            title="Hazard Comments"
+            label="Hazard Comments"
+            [hideLabel]="true"
+            [rows]="1"
+            (paste)="onPaste($event, i)"
+            [(ngModel)]="roomHazardUpdate.comments">
+          </lc-text-area-input>
+        </td>
+        <td>
+          <lc-button
+            buttonId="roomHazardUpdateRemoveButton{{i}}"
+            type="other"
+            [otherUseBtnPrimary]="false"
+            text="Remove"
+            classes="float-right btn-danger"
+            (buttonClicked)="removeHazard(i)"
+            [title]="'Remove this Hazard'"
+            [titleAsTooltip]="true"
+            tooltipPlacement="top">
+          </lc-button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </form>
+</div>

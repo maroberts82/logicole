@@ -1,0 +1,101 @@
+<ui-view>
+<span class="sr-only" role="alert" aria-live="assertive">Fulfillment Activity page loaded</span>
+<!--<div class="form-row bottom-margin-5">
+  <div class="col-6 form-inline ">
+    <label class="margin-10-e" for="ownerView"><b>Inventory: </b></label>
+    <lc-loading-icon *ngIf="searchingForOwners"></lc-loading-icon>
+    <div *ngIf="!searchingForOwners" title="Select an Inventory Owner">
+      <select class="form-control padding-bottom-10" id="ownerView" name="ownerView" role="listbox" tooltip="Select an Inventory system" [placement]="'right'"
+              [(ngModel)]="locationService.selectedInventorySystemId" style="padding-right: 1px" (change)="getFulfillmentActivity()">
+        <option *ngFor="let system of locationService.inventorySystems" [ngValue]="system.id" role="option">{{system.name}}</option>
+      </select>
+    </div>
+  </div>
+</div>-->
+  <div class="mt-2" >
+    <lc-data-wrapper #fulfillmentActivityWrapper
+                     [isLoading]="loadingActivity"
+                     [settings]="wrapperSettings"
+                     [pagingSelections]="pagingSelections"
+                     (dataDisplayUpdated)="fulfillmentActivityItemsDataDisplayUpdated($event)"
+                     (refreshButtonClicked)="getFulfillmentActivity()">
+      <div class="card" *ngFor="let line of fulfillmentActivity;index as i;">
+        <div class="card-header" role="heading" aria-level="1">
+          <div class="row">
+            <div class="sr-only">Fulfillment Activity for item</div>
+            <div class="col-2 vertical-line-right">
+              <b class="mr-2">{{line.productDescription}}</b>
+            </div>
+            <div class="col-2">
+              <b><i>Item ID:</i> {{line.enterpriseProductIdentifier}}</b>
+            </div>
+            <div class="col-2">
+              <b><i>Document #:</i> {{line.documentNumber}}</b>
+            </div>
+            <div class="col-3 d-flex justify-content-end">
+              <b><i>Date Updated:</i> {{line.lastUpdatedDate | dmlesDateTime}}</b>
+            </div>
+            <div class="col-2 d-flex justify-content-end">
+              <b><i>Customer:</i> {{line.buyerRef.name}}</b>
+            </div>
+            <div class="col-1 text-right">
+              <b>{{line.quantity}} ({{line.packageUnit?.name}})</b>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-4">
+              <a class='col-2 text-dark' data-toggle="collapse" tabindex="0" [attr.aria-expanded]="!line.collapsedHistoryFlag" role="link"
+                 (keyup.enter)="line.collapsedHistoryFlag = !line.collapsedHistoryFlag" aria-label="Click to view the Fulfillment History of this item"
+                 (click)="line.collapsedHistoryFlag = !line.collapsedHistoryFlag; $event.stopPropagation()"
+                 [attr.data-target]="'#collapsedHistoryFlag'+i" [attr.aria-controls]="'collapsedHistoryFlag'+i">
+                <b><i class="fas margin-5-n" [ngClass]="(!line.collapsedHistoryFlag) ? 'fa-caret-down':'fa-caret-right'" ></i>
+                <i> History </i></b>
+              </a>
+            </div>
+            <div class="col-8 text-right">
+              <b>Unit Price: {{line.unitPrice | currency}}</b>
+            </div>
+          </div>
+        </div>
+        <div id="{{'collapsedHistoryFlag'+i}}" [collapse]="line.collapsedHistoryFlag" [attr.aria-hidden]="line.collapsedHistoryFlag">
+          <div class="card-body no-padding" tabindex="0">
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item text-dark disabled no-cursor-pointer pt-1 pb-1" *ngFor="let history of line.histories | orderBy:'-createdDate'; let j = index">
+                <div class="row">
+                  <div tabindex="0" class="col-xl-5">
+                    <div class="sr-only">Event</div>
+                    <span>
+                      <b>{{history.reason}}</b>
+                    </span>
+                    <!--by {{item.manufacturer}}-->
+                    <!--<p>-->
+                  </div>
+                  <div class="col-xl-2" tabindex="0">
+                    <div class="sr-only">Occurred on date</div>
+                    <span>{{history.createdDate| dmlesDateTime}}</span>
+                  </div>
+                  <div class="col-xl-1" tabindex="0">
+                    <div class="sr-only" *ngIf="history.quantity">Quantity</div>
+                    <span *ngIf="history.quantity">{{history.quantity}}</span>
+                    <span *ngIf="!history.quantity" class="sr-only">None</span>
+                  </div>
+                  <div class="col-xl-1" tabindex="0">
+                    <div class="sr-only">Price</div>
+                    <span>{{history.price | currency}}</span>
+                  </div>
+                  <div class="col-xl-3" tabindex="0">
+                    <div class="sr-only">Performed by</div>
+                    <span>{{history.userRef?.fullName}}</span>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="padding-ew-10" *ngIf="!loadingActivity && !searchingForOwners && fulfillmentActivity?.length == 0">
+        No Activity Found
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

@@ -1,0 +1,91 @@
+<div class="card">
+  <div class="card-header">
+    <span class="h4">Search And Replace</span>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-sm-4">
+        <div class="form-group">
+          <lc-select-input inputId="searchField"
+                           label="Field"
+                           [(ngModel)]="selectedField"
+                           [options]="searchFieldOptions"
+                           [optionsAsValueAndText]="true"
+                           (valueChange)="searchFieldChanged($event)"></lc-select-input>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="form-group">
+          <lc-text-input inputId="searchForField"
+                         label="Search For"
+                         [(ngModel)]="searchForText"></lc-text-input>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="form-group">
+          <lc-text-input inputId="replaceWithField"
+                         label="Replace With"
+                         [(ngModel)]="replaceWithText"></lc-text-input>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="form-group">
+          <lc-switch switchId="matchEntireSwitch"
+                     label="Match Entire Attribute"
+                     [(ngModel)]="matchEntireAttribute"
+                     (valueChange)="matchingData = null"></lc-switch>
+        </div>
+      </div>
+    </div>
+    <p *ngIf="!matchEntireAttribute">
+      Search Term will be treated as a full word. For example, 'compress' will match 'hot
+      compress' but not 'stocking compression'.
+    </p>
+    <p *ngIf="matchEntireAttribute">
+      Search Term will be used to match the entire attribute. For example, 'Baxter' will not match
+      'Baxter International'.
+    </p>
+  </div>
+  <div class="card-footer">
+    <div class="float-right">
+      <lc-button buttonId="searchPreviewButton"
+                 type="search"
+                 classes="btn-info"
+                 text="Search Preview"
+                 (buttonClicked)="onSearchPreviewButtonClicked()"
+                 [isDisabled]="isSearchPreviewDisabled()">
+      </lc-button>
+      <lc-button buttonId="searchAndReplaceButton"
+                 type="search"
+                 text="Search and Replace"
+                 (buttonClicked)="onSearchAndReplaceButtonClicked()"
+                 [isDisabled]="isSearchAndReplaceDisabled()">
+      </lc-button>
+    </div>
+  </div>
+</div>
+<div *ngIf="matchingData !== null" class="mt-1">
+  <lc-data-wrapper #searchReplaceDataWrapper [settings]="searchReplaceDataWrapperSettings"
+                   [isLoading]="showLoadingIcon"
+                   (dataDisplayUpdated)="dataUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped">
+        <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of searchAndReplaceColumns">{{column.title}}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let record of matchingData; index as index" id="searchAndReplaceUtilityMatchingData{{index}}">
+          <td *ngFor="let column of searchAndReplaceColumns">{{record[column.field]}}</td>
+        </tr>
+        <tr *ngIf="matchingData && matchingData.length === 0">
+          <td [attr.colspan]="searchAndReplaceColumns.length" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>

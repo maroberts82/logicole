@@ -1,0 +1,336 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Due-In page loaded</span>
+  <lc-left-side-panel id="orderItemSearchLeftSidePanel" panelwidth="400px">
+    <lc-expand-collapse [id]="'searchOptionsPanel'"
+                        headerTitle="Search Options"
+                        [isPrimaryHeader]="true"
+                        [isSideNav]="true">
+      <div section>
+        <div class="row mb-2">
+          <div class="col-11">
+            <lc-date-range-filter
+              #dateRangeFilter
+              filterId="datePlaced"
+              configuredFieldName="datePlaced"
+              filterName="Date Placed:"
+              (statusChange)="onDatePlacedRangeChange($event)"></lc-date-range-filter>
+          </div>
+          <div class="col-1 pl-0 d-flex align-items-end">
+            <lc-button
+              buttonId="dateRangeClearButton"
+              icon="fa-undo"
+              type="other"
+              title="Click to reset"
+              (buttonClicked)="clearDateRange()">
+            </lc-button>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col-2">
+            <strong>Price:</strong>
+          </div>
+          <div class="col-8">
+            <lc-number-range-input
+              #numberRangeInput
+              [stepType]="stepType"
+              (fromInputCallback)="onFromPriceChange($event)"
+              (toInputCallback)="onToPriceChange($event)">
+            </lc-number-range-input>
+          </div>
+          <div class="col-2 pl-0 pb-1 d-flex align-items-end">
+            <lc-button
+            buttonId="priceRangeClearButton"
+            icon="fa-undo"
+            type="other"
+            title="Click to reset"
+            (buttonClicked)="clearPriceRange()">
+            </lc-button>
+          </div>
+        </div>
+        <div class="row mb-2">
+          <div class="col">
+            <lc-yes-no-filter #isStandingOrderFilter
+                              filterId="isStandingOrderFilter"
+                              filterName="Standing Order"
+                              configuredFieldName="isStandingOrder"
+                              selectedValue="All"
+                              (statusChange)="onSearch()">
+            </lc-yes-no-filter>
+          </div>
+        </div>
+      </div>
+    </lc-expand-collapse>
+    <lc-search-filters
+      #searchFiltersComponent
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated($event)"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <div class="row mt-1">
+        <div class="col-lg-10">
+          <lc-search-input
+            inputPlaceholder="Enter document number or other descriptive text for the due-in(s) you would like to see"
+            [inputSearchText]= "searchInput"
+            [searchDisabled]= "gettingOrders"
+            (searchCallback)="onSearch($event)"
+            (clearCallback)="clearSearchInput()">
+          </lc-search-input>
+        </div>
+        <div class="col-2">
+          <div class="pt-1 d-flex align-items-center">
+            <label for="statusButtons" class="mt-1 mr-1"><strong>Status:</strong></label>
+            <div id="statusButtons" class="btn-group mb-1">
+              <button id="showActiveButton" class="btn pt-1 pb-1 d-flex justify-content-center" role="button"
+                      title="Click to show active records" aria-label="Click to show active records"
+                      [ngClass]="{'btn-primary bold':displaySearchType === 'Active',
+                                'btn-outline-dark':displaySearchType !== 'Active'}"
+                      (click)="onSearchTypeChange('Active')">Active
+              </button>
+              <button id="showInactiveButton" class="btn pt-1 pb-1 d-flex justify-content-center" role="button"
+                      title="Click to show inactive records" aria-label="Click to show inactive records"
+                      [ngClass]="{'btn-primary bold':displaySearchType === 'Inactive',
+                                'btn-outline-dark':displaySearchType !== 'Inactive'}"
+                      (click)="onSearchTypeChange('Inactive')">Inactive
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-2" *ngIf="searchButtonClicked">
+      <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><em class="fas fa-info-circle"></em> {{maxRecordInfoMessage}}</p>
+      <lc-data-wrapper
+        #orderItemResultsComponentWrapper
+        [settings]="orderItemResultsWrapperSettings"
+        [pagingSelections]="orderItemResultsPagingSelections"
+        (dataDisplayUpdated)="dataDisplayUpdated($event)"
+        [isLoading]="gettingOrders"
+      >
+        <!--        [header]="Due-In Items"-->
+        <div class="table-responsive">
+          <table class="table table-striped" role="table" *ngIf="!gettingOrders && displayOrders.length !== 0">
+            <thead>
+            <tr>
+              <th scope="col">Document Number</th>
+              <th scope="col">Purchase Order Number</th>
+              <th scope="col">Vendor Reference Number</th>
+              <th scope="col">Call Number</th>
+              <th scope="col">Item</th>
+              <th scope="col">Catalog Item Identifier</th>
+              <th scope="col">Supplier</th>
+              <th scope="col">Manufacturer</th>
+              <th scope="col">Due-In Quantity</th>
+              <th scope="col">Received Quantity</th>
+              <th scope="col">Cancelled Quantity</th>
+              <th scope="col">Packaging</th>
+              <th scope="col">Price</th>
+              <th scope="col">Date Placed</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let orderItem of displayOrders;index as dI">
+              <td role="cell">
+                <a class='text-dark' tabindex="0" role="link" (click)="goToDetail(orderItem)" (keyup.enter)="goToDetail(orderItem)">
+                  <span title="Due-In Details" *ngIf="orderItem.documentNumber">{{orderItem.documentNumber}}</span>
+                  <span title="Due-In Details" *ngIf="!orderItem.documentNumber && orderItem?.orderReviewStatus == 'Rejected'">Rejected</span>
+                  <span title="Due-In Details" *ngIf="!orderItem.documentNumber && orderItem?.orderReviewStatus == 'Pending'">Pending Approval</span>
+                </a>
+              </td>
+              <td role="cell">{{orderItem.orderInformationRef?.orderIdentifier}}</td>
+              <td role="cell">{{orderItem.orderInformationRef?.vendorReferenceNumber}}</td>
+              <td role="cell">{{orderItem.orderInformationRef?.callNumber}}</td>
+              <td role="cell">
+                <strong>{{orderItem.catalogPurchase?.catalog?.shortDescription | dmlesTitleCase}}</strong><br/>
+                <em>Enterprise Product Identifier: {{orderItem.catalogPurchase?.item?.enterpriseProductIdentifier}}</em>
+              </td>
+              <td role="cell">{{orderItem.catalogPurchase?.catalog?.catalogItemIdentifier}}
+              </td>
+              <td role="cell">{{orderItem.catalogPurchase?.catalog?.sellerRef?.sellerName}}<br/>
+                <em>Supplier Item Number: {{orderItem.catalogPurchase?.catalog?.sellerProductIdentifier}}</em>
+              </td>
+              <td role="cell">{{orderItem.catalogPurchase?.catalog?.itemRef?.manufacturer}}<br/>
+                <em>Catalog Number: {{orderItem.catalogPurchase?.catalog?.itemRef?.manufacturerCatalogNumber}}</em>
+              <td role="cell">{{orderItem.remainingQuantity}}</td>
+              <td role="cell">{{orderItem.receivedQuantity}}</td>
+              <td role="cell">{{orderItem.cancelledQuantity}}</td>
+              <td role="cell">{{orderItem.catalogPurchase?.catalog?.itemPackaging.packageUnitDescription}}</td>
+              <td role="cell">{{orderItem.price | currency}}</td>
+              <td role="cell">
+                <span *ngIf="orderItem.orderInformationRef">{{orderItem.orderInformationRef.datePlaced | dmlesDate}}</span>
+                <span *ngIf="!orderItem.orderInformationRef">{{orderItem._metadata.createdDate | dmlesDate }}</span></td>
+              <!--<td role="cell" *ngIf="displaySearchType=='Due-In'">
+                <lc-button
+                  classes=""
+                  type="yes"
+                  ariaLabel="Process the receipt for this item"
+                  text="Receive"
+                  [titleAsTooltip]="true"
+                  (click)="receiveItem()"
+                  [buttonId]="'receiveButton'"
+                  [title]="'Process the receipt for this item'"
+                ></lc-button>
+              </td>-->
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="padding-ew-10" *ngIf="!gettingOrders && (displayOrders === null || displayOrders === undefined || displayOrders.length === 0)"><strong>No Items Found</strong></div>
+      </lc-data-wrapper>
+    </div>
+<!--    <div class="row">-->
+<!--    <div class="col-12" *ngIf="searchButtonClicked && displaySearchType=='History'">-->
+<!--      <lc-data-wrapper-->
+<!--              #orderHistoryManagementComponentWrapper-->
+<!--              [isLoading]="gettingOrders"-->
+<!--              [settings]="orderHistoryWrapperSettings"-->
+<!--              [pagingSelections]="orderHistoryPagingSelections"-->
+<!--              (dataDisplayUpdated)="dataDisplayUpdated($event)"-->
+    <!--      >-->
+    <!--        <div class="table-responsive" tabindex="0">-->
+    <!--          <table class="table table-striped">-->
+<!--            <thead>-->
+<!--              <tr>-->
+<!--                <th scope="col">Order Number</th>-->
+<!--                <th scope="col">Item Description</th>-->
+<!--                <th scope="col">Supplier</th>-->
+<!--                <th scope="col">Manufacturer</th>-->
+<!--                <th scope="col">Commodity Class</th>-->
+<!--                <th scope="col">Created Date</th>-->
+<!--                <th scope="col">Requested Quantity</th>-->
+<!--                <th scope="col">Packaging</th>-->
+<!--                <th scope="col">Unit Price</th>-->
+<!--                <th scope="col">Subtotal Price</th>-->
+<!--              </tr>-->
+<!--            </thead>-->
+<!--            <tbody>-->
+<!--              <tr *ngFor="let orderItem of displayOrders;index as i">-->
+<!--                <td role="cell">-->
+<!--                  <a class='text-dark' tabindex="0" (click)="goToDetail(orderItem)" (keyup.enter)="goToDetail(orderItem)"></a>-->
+<!--                    <b>{{orderItem.orderInformation.orderIdentifier}}</b>-->
+<!--                </td>-->
+<!--                <td role="cell">{{orderItem.catalogPurchase?.itemRef?.longItemDescription}}<br/>-->
+<!--                  <i>Enterprise Product Identifier: {{orderItem.catalogPurchase?.enterpriseProductIdentifier}}</i></td>-->
+<!--                <td role="cell">{{orderItem.orderInformation?.seller?.sellerName}}<br/>-->
+<!--                  <i>Catalog Item Identifier: {{orderItem.catalogPurchase?.catalogItemIdentifier}}</i>-->
+<!--                </td>-->
+<!--                <td role="cell">{{orderItem.catalogPurchase?.itemRef?.manufacturer}}<br/>-->
+<!--                  <i>Catalog #: {{orderItem.catalogPurchase?.itemRef?.manufacturerCatalogNumber}}</i>-->
+<!--                </td>-->
+<!--                <td role="cell">{{orderItem.catalogPurchase?.itemRef?.commodityType}}</td>-->
+<!--                <td role="cell">{{orderItem.orderInformation?.createdDate | dmlesDate}}</td>-->
+<!--                <td role="cell">{{orderItem.requestedQuantity}}</td>-->
+<!--                <td role="cell">{{orderItem.catalogPurchase?.packageUnitDescription}}</td>-->
+<!--                <td role="cell">{{orderItem.price | currency}}</td>-->
+<!--                <td role="cell">{{orderItem.price * orderItem.requestedQuantity | currency}}</td>-->
+<!--              </tr>-->
+<!--            </tbody>-->
+<!--          </table>-->
+<!--          <div class="padding-ew-10" *ngIf="!gettingOrders && displayOrders.length == 0">No Order History</div>-->
+<!--        </div>-->
+<!--        <div class="padding-ew-10" *ngIf="!gettingOrders && displayOrders?.length == 0">-->
+<!--          No Orders to Display-->
+<!--        </div>-->
+<!--        <lc-loading-icon *ngIf="gettingOrders"></lc-loading-icon>-->
+<!--        <div *ngFor="let order of displayOrders; index as i;">-->
+<!--          &lt;!&ndash;<div class="card" id="order" *ngIf="(viewOpenOrders && isOrderOpen(order)) || viewAllOrders">&ndash;&gt;-->
+<!--          <div class="card" id="order">-->
+<!--            <div class="card-header" id="order-list">-->
+<!--              <div class="row">-->
+<!--                <a class='col-2 text-dark' data-toggle="collapse" tabindex="0" [attr.aria-expanded]="!collapsedOrdersFlag[i]" (click)="iconChange(i)" role="button"-->
+<!--                   href="#collapseviewOrders'+i"-->
+<!--                   [attr.data-target]="'#collapseviewOrders'+i" [attr.aria-controls]="'collapseviewOrders'+i">-->
+<!--                  <i class="fas float-left margin-5-n mr-1" [ngClass]="(collapsedOrdersFlag[i]) ? 'fa-caret-right':'fa-caret-down'" ></i>-->
+<!--                  <ul class="list-unstyled no-bottom-margin">-->
+<!--                    <li><b>Order Placed</b></li>-->
+<!--                    <li>{{order.createdDate | dmlesDate}}</li>-->
+<!--                  </ul>-->
+<!--                </a>-->
+<!--                <div class="col-3">-->
+<!--                  <ul class="list-unstyled no-bottom-margin">-->
+<!--                    <li><b>Supplier</b></li>-->
+<!--                    <li>-->
+<!--                      <a>-->
+<!--                        {{order.seller.sellerName}}-->
+<!--                      </a>-->
+<!--                    </li>-->
+<!--                  </ul>-->
+<!--                </div>-->
+<!--                <div class='col-1'>-->
+<!--                  <ul class="list-unstyled no-bottom-margin">-->
+<!--                    <li><b>Call Number</b></li>-->
+<!--                    <li>{{order.callNumber}}</li>-->
+<!--                  </ul>-->
+<!--                </div>-->
+<!--                <div class='col-2'>-->
+<!--                  <ul class="list-unstyled no-bottom-margin">-->
+<!--                    <li><b>Contract Number</b></li>-->
+<!--                    <li>{{order.contractNumber}}</li>-->
+<!--                  </ul>-->
+<!--                </div>-->
+<!--                <div class="col-1">-->
+<!--                  <ul class="list-unstyled no-bottom-margin">-->
+<!--                    <li><b>Total Cost</b></li>-->
+<!--                    <li>{{viewOrderService.getTotalOrderCost(order) | currency}}</li>-->
+<!--                  </ul>-->
+<!--                </div>-->
+<!--                <div class="col-1">-->
+<!--                  <ul class="list-unstyled no-bottom-margin">-->
+<!--                    <li><b>Total Items</b></li>-->
+<!--                    <li>{{order.orderItems.length}}</li>-->
+<!--                  </ul>-->
+<!--                </div>-->
+<!--                <div class="col-2">-->
+<!--                  <ul class="list-unstyled no-bottom-margin text-right">-->
+<!--                    <li><b>Document # : {{order.documentNumber}}</b></li>-->
+<!--                    <li><a tabindex="0" (click)="goToDetail(order)" (keyup.enter)="goToDetail(order)">Order Details</a></li>-->
+<!--                  </ul>-->
+<!--                </div>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--            <div id="{{'collapseviewOrders'+i}}" class="collapse">-->
+<!--              <div class="card-body no-padding">-->
+<!--                <ul class="list-group list-group-flush">-->
+<!--                  <li class="list-group-item text-dark disabled no-cursor-pointer" *ngFor="let item of order.orderItems ; let j = index">-->
+<!--                    <div class="row">-->
+<!--                      <div class="col-sm-4 width-15">-->
+<!--                        <ng-container *ngIf="item.catalogRecord.enterpriseProductIdentifier; else nonCatalogItemDescription">-->
+<!--                          <b>{{item.catalogRecord.enterpriseSourcingRef.itemRef.longItemDescription | dmlesTitleCase}}</b>-->
+<!--                          by {{item.catalogRecord.enterpriseSourcingRef.itemRef.manufacturer}}-->
+<!--                        </ng-container>-->
+<!--                        <ng-template #nonCatalogItemDescription>-->
+<!--                          <b>{{item.catalogRecord.item.longItemDescription | dmlesTitleCase}}</b>-->
+<!--                          by {{item.catalogRecord.item.manufacturer}}-->
+<!--                        </ng-template>-->
+<!--                      </div>-->
+<!--                      <div class="col-xl-2">-->
+<!--                        Enterprise Product Identifier : <span aria-label="Enterprise Product Identifier">{{item.catalogRecord.enterpriseProductIdentifier}}</span>-->
+<!--                      </div>-->
+<!--                      <div class="col-xl-2">-->
+<!--                        Document # : {{item.documentNumber}}-->
+<!--                      </div>-->
+<!--                      <div class="col-xl-1" >-->
+<!--                        {{item.price | currency}} ({{item.catalogRecord.packageUnitDescription}})-->
+<!--                      </div>-->
+<!--                      <div class="col-xl-1">-->
+<!--                        <span title="Package Description">Ordered : {{item.requestedQuantity}}</span>-->
+<!--                      </div>-->
+<!--                      <div class="col-xl-2">-->
+<!--                        <h5 class='text-secondary float-left width-33' title="Remaining Quantity" role="heading" aria-level="5" [attr.aria-label]="'Due In Quantity of' + item.remainingQuantity">{{item.remainingQuantity}} <i class="fas fa-truck"></i></h5>-->
+<!--                        <h5 class='text-success float-left width-33' title="Received Quantity" role="heading" aria-level="5" [attr.aria-label]="'Received Quantity ' + item.receivedQuantity">{{item.receivedQuantity}} <i class="fas fa-check-circle"></i></h5>-->
+<!--                        <h5 class='text-primary float-left width-33' title="Cancelled Quantity" role="heading" aria-level="5" [attr.aria-label]="'Cancelled Quantity ' + item.cancelledQuantity">{{item.cancelledQuantity}} <i class="fas fa-times"></i></h5>-->
+<!--                      </div>-->
+<!--                    </div>-->
+<!--                  </li>-->
+<!--                </ul>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </lc-data-wrapper>-->
+<!--    </div>-->
+<!--  </div>-->
+  </div>
+</ui-view>

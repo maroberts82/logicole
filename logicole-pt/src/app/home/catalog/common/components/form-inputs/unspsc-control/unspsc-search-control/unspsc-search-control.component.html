@@ -1,0 +1,145 @@
+<form #unspscSubmitForm="ngForm"
+      (ngSubmit)="onSubmit()"
+      id="unspscSearchControlForm"
+      name="unspscSearchControlForm">
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      Search Criteria
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-3">
+          <div class="form-group">
+            <lc-text-input inputId="startsWithCode.{{inputId}}"
+                           name="startsWithCode.{{inputId}}"
+                           label="Starts with Code"
+                           pattern="[0-9]{4,8}"
+                           charLimit="8"
+                           patternMessage="Please specify between 4 to 8 digits"
+                           ngDefaultControl
+                           (paste)="onPasteToStartsWithCode($event)"
+                           (keyup)="onStartsWithCodeChanged()"
+                           [(ngModel)]="startsWithCode">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="form-group">
+            <lc-text-input inputId="commodityTitleContains.{{inputId}}"
+                           name="commodityTitleContains.{{inputId}}"
+                           label="Commodity Title or Definition Contain"
+                           (paste)="onPasteToCommodityTitleContains($event)"
+                           (keydown)="checkForEnterSubmit($event)"
+                           (keyup)="onCommodityTitleContainsChanged()"
+                           [(ngModel)]="commodityTitleContains">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="col-3 align-right mt-3">
+          <lc-button buttonId="searchUnspscButton.{{inputId}}"
+                     type="search"
+                     [isDisabled]="searchButtonIsDisabled"
+                     (buttonClicked)="onSearchUnspscClicked()">
+          </lc-button>
+        </div>
+      </div>
+      <div class="m-0" *ngIf="(taxonomyDataService.records !== null)">
+        <span><strong>Records Found:</strong> {{ taxonomyDataService.records?.length }}</span>
+      </div>
+      <div class="m-0 text-danger text-italic my-1" *ngIf="taxonomyDataService.records?.length >= 1000">
+        <i class="fas fa-exclamation-triangle"></i> More than 1000 records were returned. Please refine your search.
+      </div>
+      <div class="input-group mt-2">
+        <div class="input-group-prepend">
+        <span class="input-group-text">
+          <i class="fas fa-filter"></i>
+        </span>
+        </div>
+        <input type="text" class="form-control"
+               id="searchTaxonomyFilter.{{inputId}}"
+               name="searchTaxonomyFilter.{{inputId}}"
+               [(ngModel)]="unspscFilter"
+               (keyup)="onUnspscFilterChanged()"
+               aria-label="filter taxonomy results"/>
+      </div>
+      <lc-loading-icon *ngIf="taxonomyDataService.isBusy"></lc-loading-icon>
+      <div>
+        <div class="dmles-simple-tree mt-0">
+          <ul class="list-group mt-0"
+              style="max-height: 100px;overflow-y:scroll"
+              *ngIf="this.taxonomyDataService.records?.length > 0">
+            <li class="list-group-item mt-0 mp-0"
+                *ngFor="let record of taxonomyDataService.filteredRecords ; trackBy trackByKey; index as i"
+                id="{{'taxonomy-rec' + i}}">
+              <a [ngClass]="{'selected': record.checked}"
+                 (click)="itemClicked(record)">{{ taxonomyDataService.getDisplayName(record) }}</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div *ngIf="selectedUnspscRecord !== null">
+        <div class="row">
+          <div class="col text-right">
+            <lc-button type="cancel"
+                       [otherUseBtnPrimary]="false"
+                       text="Cancel"
+                       title="Click here to cancel UNSPSC Code selection."
+                       buttonId="cancelUnspscButton.{{inputId}}"
+                       (buttonClicked)="onCancelUnspscButtonClicked()">
+            </lc-button>
+            <lc-submit-button classes="btn-primary"
+                              type="submit"
+                              text="Select this UNSPSC"
+                              icon="fa-check-circle"
+                              title="Click here to select this UNSPSC Code."
+                              buttonId="selectUnspscButton.{{inputId}}"
+                              (buttonClicked)="onSelectUnspscButtonClicked()">
+            </lc-submit-button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-expand-collapse
+              headerTitle="Taxonomy Details"
+              [id]="'taxonomyDetailsCollapse'"
+              [collapsed]="true"
+              [isPrimaryHeader]="false">
+              <div section>
+                <table class="table">
+                  <thead>
+                  <th scope="col" class="text-right">Level</th>
+                  <th scope="col">Details</th>
+                  </thead>
+                  <tbody>
+                  <tr>
+                    <th scope="row" class="align-text-top text-right">Segment</th>
+                    <td>{{selectedUnspscRecord.segmentId}} - {{selectedUnspscRecord.segmentTitle}}<br/>
+                      <i>{{selectedUnspscRecord.segmentDefinition}}</i>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="align-text-top text-right">Family</th>
+                    <td>{{selectedUnspscRecord.familyId}} - {{selectedUnspscRecord.familyTitle}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="align-text-top text-right">Class</th>
+                    <td>{{selectedUnspscRecord.classId}} - {{selectedUnspscRecord.classTitle}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="align-text-top text-right">Commodity</th>
+                    <td><strong>{{selectedUnspscRecord.commodityId}}</strong> - {{selectedUnspscRecord.commodityTitle}}
+                      <br/>
+                      <i>{{selectedUnspscRecord.definition}}</i>
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </lc-expand-collapse>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

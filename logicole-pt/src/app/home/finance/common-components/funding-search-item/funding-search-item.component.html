@@ -1,0 +1,88 @@
+<div *ngIf="item">
+  <div class="card">
+    <div class="card-body pt-1 pb-1" [ngClass]="{'bg-light':isParent}" role="rowgroup">
+      <div class="row mb-0" role="row">
+        <div class="col-2 pr-0" [ngClass]="{'pl-5':!isParent}" role="cell">
+          <a href="javascript:void(0)" [attr.aria-expanded]="!collapsedDetailFlag" (click)="iconChange(i)"
+             [title]="(collapsedDetailFlag) ? 'Show more detail':'Show less detail'">
+            <i class="fas" [ngClass]="(collapsedDetailFlag) ? 'fa-caret-right':'fa-caret-down'"></i>
+            <span [ngClass]="(item.status==='Active') ? 'text-success':'text-danger'">
+                <strong> {{item.status | dmlesTitleCase}}</strong>
+              </span> {{item.fundingNodeType | dmlesTitleCase}}
+          </a>
+        </div>
+        <div class="col-2 pl-2 pr-0" role="rowheader" name="Name">
+          <button class="btn btn-link p-0" [title]="item.name" (click)="nameClicked(item)">{{item.name}}</button>
+        </div>
+        <div class="col-3 pl-2 pr-0" role="cell" name="Description">
+          {{item.description}}
+        </div>
+        <div class="col-2 pl-2 pr-0" role="cell" name="Authorized Organization">
+          <div *ngIf="isAuthorizedOrg()">
+            {{item.authorizedOrgs[0].nodeRef.name}}
+          </div>
+        </div>
+        <div class="col-1 pl-2 pr-0" role="cell" name="Fiscal Year">
+          {{item.fiscalYear}}
+        </div>
+        <div class="col-2 pl-2 text-right" role="cell" name="Target">
+          {{item.target | currency}}
+        </div>
+    </div>
+    <div [ngClass]="(collapsedDetailFlag) ? 'collapse':'collapse.show'">
+      <div *ngFor="let fundingSourceRef of item.fundingSourceRefs; index as i;" class="row mb-0 pl-2 pr-2" role="row">
+        <div role="columnheader" class="col-12" [ngClass]="{'pl-5':!isParent}">
+          <lc-sloa-line-display *ngIf="fundingSourceRef.sloa"
+                                [sloa]="fundingSourceRef.sloa"
+                                [startFiscalYear]="fundingSourceRef.sloa.startingPeriodYear"
+                                [endFiscalYear]="fundingSourceRef.sloa.endingPeriodYear" tabindex="0">
+          </lc-sloa-line-display>
+        </div>
+      </div>
+      <div class="row pt-1 pl-2">
+        <div class="col-3 pr-0" [ngClass]="{'pl-5':!isParent}">
+          <div *ngIf="!isParent">
+            <strong>{{parentType}}</strong>: {{parentName}}
+          </div>
+          <div *ngIf="item.financialSystemRef" tabindex="0">
+            <strong>Financial System</strong>: {{item.financialSystemRef.name}}</div>
+        </div>
+        <div class="col-5 pr-0">
+            <table *ngIf="item.categories && item.categories.length > 0" class="table table-sm">
+              <tr>
+                <th scope="col">Financial Commodities</th>
+                <th class="text-right" scope="col">Target</th>
+                <th class="text-right" scope="col">Usage</th>
+              </tr>
+              <tr *ngFor="let field of item.categories; index as i;">
+                <td tabindex="0">{{field.financialCommodityCode}}</td>
+                <td class="text-right">{{field.target | currency}}</td>
+                <td *ngIf="field.balances" class="text-right">{{field.balances.total | currency}}</td>
+              </tr>
+            </table>
+          </div>
+          <div class="col-3">
+            <ul *ngIf="item.balances" class="list-unstyled mb-0">
+              <li class="text-right">
+                <strong>Total Usage</strong>: {{item.balances.total | currency}}</li>
+              <li *ngIf="item.balances.commitments > 0" class="text-right">
+                <strong>Commitments</strong>: {{item.balances.commitments | currency}}</li>
+              <li *ngIf="item.balances.obligations > 0" class="text-right">
+                <strong>Obligations</strong>: {{item.balances.obligations | currency}}</li>
+              <li *ngIf="item.balances.expenses > 0" class="text-right">
+                <strong>Expenses</strong>: {{item.balances.expenses | currency}}</li>
+              <li *ngIf="item.balances.credits > 0" class="text-right">
+                <strong>Credits</strong>: {{item.balances.credits | currency}}</li>
+              <li *ngIf="item.balances.surcharges > 0" class="text-right">
+                <strong>Surcharges</strong>: {{item.balances.surcharges | currency}}</li>
+              <li *ngIf="item.balances.rSales > 0" class="text-right">
+                <strong>Reimbursable Sales</strong>: {{item.balances.rSales | currency}}</li>
+              <li *ngIf="item.balances.nSales > 0" class="text-right">
+                <strong>Non-Reimbursable Sales</strong>: {{item.balances.nSales | currency}}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

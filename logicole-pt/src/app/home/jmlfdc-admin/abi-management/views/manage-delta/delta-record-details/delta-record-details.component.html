@@ -1,0 +1,730 @@
+<div class="card mb-2">
+  <div class="card-header">
+    <lc-button type="back"
+               (buttonClicked)="goBack()"
+               title="Click here to cancel and return to viewing ABi Records"
+               buttonId="backButton">
+    </lc-button>
+    <div class="float-right">
+      <pagination *ngIf="abiRecordNavigationService.getProductsData().length > 1"
+                  [totalItems]="abiRecordNavigationService.getProductsData().length"
+                  [boundaryLinks]="true"
+                  class="float-left mb-0 mr-2"
+                  previousText="&lsaquo;" nextText="&rsaquo;" firstText="&laquo;" lastText="&raquo;"
+                  [itemsPerPage]="1"
+                  [maxSize]="10"
+                  [(ngModel)]="abiRecordNavigationService.selectedRecordPage"
+                  (pageChanged)="onPageChanged($event.page)"></pagination>
+      <lc-button buttonId="applyChangesToStagingButton"
+                 type="other"
+                 [otherUseBtnPrimary]="false"
+                 text="Apply Changes to Staging"
+                 icon="fa-check"
+                 classes="btn-success"
+                 title="Apply the changes in this section and move the record to staging, then delete the delta record"
+                 [isDisabled]="!saveAndApplyButtonsAreEnabled()"
+                 (buttonClicked)="onApplyChangesToStagingClicked()">
+      </lc-button>
+      <lc-button buttonId="discardChangesButton"
+                 type="other"
+                 text="Discard Changes"
+                 icon="fa-trash"
+                 title="Ignore the changes and delete the delta record"
+                 [isDisabled]="!saveAndApplyButtonsAreEnabled()"
+                 (buttonClicked)="onDiscardDeltaChangesClicked();">
+      </lc-button>
+      <lc-button type="save"
+                 buttonId="saveChangesToDeltaButton"
+                 text="Save Changes to Delta"
+                 (buttonClicked)="onSaveChangesToDeltaClicked()"
+                 title="Click here to save your changes to the Delta Record"
+                 [isDisabled]="!saveAndApplyButtonsAreEnabled()">
+      </lc-button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!doesStagingRecordExist()">
+  <p class="text-italic">This record does not have a corresponding staging record.</p>
+  <lc-abi-catalog-record-edit [abiCatalogRecordModel]="abiRecordNavigationService.selectedRecord">
+  </lc-abi-catalog-record-edit>
+</div>
+<div *ngIf="doesStagingRecordExist()">
+  <div id="updatedFields" class="card">
+    <div class="card-header">
+      <span class="h4 cursor-pointer" (click)="updatedFieldsCollapsed=!updatedFieldsCollapsed"
+            (keyup.enter)="updatedFieldsCollapsed=!updatedFieldsCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="updatedFieldsCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Updated Fields
+      </span>
+    </div>
+    <div class="row">
+      <div class="col-sm-12">
+        <lc-ehr-item-warning
+          [isEhrItem]="abiRecordNavigationService.isSelectedProductEhr">
+        </lc-ehr-item-warning>
+      </div>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!updatedFieldsCollapsed" [collapse]="updatedFieldsCollapsed">
+      <div *ngIf="noChangesToApplyToStaging()">
+        There are no changes in this delta record, and it can be safely deleted by pressing the <strong>Discard
+        Changes</strong>
+        button.
+      </div>
+      <div class="card" *ngIf="basicProductInformationHasChanges()">
+        <div class="card-header">Basic Product Information</div>
+        <div class="card-body">
+          <div class="card" *ngIf="abiDeltaManagementService.overrodeDeltaEnterpriseProductIdentifier">
+            <div class="card-body">
+              <div class="row vertical-align">
+                <div class="col-sm-12">
+                  <p>
+                    The following fields in the Delta record were reset to the values from the corresponding staging
+                    record since the
+                    <strong>Staging Enterprise Product Identifier Type</strong> was either GTIN, HIBCC, or NDC:
+                  </p>
+                  <ul>
+                    <li><strong>Enterprise Product Id</strong></li>
+                    <li><strong>Enterprise Product Identifier Type</strong></li>
+                    <li><strong>Site Count</strong></li>
+                    <li><strong>In Use Indicator</strong></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <lc-delta-update-overridden-fields
+            [duoFieldList]="abiDeltaManagementService.overriddenFieldsLookup['Basic Product Information']">
+          </lc-delta-update-overridden-fields>
+          <lc-delta-update-string dusId="enterpriseProductIdentifier"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Enterprise Product Identifier"
+                                  dusPropertyName="enterpriseProductIdentifier">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="enterpriseProductIdentifierType"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Enterprise Product Identifier Type"
+                                  dusPropertyName="enterpriseProductIdentifierType">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="catalogSource"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Catalog Source"
+                                  dusPropertyName="catalogSource">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="manufacturer"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Manufacturer"
+                                  dusPropertyName="manufacturer">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="manufacturerCatalogNumber"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Manufacturer Catalog Number"
+                                  dusPropertyName="manufacturerCatalogNumber">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="ndc"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="NDC"
+                                  dusPropertyName="ndc">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string-list duslId="secondaryProductIdentifiers"
+                                       [duslDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                       [duslStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                       [duslSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                       duslLabel="Secondary Product Identifiers"
+                                       duslPropertyName="secondaryProductIdentifiers"
+                                       [printFunction]="boundPrintSecondaryProductIdentifierRow">
+          </lc-delta-update-string-list>
+
+          <lc-delta-update-string dusId="configurableItem"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Configurable Item"
+                                  dusPropertyName="configurableItem">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="customizableItem"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Customizable Item"
+                                  dusPropertyName="customizableItem">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="implant"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Implant"
+                                  dusPropertyName="implant">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="commodityType"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Commodity Type"
+                                  dusPropertyName="commodityType">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="productStatus"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Product Status"
+                                  dusPropertyName="productStatus">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="productGroup"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Product Group"
+                                  dusPropertyName="productGroup">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="productSubGroup"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Product Substitute Group"
+                                  dusPropertyName="productSubstituteGroup">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string-list duslId="productImages"
+                                       [duslDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                       [duslStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                       [duslSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                       duslLabel="Product Images"
+                                       duslPropertyName="productImages"
+                                       [printFunction]="boundPrintProductImageRecord">
+          </lc-delta-update-string-list>
+
+          <lc-delta-update-string dusId="productUrl"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Product URL"
+                                  dusPropertyName="productUrl">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string-list duslId="productDocumentation"
+                                       [duslDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                       [duslStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                       [duslSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                       duslLabel="Product Documentation"
+                                       duslPropertyName="productDocumentation"
+                                       [printFunction]="boundPrintProductDocumentationRecord">
+          </lc-delta-update-string-list>
+
+          <lc-delta-update-string dusId="storageType"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Storage Type"
+                                  dusPropertyName="storageType">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="commonModel"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Common Model"
+                                  dusPropertyName="commonModel">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="clinicalDescr"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Clinical Description"
+                                  [dusAllowEdit]="true"
+                                  dusPropertyName="clinicalDescription">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="shortItemDescr"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Short Item Description"
+                                  [dusAllowEdit]="true"
+                                  dusPropertyName="shortItemDescription">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="longItemDescr"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Long Item Description"
+                                  [dusAllowEdit]="true"
+                                  dusPropertyName="longItemDescription">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="fullDesc"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Full Description"
+                                  [dusAllowEdit]="true"
+                                  dusPropertyName="fullDescription">
+          </lc-delta-update-string>
+        </div>
+      </div>
+      <div class="card mt-2" *ngIf="descriptiveAttributesHasChanges()">
+        <div class="card-header">Descriptive Attributes</div>
+        <div class="card-body">
+          <lc-delta-update-overridden-fields
+            [duoFieldList]="abiDeltaManagementService.overriddenFieldsLookup['Descriptive Attributes']">
+          </lc-delta-update-overridden-fields>
+          <lc-delta-update-string dusId="productNoun"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Product Noun"
+                                  dusPropertyName="productNoun">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="productType"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Product Type"
+                                  dusPropertyName="productType">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string-list duslId="productComposition"
+                                       [duslDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                       [duslStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                       [duslSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                       duslLabel="Product Composition"
+                                       duslPropertyName="productComposition"
+                                       [printFunction]="boundPrintString">
+          </lc-delta-update-string-list>
+
+          <lc-delta-update-string-list duslId="trademarkBrandnames"
+                                       [duslDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                       [duslStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                       [duslSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                       duslLabel="Trademark Brandnames"
+                                       duslPropertyName="trademarkBrandnames"
+                                       [printFunction]="boundPrintString">
+          </lc-delta-update-string-list>
+
+          <lc-delta-update-string dusId="age"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Age"
+                                  dusPropertyName="age">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="gender"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Gender"
+                                  dusPropertyName="gender">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="sizeShape"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Size/Shape"
+                                  dusPropertyName="sizeShape">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="color"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Color"
+                                  dusPropertyName="color">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="flavor"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Flavor"
+                                  dusPropertyName="flavor">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="fragrance"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Fragrance"
+                                  dusPropertyName="fragrance">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="sterileNonsterile"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Sterile/Nonsterile"
+                                  dusPropertyName="sterileNonsterile">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="hazardCode"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Hazard Code"
+                                  dusPropertyName="hazardCode">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="latexCode"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Latex Code"
+                                  dusPropertyName="latexCode">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="disposableReusable"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Disposable/Reusable"
+                                  dusPropertyName="disposableReusable">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="diameter"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Diameter"
+                                  dusPropertyName="diameter">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="volume"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Volume"
+                                  dusPropertyName="volume">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="weight"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Weight"
+                                  dusPropertyName="weight">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="lengthWidthHeight"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Length/Width/Height"
+                                  dusPropertyName="lengthWidthHeight">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="lengthWidthHeight2"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Length/Width/Height 2"
+                                  dusPropertyName="lengthWidthHeight2">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string-list duslId="productProperties"
+                                       [duslDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                       [duslStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                       [duslSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                       duslLabel="Product Properties"
+                                       duslPropertyName="productProperties"
+                                       [printFunction]="boundPrintString">
+          </lc-delta-update-string-list>
+
+          <lc-delta-update-string-list duslId="locations"
+                                       [duslDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                       [duslStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                       [duslSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                       duslLabel="Locations"
+                                       duslPropertyName="locations"
+                                       [printFunction]="boundPrintString">
+          </lc-delta-update-string-list>
+
+          <lc-delta-update-string-list duslId="miscellaneous"
+                                       [duslDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                       [duslStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                       [duslSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                       duslLabel="Miscellaneous"
+                                       duslPropertyName="miscellaneous"
+                                       [printFunction]="boundPrintString">
+          </lc-delta-update-string-list>
+        </div>
+      </div>
+      <div class="card mt-2" *ngIf="packagingHasChanges()">
+        <div class="card-header">Packaging</div>
+        <div class="card-body">
+          <lc-delta-update-overridden-fields
+            [duoFieldList]="abiDeltaManagementService.overriddenFieldsLookup['Packaging']">
+          </lc-delta-update-overridden-fields>
+          <lc-delta-update-packaging
+            [dupDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+            [dupStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+            [dupSelectedRecord]="abiRecordNavigationService.selectedRecord">
+          </lc-delta-update-packaging>
+        </div>
+      </div>
+      <div class="card mt-2" *ngIf="relatedTaxonomiesHasChanges()">
+        <div class="card-header">Related Taxonomies</div>
+        <div class="card-body">
+          <lc-delta-update-overridden-fields
+            [duoFieldList]="abiDeltaManagementService.overriddenFieldsLookup['Related Taxonomies']">
+          </lc-delta-update-overridden-fields>
+          <lc-delta-update-object duoLabel="UNSPSC Information"
+                                  [duoDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [duoStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [duoSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  [duoLabelPropertyObjectArray]="unspscObjectArray">
+          </lc-delta-update-object>
+
+          <lc-delta-update-object duoLabel="HCPCS Information"
+                                  [duoDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [duoStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [duoSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  [duoLabelPropertyObjectArray]="hcpcsObjectArray">
+          </lc-delta-update-object>
+
+          <lc-delta-update-object duoLabel="Device Information"
+                                  [duoDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [duoStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [duoSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  [duoLabelPropertyObjectArray]="deviceInfoObjectArray">
+          </lc-delta-update-object>
+        </div>
+      </div>
+      <div class="card mt-2" *ngIf="pharmaceuticalProductInformationHasChanges()">
+        <div class="card-header">Pharmaceutical Product Information</div>
+        <div class="card-body">
+          <lc-delta-update-overridden-fields
+            [duoFieldList]="abiDeltaManagementService.overriddenFieldsLookup['Pharmaceutical Product Information']">
+          </lc-delta-update-overridden-fields>
+          <lc-delta-update-string dusId="brandGeneric"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Brand Generic"
+                                  dusPropertyName="brandGeneric">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="deaCode"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="DEA Code"
+                                  dusPropertyName="deaCode">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="dosageForm"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Dosage Form"
+                                  dusPropertyName="dosageForm">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="drugCategory"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Drug Category"
+                                  dusPropertyName="drugCategory">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="drugStrength"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Drug Strength"
+                                  dusPropertyName="drugStrength">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="drugUnit"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Drug Unit"
+                                  dusPropertyName="drugUnit">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="genericId"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Generic ID"
+                                  dusPropertyName="genericId">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="genericName"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Generic Name"
+                                  dusPropertyName="genericName">
+          </lc-delta-update-string>
+        </div>
+      </div>
+      <div class="card mt-2" *ngIf="dataSourceCrossReferencesHasChanges()">
+        <div class="card-header">Data Source Cross References</div>
+        <div class="card-body">
+          <lc-delta-update-overridden-fields
+            [duoFieldList]="abiDeltaManagementService.overriddenFieldsLookup['Data Source Cross References']">
+          </lc-delta-update-overridden-fields>
+          <lc-delta-update-string dusId="ghxManufacturer"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="GHX Manufacturer"
+                                  dusPropertyName="ghxManufacturer">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="ghxProductIdentifier"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="GHX Product Identifier"
+                                  dusPropertyName="ghxProductIdentifier">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="ghxStandardCatalogNumber"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="GHX Standardized Catalog Number"
+                                  dusPropertyName="ghxStandardizedCatalogNumber">
+          </lc-delta-update-string>
+          <lc-delta-update-string-list duslId="mmcProductIdentifiers"
+                                       [duslDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                       [duslStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                       [duslSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                       duslLabel="MMC Product Identifiers"
+                                       duslPropertyName="mmcProductIdentifiers"
+                                       [printFunction]="boundPrintString">
+          </lc-delta-update-string-list>
+          <lc-delta-update-string dusId="scriptProManufacturer"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="ScriptPro Manufacturer"
+                                  dusPropertyName="scriptproManufacturer">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="ecriStandardizedManufacturer"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="ECRI Standardized Manufacturer"
+                                  dusPropertyName="ecriStandardizedManufacturer">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="ecriStandardizedCatalogNumber"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="ECRI Standardized Catalog Number"
+                                  dusPropertyName="ecriStandardizedCatalogNumber">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="ecriStandardizedProduct"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="ECRI Standardized Product"
+                                  dusPropertyName="ecriStandardizedProduct">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="ecriDeviceCode"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="ECRI Device Code"
+                                  dusPropertyName="ecriDeviceCode">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string-list duslId="otherManufacturerNames"
+                                       [duslDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                       [duslStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                       [duslSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                       duslLabel="Other Manufacturer Names"
+                                       duslPropertyName="otherManufacturerNames"
+                                       [printFunction]="boundPrintString">
+          </lc-delta-update-string-list>
+
+          <lc-delta-update-string dusId="preferredProductIndicator"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Preferred Product Indicator"
+                                  dusPropertyName="preferredProductIndicator">
+          </lc-delta-update-string>
+
+          <lc-delta-update-number [dunDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dunStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dunSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dunLabel="MMC Preferred Product Identifier"
+                                  dunPropertyName="mmcPreferredProductIdentifier">
+          </lc-delta-update-number>
+
+          <lc-delta-update-string dusId="spDrugCode"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="SP Drug Code"
+                                  dusPropertyName="spDrugCode">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="siteCount"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Site Count"
+                                  dusPropertyName="siteCount">
+          </lc-delta-update-string>
+
+          <lc-delta-update-string dusId="equipmentCount"
+                                  [dusDeltaRecord]="abiDeltaManagementService.deltaUpdateInformation.deltaRecord"
+                                  [dusStagingRecord]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord"
+                                  [dusSelectedRecord]="abiRecordNavigationService.selectedRecord"
+                                  dusLabel="Equipment Count"
+                                  dusPropertyName="equipmentCount">
+          </lc-delta-update-string>
+          <div class="card mt-2" *ngIf="showInUseIndicatorMessage()">
+            <div class="card-body">
+              <p>
+                The In Use Indicator is set to
+                <strong>{{ abiRecordNavigationService.selectedRecord.inUseIndicator }}</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <lc-abi-catalog-record-readonly
+    [abiCatalogRecordModel]="abiDeltaManagementService.deltaUpdateInformation.stagingRecord">
+  </lc-abi-catalog-record-readonly>
+</div>

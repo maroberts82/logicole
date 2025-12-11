@@ -1,0 +1,77 @@
+<div [class.d-none]="!shown">
+<div class="row mt-2 mb-1" *ngIf="maxRecordInfoMessage.length > 0">
+  <div class="col">
+    <i class="fas fa-info-circle"></i> {{maxRecordInfoMessage}}
+  </div>
+</div>
+<div class="row mt-2">
+  <div class="col">
+    <lc-data-wrapper #archiveHistoryWrapper
+                     [settings]="archiveHistoryWrapperSettings"
+                     [isLoading]="isLoading"
+                     [dataList]="tableData"
+                     (refreshButtonClicked)="onRefresh()"
+                     (dataDisplayUpdated)="displayedRecords=$event">
+      <table #mmArchiveHistoryTable id="mmArchiveHistoryTable" class="table table-striped">
+        <thead>
+        <tr>
+          <th scope="col">Document #</th>
+<!--          <th scope="col">Organization Identifier</th>-->
+          <th scope="col">Transaction Code</th>
+          <th scope="col" title="Transaction Reversed Indicator">Reversed</th>
+          <th scope="col">Item Id</th>
+          <th scope="col">Item Description</th>
+          <th scope="col">Quantity</th>
+          <th scope="col" title="Unit of Purchase Code">UOP Code</th>
+          <th scope="col" title="Unit of Purchase Price">UOP Price</th>
+          <th scope="col">Total</th>
+          <th scope="col" title="Source of Supply Code">SOS Code</th>
+          <th scope="col">Local Contract #</th>
+          <th scope="col">Contract #</th>
+          <th scope="col">Call #</th>
+<!--          <th scope="col">Legacy User Id</th>-->
+          <th scope="col">Date Occurred</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr role="row" *ngFor="let record of displayedRecords; index as i" id="{{'mmArchiveHistory' + i}}">
+          <td role="cell">
+            <a href="javascript:void(0);"
+               title="View transaction details"
+               (click)="onItemClicked(record)">
+              {{record.documentNumber}}
+            </a>
+          </td>
+<!--          <td role="cell">{{record.dodaac}}</td>-->
+          <td role="cell">
+              <span [popover]="record.transactionCodeDescription"
+                    placement="left"
+                    triggers="hover"
+                    container="body">{{record.transactionCode}}</span>
+          </td>
+          <td role="cell">{{record.reverseTransaction}}</td>
+          <td role="cell">{{record.itemId}}</td>
+          <td role="cell">{{record.itemDescription}}</td>
+          <td role="cell">{{record.quantity}}</td>
+          <td role="cell">{{record.unitOfPurchaseCode}}</td>
+          <td role="cell">{{record.unitOfPurchasePrice | currency}}</td>
+          <td role="cell">{{record.total | currency}}</td>
+          <td role="cell">{{record.sourceOfSupplyCode}}</td>
+          <td role="cell">{{record.localContractNum}}</td>
+          <td role="cell">{{record.contractNumber}}</td>
+          <td role="cell">{{record.callNumber}}</td>
+<!--          <td role="cell">{{record.userId}}</td>-->
+          <td role="cell">{{record.occurredDate | removeTandZ:'RemoveT':'RemoveZone'}}</td>
+        </tr>
+        <tr *ngIf="tableData == null || tableData.length == 0">
+          <td class="text-center" colspan="14">
+            <span *ngIf="!isLoading">No records found</span>
+            <span *ngIf="isLoading">Loading records...</span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </lc-data-wrapper>
+  </div>
+</div>
+</div>

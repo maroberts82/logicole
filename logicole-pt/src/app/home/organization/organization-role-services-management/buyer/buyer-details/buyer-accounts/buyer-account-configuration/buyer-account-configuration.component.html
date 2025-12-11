@@ -1,0 +1,374 @@
+<form #customerAccountInfoForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="customerAccountInfoSection" role="heading" aria-level="5">
+      <div class="pull-left title no-bottom-margin h5">
+        Account Information
+      </div>
+    </div>
+    <div class="card-body" id="accountInfo">
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <lc-currency-input
+              [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.minimumOrderValue"
+              inputId="minimumOrderValue"
+              name="minimumOrderValue"
+              label="Minimum Order Value"
+              [isRequired]="true"
+              title="The minimum amount of the order"
+              (ngModelChange)="emitChange()">
+            </lc-currency-input>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-group">
+            <lc-currency-input
+              [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.maximumOrderValue"
+              inputId="maximumOrderValue"
+              name="maximumOrderValue"
+              label="Maximum Order Value"
+              [isRequired]="true"
+              title="The maximum amount of the order"
+              (ngModelChange)="emitChange()">
+            </lc-currency-input>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-6" *ngIf="buyerAccountService.currentBuyerSellerAccount.sellerTypeOrderConfiguration &&
+        buyerAccountService.currentBuyerSellerAccount.sellerTypeOrderConfiguration.hasAccountNumberWithBuyer">
+          <div class="form-group">
+            <lc-text-input
+              [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.customerAccountNumber"
+              inputId="accountNumber"
+              name="accountNumber"
+              label="Account Number"
+              [isRequired]="true"
+              title="The Account Number"
+              (ngModelChange)="emitChange()">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class='col-sm-6 h6 mt-2'  *ngIf="!buyerAccountService.currentBuyerSellerAccount.isExternalIndicator">
+          <lc-switch switchId="autoReceiptsCheckbox" name="autoReceiptsCheckbox" [classes]="'bold'"
+                     [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.autoReceiptsIndicator" ngDefaultControl
+                     label="Automatically Receive item" (ngModelChange)="emitChange()">
+          </lc-switch>
+        </div>
+      </div>
+      <div *ngIf="buyerAccountService.currentBuyerSellerAccount.sellerTypeOrderConfiguration &&
+      buyerAccountService.currentBuyerSellerAccount.sellerTypeOrderConfiguration.electronicInterfaceInformationPerBuyer">
+        <div class="row mt-2">
+          <div class="col-sm-4">
+            <lc-text-input
+              inputId="url"
+              name="url"
+              label="URL"
+              title="URL"
+              [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.url"
+              [isRequired]="true"
+              (ngModelChange)="emitChange()"
+            >
+            </lc-text-input>
+          </div>
+          <div class="col-sm-4">
+            <lc-dropdown
+              inputId="orderSubmissionFormType"
+              name="orderSubmissionFormType"
+              label="Order Submission Form Type"
+              title="Order Submission Form Type"
+              [options]="getSubmissionFormTypes(sellerType)"
+              [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.submissionFormType"
+              [isRequired]="true"
+            >
+            </lc-dropdown>
+          </div>
+          <div class="col-sm-4">
+            <lc-text-input
+              inputId="login"
+              name="login"
+              label="Login"
+              title="Login"
+              [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.login"
+              [isRequired]="true"
+              (ngModelChange)="emitChange()"
+            >
+            </lc-text-input>
+          </div>
+        </div>
+      </div>
+      <br>
+      <div class="row">
+        <div class="col-sm-6" *ngIf="buyerAccountService.currentBuyerSellerAccount.sellerTypeOrderConfiguration?.canAcceptPurchaseCard">
+          <lc-switch switchId=acceptsPurchaseCardSwitch name="acceptsPurchaseCardSwitch" [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.isPurchaseCardEligible" ngDefaultControl
+                     [label]="'Accepts Purchase Card'" [isDisabled]="true">
+          </lc-switch>
+        </div>
+        <div class="col-sm-6">
+          <lc-switch switchId=acceptsLocalContractsSwitch name="acceptsLocalContractsSwitch" [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.localContractIndicator" ngDefaultControl
+                     [label]="'Accepts Local Contracts'" [isDisabled]="true">
+          </lc-switch>
+        </div>
+      </div>
+      <div class="row" *ngIf="buyerAccountService.currentBuyerSellerAccount.sellerTypeOrderConfiguration?.showSocioEconomicIndicators">
+        <div class="col-sm-6">
+          <lc-switch switchId="womanOwnedSmallBusinessIndicatorCheckbox" name="womanOwnedSmallBusinessIndicatorCheckbox"
+                     [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.womanOwnedSmallBusinessIndicator" ngDefaultControl
+                     [isDisabled]="true"
+                     [label]="'Woman-Owned Small Business (WOSB)'">
+          </lc-switch>
+        </div>
+        <div class="col-sm-6">
+          <lc-switch switchId="smallDisadvantagedBusinessIndicatorCheckbox" name="smallDisadvantagedBusinessIndicatorCheckbox"
+                     [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.smallDisadvantagedBusinessIndicator" ngDefaultControl
+                     [isDisabled]="true"
+                     [label]="'Small Disadvantaged Business (SDB)'">
+          </lc-switch>
+        </div>
+        <div class="col-sm-6">
+          <lc-switch switchId="veteranOwnedSmallBusinessIndicatorCheckbox" name="veteranOwnedSmallBusinessIndicatorCheckbox"
+                     [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.veteranOwnedSmallBusinessIndicator" ngDefaultControl
+                     [isDisabled]="true"
+                     [label]="'Veteran-Owned Small Business (VOSB)'">
+          </lc-switch>
+        </div>
+        <div class="col-sm-6">
+          <lc-switch switchId="serviceDisabledVeteranOwnedSmallBusinessIndicatorCheckbox" name="serviceDisabledVeteranOwnedSmallBusinessIndicatorCheckbox"
+                     [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.serviceDisabledVeteranOwnedSmallBusinessIndicator" ngDefaultControl
+                     [isDisabled]="true"
+                     [label]="'Service-Disabled Veteran-Owned Small Business (SDVOSB)'">
+          </lc-switch>
+        </div>
+        <div class="col-sm-6">
+          <lc-switch switchId="hubzoneSmallBusinessIndicatorCheckbox" name="hubzoneSmallBusinessIndicatorCheckbox"
+                     [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.hubzoneSmallBusinessIndicator" ngDefaultControl
+                     [isDisabled]="true"
+                     [label]="'HubZONE Small Business (HZSB)'">
+          </lc-switch>
+        </div>
+        <div class="col-sm-6">
+          <lc-switch switchId="economicallyDisadvantageWomanOwnedSmallBusinessIndicatorCheckbox"
+                     name="economicallyDisadvantageWomanOwnedSmallBusinessIndicatorCheckbox"
+                     [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.economicallyDisadvantagedWomanOwnedSmallBusinessIndicator" ngDefaultControl
+                     [isDisabled]="true"
+                     [label]="'Economically Disadvantaged Woman-Owned Small Business (EDWOSB)'">
+          </lc-switch>
+        </div>
+        <div class="col-sm-6">
+          <lc-switch switchId="smallBusinessIndicatorCheckbox" name="smallBusinessIndicatorCheckbox"
+                     [(ngModel)]="buyerAccountService.currentBuyerSellerAccount.smallBusinessIndicator" ngDefaultControl
+                     [isDisabled]="true"
+                     [label]="'Small Business (SB)'">
+          </lc-switch>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+
+<div *ngIf="buyerAccountService.showByAccountType(buyerAccountType.PRIME_VENDOR) && buyerAccountService.currentBuyerSellerAccount.customerContract !== null">
+  <div class="card mt-1">
+    <div class="card-header" id="customerAccountPrimeVendorSection" role="heading" aria-level="5">
+      <div class="float-left title no-bottom-margin h5">
+        Contract Information
+      </div>
+    </div>
+    <div class="card-body"  id="customerPrimeVendor">
+      <div class="row">
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Contract Number'" [value]="buyerAccountService.currentBuyerSellerAccount.customerContract.contractNumber"></lc-readonly-label-value>
+        </div>
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Contract Priority'" [value]="buyerAccountService.currentBuyerSellerAccount.customerContract.contractPriorityCode"></lc-readonly-label-value>
+        </div>
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Prime Vendor Type'" [value]="buyerAccountService.currentBuyerSellerAccount.customerContract.primeVendorCode"></lc-readonly-label-value>
+        </div>
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Master Ordering Facility'" [value]="getBooleanAsYesNo(buyerAccountService.currentBuyerSellerAccount.customerContract.masterOrderingFacilityIndicator)"></lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Global Region Name'" [value]="buyerAccountService.currentBuyerSellerAccount.customerContract.contractGlobalRegionName"></lc-readonly-label-value>
+        </div>
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Effective Date'" [value]="buyerAccountService.currentBuyerSellerAccount.customerContract.customerOrderEffectiveDate | dmlesDateTime"></lc-readonly-label-value>
+        </div>
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'End Date'" [value]="buyerAccountService.currentBuyerSellerAccount.customerContract.customerOrderExpirationDate | dmlesDateTime"></lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Last Call Number'" [value]="buyerAccountService.currentBuyerSellerAccount.customerContract.lastCallNum"></lc-readonly-label-value>
+        </div>
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Cost Recovery Rate'" [value]="buyerAccountService.currentBuyerSellerAccount.customerContract.costRecoveryRate"></lc-readonly-label-value>
+        </div>
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Distribution Fee Rate'" [value]="buyerAccountService.currentBuyerSellerAccount.customerContract.distributionFeeRate"></lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header" id="sellerLocationSection" role="heading" aria-level="5">
+    <div class="float-left title no-bottom-margin h5">
+      Location Information <i *ngIf="sellerLocation?.name">{{sellerLocation.name}}</i>
+    </div>
+  </div>
+  <div class="card-body">
+        <div class="card-title"*ngIf="locationCollapsed">
+          <h5 class="sr-only" aria-label="Location Name" *ngIf="sellerLocation">{{sellerLocation.name}}</h5>
+          <lc-button
+            buttonId="updateLocationButton"
+            type="edit"
+            (buttonClicked)="updateLocation()"
+            *ngIf="sellerLocation == null && locationCollapsed"
+            text="Update Location"
+            titleAsTooltip="true"
+            aria-controls="supplierLocationChange">
+          </lc-button>
+        </div>
+        <div class="card-text row" *ngIf="sellerLocation">
+          <div class="col-6">
+            <strong>Address</strong><br/>
+            <span>{{sellerLocation.address.line1}}<br/></span>
+            <span *ngIf="sellerLocation.address.line2">{{sellerLocation.address.line2}}<br/></span>
+            <span>{{sellerLocation.address.city}}
+              , {{sellerLocation.address.state}} {{sellerLocation.address.zip}} {{sellerLocation.address.country}}</span>
+          </div>
+          <div class="col-6">
+            <b>{{sellerLocation.contact.firstName}} {{sellerLocation.contact.lastName}}</b><br/>
+            {{sellerLocation.contact.phoneNumbers[0].value}}
+            , {{sellerLocation.contact.phoneNumbers[0].phoneNumberType}}<br/>
+            <i>{{sellerLocation.contact.email}}</i>
+          </div>
+        </div>
+        <div class="card-text row">
+          <div class="col-3" *ngIf="sellerLocation?.alternateAddress">
+            <strong *ngIf="sellerLocation.alternateAddress.line1">Alternate Address</strong><br/>
+            <span *ngIf="sellerLocation.alternateAddress.line1">{{sellerLocation.alternateAddress.line1}}
+              <br/></span>
+            <span *ngIf="sellerLocation.alternateAddress.line2">{{sellerLocation.alternateAddress.line2}}
+              <br/></span>
+            <span *ngIf="sellerLocation.alternateAddress.city">{{sellerLocation.alternateAddress.city}}
+              , {{sellerLocation.alternateAddress.state}} {{sellerLocation.alternateAddress.zip}} {{sellerLocation.alternateAddress.country}}</span>
+          </div>
+          <div class="col-3" *ngIf="sellerLocation?.remitToAddress">
+            <strong *ngIf="sellerLocation.remitToAddress.line1">Remit To Address</strong><br/>
+            <span *ngIf="sellerLocation.remitToAddress.line1">{{sellerLocation.remitToAddress.line1}}<br/></span>
+            <span *ngIf="sellerLocation.remitToAddress.line2">{{sellerLocation.remitToAddress.line2}}<br/></span>
+            <span *ngIf="sellerLocation.remitToAddress.city">{{sellerLocation.remitToAddress.city}}
+              , {{sellerLocation.remitToAddress.state}} {{sellerLocation.remitToAddress.zip}} {{sellerLocation.remitToAddress.country}}</span>
+          </div>
+        </div>
+    <div id="supplierLocationChange" class="collapse" [ngClass]="{'show':!locationCollapsed}" role="tabpanel">
+        <lc-button
+          buttonId="cancelUpdateLocationButton"
+          type="cancel"
+          classes="btn-sm"
+          (buttonClicked)="cancelUpdateLocation()"
+          *ngIf="!locationCollapsed && !loadingSeller && sellerLocations?.length > 0"
+          text="Cancel Update"
+          titleAsTooltip="true"
+          data-toggle="collapse"
+          href="#supplierLocationChange"
+          aria-expanded="true" aria-controls="supplierLocationChange">
+        </lc-button>
+        <lc-loading-icon *ngIf="loadingSeller"></lc-loading-icon>
+        <h5 *ngIf="sellerLocations?.length == 0 && !loadingSeller && !locationCollapsed">
+          <i class="fas fa-info-circle"></i> No Locations saved for this Supplier. Update the Supplier with location information.</h5>
+        <div
+          *ngFor="let location of sellerLocations; trackBy: trackByLocationId; index as i">
+          <div class="card hover-orange cursor-pointer" tabindex="0" (click)="pickLocation(location)" (keyup.enter)="pickLocation(location)">
+            <div class="card-body">
+                  <div class="card-title">
+                    <h5 aria-label="Location Name">{{location.name}}</h5>
+                  </div>
+                  <div class="card-text row">
+                    <div class="col-3">
+                      <strong>Address</strong><br/>
+                      <span>{{location.address.line1}}<br/></span>
+                      <span *ngIf="location.address.line2">{{location.address.line2}}<br/></span>
+                      <span>{{location.address.city}}
+                        , {{location.address.state}} {{location.address.zip}} {{location.address.country}}</span>
+                    </div>
+                    <div class="col-3">
+                      <b>{{location.contact.firstName}} {{location.contact.lastName}}</b><br/>
+                      {{location.contact.phoneNumbers[0].value}}
+                      , {{location.contact.phoneNumbers[0].phoneNumberType}}<br/>
+                      <i>{{location.contact.email}}</i>
+                    </div>
+                    <div class="col-3" *ngIf="location.alternateAddress">
+                      <strong *ngIf="location.alternateAddress.line1">Alternate Address</strong><br/>
+                      <span *ngIf="location.alternateAddress.line1">{{location.alternateAddress.line1}}
+                        <br/></span>
+                      <span *ngIf="location.alternateAddress.line2">{{location.alternateAddress.line2}}
+                        <br/></span>
+                      <span *ngIf="location.alternateAddress.city">{{location.alternateAddress.city}}
+                        , {{location.alternateAddress.state}} {{location.alternateAddress.zip}} {{location.alternateAddress.country}}</span>
+                    </div>
+                    <div class="col-3" *ngIf="location.remitToAddress">
+                      <strong *ngIf="location.remitToAddress.line1">Remit To Address</strong><br/>
+                      <span *ngIf="location.remitToAddress.line1">{{location.remitToAddress.line1}}<br/></span>
+                      <span *ngIf="location.remitToAddress.line2">{{location.remitToAddress.line2}}<br/></span>
+                      <span *ngIf="location.remitToAddress.city">{{location.remitToAddress.city}}
+                        , {{location.remitToAddress.state}} {{location.remitToAddress.zip}} {{location.remitToAddress.country}}</span>
+                    </div>
+                  </div>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+<!--<div class="card mt-1" *ngIf="buyerAccountService.currentBuyerSellerAccount.address && buyerAccountService.currentBuyerSellerAccount.address.length > 0">-->
+<!--  <div class="card-header" id="addressSection" role="heading" aria-level="5">-->
+<!--    <div class="float-left title no-bottom-margin h5">-->
+<!--      Address-->
+<!--    </div>-->
+<!--  </div>-->
+<!--  <div>-->
+<!--    <div class="card-body" id="{{'addressCard'}}">-->
+<!--      <div class="card">-->
+<!--        <div class="card-body border" [ngClass]="{'border-primary':supplierAddress.isPrimary}" *ngFor="let supplierAddress of buyerAccountService.currentBuyerSellerAccount.address | orderBy:'-primaryIndicator'; let i = index">-->
+<!--          <div>-->
+<!--            {{supplierAddress.line1}}-->
+<!--            <span *ngIf="supplierAddress.isPrimary" class="float-right text-primary"><i class="fas fa-star"></i> Primary Address-->
+<!--              <div class="sr-only">Primary Address</div>-->
+<!--              </span>-->
+<!--          </div>-->
+<!--          <div><span *ngIf="supplierAddress.line2"> {{supplierAddress.line2}},</span> {{supplierAddress.city}}, {{supplierAddress.state}}, {{supplierAddress.zip}}, {{supplierAddress.country}}</div>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </div>-->
+<!--</div>-->
+<!--<div class="card mt-1" *ngIf="buyerAccountService.currentBuyerSellerAccount.contact && buyerAccountService.currentBuyerSellerAccount.contact.length > 0">-->
+<!--  <div class="card-header" id="contactsSection" role="heading" aria-level="5">-->
+<!--    <div class="float-left title no-bottom-margin h5">-->
+<!--      Contact-->
+<!--    </div>-->
+<!--  </div>-->
+<!--  <div>-->
+<!--    <div class="card-body" id="{{'contactCard'}}">-->
+<!--      <div class="card">-->
+<!--        <div class="card-body border" [ngClass]="{'border-primary':contact.isDefault}"-->
+<!--             *ngFor="let contact of buyerAccountService.currentBuyerSellerAccount.contact| orderBy:'-isDefault'; let i = index">-->
+<!--          <div>-->
+<!--            {{contact.firstName}} {{contact.lastName}}-->
+<!--          </div>-->
+<!--          <div>{{contact.email}}-->
+<!--            <span *ngIf="contact.workPhone">    (office){{contact.workPhone}}</span>-->
+<!--            <span *ngIf="contact.mobilePhone">    (mobile){{contact.mobilePhone}}</span>-->
+<!--            <span *ngIf="contact.website">    (website){{contact.website}}</span>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </div>-->
+<!--</div>-->

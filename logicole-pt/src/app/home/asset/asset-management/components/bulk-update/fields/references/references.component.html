@@ -1,0 +1,83 @@
+<div class="row mb-2">
+  <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+    <lc-checkbox
+      checkBoxId="referencesCheckbox"
+      name="referencesCheckbox"
+      [label]="assetManagementBulkUpdateService.REFERENCE_DOCUMENT_FIELD"
+      [(ngModel)]="assetManagementBulkUpdateService.isReferenceDocumentFieldSelected"
+      (ngModelChange)="initializeReferencesField()"
+      #referencesCheckbox="ngModel">
+    </lc-checkbox>
+  </div>
+</div>
+<div *ngIf="assetManagementBulkUpdateService.isReferenceDocumentFieldSelected">
+  <div class="row mb-2">
+    <div class="col-lg-1" *ngIf="assetManagementBulkUpdateService.isReferenceDocumentFieldSelected">
+      <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+                 buttonId="bulkUpdateReferenceAddButton"
+                 [titleAsTooltip]="true"
+                 (click)="addReferenceDocument()">
+      </lc-button>
+    </div>
+  </div>
+  <form #editBulkUpdateReferenceForm="ngForm" id="editBulkUpdateReferenceForm" name="editBulkUpdateReferenceForm"
+        *ngIf="assetManagementBulkUpdateService.isReferenceDocumentFieldSelected">
+    <table class="table table-hover table-striped table-sm m-0">
+      <thead>
+      <tr *ngIf="assetManagementBulkUpdateService.referencesUpdatedValues.length > 0">
+        <th scope="col" style="width: 15%">Update Action</th>
+        <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.referenceTextLabel}}</th>
+        <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.referenceTextUpdateLabel}}</th>
+        <th scope="col" style="width: 55%"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let referenceUpdate of assetManagementBulkUpdateService.referencesUpdatedValues; index as i">
+        <td>
+          <lc-select-input
+            inputId="editUpdateAction{{i}}"
+            name="editUpdateAction{{i}}"
+            label="Update Action"
+            [hideLabel]="true"
+            [isRequired]="true"
+            [excludeBlankOptionTag]="true"
+            [options]="assetManagementBulkUpdateService.updateActionList"
+            [optionsAsValueAndText]="true"
+            [(ngModel)]="referenceUpdate.updateAction">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-text-input
+            inputId="referenceText{{i}}"
+            name="referenceText{{i}}"
+            title="Text"
+            [isRequired]="true"
+            [(ngModel)]="referenceUpdate.referenceDocument.text">
+          </lc-text-input>
+        </td>
+        <td>
+          <lc-text-input *ngIf="referenceUpdate.updateAction === 'UPDATE'"
+            inputId="referenceUpdateText{{i}}"
+            name="referenceUpdateText{{i}}"
+            title="Text"
+            [isRequired]="true"
+            [(ngModel)]="referenceUpdate.updatedReferenceDocument.text">
+          </lc-text-input>
+        </td>
+        <td>
+          <lc-button
+            buttonId="referenceUpdateRemoveButton{{i}}"
+            type="other"
+            text="Remove"
+            classes="float-right btn-danger"
+            (buttonClicked)="removeReferenceUpdate(i)"
+            [title]="'Remove this Reference'"
+            [titleAsTooltip]="true"
+            tooltipPlacement="top">
+          </lc-button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </form>
+</div>

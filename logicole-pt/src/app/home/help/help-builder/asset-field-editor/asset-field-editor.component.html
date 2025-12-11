@@ -1,0 +1,338 @@
+<div *ngIf="newHelpAsset && _helpAsset">
+  <div class="card-header text-white bg-gradient-secondary mt-3">
+
+    <div class="d-flex justify-content-between px-3">
+      <div class="">
+          <span class="h5 lc-card-header-text">
+            <span *ngIf="newHelpAsset">New Help Asset</span>
+          </span>
+      </div>
+
+      <div class="">
+        <lc-button *ngIf="saveEnabled"
+                   buttonId="saveBtn"
+                   type="other"
+                   [isDisabled]="!saveEnabled"
+                   text="Save"
+                   ariaLabel="Save"
+                   (click)="onSaveClick()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key fields, allows visible -->
+  <div class="card-body">
+
+        <div class="form-group">
+          <lc-text-input inputId="helpContentAssetId"
+                         label="Training Asset ID"
+                         [(ngModel)]="_helpAsset.assetId"
+                         [lcValue]="_helpAsset.assetId"
+                         [isReadOnly]="!newHelpAsset"
+                         [isRequired]="true"
+                         (keyup)="onKeyUp()"></lc-text-input>
+        </div>
+
+  </div>
+
+</div>
+
+
+
+<div *ngIf="_helpAsset && !newHelpAsset">
+  <div class="card-header text-white bg-gradient-secondary">
+
+    <div class="d-flex justify-content-between px-3">
+      <div class="">
+          <span class="h5 lc-card-header-text">
+            <span *ngIf="newHelpAsset">New Help Asset</span>
+            <span *ngIf="!newHelpAsset">Help Asset {{_helpAsset.assetId}} - {{viewRelease}}</span>
+            <span *ngIf="!newHelpAsset && (_helpAsset.release != viewRelease)"> ({{_helpAsset.release}})</span>
+
+          </span>
+      </div>
+
+      <div class="">
+
+        <lc-button *ngIf="saveEnabled"
+                   buttonId="saveBtn"
+                   type="other"
+                   [isDisabled]="!saveEnabled"
+                   text="Save"
+                   ariaLabel="Save"
+                   (click)="onSaveClick()">
+        </lc-button>
+
+        <lc-button *ngIf="publishEnabled"
+                   buttonId="publishBtn"
+                   type="other"
+                   [isDisabled]="!publishEnabled"
+                   text="Publish"
+                   ariaLabel="Publish"
+                   (click)="onPublishClick()">
+        </lc-button>
+
+        <lc-button *ngIf="deleteEnabled"
+                   buttonId="deleteBtn"
+                   type="other"
+                   [isDisabled]="!deleteEnabled"
+                   text="Delete"
+                   ariaLabel="Delete HelpAsset {{_helpAsset.assetId}}}"
+                   (click)="onDeleteClick()">
+        </lc-button>
+
+        </div>
+      </div>
+  </div>
+
+  <!-- Key fields, allows visible -->
+  <div class="card-body">
+
+    <!-- Name  -->
+    <div class="form-group">
+      <lc-text-input inputId="helpAssettName" #nameInputComponent
+                     label="Name"
+                     [(ngModel)]="_helpAsset.name"
+                     [lcValue]="_helpAsset.name"
+                     [isReadOnly]="!canEdit"
+                     (blur)="onLostFocus()"
+                     (callback)="onTextInputChanged($event)"
+                     [isRequired]="true"
+                     (keyup)="onKeyUp()"></lc-text-input>
+    </div>
+
+    <!-- Description  -->
+    <div class="form-group">
+      <lc-text-input inputId="helpContentDescription" #descrInputComponent
+                     label="Description"
+                     [(ngModel)]="_helpAsset.description"
+                     [lcValue]="_helpAsset.description"
+                     [isReadOnly]="!canEdit"
+                     (blur)="onLostFocus()"
+                     (callback)="onTextInputChanged($event)"
+                     [isRequired]="true"
+                     (keyup)="onKeyUp()"></lc-text-input>
+    </div>
+
+    <!-- Asset ID, Status, Jira Ticket, Mongo ID  -->
+    <div class="row">
+
+      <div class="col">
+        <!-- Asset ID -->
+        <div class="form-group">
+          <lc-text-input inputId="helpContentAssetId"
+                         label="Training Asset ID"
+                         [(ngModel)]="_helpAsset.assetId"
+                         [lcValue]="_helpAsset.assetId"
+                         [isReadOnly]="!newHelpAsset"
+                         [isRequired]="true"
+                         (keyup)="onKeyUp()"></lc-text-input>
+        </div>
+      </div>
+
+      <div class="col">
+        <!-- Status Read Only -->
+        <div class="form-group">
+          <lc-text-input inputId="helpContentStatus"
+                         label="Status"
+                         [(ngModel)]="_helpAsset.status"
+                         [lcValue]="_helpAsset.status"
+                         [isRequired]="false"
+                         [isReadOnly]="true"></lc-text-input>
+        </div>
+
+      </div>
+
+      <div class="col">
+        <!-- Jira Ticket Read Only and editable-->
+        <div class="form-group">
+          <ng-container *ngIf="!canEdit">
+            <lc-text-input inputId="helpContentTicket" #ticketInputComponent
+                           label="Jira Ticket"
+                           [lcValue]="_helpAsset.ticket"
+                           [isRequired]="false"
+                           [isReadOnly]="true"></lc-text-input>
+          </ng-container>
+          <ng-container *ngIf="canEdit">
+            <lc-text-input inputId="helpContentTicket" #ticketInputComponent
+                           label="Jira Ticket"
+                           [(ngModel)]="_helpAsset.ticket"
+                           (blur)="onLostFocus()"
+                           (callback)="onTextInputChanged($event)"
+                           [isRequired]="false"></lc-text-input>
+          </ng-container>
+        </div>
+
+      </div>
+
+
+      <div class="col">
+        <!-- Mongo ID -->
+        <div class="form-group">
+          <lc-text-input inputId="helpContentId"
+                         label="Database ID"
+                         [(ngModel)]="_helpAsset.id"
+                         [lcValue]="_helpAsset.id"
+                         [isRequired]="false"
+                         [isReadOnly]="true"></lc-text-input>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- App Area and Primary Type row  -->
+    <div class="row">
+      <div class="col">
+        <!-- App Area -->
+        <div class="form-group">
+          <lc-dropdown *ngIf="canEdit" #appAreaInputComponent
+                       inputId="helpContentAppArea"
+                       name="helpContentAppArea"
+                       label="Application Area"
+                       title="Select Application Area"
+                       bindLabel="displayText"
+                       ngDefaultControl
+                       (valueChange)="onDropdownValueChange()"
+                       [isReadOnly]="false"
+                       [isRequired]="false"
+                       [options]="appAreas"
+                       [(ngModel)]="_helpAsset.appArea"
+                       [virtualScroll]="true"
+                       [multiple]="false"
+                       [closeOnSelect]="true"
+                       [searchUntilTermFound]="true">
+          </lc-dropdown>
+          <lc-dropdown *ngIf="!canEdit" #appAreaInputComponent
+                       inputId="helpContentAppArea"
+                       name="helpContentAppArea"
+                       label="Application Area"
+                       title="Select Application Area"
+                       bindLabel="displayText"
+                       ngDefaultControl
+                       [isReadOnly]="true"
+                       [isRequired]="false"
+                       [options]="appAreas"
+                       [(ngModel)]="_helpAsset.appArea"
+                       [virtualScroll]="true"
+                       [multiple]="false"
+                       [closeOnSelect]="true"
+                       [searchUntilTermFound]="true">
+          </lc-dropdown>
+        </div>
+      </div>
+      <div class="col">
+
+        <!-- Content Type -->
+        <div class="form-group">
+          <lc-select-input inputId="contentTypeSelect"
+                           label="Primary Type"
+                           [(ngModel)]="_helpAsset.primaryType"
+                           [isRequired]="true"
+                           [options]="formatList"
+                           [isDisabled]="!newHelpAsset"
+                           (valueChange)="onKeyUp()">
+          </lc-select-input>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Modified row and BLANK -->
+    <div class="row">
+      <div class="col">
+
+        <!-- Modified By Read Only -->
+        <div class="form-group">
+          <lc-text-input inputId="helpContentModifiedBy"
+                         label="Last Modified by"
+                         [(ngModel)]="_helpAsset.lastModifiedBy"
+                         [lcValue]="_helpAsset.lastModifiedBy"
+                         [isRequired]="false"
+                         [isReadOnly]="true"></lc-text-input>
+        </div>
+
+      </div>
+      <div class="col">
+
+        <!-- Modified Date Read Only -->
+        <div class="form-group">
+          <lc-text-input inputId="modifiedDateInput"
+                         label="Last Modified"
+                         [(ngModel)]="modifiedDateFormatted"
+                         [lcValue]="modifiedDateFormatted"
+                         [isRequired]="false"
+                         [isReadOnly]="true"></lc-text-input>
+        </div>
+
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- Collapsible card with organization selector  -->
+  <div class="card mt-1 mb-1" id="organizationCard" *ngIf="!newHelpAsset">
+
+    <div class="card-header text-white bg-gradient-secondary" id="organizationHeader">
+      <div class="row">
+        <div class="col-lg-6">
+          <a class="h5 pt-1 mb-0 mr-2 float-left"
+             tabindex="0"
+             (click)="organizationCollapsed = !organizationCollapsed"
+             (keyup.enter)="organizationCollapsed = !organizationCollapsed"
+             [attr.aria-expanded]="organizationCollapsed">
+            <i class="fas" [ngClass]="(organizationCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+            Organization
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body"
+         id="organizationBody"
+         [collapse]="organizationCollapsed"
+         aria-labelledby="organizationHeader"
+         [attr.aria-hidden]="organizationCollapsed">
+
+      <lc-org-selector [helpAsset]="_helpAsset"
+                       [editable]="canEdit"
+                       (selectionChange)="onOrgSelectionChanged($event)"></lc-org-selector>
+
+    </div>
+
+  </div>
+
+  <!-- Collapsible card with role selector  -->
+  <div class="card mt-1 mb-1" id="roleCard" *ngIf="!newHelpAsset">
+
+    <div class="card-header text-white bg-gradient-secondary" id="roleHeader">
+      <div class="row">
+        <div class="col-lg-6">
+          <a class="h5 pt-1 mb-0 mr-2 float-left"
+             tabindex="0"
+             (click)="roleCollapsed = !roleCollapsed"
+             (keyup.enter)="roleCollapsed = !roleCollapsed"
+             [attr.aria-expanded]="roleCollapsed">
+            <i class="fas" [ngClass]="(roleCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+            Roles
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body"
+         id="roleBody"
+         [collapse]="roleCollapsed"
+         aria-labelledby="roleHeader"
+         [attr.aria-hidden]="roleCollapsed">
+
+      <lc-role-selector [helpAsset]="_helpAsset"
+                        [editable]="canEdit"
+                        (selectionChange)="onRoleSelectionChanged($event)" ></lc-role-selector>
+
+    </div>
+
+  </div>
+
+</div>

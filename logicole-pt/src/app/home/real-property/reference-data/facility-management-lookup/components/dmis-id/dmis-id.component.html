@@ -1,0 +1,247 @@
+<div>
+  <div *lcElementChecker="editElement">
+    <lc-button [buttonId]="'addLookupButton'" *ngIf="addingLookup(); else addLookupTemplate" type="new"
+               text="New {{lookupTypeText}}"
+               title=""
+               classes="mb-2" (buttonClicked)="addLookup()"></lc-button>
+  </div>
+  <ng-template #addLookupTemplate>
+    <form #addLookupForm="ngForm">
+      <div class="card padding-5">
+        <div class="card-header">{{lookupTitleText}}
+        </div>
+        <div class="card-body">
+          <lc-text-input
+            inputId="newDmisId{{lookupTypeText}}"
+            label="DMIS ID"
+            name="newDmisId{{lookupTypeText}}"
+            [hideLabel]="false"
+            [isRequired]="true"
+            [(ngModel)]="lookup.dmisId">
+          </lc-text-input>
+          <lc-text-input
+            inputId="newFacilityTypeCode{{lookupTypeText}}"
+            label="Facility Type Code"
+            name="newFacilityTypeCode{{lookupTypeText}}"
+            [hideLabel]="false"
+            [isRequired]="true"
+            [(ngModel)]="lookup.facilityTypeCode">
+          </lc-text-input>
+          <lc-text-input
+            inputId="newFacilityName{{lookupTypeText}}"
+            label="Facility Name"
+            name="newFacilityName{{lookupTypeText}}"
+            [hideLabel]="false"
+            [isRequired]="true"
+            [(ngModel)]="lookup.facilityName">
+          </lc-text-input>
+          <lc-text-input
+            inputId="newDmisParentId{{lookupTypeText}}"
+            label="DMIS Parent ID"
+            name="newDmisParentId{{lookupTypeText}}"
+            [hideLabel]="false"
+            [isRequired]="true"
+            [(ngModel)]="lookup.dmisParentId">
+          </lc-text-input>
+          <lc-dropdown
+            bindLabel="text"
+            inputId="newAuthorizedTricareEnrollSiteInd{{lookupTypeText}}"
+            label="Authorized TRICARE Enrollment Site"
+            name="newAuthorizedTricareEnrollSiteInd{{lookupTypeText}}"
+            [isRequired]="true"
+            [multiple]="false"
+            [options]="yesNoList"
+            [(ngModel)]="lookup.authorizedTricareEnrollSiteInd">
+          </lc-dropdown>
+          <lc-dropdown
+            bindLabel="text"
+            inputId="newDhpCodeInd{{lookupTypeText}}"
+            label="DHP Code"
+            name="newDhpCodeInd{{lookupTypeText}}"
+            [isRequired]="true"
+            [multiple]="false"
+            [options]="yesNoList"
+            [(ngModel)]="lookup.dhpCodeInd">
+          </lc-dropdown>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            [classes]="'float-left'"
+            buttonId="cancelSaveNewLookupButton"
+            type="cancel"
+            title=""
+            [isDisabled]="false"
+            (buttonClicked)="cancelSaveNewLookup()">
+          </lc-button>
+          <lc-button
+            [classes]="'float-right'"
+            buttonId="saveNewLookupButton"
+            type="save"
+            title=""
+            [isDisabled]="addLookupForm.invalid || !addLookupForm.dirty"
+            (buttonClicked)="createLookup()">
+          </lc-button>
+        </div>
+      </div>
+    </form>
+  </ng-template>
+
+  <lc-data-wrapper #dmisIdLookupWrapper
+                   [isLoading]="isLoading"
+                   [settings]="wrapperSettings"
+                   [pagingSelections]="dmisIdPagingSelections"
+                   (dataDisplayUpdated)="dataDisplayUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <form #dmisIdLookupForm="ngForm" id="dmisIdLookupForm" name="dmisIdLookupForm">
+        <table class="table table-striped table-sm m-0"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="lookupWrapperComponent.recordCount + 1">
+          <thead>
+          <tr>
+            <th scope="col">DMIS ID</th>
+            <th scope="col">Facility Type Code</th>
+            <th scope="col">Facility Name</th>
+            <th scope="col">DMIS Parent ID</th>
+            <th scope="col">Authorized TRICARE Enrollment Site</th>
+            <th scope="col">DHP Code</th>
+            <th scope="col">Managed By</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let lookup of displayLookups; index as i; trackBy: trackLookups">
+            <td *ngIf="isEditingThisRow(lookup); else viewDescriptionRow">
+              <lc-text-input
+                inputId="editDmisId{{i}}"
+                name="editDmisId{{i}}"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="displayLookups[i].dmisId">
+              </lc-text-input>
+            </td>
+            <td *ngIf="isEditingThisRow(lookup)">
+              <lc-text-input
+                inputId="editFacilityTypeCode{{i}}"
+                name="editFacilityTypeCode{{i}}"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="displayLookups[i].facilityTypeCode">
+              </lc-text-input>
+            </td>
+            <td *ngIf="isEditingThisRow(lookup)">
+              <lc-text-input
+                inputId="editFacilityName{{i}}"
+                name="editFacilityName{{i}}"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="displayLookups[i].facilityName">
+              </lc-text-input>
+            </td>
+            <td *ngIf="isEditingThisRow(lookup)">
+              <lc-text-input
+                inputId="editDmisParentId{{i}}"
+                name="editDmisParentId{{i}}"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="displayLookups[i].dmisParentId">
+              </lc-text-input>
+            </td>
+            <td *ngIf="isEditingThisRow(lookup)">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="editAuthorizedTricareEnrollSiteInd{{i}}"
+                name="editAuthorizedTricareEnrollSiteInd{{i}}"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [options]="yesNoList"
+                [(ngModel)]="displayLookups[i].authorizedTricareEnrollSiteInd">
+              </lc-dropdown>
+            </td>
+            <td *ngIf="isEditingThisRow(lookup)">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="editDhpCodeInd{{i}}"
+                name="editDhpCodeInd{{i}}"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [options]="yesNoList"
+                [(ngModel)]="displayLookups[i].dhpCodeInd">
+              </lc-dropdown>
+            </td>
+            <ng-template #viewDescriptionRow>
+              <td>{{lookup.dmisId}}</td>
+              <td>{{lookup.facilityTypeCode}}</td>
+              <td>{{lookup.facilityName}}</td>
+              <td>{{lookup.dmisParentId}}</td>
+              <td>{{lookup.authorizedTricareEnrollSiteInd}}</td>
+              <td>{{lookup.dhpCodeInd}}</td>
+            </ng-template>
+
+            <td>{{lookup.managedByNodeRef?.name || 'N/A'}}</td>
+
+            <td class="align-middle text-nowrap">
+              <div *lcElementChecker="editElement">
+                <span *ngIf="isEditingThisRow(lookup); else editButton" class="float-right">
+                  <lc-button
+                    buttonId="saveButton{{i}}"
+                    type="save"
+                    classes="btn-sm"
+                    [isDisabled]="dmisIdLookupForm.invalid || !dmisIdLookupForm.dirty"
+                    (buttonClicked)="saveClicked(lookup)">
+                  </lc-button>
+                  <lc-button
+                    buttonId="cancelButton{{i}}"
+                    type="cancel"
+                    title=""
+                    classes="btn-sm"
+                    [isDisabled]="false"
+                    (buttonClicked)="cancelClicked()">
+                  </lc-button>
+                </span>
+
+                <ng-template #editButton>
+                  <span *ngIf="hasManagePermission(lookup.managedByNodeRef)" class="float-right">
+                    <lc-button
+                      buttonId="editButton{{i}}"
+                      type="edit"
+                      title=""
+                      classes="btn-sm float-left"
+                      [isDisabled]="isEditingAnyRow()"
+                      (buttonClicked)="editClicked(lookup)">
+                    </lc-button>
+                    <lc-button
+                      buttonId="deleteLookupButton{{i}}"
+                      type="delete"
+                      title="Delete"
+                      [titleAsTooltip]="true"
+                      tooltipPlacement="top"
+                      class="float-right"
+                      text=""
+                      (buttonClicked)="setDeletionLookup(lookup)">
+                    </lc-button>
+                  </span>
+                </ng-template>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="displayLookups === null || displayLookups.length === 0">
+            <td colspan="7" class="text-center">
+              No records found
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </form>
+    </div>
+  </lc-data-wrapper>
+
+  <lc-message-box
+      #messageBox
+      messageBoxId="messageBox"
+      [title]="'Deletion Confirmation'"
+      [message]="getDeletionConfirmationMessage()"
+      [configuration]="messageConfig"
+      (buttonClicked)="confirmDeletion($event)">
+  </lc-message-box>
+</div>

@@ -1,0 +1,33 @@
+<ng-container *ngIf="workOrder">
+  <lc-medical-equipment-work-order-general
+    [workOrder]="workOrder"
+    (edit)="onChildEditChange($event)"
+    [isEditDisabled]="isEditDisabled"></lc-medical-equipment-work-order-general>
+  <lc-medical-equipment-work-order-personnel
+    [workOrder]="workOrder"
+    (edit)="onChildEditChange($event)"
+    [isEditDisabled]="isEditDisabled"
+    (refresh)="refresh.emit()"></lc-medical-equipment-work-order-personnel>
+  <lc-medical-equipment-work-order-service
+    [workOrder]="workOrder"
+    (edit)="onChildEditChange($event)"
+    [isEditDisabled]="isEditDisabled"></lc-medical-equipment-work-order-service>
+
+  <lc-expand-collapse [id]="'statusCard'" headerTitle="Status">
+    <div section>
+      <div class="row mb-2" *lcElementChecker="MEDICAL_EQUIPMENT_WORK_ORDERS_WORKFLOW_ACTIONS">
+        <div class="col">
+          <form #workflowActionForm="ngForm">
+            <lc-workflow-actions #workflowActions
+                                 (actionSuccess)="onActionSuccess($event)">
+            </lc-workflow-actions>
+          </form>
+        </div>
+      </div>
+      <div>
+        <lc-workflow-history [currentStep]="workOrder.workflowState?.currentStep"
+                             [workflowStepHistories]="workOrder.workflowState?.workflowStepHistories"></lc-workflow-history>
+      </div>
+    </div>
+  </lc-expand-collapse>
+</ng-container>

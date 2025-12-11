@@ -1,0 +1,95 @@
+<div class="card">
+  <div class="card-header bg-gradient-secondary text-white">
+    <div class="row">
+      <div class="col-6">
+        <div class="btn-group btn-group-toggle" data-toggle="buttons"
+             aria-label="Schedule Calendar View Options" role="group">
+          <label class="btn btn-primary" id="yearViewToggleButton"
+                 [attr.aria-pressed]="calendar.view === scheduleCalendarService.YEAR_VIEW"
+                 [class.active]="calendar.view === scheduleCalendarService.YEAR_VIEW"
+                 title="Year View"
+                 (click)="updateCalendarView(scheduleCalendarService.YEAR_VIEW)" tabindex="0">
+            <input type="radio" name="yearView" id="yearView" autocomplete="off"
+                   [checked]="calendar.view === scheduleCalendarService.YEAR_VIEW" tabindex="-1"> Year
+          </label>
+          <label class="btn btn-primary" id="monthViewToggleButton"
+                 [attr.aria-pressed]="calendar.view === scheduleCalendarService.MONTH_VIEW"
+                 [class.active]="calendar.view === scheduleCalendarService.MONTH_VIEW"
+                 title="Month View"
+                 (click)="updateCalendarView(scheduleCalendarService.MONTH_VIEW)" tabindex="0">
+            <input type="radio" name="monthView" id="monthView" autocomplete="off"
+                   [checked]="calendar.view === scheduleCalendarService.MONTH_VIEW" tabindex="-1"> Month
+          </label>
+          <label class="btn btn-primary" id="weekViewToggleButton"
+                 [attr.aria-pressed]="calendar.view === scheduleCalendarService.WEEK_VIEW"
+                 [class.active]="calendar.view === scheduleCalendarService.WEEK_VIEW"
+                 title="Week View"
+                 (click)="updateCalendarView(scheduleCalendarService.WEEK_VIEW)" tabindex="0">
+            <input type="radio" name="weekView" id="weekView" autocomplete="off"
+                   [checked]="calendar.view === scheduleCalendarService.WEEK_VIEW" tabindex="-1"> Week
+          </label>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="form-inline float-right">
+          <ng-content select="[scheduleButton]"></ng-content>
+          <lc-button icon="fa-angle-left" type="other"
+                     classes="btn-primary mr-2" buttonId="previousScheduleRangeButton"
+                     title="Previous Schedule Range"
+                     (buttonClicked)="onPreviousScheduleRange()"></lc-button>
+          <span class="text-center pr-4 pl-4">
+            {{calendar.view === scheduleCalendarService.YEAR_VIEW ? (calendar.startDate | date: 'yyyy') : ''}}
+            {{calendar.view === scheduleCalendarService.MONTH_VIEW ? (calendar.startDate | date: 'LLL yyyy') : ''}}
+            {{calendar.view === scheduleCalendarService.WEEK_VIEW ? (calendar.startDate | date) + ' - ' + (calendar.endDate | date) : ''}}
+          </span>
+          <lc-button icon="fa-angle-right" type="other"
+                     classes="btn-primary ml-2" buttonId="nextScheduleRangeButton"
+                     title="Next Schedule Range"
+                     (buttonClicked)="onNextScheduleRange()"></lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div role="table" aria-label="Scheduled Work Orders">
+      <div class="row border-top border-bottom no-gutters"
+           role="row">
+        <div class="col-3 p-2 border-right"
+             role="columnheader"
+             *ngIf="multiple">
+          <b>Schedule</b>
+        </div>
+        <div class="col-9"
+             [class.col-12]="!multiple">
+          <div class="row no-gutters h-100"
+               *ngIf="calendar.view === scheduleCalendarService.YEAR_VIEW">
+            <div class="col-1 text-center border-right p-2"
+                 role="columnheader"
+                 *ngFor="let month of scheduleCalendarService.months">
+              <strong>{{month}}</strong>
+            </div>
+          </div>
+          <div class="row no-gutters h-100"
+               *ngIf="calendar.view === scheduleCalendarService.MONTH_VIEW">
+            <div class="col text-center border-right p-2"
+                 role="columnheader"
+                 *ngFor="let week of calendar.weeksToDisplay">
+              <strong>{{week[0] | date}} - {{week[1] | date}}</strong>
+            </div>
+          </div>
+          <div class="row no-gutters h-100"
+               *ngIf="calendar.view === scheduleCalendarService.WEEK_VIEW">
+            <div class="col text-center border-right p-2"
+                 role="columnheader"
+                 *ngFor="let day of calendar.daysToDisplay">
+              <strong>{{scheduleCalendarService.days[day.getDay()]}}</strong><br/>
+              {{day | date}}
+            </div>
+          </div>
+        </div>
+      </div>
+      <ng-content select="[schedule]"></ng-content>
+      <ng-content select="[noSchedules]"></ng-content>
+    </div>
+  </div>
+</div>

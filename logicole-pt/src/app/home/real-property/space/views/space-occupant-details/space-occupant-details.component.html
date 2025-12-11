@@ -1,0 +1,96 @@
+<ui-view>
+  <lc-message-box messageBoxId="confirmOccupantIsActiveBox"
+                  #confirmOccupantIsActiveBox
+                  message="This Occupant will be set to {{spaceService.selectedOccupant.isActive ? 'Inactive' : 'Active'}}. Select Yes to continue."
+                  title="Set {{spaceService.selectedOccupant.isActive ? 'Inactive' : 'Active'}} Warning"
+                  [configuration]="confirmOccupantIsActiveBoxConfig"
+                  (buttonClicked)="confirmOccupantInactive($event)">
+  </lc-message-box>
+  <span class="sr-only" role="alert" aria-live="assertive" *ngIf="!newOccupant">Real Property Occupant Details page loaded</span>
+  <span class="sr-only" role="alert" aria-live="assertive"
+        *ngIf="newOccupant">Real Property New Occupant page loaded</span>
+  <div class="card animated fadeIn" [ngClass]="{'lc-space-occupant-detail-header' : !newOccupant}"
+       id="spaceOccupantDetailsHeader">
+    <div id="detailsCardHeader" class="card-header text-white bg-gradient-secondary">
+      <span class="h4 float-left mt-1 mb-0" role="heading" aria-level="2" tabindex="0" *ngIf="!newOccupant">
+        {{spaceService.selectedOccupant.customerId}} -
+        {{spaceService.selectedOccupant.customerName ? spaceService.selectedOccupant.customerName : 'Occupant Details'}}
+      </span>
+      <span class="h4 float-left mt-1 mb-0" role="heading" aria-level="2" tabindex="0" *ngIf="newOccupant"><span class="fas fa-building"></span> New Occupant</span>
+      <lc-pagination2
+        (pageChanged)="currentOccupantChanged($event.page-1)"
+        *ngIf="isPaginationVisible()"
+        [(ngModel)]="currentPage"
+        [boundaryLinks]="true"
+        [itemsPerPage]="1"
+        [maxSize]="5"
+        [rotate]="true"
+        [totalItems]="spaceService.selectedOccupants.length"
+        class="float-right mb-0 mr-5"
+        contextLabel="Selected Occupants"
+        firstText="&laquo;"
+        lastText="&raquo;"
+        nextText="&rsaquo;"
+        previousText="&lsaquo;">
+      </lc-pagination2>
+    </div>
+    <div class="card-body" *ngIf="!newOccupant" tabindex="0">
+      <div class="row">
+        <div class="col-12">
+          <div class="float-right" *ngIf="!canEditRecordStatus || spaceService.editingAnyOccupantComponent">
+            <strong>Record Status </strong>
+            <strong
+              [ngClass]="spaceService.selectedOccupant.isActive?'text-success':'text-danger'">
+              {{spaceService.selectedOccupant.isActive ? '- Active' : '- Inactive'}}
+            </strong>
+          </div>
+          <div class="float-right d-flex justify-content-end"
+               *ngIf="canEditRecordStatus && !spaceService.editingAnyOccupantComponent">
+            <div>
+              <lc-switch
+                switchId="occupantActive" name="occupantActive" [classes]="'bold'"
+                [stateDescription]="spaceService.selectedOccupant.isActive?' - Active':' - Inactive'"
+                [stateClasses]="spaceService.selectedOccupant.isActive?'m1-1 text-success bold':'m1-1 text-danger bold'"
+                [(ngModel)]="occupantHeaderEdit.isActive" ngDefaultControl
+                [label]="'Record Status'" (click)="showConfirmOccupantActiveBox()">
+              </lc-switch>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" *ngIf="!newOccupant">
+    <div class="card-header bg-gradient-secondary" id="spaceOccupantDetailsTabHeader">
+      <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-orientation="horizontal" tabindex="0"
+          aria-label="Occupant Details tabs.  Tabs include Occupant Details, Address, and Room Record">
+        <li class="nav-item" role="presentation">
+          <a id="coreTab" class="nav-link active" role="tab" aria-selected="true" aria-controls="corePane"
+             data-toggle="tab" href="#corePane" (click)="scrollToTop()">Occupant Details</a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a id="addressTab" class="nav-link" role="tab" aria-selected="false" aria-controls="addressPane"
+             data-toggle="tab" href="#addressPane" (click)="scrollToTop()">Address</a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a id="roomRecordTab" class="nav-link" role="tab" aria-selected="false" aria-controls="roomRecordPane"
+             data-toggle="tab" href="#roomRecordPane" (click)="scrollToTop()">Room Records</a>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body tab-content p-0">
+      <div id="corePane" class="tab-pane show active" role="tabpanel" aria-labelledby="coreTab">
+        <lc-space-occupants-core></lc-space-occupants-core>
+      </div>
+      <div id="addressPane" class="tab-pane" role="tabpanel" aria-labelledby="addressTab">
+        <lc-space-occupants-address-tab-pane></lc-space-occupants-address-tab-pane>
+      </div>
+      <div id="roomRecordPane" class="tab-pane" role="tabpanel" aria-labelledby="roomRecordTab">
+        <lc-space-occupants-room-record-tab-pane></lc-space-occupants-room-record-tab-pane>
+      </div>
+    </div>
+    <div class="card-footer" *ngIf="!newOccupant">
+      <lc-button buttonId="backButton" type="back" ariaLabel="Back" (click)="goBack()"></lc-button>
+    </div>
+  </div>
+</ui-view>

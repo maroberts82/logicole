@@ -1,0 +1,64 @@
+<lc-data-wrapper
+    #registerHistoryWrapper
+    [settings]="registerHistorySettings"
+    [isLoading]="isLoadingRegisterHistory"
+    [dataList]="registerHistoryDataList"
+    (dataDisplayUpdated)="registerHistoryDisplayData=$event"
+    (refreshButtonClicked)="onRefreshClicked()">
+  <div class="table-responsive" tabindex="0">
+    <table role="table" class="table table-sm table-striped"
+           [attr.aria-label]="registerHistorySettings.title"
+           [attr.aria-rowcount]="registerHistoryWrapper.recordCount + 1">
+      <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col">Reconciliation Action</th>
+        <th role="columnheader" scope="col">Bank Statement Date</th>
+        <th role="columnheader" scope="col">Bank Statement Amount</th>
+        <th role="columnheader" scope="col">Date Occurred</th>
+        <th role="columnheader" scope="col">By User</th>
+        <th role="columnheader" scope="col"></th>
+      </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row" id="{{'reconciliationHistory' + i}}" *ngFor="let reconciliationHistory of registerHistoryDisplayData; index as i; trackBy: trackByRegisterHistoryId">
+          <td role="cell">{{reconciliationHistory.reconciliationAction}}<br/>
+            <div *ngIf="reconciliationHistory.voidedDate">
+              Voided by {{reconciliationHistory.voidedByUser?.fullName}} on {{reconciliationHistory.voidedDate | dmlesDateTime}}
+            </div>
+          </td>
+          <td role="cell">{{reconciliationHistory.bankStatementDate | dmlesDate}}</td>
+          <td role="cell">{{reconciliationHistory.bankStatementAmount | currency}}</td>
+          <td role="cell">{{reconciliationHistory.occurredDate | dmlesDateTime}}</td>
+          <td role="cell">{{reconciliationHistory.byUser?.fullName}}</td>
+          <td role="cell">
+            <ng-container *ngIf="!reconciliationHistory.voidedDate">
+              <ng-container *ngIf="!reconciliationHistory.isMarkedForVoiding && !isVoidingReconciliationHistory">
+                <lc-button buttonId="{{'voidLineItemButton' + i}}"
+                           [classes]="'float-right'"
+                           type="other" text="Void Line Item" title=""
+                           aria-label="Click to void line item"
+                           (click)="onVoidLineItem(reconciliationHistory)"></lc-button>
+              </ng-container>
+              <ng-container *ngIf="reconciliationHistory.isMarkedForVoiding">
+                <lc-button buttonId="{{'cancelButton' + i}}"
+                           [classes]="'float-right'"
+                           type="cancel" title=""
+                           aria-label="Click to cancel voiding"
+                           (click)="onCancelVoidReconciliationHistory(reconciliationHistory)"></lc-button>
+                <lc-button buttonId="{{'voidButton' + i}}"
+                           [classes]="'float-right'"
+                           type="other" text="Void" title=""
+                           aria-label="Click to void line item"
+                           (click)="onVoidReconciliationHistory(reconciliationHistory)"></lc-button>
+              </ng-container>
+            </ng-container>
+          </td>
+        </tr>
+      <tr role="row" *ngIf="registerHistoryDisplayData == null || registerHistoryDisplayData.length === 0">
+        <td colspan="8" class="text-left">No Reconciliation History found</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>
+

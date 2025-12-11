@@ -1,0 +1,285 @@
+<lc-data-wrapper
+    #cobieContactImportWrapper
+    [isLoading]="isLoading"
+    [settings]="cobieContactImportWrapperSettings"
+    (allDataUpdated)="allDataUpdated($event)"
+    (dataDisplayUpdated)="dataDisplayUpdated($event)"
+    (headerButtonClicked)="headerButtonClicked($event)"
+    (refreshButtonClicked)="loadCOBieContactImports()">
+
+  <div class="table-responsive" tabindex="0">
+    <form #cobieContactImportForm="ngForm" id="cobieContactImportForm" name="cobieContactImportForm">
+      <table class="table table-striped table-sm m-0" role="table"
+             [attr.aria-label]="cobieContactImportWrapperSettings.title"
+             [attr.aria-rowcount]="cobieContactImportWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th *ngIf="isAdvancedOptionsEnabled" scope="col"
+              class="text-center no-padding switch-column">
+            <lc-checkbox
+              ariaLabel="Click to select all or un-select all"
+              checkBoxId="selectAllContactsCheckbox"
+              name="selectAllContactsCheckbox"
+              title="Click to select all or un-select all"
+              (change)="toggleAllCheckboxes(isAllSelected)"
+              [(ngModel)]="isAllSelected">
+            </lc-checkbox>
+          </th>
+          <th role="columnheader" scope="col" class="text-nowrap" *ngIf="!isAdvancedOptionsEnabled">Actions</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Email</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Business Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Phone Number</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Division</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> First Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Last Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Street 1</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Street 2</th>
+          <th role="columnheader" scope="col" class="text-nowrap">City</th>
+          <th role="columnheader" scope="col" class="text-nowrap">State</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Zip Code</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Country</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Fax Number</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Business Type</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Process Error Message</th>
+        </tr>
+        </thead>
+
+        <tbody role="rowgroup">
+        <tr role="row" id="{{'cobieContactImportSummaryEdit' + i}}"
+            *ngFor="let cobieContactImportSummary of displayedCobieContactImportSummaries; index as i">
+          <td *ngIf="isAdvancedOptionsEnabled" role="cell">
+            <lc-checkbox
+              ariaLabel="Click to select the record"
+              checkBoxId="cobieContactImportCheckbox{{i}}"
+              name="cobieContactImportCheckbox{{i}}"
+              title="Click to select the record"
+              [(ngModel)]="cobieContactImportSummary.selected">
+            </lc-checkbox>
+          </td>
+
+          <td role="cell" *ngIf="!isAdvancedOptionsEnabled">
+            <div *ngIf="canShowEditContacts">
+              <span *ngIf="isEditingThisRow(cobieContactImportSummary)" class="text-nowrap">
+                <lc-button
+                  buttonId="saveContactButton{{i}}"
+                  type="save"
+                  classes="btn-sm"
+                  (buttonClicked)="saveContact(cobieContactImportSummary)">
+                </lc-button>
+                <lc-button
+                  buttonId="cancelContactButton{{i}}"
+                  type="cancel"
+                  title=""
+                  classes="btn-sm"
+                  (buttonClicked)="cancelContact()">
+                </lc-button>
+              </span>
+
+              <span *ngIf="!isEditingThisRow(cobieContactImportSummary)">
+                <lc-button
+                  buttonId="editContactButton{{i}}"
+                  type="edit"
+                  title=""
+                  classes="btn-sm"
+                  [isDisabled]="isEditingAnyRow()"
+                  (buttonClicked)="editContact(cobieContactImportSummary)">
+                </lc-button>
+              </span>
+            </div>
+          </td>
+
+          <ng-container *ngIf="isEditingThisRow(cobieContactImportSummary)">
+            <td role="cell">
+              <lc-email-input
+                inputId="{{'orgEmail' + i}}"
+                label="Email (e.g., user@example.gov)"
+                name="{{'orgEmail' + i}}"
+                title="Email"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.orgEmail">
+              </lc-email-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'organizationName' + i}}"
+                label="Business Name"
+                name="{{'organizationName' + i}}"
+                title="Business Name"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.organizationName">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'phoneNumber' + i}}"
+                label="Phone Number"
+                name="{{'phoneNumber' + i}}"
+                title="Phone Number"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.phoneNumber">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'division' + i}}"
+                label="Division"
+                name="{{'division' + i}}"
+                title="Division"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.division">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'pocFirstName' + i}}"
+                label="First Name"
+                name="{{'pocFirstName' + i}}"
+                title="First Name"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="cobieContactImportSummary.pocFirstName">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'pocLastName' + i}}"
+                label="Last Name"
+                name="{{'pocLastName' + i}}"
+                title="Last Name"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="cobieContactImportSummary.pocLastName">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'streetAddressLine1' + i}}"
+                label="Street 1"
+                name="{{'streetAddressLine1' + i}}"
+                title="Street 1"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.streetAddressLine1">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'streetAddressLine2' + i}}"
+                label="Street 2"
+                name="{{'streetAddressLine2' + i}}"
+                title="Street 2"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.streetAddressLine2">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'city' + i}}"
+                label="City"
+                name="{{'city' + i}}"
+                title="City"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.city">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'state' + i}}"
+                label="State"
+                name="{{'state' + i}}"
+                title="State"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.state">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'zipCode' + i}}"
+                label="Zip Code"
+                name="{{'zipCode' + i}}"
+                title="Zip Code"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.zipCode">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'country' + i}}"
+                label="Country"
+                name="{{'country' + i}}"
+                title="Country"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.country">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'faxNumber' + i}}"
+                label="Fax Number"
+                name="{{'faxNumber' + i}}"
+                title="Fax Number"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieContactImportSummary.faxNumber">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel='text'
+                inputId="{{'organizationTypeName' + i}}"
+                label="Business Type"
+                loadingText="Loading..."
+                name="{{'organizationTypeName' + i}}"
+                title="Business Type"
+                [closeOnSelect]="true"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [loading]="contactTypeLoading"
+                [multiple]="false"
+                [options]="contactTypeList"
+                [searchUntilTermFound]="true"
+                [virtualScroll]="true"
+                [(ngModel)]="cobieContactImportSummary.organizationTypeName">
+              </lc-dropdown>
+            </td>
+            <td role="cell">{{cobieContactImportSummary?.processErrorMessage}}</td>
+          </ng-container>
+
+          <ng-container *ngIf="!isEditingThisRow(cobieContactImportSummary)">
+            <td role="cell">{{cobieContactImportSummary?.orgEmail}}</td>
+            <td role="cell">{{cobieContactImportSummary?.organizationName}}</td>
+            <td role="cell">{{cobieContactImportSummary?.phoneNumber}}</td>
+            <td role="cell">{{cobieContactImportSummary?.division}}</td>
+            <td role="cell">{{cobieContactImportSummary?.pocFirstName}}</td>
+            <td role="cell">{{cobieContactImportSummary?.pocLastName}}</td>
+            <td role="cell">{{cobieContactImportSummary?.streetAddressLine1}}</td>
+            <td role="cell">{{cobieContactImportSummary?.streetAddressLine2}}</td>
+            <td role="cell">{{cobieContactImportSummary?.city}}</td>
+            <td role="cell">{{cobieContactImportSummary?.state}}</td>
+            <td role="cell">{{cobieContactImportSummary?.zipCode}}</td>
+            <td role="cell">{{cobieContactImportSummary?.country}}</td>
+            <td role="cell">{{cobieContactImportSummary?.faxNumber}}</td>
+            <td role="cell">{{cobieContactImportSummary?.organizationTypeName}}</td>
+            <td role="cell">{{cobieContactImportSummary?.processErrorMessage}}</td>
+          </ng-container>
+        </tr>
+        <tr role="row"
+            *ngIf="displayedCobieContactImportSummaries === null || displayedCobieContactImportSummaries.length === 0">
+          <td role="cell" colspan="16" class="text-center">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </form>
+  </div>
+</lc-data-wrapper>

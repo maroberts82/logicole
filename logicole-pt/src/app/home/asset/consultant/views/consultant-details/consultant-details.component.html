@@ -1,0 +1,48 @@
+<span class="sr-only" role="alert" aria-live="assertive">Consultant Details page loaded</span>
+<div class="card">
+  <div id="consultantCardHeader" class="card-header text-white bg-gradient-secondary">
+    <span id="consultantCardHeaderText" class="h4">Consultant Record</span>
+  </div>
+  <div class="card-body" *ngIf="!isLoadingConsultant; else loadingConsultant">
+    <div class="row">
+      <div class="col-12">
+        <div class="float-right d-flex justify-content-end">
+          <lc-switch switchId="assetIsActive"
+                     name="assetIsActive"
+                     [classes]="'bold'"
+                     [stateDescription]="consultantService.selectedConsultant.isActive?'- Active':'- Inactive'"
+                     [stateClasses]="consultantService.selectedConsultant.isActive?'ml-1 text-success bold':'ml-1 text-danger bold'"
+                     [(ngModel)]="consultantService.selectedConsultant.isActive" [label]="'Record Status'"
+                     [isDisabled]="!canEditIsActive || consultantService.editingAnyComponent"
+                     (valueChange)="showIsActiveMessageBox($event)">
+          </lc-switch>
+        </div>
+      </div>
+    </div>
+    <lc-consultant-main-card (updateConsultant)="updateConsultant($event)"></lc-consultant-main-card>
+  </div>
+  <ng-template #loadingConsultant>
+    <div class="card-body">
+      <div class="row">
+        <div class="col">Loading...</div>
+      </div>
+    </div>
+  </ng-template>
+  <div class="card-footer" role="navigation">
+    <lc-button
+      buttonId="goToConsultantSearch"
+      text="Back"
+      tooltipPlacement="top"
+      type="back"
+      [titleAsTooltip]="true"
+      (buttonClicked)="onClickBack()">
+    </lc-button>
+  </div>
+</div>
+<lc-message-box #setIsActiveMessageBox
+                messageBoxId="setIsActiveMessageBox"
+                [title]="setIsActiveMessageBoxTitle"
+                [message]="setIsActiveMessageBoxText"
+                [configuration]="setIsActiveMessageBoxConfig"
+                (buttonClicked)="confirmSetIsActive($event)">
+</lc-message-box>

@@ -1,0 +1,105 @@
+<ui-view>
+  <label class="sr-only">E H R A B I Search page loaded</label>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white d-flex justify-content-between">
+      <h5 id="abiSearchHeader" class="mb-0 mt-1">
+        <i class="fas fa-search"></i> ABi Search Criteria
+      </h5>
+    </div>
+    <form (ngSubmit)="abiSearch()" #ehrAbiSearchForm="ngForm">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-4">
+            <lc-text-input
+              inputId="enterpriseProductIdentifier" name="enterpriseProductIdentifier"
+              [(ngModel)]="ehrAbiSearch.enterpriseProductIdentifier"
+              label="Enterprise Product Identifier" title="Enterprise Product Identifier" [charLimit]="100">
+            </lc-text-input>
+          </div>
+          <div class="col-4">
+            <lc-text-input
+              inputId="manufacturer" name="manufacturer"
+              [(ngModel)]="ehrAbiSearch.manufacturer"
+              label="Manufacturer" title="Manufacturer" [charLimit]="100">
+            </lc-text-input>
+          </div>
+          <div class="col-4">
+            <lc-text-input
+              inputId="manufacturerCatalogNumber" name="manufacturerCatalogNumber"
+              [(ngModel)]="ehrAbiSearch.manufacturerCatalogNumber"
+              label="Manufacturer Catalog Number" title="Manufacturer Catalog Number" [charLimit]="100">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-4">
+            <lc-text-input
+              inputId="description" name="description"
+              [(ngModel)]="ehrAbiSearch.description"
+              label="Description" title="Description" [charLimit]="100">
+            </lc-text-input>
+          </div>
+          <div class="col-2">
+            <lc-number-input
+              inputId="unspscCode" name="unspscCode"
+              [(ngModel)]="ehrAbiSearch.unspscCode"
+              label="UNSPSC Code" title="UNSPSC Code" maximumValue="1000000000">
+            </lc-number-input>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer" style="overflow:auto">
+        <lc-submit-button
+          buttonId="abiSearch"
+          classes="btn-primary float-right"
+          title="Search"
+          text="Search"
+          icon="fa-search"
+          [titleAsTooltip]="true"
+          (buttonClicked)="abiSearch()">
+        </lc-submit-button>
+      </div>
+    </form>
+  </div>
+  <div class="mt-2 animated fadeIn">
+    <lc-data-wrapper
+      #abiSearchWrapper
+      [settings]="abiSearchWrapperSettings"
+      (dataDisplayUpdated)="abiSearchDataDisplayUpdated($event)"
+      (refreshButtonClicked)="abiSearch()"
+    >
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="searchingAbi"></lc-loading-icon>
+        <table class="table table-hover table-striped table-sm m-0 table-clickable"
+               *ngIf="!searchingAbi">
+          <thead>
+          <tr *ngIf="abiSearchResults.length > 0">
+            <th scope="col">Enterprise Product Identifier</th>
+            <th scope="col">Manufacturer</th>
+            <th scope="col">Manufacturer Catalog Number</th>
+            <th scope="col">EHR Indicator</th>
+            <th scope="col">Long Item Description</th>
+            <th scope="col">HCPCS Code</th>
+            <th scope="col">UNSPSC Code</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of abiSearchResults; trackBy: trackActiveData; index as i" id="{{'abi-ehr-search' + i}}"
+              (click)="activeDataSelected(data)">
+            <td>{{data.enterpriseProductIdentifier}}</td>
+            <td>{{data.manufacturer}}</td>
+            <td>{{data.manufacturerCatalogNumber}}</td>
+            <td>{{data.ehrIndicator}}</td>
+            <td>{{data.longItemDescription}}</td>
+            <td>{{data.hcpcsCode}}</td>
+            <td>{{data.unspscCode}}</td>
+          </tr>
+          <tr *ngIf="abiSearchResults == null || abiSearchResults.length === 0">
+            <td colspan="8" align="center">No ABi records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

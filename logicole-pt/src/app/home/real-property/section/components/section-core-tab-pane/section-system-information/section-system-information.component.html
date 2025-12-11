@@ -1,0 +1,473 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'systemInfoAndClassification'"
+  headerTitle='System Information and Classification'>
+  <div header="systemInfoAndClassificationHeader">
+    <div *lcElementChecker="'real-property-section-classification-update'">
+      <lc-button type="edit" classes="btn-sm float-right"
+                 buttonId="editSystemInfo"
+                 title="Edit System Information"
+                 ariaLabel="Edit"
+                 [isDisabled]="!sectionService.selectedSection.isRecordActive || sectionService.editingAnyComponent || sectionService.editingCustomFields"
+                 (click)="editSystemInfo()"
+                 *ngIf="!newSection && !sectionService.editingSystemInformation"></lc-button>
+
+      <lc-button type="cancel" classes="btn-sm float-right ml-2"
+                 buttonId="cancelSystemUpdate"
+                 title="Cancel Edit System Information and Classification"
+                 ariaLabel="Cancel"
+                 (click)="cancelEditSystemInfo()"
+                 *ngIf="!newSection && sectionService.editingSystemInformation"></lc-button>
+
+      <lc-button type="save" classes="btn-sm float-right"
+                 buttonId="saveSystemInfo"
+                 title="Save System Information and Classification"
+                 ariaLabel="Save"
+                 (click)="save()"
+                 *ngIf="!newSection && sectionService.editingSystemInformation"></lc-button>
+    </div>
+  </div>
+  <div section>
+    <div *ngIf="!newSection && !sectionService.editingSystemInformation">
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Facility System'"
+                                   [value]="utilService.formatValueDashValue(sectionService.selectedSection.systemRef.code, sectionService.selectedSection.systemRef.description)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'System Condition Index (SCI)'"
+                                   [value]="sectionService.selectedSection.systemConditionIndex.toString()">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'System Replacement Cost'"
+                                   [value]="sectionService.selectedSection.systemReplacementCost | currency">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Facility Subsystem'"
+                                   [value]="utilService.formatValueDashValue(sectionService.selectedSection.subsystemRef.code, sectionService.selectedSection.subsystemRef.description)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Building Component Condition Index (BCCI)'"
+                                   [value]="sectionService.selectedSection.subsystemConditionIndex.toString()">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Subsystem Replacement Cost'"
+                                   [value]="sectionService.selectedSection.subsystemReplacementCost | currency">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Assembly Category'"
+                                   [value]="utilService.formatValueDashValue(sectionService.selectedSection.assemblyCategoryRef.code, sectionService.selectedSection.assemblyCategoryRef.description)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Component Subtype'"
+                                   [value]="sectionService.selectedSection.componentSubtypeRef.description">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newSection || sectionService.editingSystemInformation">
+      <form #editSystemInformationForm="ngForm" id="editSystemInformationForm" name="editSystemInformationForm">
+        <div *ngIf="!newSection && sectionService.selectedSection.assetRefList.length > 0">
+          <div class="row p-1">
+            <div class="col-2">
+              <lc-readonly-label-value [label]="'Facility System'"
+                                       [value]="utilService.formatValueDashValue(sectionService.selectedSection.systemRef.code, sectionService.selectedSection.systemRef.description)">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-2">
+              <lc-number-input
+                inputId="systemConditionIndex"
+                name="systemConditionIndex"
+                [isRequired]="false"
+                [minimumValue]="minConditionValue"
+                [maximumValue]="maxConditionValue"
+                label="System Condition Index (SCI)" [hideLabel]="false"
+                title="System Condition Index (SCI)"
+                [(ngModel)]="sectionSystemInformationEdit.systemConditionIndex">
+              </lc-number-input>
+            </div>
+            <div class="col-2">
+              <lc-currency-input
+                inputId="systemReplacementCost"
+                label="System Replacement Cost"
+                name="systemReplacementCost"
+                title="The replacement cost of the system."
+                [min]="0"
+                [max]="9999999999999.99"
+                [(ngModel)]="sectionSystemInformationEdit.systemReplacementCost">
+              </lc-currency-input>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="col-2">
+              <lc-readonly-label-value [label]="'Facility Subsystem'"
+                                       [value]="utilService.formatValueDashValue(sectionService.selectedSection.subsystemRef.code, sectionService.selectedSection.subsystemRef.description)">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-2">
+              <lc-number-input
+                inputId="subsystemConditionIndex"
+                name="subsystemConditionIndex"
+                [isRequired]="false"
+                [minimumValue]="minConditionValue"
+                [maximumValue]="maxConditionValue"
+                label="Building Component Condition Index (BCCI)" [hideLabel]="false"
+                title="Building Component Condition Index (BCCI)"
+                [(ngModel)]="sectionSystemInformationEdit.subsystemConditionIndex">
+              </lc-number-input>
+            </div>
+            <div class="col-2">
+              <lc-currency-input
+                inputId="subsystemReplacementCost"
+                label="Subsystem Replacement Cost"
+                name="subsystemReplacementCost"
+                title="The replacement cost of the subsystem."
+                [min]="0"
+                [max]="9999999999999.99"
+                [(ngModel)]="sectionSystemInformationEdit.subsystemReplacementCost">
+              </lc-currency-input>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="col-2">
+              <lc-dropdown
+                placeHolder='Select an Assembly Category'
+                name="selectedAssemblyCategory"
+                id="selectedAssemblyCategory"
+                bindLabel='text'
+                [inputId]="'Assembly Category'"
+                [label]="'Assembly Category'"
+                [isRequired]="true"
+                [options]="selectedAssemblyCategories"
+                [preSelectedValue]="currentAssemblyCategory"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingAssemblyCategories"
+                [(ngModel)]="currentAssemblyCategory"
+                (valueChange)="onAssemblyCategoryChanged($event)"
+              ></lc-dropdown>
+            </div>
+            <div class="col-4">
+              <lc-dropdown
+                placeHolder='Select a Component Subtype'
+                name="selectedComponentSubtype"
+                id="selectedComponentSubtype"
+                bindLabel='text'
+                [inputId]="'Component Subtype'"
+                [label]="'Component Subtype'"
+                [isRequired]="true"
+                [options]="selectedComponentSubtypes"
+                [preSelectedValue]="currentComponentSubtype"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingComponentSubtypes"
+                [(ngModel)]="currentComponentSubtype"
+                (valueChange)="componentSubtypeChanged()"
+              ></lc-dropdown>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="(!newSection && sectionService.selectedSection.assetRefList.length === 0)">
+          <div class="row p-1">
+            <div class="col-2">
+              <lc-dropdown
+                placeHolder='Select a Facility System'
+                name="editSectionSystem"
+                id="editSectionSystem"
+                bindLabel='text'
+                [inputId]="'Facility System'"
+                [label]="'Facility System'"
+                [isRequired]="true"
+                [options]="wrappedSystems"
+                [preSelectedValue]="currentSystem"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingSystemRefs"
+                [(ngModel)]="currentSystem"
+                (valueChange)="newFacilitySystemChanged()"
+              ></lc-dropdown>
+            </div>
+            <div class="col-2">
+              <lc-number-input
+                inputId="systemConditionIndex"
+                name="systemConditionIndex"
+                [isRequired]="false"
+                [minimumValue]="minConditionValue"
+                [maximumValue]="maxConditionValue"
+                label="System Condition Index (SCI)" [hideLabel]="false"
+                title="System Condition Index (SCI)"
+                [(ngModel)]="sectionSystemInformationEdit.systemConditionIndex"
+                (change)="onChange($event, 'systemConditionIndex')">
+              </lc-number-input>
+            </div>
+            <div class="col-2">
+              <lc-currency-input
+                inputId="systemReplacementCost"
+                label="System Replacement Cost"
+                name="systemReplacementCost"
+                title="The replacement cost of the system."
+                [min]="0"
+                [max]="9999999999999.99"
+                [(ngModel)]="sectionSystemInformationEdit.systemReplacementCost">
+              </lc-currency-input>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="col-2">
+              <lc-dropdown
+                placeHolder='Select a Facility Subsystem'
+                name="editSectionSubsystem"
+                id="editSectionSubsystem"
+                bindLabel='text'
+                [inputId]="'Facility Subsystem'"
+                [label]="'Facility Subsystem'"
+                [isRequired]="true"
+                [options]="wrappedSubsystems"
+                [preSelectedValue]="currentSubsystem"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingSubsystemRefs"
+                [(ngModel)]="currentSubsystem"
+                (valueChange)="newFacilitySubsystemChanged()"
+              ></lc-dropdown>
+            </div>
+            <div class="col-2">
+              <lc-number-input
+                inputId="subsystemConditionIndex"
+                name="subsystemConditionIndex"
+                [isRequired]="false"
+                [minimumValue]="minConditionValue"
+                [maximumValue]="maxConditionValue"
+                label="Building Component Condition Index (BCCI)" [hideLabel]="false"
+                title="Building Component Condition Index (BCCI)"
+                [(ngModel)]="sectionSystemInformationEdit.subsystemConditionIndex"
+                (change)="onChange($event, 'subsystemConditionIndex')">
+              </lc-number-input>
+            </div>
+            <div class="col-2">
+              <lc-currency-input
+                inputId="subsystemReplacementCost"
+                label="Subsystem Replacement Cost"
+                name="subsystemReplacementCost"
+                title="The replacement cost of the subsystem."
+                [min]="0"
+                [max]="9999999999999.99"
+                [(ngModel)]="sectionSystemInformationEdit.subsystemReplacementCost">
+              </lc-currency-input>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="col-2">
+              <lc-dropdown
+                placeHolder='Select an Assembly Component'
+                name="editSectionAssemblyCategory"
+                id="editSectionAssemblyCategory"
+                bindLabel='text'
+                [inputId]="'Assembly Category'"
+                [label]="'Assembly Category'"
+                [isRequired]="true"
+                [options]="wrappedAssemblyCategories"
+                [preSelectedValue]="currentAssemblyCategory"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingAssemblyCategories"
+                [(ngModel)]="currentAssemblyCategory"
+                (valueChange)="onNewAssemblyCategoryChanged($event)"
+              ></lc-dropdown>
+            </div>
+            <div class="col-4">
+              <lc-dropdown
+                placeHolder='Select a Component Subtype'
+                name="editSectionComponentSubtype"
+                id="editSectionComponentSubtype"
+                bindLabel='text'
+                [inputId]="'Component Subtype'"
+                [label]="'Component Subtype'"
+                [isRequired]="true"
+                [options]="wrappedComponentSubtypes"
+                [preSelectedValue]="currentComponentSubtype"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingComponentSubtypes"
+                [(ngModel)]="currentComponentSubtype"
+                (valueChange)="newComponentSubtypeChanged()"
+              ></lc-dropdown>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="newSection">
+          <div class="row p-1">
+            <div class="col-2">
+              <lc-dropdown
+                placeHolder='Select a Facility System'
+                name="newSectionSystem"
+                id="newSectionSystem"
+                bindLabel='text'
+                [inputId]="'Facility System'"
+                [label]="'Facility System'"
+                [isRequired]="true"
+                [options]="wrappedSystems"
+                [preSelectedValue]="currentSystem"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingSystemRefs"
+                [(ngModel)]="currentSystem"
+                (valueChange)="newFacilitySystemChanged()"
+              ></lc-dropdown>
+            </div>
+            <div class="col-2">
+              <lc-number-input
+                inputId="newSystemConditionIndex"
+                name="newSystemConditionIndex"
+                [isRequired]="false"
+                [minimumValue]="minConditionValue"
+                [maximumValue]="maxConditionValue"
+                label="System Condition Index (SCI)" [hideLabel]="false"
+                title="System Condition Index (SCI)"
+                [(ngModel)]="newSystemConditionIndex"
+                (change)="onChange($event, 'newSystemConditionIndex')">
+              </lc-number-input>
+            </div>
+            <div class="col-2">
+              <lc-currency-input
+                inputId="newSystemReplacementCost"
+                label="System Replacement Cost"
+                name="newSystemReplacementCost"
+                title="The replacement cost of the system."
+                [min]="0"
+                [max]="9999999999999.99"
+                [(ngModel)]="newSystemReplacementCost"
+              >
+              </lc-currency-input>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="col-2">
+              <lc-dropdown
+                placeHolder='Select a Facility Subsystem'
+                name="newSectionSubsystem"
+                id="newSectionSubsystem"
+                bindLabel='text'
+                [inputId]="'Facility Subsystem'"
+                [label]="'Facility Subsystem'"
+                [isRequired]="true"
+                [options]="wrappedSubsystems"
+                [preSelectedValue]="currentSubsystem"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingSubsystemRefs"
+                [(ngModel)]="currentSubsystem"
+                (valueChange)="newFacilitySubsystemChanged()"
+                [disabled]="!wrappedSubsystems.length"
+              ></lc-dropdown>
+            </div>
+            <div class="col-2">
+              <lc-number-input
+                inputId="newSubsystemConditionIndex"
+                name="newSubsystemConditionIndex"
+                [isRequired]="false"
+                [minimumValue]="minConditionValue"
+                [maximumValue]="maxConditionValue"
+                label="Building Component Condition Index (BCCI)" [hideLabel]="false"
+                title="Building Component Condition Index (BCCI)"
+                [(ngModel)]="newSubsystemConditionIndex"
+                (change)="onChange($event, 'newSubsystemConditionIndex')">
+              </lc-number-input>
+            </div>
+            <div class="col-2">
+              <lc-currency-input
+                inputId="newSubsystemReplacementCost"
+                label="Subsystem Replacement Cost"
+                name="newSubsystemReplacementCost"
+                title="The replacement cost of the subsystem."
+                [min]="0"
+                [max]="9999999999999.99"
+                [(ngModel)]="newSubsystemReplacementCost"
+              >
+              </lc-currency-input>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="col-2">
+              <lc-dropdown
+                placeHolder='Select an Assembly Component'
+                name="newSectionAssemblyCategory"
+                id="newSectionAssemblyCategory"
+                bindLabel='text'
+                [inputId]="'Assembly Category'"
+                [label]="'Assembly Category'"
+                [isRequired]="true"
+                [options]="wrappedAssemblyCategories"
+                [preSelectedValue]="currentAssemblyCategory"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingAssemblyCategories"
+                [(ngModel)]="currentAssemblyCategory"
+                (valueChange)="onNewAssemblyCategoryChanged($event)"
+                [disabled]="!wrappedAssemblyCategories.length"
+              ></lc-dropdown>
+            </div>
+            <div class="col-4">
+              <lc-dropdown
+                placeHolder='Select a Component Subtype'
+                name="newSectionComponentSubtype"
+                id="newSectionComponentSubtype"
+                bindLabel='text'
+                [inputId]="'Component Subtype'"
+                [label]="'Component Subtype'"
+                [isRequired]="true"
+                [options]="wrappedComponentSubtypes"
+                [preSelectedValue]="currentComponentSubtype"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingComponentSubtypes"
+                [(ngModel)]="currentComponentSubtype"
+                (valueChange)="newComponentSubtypeChanged()"
+                [disabled]="!wrappedComponentSubtypes.length"
+              ></lc-dropdown>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<lc-message-box2 messageBoxId="confirmAssemblageCategoryBox"
+                 #confirmAssemblageCategoryBox
+                 title="Confirm RPE Removal"
+                 [configuration]="confirmAssemblageCategoryBoxConfig"
+                 (buttonClicked)="onConfirmAssemblageCategoryBox($event)">
+  <span>Remove associated Real Property Equipment from the Section. Do you want to continue? Yes/No</span>
+</lc-message-box2>

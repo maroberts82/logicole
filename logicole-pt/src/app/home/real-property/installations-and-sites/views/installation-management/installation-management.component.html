@@ -1,0 +1,48 @@
+<ui-view>
+  <lc-message-box messageBoxId="installationHasSitesBox" #installationHasSitesBox
+                  message="This Installation has {{installationSiteService.countSitesForInstallation}} Site{{installationSiteService.countSitesForInstallation > 1 ? 's' : ''}} associated with it. This Installation cannot be deleted until all associated Site records are deleted. Select Close to continue."
+                  title="Delete Installation Warning"
+                  [configuration]="installationHasSitesBoxConfig"
+                  (buttonClicked)="installationHasSitesBoxShown($event)"></lc-message-box>
+  <lc-message-box messageBoxId="confirmInstallationDeleteBox" #confirmInstallationDeleteBox
+                  message="This Installation will be deleted. Select Yes to continue."
+                  title="Delete Installation Confirmation"
+                  [configuration]="confirmInstallationDeleteBoxConfig"
+                  (buttonClicked)="deleteInstallation($event)"></lc-message-box>
+  <label class="sr-only">Installation details page loaded</label>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white d-flex justify-content-between">
+      <div id="installationManagementHeader" class="h5 mb-0 mt-1" role="heading" aria-level="2" tabindex="0" *ngIf="installationSiteService?.currentInstallation?.name">
+        <i class="fas fa-map"></i> {{installationSiteService?.currentInstallation?.name}}
+      </div>
+
+      <pagination
+        [boundaryLinks]="true"
+        [totalItems]="(installationSiteService?.selectedInstallations?.length || 0)"
+        [maxSize]="5"
+        [rotate]="true"
+        (pageChanged)="currentInstallationChanged($event.page-1)"
+        [itemsPerPage]="1"
+        previousText="&lsaquo;" nextText="&rsaquo;" firstText="&laquo;" lastText="&raquo;"
+        class="float-right mb-0 mr-5"
+        *ngIf="isPaginationVisible()"
+        [(ngModel)]="currentPage">
+      </pagination>
+    </div>
+    <div class="card-body">
+      <lc-installation-details
+        #installationDetails>
+      </lc-installation-details>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton" type="back" ariaLabel="Back" [titleAsTooltip]="true"
+                 (click)="goBack()"></lc-button>
+      <lc-button buttonId="deleteButton" type="delete" *lcElementChecker="'real-property-installation-delete'"
+                 [isDisabled]="installationSiteService.loadingSites || !installationSiteService.sitesLoadedSuccessfully || !installationSiteService?.currentInstallation?.isRecordActive"
+                 title="Delete this Installation" text="Delete Installation"
+                 classes="float-right"
+                 [titleAsTooltip]="true"
+                 (buttonClicked)="confirmationDeleteInstallation()"></lc-button>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,653 @@
+<div class="row">
+  <div class="col-3">
+    <lc-readonly-label-value [label]="'Common Model Name'"
+                             [value]="manufacturer">
+    </lc-readonly-label-value>
+  </div>
+  <div class="col-3">
+    <lc-readonly-label-value [label]="'Description'"
+                             [value]="description">
+    </lc-readonly-label-value>
+  </div>
+  <div class="col-3">
+    <lc-readonly-label-value [label]="'Part Number'"
+                             [value]="partNum">
+    </lc-readonly-label-value>
+  </div>
+  <div class="col-3">
+    <lc-readonly-label-value [label]="'Item Id'"
+                             [value]="itemId">
+    </lc-readonly-label-value>
+  </div>
+</div>
+<lc-expand-collapse
+  *ngIf="!isPartsEditing"
+  [collapsed]="partsCollapsed"
+  [id]="'partsInformation'"
+  headerTitle='Parts Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="editParts" type="edit" classes="btn-sm"
+                 title="Edit Parts Information"
+                 ariaLabel="Edit Parts Information"
+                 [isDisabled]="isPipelineEditing || isEquipmentEditing || isNotesEditing"
+                 (click)="editPartsInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div aria-label="Parts Information Panel">
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>CIIC</dt>
+              <dd *ngIf="assetService.selectedAsset">{{ciic}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <div class="form-group bottom-margin-20">
+              <lc-switch switchId="isHazmatStatic"
+                         ngDefaultControl
+                         [(ngModel)]="isHazmat"
+                         [ngModelOptions]="{standalone: true}"
+                         [isDisabled]="true"
+                         [label]="'Hazmat'">
+              </lc-switch>
+            </div>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Expiration Type</dt>
+              <dd>{{expirationType}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Shelf Life Months</dt>
+              <dd>{{shelfLifeMonths}}</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Customer</dt>
+              <dd *ngIf="assetService.selectedAsset">{{customer}}</dd>
+            </dl>
+          </div>
+          <div class="col-4">
+            <dl>
+              <dt>Customer Item Description</dt>
+              <dd *ngIf="assetService.selectedAsset">{{customerItemDescription}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Contract Type</dt>
+              <dd *ngIf="assetService.selectedAsset">{{contractType}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <div class="form-group bottom-margin-20">
+              <lc-switch switchId="isPvStockedStatic"
+                         ngDefaultControl
+                         [(ngModel)]="isPvStocked"
+                         [ngModelOptions]="{standalone: true}"
+                         [isDisabled]="true"
+                         [label]="'PV Stocked'">
+              </lc-switch>
+              <div class="form-group bottom-margin-20">
+                <lc-switch switchId="isCriticalItemStatic"
+                           ngDefaultControl
+                           [(ngModel)]="isCriticalItem"
+                           [ngModelOptions]="{standalone: true}"
+                           [isDisabled]="true"
+                           [label]="'Critical Item'">
+                </lc-switch>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-4">
+            <div class="card ml-2 border-primary">
+              <div id="orderingInformationCardHeader" class="card-header"><span class="h6" aria-label="Ordering Information">Ordering Information</span>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-3">
+                    <dl>
+                      <dt>Unit of Purchase</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfPurchase}}</dd>
+                    </dl>
+                  </div>
+                  <div class="col-2">
+                    <dl>
+                      <dt>Quantity</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfPurchaseQty}}</dd>
+                    </dl>
+                  </div>
+                  <div class="col-2">
+                    <dl>
+                      <dt>Price</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfPurchasePrice}}</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="card ml-2 border-primary">
+              <div id="inventoryInformationCardHeader" class="card-header"><span class="h6" aria-label="Inventory Information">Inventory Information</span>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-2">
+                    <dl>
+                      <dt>Unit</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfMeasure}}</dd>
+                    </dl>
+                  </div>
+                  <div class="col-2">
+                    <dl>
+                      <dt>Quantity</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfMeasureQty}}</dd>
+                    </dl>
+                  </div>
+                  <div class="col-2">
+                    <dl>
+                      <dt>Price</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfMeasurePrice}}</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <br>
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Location</dt>
+              <dd *ngIf="assetService.selectedAsset">{{location}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Level</dt>
+              <dd *ngIf="assetService.selectedAsset">{{level}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Reorder Point</dt>
+              <dd *ngIf="assetService.selectedAsset">{{reorderPoint}}</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Repair Part Bin location</dt>
+              <dd *ngIf="assetService.selectedAsset">{{binLocation}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <div class="form-group bottom-margin-20">
+              <lc-switch switchId="isResaleStatic"
+                         ngDefaultControl
+                         [(ngModel)]="isResale"
+                         [ngModelOptions]="{standalone: true}"
+                         [isDisabled]="true"
+                         [label]="'Resale'">
+              </lc-switch>
+            </div>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Level Type</dt>
+              <dd *ngIf="assetService.selectedAsset">{{levelType}}</dd>
+            </dl>
+          </div>
+          <div class="col-1">
+            <dl>
+              <dt>On Hand Qty</dt>
+              <dd *ngIf="assetService.selectedAsset">{{onHandQuantity}}</dd>
+            </dl>
+          </div>
+          <div class="col-1">
+            <dl>
+              <dt>Reserved Qty</dt>
+              <dd *ngIf="assetService.selectedAsset">{{reservedQuantity}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Cumulative Due In Qty</dt>
+              <dd *ngIf="assetService.selectedAsset">{{cumulativeDueInQuantity}}</dd>
+            </dl>
+          </div>
+          <div class="col-1">
+            <dl>
+              <dt>Required Qty</dt>
+              <dd *ngIf="assetService.selectedAsset">{{requiredQuantity}}</dd>
+            </dl>
+          </div>
+          <div class="col-1">
+            <dl>
+              <dt>Available Qty</dt>
+              <dd *ngIf="assetService.selectedAsset">{{availableQuantity}}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isPartsEditing"
+  [collapsed]="partsCollapsed"
+  [id]="'editPartsInformation'"
+  headerTitle='Edit Parts Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button *ngIf="isPartsEditing"
+                 buttonId="saveParts"
+                 type="save" classes="btn-sm"
+                 title="Save Parts Information"
+                 ariaLabel="Save Parts Information"
+                 (click)="savePartsInformation()"
+                 [isDisabled]="true">
+      </lc-button>
+      <lc-button buttonId="cancelEditParts" type="cancel" classes="btn-sm" *ngIf="isPartsEditing"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="cancelPartsEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div aria-label="Edit Parts Information Panel">
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>CIIC</dt>
+              <dd *ngIf="assetService.selectedAsset">{{ciic}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <div class="form-group bottom-margin-20">
+              <lc-switch switchId="isHazmatEdit"
+                         ngDefaultControl
+                         [(ngModel)]="isHazmat"
+                         [ngModelOptions]="{standalone: true}"
+                         [label]="'Hazmat'">
+              </lc-switch>
+            </div>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Expiration Type</dt>
+              <dd>{{expirationType}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Shelf Life Months</dt>
+              <dd>{{shelfLifeMonths}}</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Customer</dt>
+              <dd *ngIf="assetService.selectedAsset">{{customer}}</dd>
+            </dl>
+          </div>
+          <div class="col-4">
+            <dl>
+              <dt>Customer Item Description</dt>
+              <dd *ngIf="assetService.selectedAsset">{{customerItemDescription}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Contract Type</dt>
+              <dd *ngIf="assetService.selectedAsset">{{contractType}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <div class="form-group bottom-margin-20">
+              <lc-switch switchId="isPvStockedEdit"
+                         ngDefaultControl
+                         [(ngModel)]="isPvStocked"
+                         [ngModelOptions]="{standalone: true}"
+                         [isDisabled]="true"
+                         [label]="'PV Stocked'">
+              </lc-switch>
+              <div class="form-group bottom-margin-20">
+                <lc-switch switchId="isCriticalItemEdit"
+                           ngDefaultControl
+                           [(ngModel)]="isCriticalItem"
+                           [ngModelOptions]="{standalone: true}"
+                           [isDisabled]="true"
+                           [label]="'Critical Item'">
+                </lc-switch>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-4">
+            <div class="card ml-2 border-primary">
+              <div id="orderingInformationEditCardHeader" class="card-header"><span class="h6" aria-label="Edit Ordering Information">Edit Ordering Information</span>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-3">
+                    <dl>
+                      <dt>Unit of Purchase</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfPurchase}}</dd>
+                    </dl>
+                  </div>
+                  <div class="col-2">
+                    <dl>
+                      <dt>Quantity</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfPurchaseQty}}</dd>
+                    </dl>
+                  </div>
+                  <div class="col-2">
+                    <dl>
+                      <dt>Price</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfPurchasePrice}}</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="card ml-2 border-primary">
+              <div id="inventoryInformationEditCardHeader" class="card-header"><span class="h6" aria-label="Edit Inventory Information">Edit Inventory Information</span>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-2">
+                    <dl>
+                      <dt>Unit</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfMeasure}}</dd>
+                    </dl>
+                  </div>
+                  <div class="col-2">
+                    <dl>
+                      <dt>Quantity</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfMeasureQty}}</dd>
+                    </dl>
+                  </div>
+                  <div class="col-2">
+                    <dl>
+                      <dt>Price</dt>
+                      <dd *ngIf="assetService.selectedAsset">{{unitOfMeasurePrice}}</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <br>
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Location</dt>
+              <dd *ngIf="assetService.selectedAsset">{{location}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Level</dt>
+              <dd *ngIf="assetService.selectedAsset">{{level}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Reorder Point</dt>
+              <dd *ngIf="assetService.selectedAsset">{{reorderPoint}}</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Repair Part Bin location</dt>
+              <dd *ngIf="assetService.selectedAsset">{{binLocation}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <div class="form-group bottom-margin-20">
+              <lc-switch switchId="isResaleEdit"
+                         ngDefaultControl
+                         [(ngModel)]="isResale"
+                         [ngModelOptions]="{standalone: true}"
+                         [isDisabled]="true"
+                         [label]="'Resale'">
+              </lc-switch>
+            </div>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-2">
+            <div class="card ml-2 border-primary">
+              <div id="viewLevelTypeCardHeader" class="card-header"><span class="h6" aria-label="Level Type">Level Type</span>
+              </div>
+              <label id="ViewLevelTypeOptions" for="levelTypeOptions"></label>
+              <div class="p-1" id="levelTypeOptions" role="radiogroup" aria-labelledby="ViewLevelTypeOptions">
+                <div class="form-check" *ngFor="let level of levelTypeOptions; let index=index">
+                  <input class="form-check-input"
+                         type="radio"
+                         name="levelTypeOptions"
+                         [id]="level.id"
+                         [attr.aria-labelledby]="'viewOption' + index"
+                         [value]="level.value"
+                         [(ngModel)]="selectedLevelValue"
+                         [title]="level.title">
+                  <label [id]="'viewOption' + index" class="form-check-label" [for]="level.id">{{level.label}}</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-1">
+            <dl>
+              <dt>On Hand Qty</dt>
+              <dd *ngIf="assetService.selectedAsset">{{onHandQuantity}}</dd>
+            </dl>
+          </div>
+          <div class="col-1">
+            <dl>
+              <dt>Reserved Qty</dt>
+              <dd *ngIf="assetService.selectedAsset">{{reservedQuantity}}</dd>
+            </dl>
+          </div>
+          <div class="col-2">
+            <dl>
+              <dt>Cumulative Due In Qty</dt>
+              <dd *ngIf="assetService.selectedAsset">{{cumulativeDueInQuantity}}</dd>
+            </dl>
+          </div>
+          <div class="col-1">
+            <dl>
+              <dt>Required Qty</dt>
+              <dd *ngIf="assetService.selectedAsset">{{requiredQuantity}}</dd>
+            </dl>
+          </div>
+          <div class="col-1">
+            <dl>
+              <dt>Available Qty</dt>
+              <dd *ngIf="assetService.selectedAsset">{{availableQuantity}}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="!isPipelineEditing"
+  [collapsed]="pipelineCollapsed"
+  [id]="'editPartsInformation'"
+  headerTitle='Pipeline Consumption'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="editPipeline" type="edit" classes="btn-sm"
+                 title="Edit Pipeline Consumption Information"
+                 ariaLabel="Edit Pipeline Consumption Information"
+                 [isDisabled]="isPartsEditing || isEquipmentEditing || isNotesEditing"
+                 (click)="editPipelineInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div aria-label="Pipeline Information Panel">
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Pipeline data here</dt>
+              <dd></dd>
+            </dl>
+          </div>
+        </div>
+        <br>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isPipelineEditing"
+  [collapsed]="pipelineCollapsed"
+  [id]="'editPartsInformation'"
+  headerTitle='Edit Pipeline Consumption'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button *ngIf="isPipelineEditing"
+                 buttonId="savePipeline"
+                 type="save"
+                 classes="btn-sm"
+                 title="Save Pipeline Consumption Information"
+                 ariaLabel="Save Pipeline Consumption Information"
+                 (click)="savePipelineInformation()"
+                 [isDisabled]="true">
+      </lc-button>
+      <lc-button buttonId="cancelEditPipeline" type="cancel" classes="btn-sm" *ngIf="isPipelineEditing"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="cancelPipelineEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div aria-label="Edit Pipeline Information Panel">
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Pipeline data here</dt>
+              <dd></dd>
+            </dl>
+          </div>
+        </div>
+        <br>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="!isEquipmentEditing"
+  [collapsed]="equipmentCollapsed"
+  [id]="'equipmentInformation'"
+  headerTitle='Equipment Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="editEquipment" type="edit" classes="btn-sm"
+                 title="Edit Equipment Information"
+                 ariaLabel="Edit Equipment Information"
+                 [isDisabled]="isPartsEditing || isPipelineEditing || isNotesEditing"
+                 (click)="editEquipmentInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div aria-label="Equipment Information Panel">
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Equipment data here</dt>
+              <dd></dd>
+            </dl>
+          </div>
+        </div>
+        <br>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isEquipmentEditing"
+  [collapsed]="equipmentCollapsed"
+  [id]="'editEquipmentInformation'"
+  headerTitle='Edit Equipment Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button *ngIf="isEquipmentEditing"
+                 buttonId="saveEquipment"
+                 type="save" classes="btn-sm"
+                 title="Save Equipment Information"
+                 ariaLabel="Save Equipment Information"
+                 (click)="saveEquipmentInformation()"
+                 [isDisabled]="true">
+      </lc-button>
+      <lc-button buttonId="cancelEditEquipment" type="cancel" classes="btn-sm" *ngIf="isEquipmentEditing"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="cancelEquipmentEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div aria-label="Edit Equipment Information Panel">
+        <div class="row p-1">
+          <div class="col-2">
+            <dl>
+              <dt>Equipment data here</dt>
+              <dd></dd>
+            </dl>
+          </div>
+        </div>
+        <br>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<div class="card mt-2" *ngIf="!isNotesEditing">
+  <lc-notes2 notesId="partsNotes"
+             [isReadOnly]="true"
+             [showSections]="false"
+             [showRefresh]="true"
+             [notes]="notes"
+             [itemsPerPageOnInit]="20"
+             [noteCharLimit]="32000"
+             (refreshCallback)="refreshNotes()"
+             (addCallback)="addPartsNote($event)"
+             (saveCallback)="savePartsNote($event)"
+             (removeCallback)="removePartsNote($event)">
+  </lc-notes2>
+</div>

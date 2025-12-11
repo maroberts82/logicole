@@ -1,0 +1,150 @@
+<div>
+  <div *ngIf="editPermission">
+    <lc-button [buttonId]="'addingLookupButton'" *ngIf="addingLookup(); else addLookupTemplate" type="new"
+               text="New {{lookupTypeText}}"
+               title=""
+               classes="mb-2" (buttonClicked)="addLookup()"></lc-button>
+  </div>
+  <ng-template #addLookupTemplate>
+    <form #addLookupForm="ngForm">
+      <div class="card padding-5">
+        <div class="card-header">{{lookupTitleText}}
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-3">
+              <lc-text-input
+                [(ngModel)]="lookup.code"
+                [hideLabel]="false"
+                [isRequired]="true"
+                charLimit="3"
+                inputId="newCode{{lookupTypeText}}"
+                label="{{lookupTypeText}} Code"
+                name="newCode{{lookupTypeText}}"></lc-text-input>
+            </div>
+            <div class="col-9">
+              <lc-text-input
+                [(ngModel)]="lookup.description"
+                [hideLabel]="false"
+                [isRequired]="true"
+                inputId="newDescription{{lookupTypeText}}"
+                label="{{lookupTypeText}} Description"
+                name="newDescription{{lookupTypeText}}"></lc-text-input>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            (buttonClicked)="cancelSaveNewLookup()"
+            [classes]="'float-left'"
+            [isDisabled]="false"
+            buttonId="cancelSaveNewLookupButton"
+            title=""
+            type="cancel">
+          </lc-button>
+          <lc-button
+            (buttonClicked)="saveNewLookup()"
+            [classes]="'float-right'"
+            [isDisabled]="addLookupForm.invalid || !addLookupForm.dirty"
+            buttonId="saveNewLookupButton"
+            title=""
+            type="save">
+          </lc-button>
+        </div>
+      </div>
+    </form>
+  </ng-template>
+  <lc-data-wrapper #lookupWrapper
+                   [settings]="wrapperSettings"
+                   [pagingSelections]="paintTypePagingSelections"
+                   (dataDisplayUpdated)="dataDisplayUpdated($event)">
+    <div class="table-responsive">
+      <form #lookupForm="ngForm" id="lookupForm" name="lookupForm">
+        <table class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="lookupWrapperComponent.recordCount + 1">
+          <thead>
+          <tr>
+            <th scope="col">Code</th>
+            <th scope="col">Description</th>
+            <th scope="col">Managed By</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let lookup of lookups; index as i; trackBy: trackLookups">
+            <td *ngIf="(editRow?.id || 0) === lookup.id; else viewCode" tabindex="0" class="align-middle">
+              <lc-text-input
+                [(ngModel)]="lookups[i].code"
+                [hideLabel]="true"
+                [isRequired]="true"
+                charLimit="3"
+                inputId="editCode{{i}}"
+                label="{{lookupTypeText}} Code"
+                name="editCode{{i}}"></lc-text-input>
+            </td>
+            <ng-template #viewCode>
+              <td tabindex="0" class="align-middle">{{lookup.code}}</td>
+            </ng-template>
+            <td *ngIf="(editRow?.id || 0) === lookup.id; else viewDescription" tabindex="0" class="align-middle">
+              <lc-text-input
+                [(ngModel)]="lookups[i].description"
+                [hideLabel]="true"
+                [isRequired]="true"
+                inputId="editDescription{{i}}"
+                label="{{lookupTypeText}} Description"
+                name="editDescription{{i}}"></lc-text-input>
+            </td>
+            <ng-template #viewDescription>
+              <td tabindex="0" class="align-middle">{{lookup.description}}</td>
+            </ng-template>
+            <td class="align-middle">{{lookup.managedByNodeRef?.name || 'N/A'}}</td>
+            <td class="align-middle">
+              <div *ngIf="editPermission">
+              <span *ngIf="(editRow?.id || 0) === lookup.id; else editButton" class="float-right">
+              <lc-button (buttonClicked)="saveClicked(lookup)"
+                         [isDisabled]="lookupForm.invalid || !lookupForm.dirty"
+                         buttonId="saveButton{{i}}"
+                         classes="btn-sm"
+                         title=""
+                         type="save"></lc-button>
+              <lc-button (buttonClicked)="cancelClicked()"
+                         [isDisabled]="false"
+                         buttonId="cancelButton{{i}}"
+                         classes="btn-sm"
+                         title=""
+                         type="cancel"></lc-button>
+              </span>
+                <ng-template #editButton>
+               <span *ngIf="lookup.managedByNodeRef.id === currentUserNodeRefId" class="float-right">
+                 <lc-button (buttonClicked)="editClicked(lookup)"
+                            [isDisabled]="isEditingAnyRow()"
+                            buttonId="editButton{{i}}"
+                            classes="btn-sm float-left"
+                            title=""
+                            type="edit"></lc-button>
+                 <lc-button (buttonClicked)="setDeletionLookup(lookup)"
+                            [titleAsTooltip]="true"
+                            buttonId="deleteLookupButton{{i}}"
+                            class="float-right"
+                            text=""
+                            title="Delete {{lookupTypeText}} Lookup"
+                            tooltipPlacement="top"
+                            type="delete"></lc-button>
+               </span>
+                </ng-template>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="lookups && lookups.length === 0">
+            <td tabindex="0" class="align-middle" colspan="8">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </form>
+    </div>
+  </lc-data-wrapper>
+  <lc-message-box messageBoxId="messageBox" #messageBox [title]="'Deletion Confirmation'"
+                  [message]="getDeletionConfirmationMessage()"
+                  [configuration]="messageConfig" (buttonClicked)="confirmDeletion($event)"></lc-message-box>
+</div>
+

@@ -1,0 +1,55 @@
+<div class="row mb-2">
+  <div class="col-md-4">
+    <div class="form-group">
+      <lc-select-input inputId="uploadType"
+                       label="Upload Type"
+                       [(ngModel)]="selectedUploadType"
+                       [options]="uploadTypes"
+                       [optionsAsValueAndText]="true"></lc-select-input>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <lc-file-upload
+                    [maxUploads]="1"
+                    label="Upload"
+                    [maxFileSize]="maxFileSize"
+                    [uploadUrl]="abiFileManagerService.getUploadUrl(selectedUploadType)"></lc-file-upload>
+  </div>
+</div>
+<lc-data-wrapper #fileUploadsDataWrapper [settings]="fileUploadsDataWrapperSettings"
+                 (refreshButtonClicked)="onRefreshUploadHistoryClicked()"
+                 (headerButtonClicked)="headerButtonClicked($event)"
+                 (dataDisplayUpdated)="updateUploadsTableData($event)">
+  <div class="table-responsive" tabindex="0">
+    <table class="table table-striped">
+      <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Category</th>
+        <th scope="col">Log Level</th>
+        <th scope="col">Message</th>
+        <th scope="col">User</th>
+        <th scope="col">Exception</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let record of uploadHistoryData; index as index" id="manageUploadsUtilityUploadHistoryData{{index}}">
+        <td>{{record.entryDate | dmlesDateTime }}</td>
+        <td>{{record.category}}</td>
+        <td>{{record.logLevel}}</td>
+        <td>{{record.message}}</td>
+        <td>{{record.userPkiDn}}</td>
+        <td>{{record.exceptionText}}</td>
+      </tr>
+      <tr *ngIf="!uploadHistoryData || uploadHistoryData.length === 0">
+        <td colspan="6" class="text-center">No records found</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>
+<lc-message-box #confirmationMessageBox messageBoxId="confirmationMessageBox"
+                title="Confirmation"
+                message="Are you sure you wish to clear the upload history?"
+                [configuration]="confirmationMessageBoxConfig"
+                (buttonClicked)="confirmationButtonClicked($event)"></lc-message-box>

@@ -1,0 +1,108 @@
+<div *ngIf="!isReadOnly && noteCharLimit <= 400">
+  <lc-text-input-button
+    label="Note"
+    [hideLabel]="true"
+    [buttonIcon]="'fa-save'"
+    [buttonPosition]="'right'"
+    [buttonText]="'Save'"
+    [buttonTooltip]="'Click to save the note'"
+    [charLimit]="400"
+    [inputId]="notesId + 'noteText'"
+    [placeholder]="'Add a note...'"
+    [isRequired]=false
+    [isReadOnly]=false
+    [allowSubmitOnEnterKeyPress]="allowSubmitOnEnterKeyPress"
+    [title]="'Enter the note here'"
+    (callback)="saveNote($event)"
+    lcValue="{{noteToEdit === null ? null : noteToEdit.noteText}}">
+  </lc-text-input-button>
+</div>
+<div *ngIf="!isReadOnly && noteCharLimit > 400">
+  <lc-button
+    [buttonId]="notesId+'saveButton'"
+    text="Save"
+    title="Click to save the note"
+    tooltipPlacement="top"
+    type="save"
+    [classes]="'float-right'"
+    [isDisabled]="noteToEdit === null || noteToEdit.noteText === ''"
+    [titleAsTooltip]="true"
+    (buttonClicked)="saveNote(noteToEdit.noteText)">
+  </lc-button>
+  <lc-text-area-input
+    [inputId]="notesId + 'noteText'" label="Note" [(ngModel)]="noteToEdit === null ? null : noteToEdit.noteText"
+    title="Enter the note here" [charLimit]="noteCharLimit"
+    [rows]="5">
+  </lc-text-area-input>
+</div>
+<lc-data-wrapper
+    #notesDataWrapper
+    [settings]="notesDataWrapperSettings"
+    [dataList]="notes"
+    (dataDisplayUpdated)="notesDisplayUpdated($event)">
+  <div class="table-responsive" tabindex="0">
+    <table class="table table-sm table-striped table-hover mb-0" id="notesTable{{notesId}}">
+      <thead>
+      <tr>
+        <th scope="col" *ngIf="showSections">Section</th>
+        <th scope="col" class="width-50">Text</th>
+        <th scope="col">Author</th>
+        <th scope="col">Created</th>
+        <th scope="col">Modified</th>
+        <th scope="col" style="width:120px" *ngIf="!isReadOnly">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr id="{{'note' + i}}{{notesId}}" *ngFor="let note of displayNotes | filterNotesSection:section:filterBySections; index as i">
+        <td aria-label="note section" *ngIf="showSections">{{note.section}}</td>
+        <td aria-label="note text" [ngStyle]="{'white-space':'pre-wrap'}">{{note.noteText}}</td>
+        <td aria-label="note author">{{note.firstName}} {{note.lastName}}</td>
+        <td aria-label="note modified">{{note.dateCreated | dmlesDateTime}}</td>
+        <td aria-label="note modified">{{note.dateModified | dmlesDateTime}}</td>
+        <td *ngIf="!isReadOnly">
+          <div *ngIf="!note.isMarkedForDelete" class="btn-group center-block" role="group" aria-label="noteActions">
+            <a class="float-right cursor-pointer" (click)="cancelEdit()"
+               id="{{'cancelEditNoteButton'+i}}{{notesId}}"
+               title="Cancel Edit" tabindex="0"
+               *ngIf="isEditing && note.dateCreated === noteToEdit.dateCreated"
+               aria-label="click to cancel editing">
+              <i class="fas fa-times"></i>
+            </a>
+            <a class="float-right cursor-pointer vertical-line-right padding-right-10" (click)="editNote(note)"
+               id="{{'editNoteButton'+i}}{{notesId}}"
+               title="Edit this Note" tabindex="0"
+               *ngIf="(note.userId === currentUser.profile.id || userCanEdit) && !isEditing" aria-label="click to edit this note">
+              <i class="fas fa-edit"></i>
+            </a>
+            <a class="float-right margin-10-w cursor-pointer" (click)="removeNote(note)"
+               id="{{'removeNoteButton'+i}}{{notesId}}"
+               title="Remove this Note" tabindex="0"
+               *ngIf="(note.userId === currentUser.profile.id || userCanEdit) && !isEditing"
+               aria-label="click to remove this note">
+              <i class="fas fa-trash"></i>
+            </a>
+          </div>
+          <div *ngIf="note.isMarkedForDelete" class="btn-group center-block" role="group" aria-label="noteActions">
+            <a class="float-right cursor-pointer vertical-line-right padding-right-10" (click)="cancelDeleteNote(note)"
+               title="Cancel Delete" tabindex="0"
+               aria-label="Click to cancel deleting this note">
+              <i class="fas fa-times"></i>
+            </a>
+            <a class="float-right cursor-pointer margin-10-w" (click)="confirmRemoveNote(note)"
+               id="{{'confirmRemoveNoteButton'+i}}{{notesId}}"
+               title="Confirm Delete" tabindex="0"
+               aria-label="Click to confirm deleting this note">
+              <i class="fas fa-check"></i>
+            </a>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="displayNotes === null || displayNotes.length === 0">
+        <td colspan="5" class="text-center">
+          No notes found
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>

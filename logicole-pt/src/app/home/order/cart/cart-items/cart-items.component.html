@@ -1,0 +1,259 @@
+<lc-data-wrapper
+  #cartItemsComponentWrapper
+  [dataList]="group?.items"
+  [settings]="cartItemsWrapperSettings"
+  (dataDisplayUpdated)="cartItemsDataDisplayUpdated($event)"
+>
+  <div class="table-responsive" *ngIf="group">
+    <table class="table table-striped table-sm m-0" role="table" id="itemTable{{groupIndex}}"
+      [attr.aria-label]="cartItemsWrapperSettings.title + groupIndex">
+      <thead role="rowgroup">
+      <tr role="row">
+        <th  role="columnheader" scope="col" *ngIf="!isCartLocked">
+          <lc-checkbox
+            checkBoxId="{{groupIndex}}}SelectAll"
+            ariaLabel="Select All or un-select All"
+            ngDefaultControl
+            (change)="onSelectAllClick()"
+            [(ngModel)]="isAllSelected"
+          >
+          </lc-checkbox>
+        </th>
+        <th *ngIf="application === 'AM'" scope="col" style="...">Assemblage</th>
+        <th role="columnheader" scope="col" style="width:18%">Item</th>
+        <th role="columnheader" scope="col" style="width:10%">Enterprise Product Identifier</th>
+        <th role="columnheader" scope="col" style="width:8%">Manufacturer</th>
+        <th role="columnheader" scope="col" style="width:6%">Catalog #</th>
+        <th role="columnheader" scope="col" style="width:10%">NDC</th>
+        <th role="columnheader" scope="col" style="width:10%">Packaging</th>
+        <th role="columnheader" scope="col" style="width:8%">Price</th>
+        <th role="columnheader" scope="col" style="width:8%">Quantity</th>
+        <th role="columnheader" scope="col" style="width:11%">Routine</th>
+        <th role="columnheader" scope="col" class="text-right" aria-label="Actions">
+          <span class="sr-only">Actions</span>
+        </th>
+      </tr>
+      </thead>
+      <tbody role="rowgroup">
+      <tr *ngFor="let cartItem of group.items; index as i; trackBy: trackById" role="row">
+        <td role="cell" class="pt-2" *ngIf="!isCartLocked">
+          <lc-checkbox
+            [checkBoxId]="'checkBox'+groupIndex+i"
+            [name]="'checkBox'+groupIndex+i"
+            ariaLabel="{{'Select ' + cartItem.catalogPurchase.catalog.catalogItemIdentifier}}"
+            [(ngModel)]="cartItem.itemSelected"
+            (change)="onSelectClick(cartItem)"
+          >
+          </lc-checkbox>
+        </td>
+        <td role="cell" *ngIf="application === 'AM'">
+          {{cartItem.catalogPurchase.assemblageRef.identifier}} {{cartItem.catalogPurchase.assemblageRef.increment}} {{cartItem.catalogPurchase.assemblageRef.instance}} {{cartItem.catalogPurchase.assemblageRef.subAssemblage}}
+        </td>
+        <td role="cell">
+          <a tabindex="0" role="link" (click)="goToDetails(cartItem.catalogPurchase)" (keyup.enter)="goToDetails(cartItem.catalogPurchase)"
+             [class.non-catalog-item-link-disabled]="cartItem.catalogPurchase?.catalog.itemRef?.enterpriseProductIdentifier ? '': true" label="Click for item details">
+            <b>{{cartItem.catalogPurchase.catalog.shortDescription | dmlesTitleCase}}</b>
+          </a>
+          <span *ngIf="cartItem.catalogPurchase?.catalog.itemRef?.latexCode === 'Latex'" class="badge badge-primary ml-1" >
+                  Contains Latex
+                </span>
+          <br/>
+          <i>added by: {{cartItem.addedBy.fullName}}, {{cartItem.addedDate | dmlesDate}}</i>
+        </td>
+        <td role="cell">
+          {{cartItem.catalogPurchase?.catalog.itemRef?.enterpriseProductIdentifier? cartItem.catalogPurchase?.item?.enterpriseProductIdentifier:'Non-Catalog Purchase'}}
+        </td>
+        <td role="cell">
+          {{cartItem.catalogPurchase?.catalog.itemRef?.manufacturer}}
+        </td>
+        <td role="cell">
+          {{cartItem.catalogPurchase?.catalog.itemRef?.manufacturerCatalogNumber}}
+        </td>
+        <td role="cell">
+          {{cartItem.catalogPurchase?.catalog.itemRef?.ndc}}
+        </td>
+        <td role="cell">
+          {{cartItem.catalogPurchase?.catalog?.itemPackaging?.packageUnitDescription}}
+        </td>
+        <td role="cell">
+          {{cartItem.cartPrice | currency}}
+        </td>
+        <td role="cell">
+          {{cartItem.quantity}}
+        </td>
+        <td role="cell">
+          <span *ngIf="cartItem.isReplenishmentItem" class="text-success bold">Replenishment Item</span>
+          <span *ngIf="cartItem.isPassThroughItem" class="text-success bold">Passthrough Item</span>
+          <div class="text-secondary" *ngIf="cartItem.isReplenishmentItem || cartItem.isPassThroughItem">
+            Quantity Requested: <b>{{cartItem.quantityRequested}}</b>
+          </div>
+        </td>
+        <td role="cell">
+          <div class="small d-flex justify-content-end" role="group" aria-label="Buttons for action on items">
+            <!--<div class="btn-group dropdown margin-left-5px">
+              <lc-button [classes]="'btn-sm btn-secondary dropdown-toggle'"
+                         [otherUseBtnPrimary]="false"
+                         type="other"
+                         data-toggle="dropdown"
+                         text="Move to Wishlist"
+                         [isDisabled]="isDisabled"
+                         (buttonClicked)="isCreatingNewList=false"
+                         [buttonId]="'addToListButton'+groupIndex+i"
+                         [titleAsTooltip]="false"
+                         title="Click to Move to Wishlist"
+                         tooltip="Click to Move to Wishlist">
+              </lc-button>
+              <div class="dropdown-menu" aria-labelledby="'addToListButton'+groupIndex+i">
+                <a class="dropdown-item" tabindex="0" *ngFor="let list of listService.wishLists;index as l" role="button" aria-label="Click to add item to a list"
+                   id="listSelection{{groupIndex}}{{i}}{{l}}" (click)="addToList(list, item)" (keyup.enter)="addToList(list, item)">{{list.name}}</a>
+                <div class="dropdown-divider" *ngIf="listService.wishLists.length > 0"></div>
+                <a class="dropdown-item" tabindex="0" id='createNewListAction' role="button" aria-label="Click to create a new list"
+                   (click)="createList(item)" href="#newListModal" data-toggle="modal" data-target="#newListModal">
+                  <i class="fas fa-plus"></i> Create New List
+                </a>
+              </div>
+            </div>-->
+            <div *ngIf="canUpdateRemoveItem && !isCartLocked">
+              <lc-button [classes]="'btn-sm'"
+                         [otherUseBtnPrimary]="false"
+                         type="edit"
+                         text="Edit Options"
+                         ariaLabel="Edit options {{cartItem.catalogPurchase.catalog.catalogItemIdentifier}}"
+                         [isDisabled]="isDisabled"
+                         (buttonClicked)="editCartItemDetails(cartItem, group)"
+                         [buttonId]="'editItemButton'+groupIndex+i">
+
+              </lc-button>
+            </div>
+            <div *ngIf="canUpdateRemoveItem && !isCartLocked">
+              <lc-button [classes]="'btn-sm btn-light'"
+                         [otherUseBtnPrimary]="false"
+                         type="other"
+                         ariaLabel="Remove {{cartItem.catalogPurchase.catalog.catalogItemIdentifier}}"
+                         text="Remove"
+                         [icon]="'fa-trash'"
+                         [isDisabled]="isDisabled"
+                         (buttonClicked)="removeItemFromCart(cartItem.id)"
+                         [buttonId]="'removeItemButton'+groupIndex+i">
+              </lc-button>
+            </div>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <!--      <div *ngFor="let item of cartItems;index as i">-->
+  <!--            <div class="row pl-1 pr-1">-->
+  <!--                <div class="col-xl-8 col-lg-7 col-md-7 vertical-line-right">-->
+  <!--                    <a tabindex="0" (click)="goToDetails(item.catalogRecord)" (keyup.enter)="goToDetails(item.catalogRecord)" role="link" aria-label="Click for item details">-->
+  <!--                        <b>{{item.catalogRecord.enterpriseSourcingRef.itemRef.shortItemDescription | dmlesTitleCase}}</b>-->
+  <!--                    </a>-->
+  <!--                    <div class="row">-->
+  <!--                        <div class="col-5">by {{item.catalogRecord.enterpriseSourcingRef.itemRef.manufacturer}}</div>-->
+  <!--                        <div class="col-4">-->
+  <!--                          <span *ngIf="item.catalogRecord.enterpriseProductIdentifier">-->
+  <!--                            Enterprise Product Identifier : <span aria-label="Enterprise Product Identifier">{{item.catalogRecord.enterpriseProductIdentifier}}</span>-->
+  <!--                          </span>-->
+  <!--                          <span *ngIf="!item.catalogRecord.enterpriseProductIdentifier">Non-Catalog Purchase</span>-->
+  <!--                        </div>-->
+  <!--                        <div class="col-3 text-right">-->
+  <!--                            <span *ngIf="item.isReplenishmentItem" class="text-success bold" aria-label="This is a Replenishment Item">Replenishment Item</span>-->
+  <!--                            <span *ngIf="item.isPassThroughItem" class="text-success bold" aria-label="This is a Pass Through Item">Passthrough Item</span>-->
+  <!--                        </div>-->
+  <!--                    </div>-->
+  <!--                    <div class="row margin-5-n">-->
+  <!--                        <div class="col-6 small" role="group" aria-label="Buttons for action on items">-->
+  <!--                            <lc-button [classes]="'btn-sm btn-light'"-->
+  <!--                                       [otherUseBtnPrimary]="false"-->
+  <!--                                       type="other"-->
+  <!--                                       ariaLabel="Remove this item"-->
+  <!--                                       text="Remove"-->
+  <!--                                       [icon]="'fa-trash'"-->
+  <!--                                       [isDisabled]="isDisabled"-->
+  <!--                                       (buttonClicked)="removeItemFromCart(item.id)"-->
+  <!--                                       [buttonId]="'removeItemButton'+groupIndex+i"-->
+  <!--                                       [titleAsTooltip]="true"-->
+  <!--                                       [title]="'Click to Remove this item'">-->
+  <!--                            </lc-button>-->
+  <!--                            <div class="btn-group dropdown margin-left-5px">-->
+  <!--                                <lc-button [classes]="'btn-sm btn-secondary dropdown-toggle'"-->
+  <!--                                           [otherUseBtnPrimary]="false"-->
+  <!--                                           type="other"-->
+  <!--                                           ariaLabel="Move this item to a List"-->
+  <!--                                           aria-haspopup="true"-->
+  <!--                                           data-toggle="dropdown"-->
+  <!--                                           aria-expanded="false"-->
+  <!--                                           text="Move to Wishlist"-->
+  <!--                                           [isDisabled]="isDisabled"-->
+  <!--                                           (buttonClicked)="isCreatingNewList=false"-->
+  <!--                                           [buttonId]="'addToListButton'+groupIndex+i"-->
+  <!--                                           [titleAsTooltip]="true"-->
+  <!--                                           [title]="'Click to Move to Wishlist'">-->
+  <!--                                </lc-button>-->
+  <!--                                <div class="dropdown-menu" aria-labelledby="addToListButton">-->
+  <!--                                    <a class="dropdown-item" tabindex="0" *ngFor="let list of listService.wishLists;index as l" role="button" aria-label="Click to add item to a list"-->
+  <!--                                       id="listSelection{{groupIndex}}{{i}}{{l}}" (click)="addToList(list, item)" (keyup.enter)="addToList(list, item)">{{list.name}}</a>-->
+  <!--                                    <div class="dropdown-divider" *ngIf="listService.wishLists.length > 0"></div>-->
+  <!--                                    <a class="dropdown-item" tabindex="0" id='createNewListAction' role="button" aria-label="Click to create a new list"-->
+  <!--                                       (click)="createList(item)" href="#newListModal" data-toggle="modal" data-target="#newListModal">-->
+  <!--                                        <i class="fas fa-plus"></i> Create New List-->
+  <!--                                    </a>-->
+  <!--                                </div>-->
+  <!--                            </div>-->
+  <!--                            &lt;!&ndash;<a id="saveItemButton" tabindex="" class="text-secondary margin-left-5px"&ndash;&gt;-->
+  <!--                            &lt;!&ndash;(click)="saveForLater(item.id)" *ngIf="!item.isReplenishmentItem && !item.isPassThroughItem">&ndash;&gt;-->
+  <!--                            &lt;!&ndash;&lt;!&ndash;<i class="fa fa-save"></i> &ndash;&gt;&ndash;&gt;-->
+  <!--                            &lt;!&ndash;Save For Later&ndash;&gt;-->
+  <!--                            &lt;!&ndash;</a>&ndash;&gt;-->
+  <!--                        </div>-->
+  <!--                        <div class="col-6 small text-right">-->
+  <!--                            added: <i>{{item.addedDate | dmlesDate}}</i>-->
+  <!--                        </div>-->
+  <!--                    </div>-->
+  <!--                </div>-->
+  <!--                <div class="col-xl-4 col-lg-5 col-md-5">-->
+  <!--                    <div class="row">-->
+  <!--                        <div class="col-xl-7 col-lg-12">-->
+  <!--                            <div aria-label="Price and Package Unit Description">{{item.cartPrice | currency}} ({{item.catalogRecord.packageUnitDescription}})</div>-->
+  <!--                            <div class="form-group row">-->
+  <!--                                <label class="col-sm-3 padding-right-5 col-form-label-sm" aria-label="Select a Fund to Purchase this item"-->
+  <!--                                       for="fundSelect{{groupIndex}}{{i}}" id="fundSelectLabel{{groupIndex}}{{i}}">Fund:</label>-->
+  <!--                                <div class="col-sm-9">-->
+  <!--                                    <select class="form-control form-control-sm" id="fundSelect{{groupIndex}}{{i}}" name="fundSelect{{groupIndex}}{{i}}"-->
+  <!--                                            [(ngModel)]="item.fundingNodeId" [disabled]="isDisabled" (change)="updateFund(group, item)" role="listbox">-->
+  <!--                                        <option *ngFor="let fund of item.fundingSelections" [ngValue]="fund.id" role="option">{{fund.name}}</option>-->
+  <!--                                    </select>-->
+
+  <!--                                </div>-->
+  <!--                            </div>-->
+  <!--                        </div>-->
+  <!--                        <div class="col-xl-5 col-lg-12 col-md-12 col-sm-4 col-xs-4">-->
+  <!--                            <div class="clearfix">-->
+  <!--                                <lc-quantity-ticker-->
+  <!--                                        [index] = "i"-->
+  <!--                                        [customMin]="1"-->
+  <!--                                        [quantity] = "item.quantity"-->
+  <!--                                        (quantityChange)="item.quantity = $event"-->
+  <!--                                        aria-label="Item Purchase Quantity input. Change the quantity to be purchased here."-->
+  <!--                                >-->
+  <!--                                </lc-quantity-ticker>-->
+  <!--                            </div>-->
+  <!--                            <a class="text-secondary float-right right-margin-30" tabindex="0" (click)="!isDisabled ? updateQuantity(item, groupIndex): ''" (keyup.enter)="updateQuantity(item, groupIndex)"-->
+  <!--                               id="updateTotalButton{{i}}" aria-label="Click to update the Item Purchase Quantity" role="button">-->
+  <!--                                <i class="fas fa-upload"></i> Update-->
+  <!--                            </a>-->
+  <!--                            <br/>-->
+  <!--                            <div class="text-right" *ngIf="item.isReplenishmentItem || item.isPassThroughItem" aria-label="The Quantity requested is displayed here">-->
+  <!--                                Quantity Requested: <b>{{item.quantityRequested}}</b>-->
+  <!--                            </div>-->
+  <!--                        </div>-->
+  <!--                    </div>-->
+  <!--                    &lt;!&ndash;<div class="text-right" *ngIf="item.isReplenishmentItem || item.isPassThroughItem">&ndash;&gt;-->
+  <!--                    &lt;!&ndash;Quantity Requested: <b>{{item.quantityRequested}}</b>&ndash;&gt;-->
+  <!--                    &lt;!&ndash;</div>&ndash;&gt;-->
+  <!--                </div>-->
+  <!--            </div>-->
+  <!--        </div>-->
+  <div class="mb-1"></div>
+</lc-data-wrapper>

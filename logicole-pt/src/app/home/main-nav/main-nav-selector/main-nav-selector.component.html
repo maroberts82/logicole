@@ -1,0 +1,29 @@
+<div class="btn-group" dropdown>
+  <button dropdownToggle popover="{{navigationModel.tooltip}}" placement="top" class="mainNavButton btn dropdown-toggle"
+          type="button" aria-haspopup="true" [attr.aria-label]="'Navigation for ' + navigationModel.tooltip"
+          [ngClass]="navigationModel.active ? 'btn-primary' : 'btn-secondary'"
+          container="body" triggers="hover" id="{{navigationModel.id}}Button"
+          role="button">
+    <em class="fas fa-lg" [ngClass]="navigationModel.icon"></em>
+  </button>
+  <ul id="{{navigationModel.id}}Dropdown" *dropdownMenu class="dropdown-menu"
+      [attr.aria-labelledby]="navigationModel.id + 'Button'">
+    <ng-container *ngFor="let navItem of navigationModel.navChoices">
+      <li>
+        <ng-container *ngIf="!navItem.clickEvent else clickEventItem">
+          <a id="mainNavDropdownItem{{navItem.name}}" class="dropdown-item" title="Navigate to {{navItem.selectionText}}" [uiSref]="navItem.name">
+            {{navItem.selectionText}}
+          </a>
+        </ng-container>
+        <ng-template #clickEventItem>
+          <a class="dropdown-item" title="Navigate to {{navItem.selectionText}}"
+             (click)="callClickEvent(navItem.clickEvent)"
+             (keyup.enter)="callClickEvent(navItem.clickEvent)" tabindex="0">
+            {{navItem.selectionText}} <em class="fas fa-external-link-alt"></em>
+          </a>
+        </ng-template>
+        <div *ngIf="navItem.dividerFollows" class="dropdown-divider"></div>
+      </li>
+    </ng-container>
+  </ul>
+</div>

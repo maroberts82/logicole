@@ -1,0 +1,86 @@
+<div class="role-selector">
+  <div class="selected-roles">
+
+    <lc-data-wrapper #selectedRoleListWrapper
+                     [settings]="selectedListWrapperSettings"
+                     (dataDisplayUpdated)="onSelectedListDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0 table-clickable">
+          <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Functional Area</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let role of _selectedRoles; trackBy: trackContent; index as i" id="{{'includedRole' + i}}"
+              (click)="onSelectedRoleClicked(role)"
+              [ngClass]="{'current': selectedIncludedRole && role.id===selectedIncludedRole.id }" >
+            <td>{{role.name}}</td>
+            <td>{{role.functionalArea}}</td>
+          </tr>
+          <tr *ngIf="(_selectedRoles && _selectedRoles.length <= 0)">
+            <td colspan="2">Applies to all roles.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+
+  </div>
+
+  <div class="add-remove-container" *ngIf="editable">
+
+    <lc-button buttonId="selectRoleBtn"
+               type="other"
+               text="<<&nbsp;Add"
+               title="Add Selected Role"
+               ariaLabel="Add Selected Role"
+               [isDisabled]="!selectedAvailableRole"
+               (click)="onAddToIncludedClicked()">
+    </lc-button>
+
+    <lc-button buttonId="unselectRoleBtn"
+               type="other"
+               text="Remove&nbsp;>>"
+               title="Remove Selected Role"
+               ariaLabel="Remove Selected Role"
+               [isDisabled]="!selectedIncludedRole"
+               (click)="onRemoveFromIncludedClicked()">
+    </lc-button>
+
+  </div>
+
+  <!-- Note:  We can't hide this section using *ngIf.  If we do, the component can't get a ref to #roleListWrapper and the table does not function properly. -->
+  <div class="all-roles-container" [hidden]="!editable">
+
+    <lc-data-wrapper #roleListWrapper
+                     [settings]="roleListWrapperSettings"
+                     (dataDisplayUpdated)="onRoleListDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0 table-clickable">
+          <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Functional Area</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let role of _roleList; trackBy: trackContent; index as i" id="{{'availableRole' + i}}"
+              (click)="onAvailableRoleClicked(role)"
+              [ngClass]="{'current': selectedAvailableRole && role.id===selectedAvailableRole.id, 'not-available': !isAvailable(role) }" >
+            <td>{{role.name}}</td>
+            <td>{{role.functionalArea}}</td>
+          </tr>
+          <tr *ngIf="(_roleList && _roleList.length <= 0)">
+            <td colspan="2">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+
+
+  </div>
+
+</div>

@@ -1,0 +1,176 @@
+<ui-view>
+  <form #fulfillform="ngForm">
+  <span class="sr-only" role="alert" aria-live="assertive">Manage Fulfillment tab loaded</span>
+    <div class="mt-2" >
+      <lc-data-wrapper #fulfillmentWrapper
+                       [isLoading]="loadingRecords"
+                       [settings]="wrapperSettings"
+                       (headerButtonClicked)="headerButtonClicked($event)"
+                       [pagingSelections]="pagingSelections"
+                       (dataDisplayUpdated)="inPageViewRecords=($event)"
+                       (refreshButtonClicked)="getFulfillmentList()">
+        <table id="invReplenishRecordSearchTable" class="table table-striped table-sm m-0"
+               *ngIf="!loadingRecords"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="dataWrapper?.recordCount + 1">
+          <div class="padding-ew-10 mt-2 mb-2"
+               *ngIf="!loadingRecords && !searchingForOwners && (fulfillmentRecords| fulfillmentSearch:fieldToSearch:searchText).length == 0">
+              {{noDataMessage}}
+          </div>
+          <lc-loading-icon *ngIf="loadingRecords || searchingForOwners"></lc-loading-icon>
+          <div *ngIf="fulfillmentRecords && fulfillmentRecords.length" class="row" style="min-height: 35px; max-height: 35px !important;">
+            <div class="col-12 my-2">
+              <span class="pl-4 pt-3 text-center">
+                <lc-checkbox checkBoxId="selectAllInput"
+                             name="selectAllInput"
+                             ariaLabel="Select or Unselect all records"
+                             [(ngModel)]="allSelected"
+                             (change)="toggleAllCheckboxes($event)">
+                </lc-checkbox>
+                <b><span class="pl-1">{{allSelected ? 'Unselect' : 'Select'}} All</span></b>
+              </span>
+            </div>
+          </div>
+          <div class="card"
+               *ngFor="let fulfillmentRec of inPageViewRecords; index as x ">
+            <div class="card-header pt-1 pb-1">
+              <div class="row">
+                <div class="col-xl-9 col-lg-9 col-md-6 my-auto">
+                    <div class="row">
+                      <div class="col-lg-3 col-md-3">
+                        <h6 class="no-bottom-margin mt-1" tabindex="0"
+                            [attr.aria-label]="'Item ' + fulfillmentRec.productDescription">
+                          <b>{{fulfillmentRec.productDescription}}</b>
+                        </h6>
+                      </div>
+                      <div class="col-lg-3 col-md-3">
+                        <h6 class="no-bottom-margin mt-1" tabindex="0"
+                            [attr.aria-label]="'item ID' + fulfillmentRec.enterpriseProductIdentifier">
+                          <b>Item ID:</b> {{fulfillmentRec.enterpriseProductIdentifier}}
+                        </h6>
+                      </div>
+                      <div class="col-lg-2 col-md-2"></div>
+                      <div class="col-lg-2 col-md-2"></div>
+                      <div class="col-lg-2 col-md-2">
+                        <h6 class="no-bottom-margin mt-1 mr-1 float-left" tabindex="0" aria-label="Available Quantity'">
+                          <b>Available Quantity:</b> <span class="quantitySquare">{{fulfillmentRec.availableInventoryQuantity}}</span>
+                        </h6>
+                      </div>
+                    </div>
+                  </div>
+                <div class="col-xl-3 col-lg-3 col-md-3 my-auto">
+                  <h6 class="no-bottom-margin mt-1 mr-1 float-left"
+                      *ngIf="fulfillmentRec.availableInventoryQuantity-getIssuedTotal(fulfillmentRec.buyerGroups)>=0"
+                      tabindex="0" aria-label="Available Quantity'">
+                    <b>Available after issuing:</b> <span class="quantitySquare">{{fulfillmentRec.availableInventoryQuantity - getIssuedTotal(fulfillmentRec.buyerGroups)}}</span>
+                    <i class="fas fa-exclamation-triangle text-danger"
+                       tooltip="Issued Quantity cannot exceed Available Quantity" placement="bottom"
+                       aria-label="Issued Quantity cannot exceed Available Quantity"
+                       *ngIf="getIssuedTotal(fulfillmentRec.buyerGroups)>fulfillmentRec.availableInventoryQuantity"></i>
+                    <div class="sr-only" *ngIf="getIssuedTotal(fulfillmentRec.buyerGroups)>fulfillmentRec.availableInventoryQuantity">Issued
+                      Quantity cannot exceed Available Quantity
+                    </div>
+                  </h6>
+                </div>
+              </div>
+            </div>
+            <div id="collapseInfoFulfillment{{x}}" class="card-body pt-0 pb-0 my-1">
+              <div class="row h-100" *ngFor="let dueOutItem of fulfillmentRec.buyerGroups | orderBy:'updatedDate'; index as i">
+                <div class="col-xl-9 col-lg-9 col-md-6 my-auto">
+                  <div class="row">
+                    <div class="col-lg-3 col-md-3 align-middle pl-lg-8">
+                      <span class="pl-3 text-center">
+                        <lc-checkbox name="fulfillmentCheckbox{{i}}"
+                                     ariaLabel="Select to process this fulfillment record"
+                                     checkBoxId="fulfillmentCheckbox{{x}}{{i}}"
+                                     [(ngModel)]="dueOutItem.selected"
+                                     (change)="onCheckboxChangeForSelected(i, dueOutItem, $event)"></lc-checkbox>
+                      </span>
+                      Customer: {{dueOutItem.buyerRef.name}}
+                    </div>
+                    <div class="col-lg-3 col-md-3">
+                      Document #: {{dueOutItem.documentNumber}}
+                    </div>
+                    <div class="col-lg-2 col-md-2">
+                      Priority Code: {{dueOutItem.priorityCodeRef.code}} {{dueOutItem.priorityCodeRef.description}}
+                    </div>
+                    <div class="col-lg-2 col-md-2">
+                      Last Updated: {{dueOutItem.updatedDate | dmlesDate}}
+                    </div>
+                    <div class="col-lg-2 col-md-2">
+                      Order Quantity: {{dueOutItem.dueOutQuantity}}
+                      <i class="fas fa-exclamation-triangle text-danger ml-1"
+                         tooltip="Quantities cannot exceed order quantity" placement="bottom"
+                         aria-label="Quantities cannot exceed order quantity"
+                         *ngIf="dueOutItem.userIssueQuantity+dueOutItem.backOrderQuantity>dueOutItem.dueOutQuantity"></i>
+                      <div class="sr-only"
+                           *ngIf="dueOutItem.userIssueQuantity+dueOutItem.backOrderQuantity>dueOutItem.dueOutQuantity">
+                        Quantities cannot exceed order quantity
+                      </div>
+                      <b class="animated fadeIn float-right"
+                         [ngClass]="dueOutItem.dueOutQuantity-dueOutItem.userIssueQuantity-dueOutItem.backOrderQuantity>0?'text-success':'text-danger'"
+                         *ngIf="dueOutItem.dueOutQuantity-dueOutItem.userIssueQuantity-dueOutItem.backOrderQuantity!=0"
+                         tooltip="quantity remaining to be issued or backordered" placement="left"
+                         aria-label="quantity remaining to be issued or backordered">
+                        {{dueOutItem.dueOutQuantity - dueOutItem.userIssueQuantity - dueOutItem.backOrderQuantity}}
+                      </b>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3 col-lg-3 col-md-3 my-auto">
+                  <div class="row align-items-center">
+                    <div class="col-6 d-flex align-content-center my-auto mx-auto">
+                      <div class="mr-1 d-flex align-items-center">
+                        Issue:
+                      </div>
+                      <span class="small minwidth75">
+                          <lc-number-input
+                            hideLabel="true"
+                            name="issueInput_{{x}}_{{i}}"
+                            label="Issuepoodelete"
+                            horizontalRow="true"
+                            inputId="issueInput_{{x}}_{{i}}"
+                            [minimumValue]="0"
+                            [maximumValue]="setMaxValueForUserIssue(dueOutItem, (fulfillmentRec.availableInventoryQuantity - getIssuedTotal(fulfillmentRec.buyerGroups)))"
+                            [(ngModel)]="dueOutItem.userIssueQuantity"
+                            (callback)="onUserIssueChange(dueOutItem, $event)"
+                            (quantityValid)="validityCheck($event)">
+                          </lc-number-input>
+                      </span>
+                    </div>
+                    <div class="col-6 d-flex align-content-center my-auto mx-auto">
+                      <div class="mr-1 d-flex align-items-center">
+                        Backorder:
+                      </div>
+                      <span class="small minwidth75">
+                          <lc-number-input
+                            hideLabel="true"
+                            label="Backorder"
+                            name="backorder_{{x}}_{{i}}"
+                            inputId="backorder_{{x}}_{{i}}"
+                            horizontalRow="true"
+                            [minimumValue]="setMinValueForBackOrder(dueOutItem,(fulfillmentRec.availableInventoryQuantity - getIssuedTotal(fulfillmentRec.buyerGroups)))"
+                            [maximumValue]="dueOutItem.dueOutQuantity"
+                            [(ngModel)]="dueOutItem.backOrderQuantity"
+                            (callback)="onBackOrderIssueChange(dueOutItem,
+                            (fulfillmentRec.availableInventoryQuantity - getIssuedTotal(fulfillmentRec.buyerGroups)), $event)"
+                            (quantityValid)="validityCheck($event)">
+                          </lc-number-input>
+                      </span>
+                    </div>
+                    <div class="col-1">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </table>
+      </lc-data-wrapper>
+    </div>
+  <lc-message-box #messageBox [title]="'Fulfillment Rejection Confirmation'"
+                  [message]="getRejectionConfirmationMessage()"
+                  [configuration]="messageConfig"
+                  (buttonClicked)="confirmFulfillmentRejection($event)"></lc-message-box>
+  </form>
+</ui-view>

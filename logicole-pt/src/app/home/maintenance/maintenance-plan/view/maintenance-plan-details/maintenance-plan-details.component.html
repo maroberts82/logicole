@@ -1,0 +1,205 @@
+<ng-container *ngIf="maintenancePlan$ | async as maintenancePlan">
+  <div class="sr-only" role="alert" aria-live="assertive">{{pageTitle}} loaded</div>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white lc-card-header">
+      <span class="h4 lc-card-header-text" id="pageTitle">{{pageTitle}}</span>
+      <lc-button *lcElementChecker="ASSET_MAINTENANCE_PLAN_CLONE"
+                 buttonId="cloneButton" type="new" (click)="onClone(maintenancePlan)"
+                 text="Clone" classes="ml-2" title="Clone Maintenance Plan"
+                 ariaLabel="Clone Maintenance Plan"></lc-button>
+      <div class="float-right" *ngIf="!isReadOnly">
+        <lc-button buttonId="editPlanButton"
+                   type="edit"
+                   ariaLabel="Edit Maintenance Plan"
+                   (buttonClicked)="onEditPlan(maintenancePlan)"
+                   *ngIf="!isInEdit"></lc-button>
+        <lc-button buttonId="savePlanButton"
+                   type="save"
+                   ariaLabel="Save Maintenance Plan"
+                   (buttonClicked)="onSavePlan(editMaintenancePlan)"
+                   *ngIf="isInEdit"></lc-button>
+        <lc-button buttonId="cancelEditPlanButton"
+                   type="cancel"
+                   ariaLabel="Cancel Maintenance Plan Edit"
+                   (buttonClicked)="onCancelEdit()"
+                   *ngIf="isInEdit"></lc-button>
+      </div>
+    </div>
+    <div class="card-body">
+      <form #maintenancePlanForm="ngForm" id="maintenancePlanForm" name="maintenancePlanForm">
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value id="nomenclature"
+                                     label="Nomenclature"
+                                     [value]="maintenancePlan.nomenclatureRef?.nomenclatureText"
+                                     [isValueClickable]="true"
+                                     (click)="onNomenclatureClicked(maintenancePlan.nomenclatureRef?.id)">
+            </lc-readonly-label-value>
+          </div>
+          <ng-container *ngIf="nomenclature$ | async as nomenclature">
+            <div class="col-2">
+              <lc-readonly-label-value id="deviceCode"
+                                       label="Device Code"
+                                       [value]="nomenclature.nomenclatureCode"></lc-readonly-label-value>
+            </div>
+            <div class="col-2">
+              <lc-readonly-label-value id="deviceClassName"
+                                       label="Device Class Name"
+                                       [value]="nomenclature.nomenclatureClassNameRef.text"></lc-readonly-label-value>
+            </div>
+            <div class="col">
+              <lc-readonly-label-value id="deviceClassCode"
+                                       label="Device Class Code"
+                                       [value]="nomenclature.nomenclatureClassNameRef.code"></lc-readonly-label-value>
+            </div>
+            <div class="col">
+              <lc-readonly-label-value id="riskLevel"
+                                       label="Risk Level"
+                                       value="{{nomenclature.riskLevel}}"></lc-readonly-label-value>
+            </div>
+            <div class="col">
+              <lc-readonly-label-value id="lifeExpectancy"
+                                       label="Life Expectancy"
+                                       value="{{nomenclature.lifeExpectancyYearsQty}}"></lc-readonly-label-value>
+            </div>
+            <div class="col">
+              <dl class="mb-0" id="specialty">
+                <dt class="mb-0">Specialty</dt>
+                <dd *ngFor="let specialtyRef of nomenclature?.specialtyRefs">{{specialtyRef.name}}</dd>
+              </dl>
+            </div>
+          </ng-container>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value id="product"
+                                     label="Product"
+                                     [value]="maintenancePlan.itemRef?.commonModel"
+                                     [isValueClickable]="!!maintenancePlan.itemRef?.commonModel"
+                                     (click)="onProductClicked(maintenancePlan.itemRef?.id)">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-2">
+            <lc-readonly-label-value id="createdDate"
+                                     label="Created Date"
+                                     value="{{maintenancePlan._metadata?.createdDate | dmlesDate}}"></lc-readonly-label-value>
+          </div>
+          <div class="col-2">
+            <lc-readonly-label-value id="createdBy"
+                                     label="Created By"
+                                     [value]="maintenancePlan.createdByUserProfileRef?.fullName"></lc-readonly-label-value>
+          </div>
+          <div class="col-2">
+            <lc-readonly-label-value id="managedBy"
+                                     label="Managed By"
+                                     [value]="maintenancePlan.managedByNodeRef?.name"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value id="ecn"
+                                     label="ECN"
+                                     [value]="maintenancePlan.assetRef?.identifier"
+                                     [isValueClickable]="!!maintenancePlan.assetRef?.identifier"
+                                     (click)="onEcnClicked(maintenancePlan.assetRef?.id)">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-2">
+            <lc-readonly-label-value id="revisedDate"
+                                     label="Revised Date"
+                                     value="{{maintenancePlan._metadata?.modifiedDate | dmlesDate}}"></lc-readonly-label-value>
+          </div>
+          <div class="col-2">
+            <lc-readonly-label-value id="revisedBy"
+                                     label="Revised By"
+                                     [value]="maintenancePlan.revisedByUserProfileRef?.fullName"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value id="maintenanceResponsibility"
+                                     label="Maintenance Responsibility"
+                                     [value]="maintenancePlan.maintenanceResponsibility"
+                                     *ngIf="!isInEdit || !isUserAtNodeOfPlan"></lc-readonly-label-value>
+            <div class="form-group">
+              <lc-dropdown inputId="maintenanceResponsibility"
+                           name="maintenanceResponsibility"
+                           label="Maintenance Responsibility"
+                           loadingText="Loading ..."
+                           [loading]="isMaintenanceResponsibilitiesLoading"
+                           [options]="maintenanceResponsibilities"
+                           [isRequired]="true"
+                           [(ngModel)]="editMaintenancePlan.maintenanceResponsibility"
+                           *ngIf="isInEdit && isUserAtNodeOfPlan">
+              </lc-dropdown>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <ng-container>
+              <lc-readonly-label-value id="procedureNumber"
+                                       label="Procedure"
+                                       value="{{maintenancePlan.procedureSummary ? maintenancePlan.procedureSummary?.procedureTitle + ' - ' + maintenancePlan.procedureSummary?.versionNumber : ''}}"
+                                       [isValueClickable]="!!maintenancePlan.procedureSummary?.id"
+                                       (click)="onAgencyMaintenanceProcedureClicked(maintenancePlan.procedureSummary?.id)"
+                                       *ngIf="!isInEdit || !isUserAtNodeOfPlan"></lc-readonly-label-value>
+            </ng-container>
+            <ng-container *lcElementChecker="MAINTENANCE_PLAN_EDIT_PROCEDURE">
+
+              <lc-dropdown inputId="procedure"
+                           name="procedure"
+                           label="Procedure"
+                           bindLabel="displayText"
+                           [options]="agencyMaintenanceProcedures"
+                           [isRequired]="false"
+                           [(ngModel)]="editMaintenancePlan.procedureSummary"
+                           *ngIf="isInEdit && isUserAtNodeOfPlan">
+              </lc-dropdown>
+            </ng-container>
+          </div>
+          <div class="col-3">
+            <ng-container>
+              <lc-readonly-label-value id="localProcedureNumber"
+                                       label="Local Procedure"
+                                       value="{{maintenancePlan.localProcedureSummary ? maintenancePlan.localProcedureSummary?.procedureTitle + ' - ' + maintenancePlan.localProcedureSummary?.versionNumber : ''}}"
+                                       [isValueClickable]="!!maintenancePlan.localProcedureSummary?.id"
+                                       (click)="onLocalMaintenanceProcedureClicked(maintenancePlan.localProcedureSummary?.id)"
+                                       *ngIf="!isInEdit"></lc-readonly-label-value>
+            </ng-container>
+            <ng-container *lcElementChecker="ASSET_MAINTENANCE_PLAN_CREATE_SITE">
+              <lc-dropdown inputId="localProcedure"
+                           name="localProcedure"
+                           label="Local Procedure"
+                           bindLabel="displayText"
+                           [options]="localMaintenanceProcedures"
+                           [isRequired]="false"
+                           [(ngModel)]="editMaintenancePlan.localProcedureSummary"
+                           *ngIf="isInEdit">
+              </lc-dropdown>
+            </ng-container>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-maintenance-plan-intervals [maintenancePlan]="isInEdit ? editMaintenancePlan : maintenancePlan"
+                                           [isInEdit]="isInEdit && isUserAtNodeOfPlan"></lc-maintenance-plan-intervals>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton" type="back" (click)="onBack()"></lc-button>
+      <div class="float-right" *lcElementChecker="ASSET_MAINTENANCE_PLAN_DELETE">
+        <lc-button buttonId="deleteButton"
+                   type="delete"
+                   (click)="confirmDeletePlan(maintenancePlan)"
+                   *ngIf="!isReadOnly && isUserAtNodeOfPlan"
+                   ariaLabel="Delete Maintenance Plan"></lc-button>
+      </div>
+    </div>
+  </div>
+</ng-container>
+<lc-message-box messageBoxId="messageBox" #messageBox [title]="'Confirmation'"
+                [message]="'Are you sure you want to delete this Maintenance Plan?'"
+                [configuration]="messageConfig" (buttonClicked)="deletePlan($event)"></lc-message-box>

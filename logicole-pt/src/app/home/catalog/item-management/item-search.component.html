@@ -1,0 +1,183 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Catalog Item Search page loaded</span>
+  <lc-left-side-panel id="ItemSearchLeftSidePanel" panelWidth="400px">
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <lc-scoped-search-input
+        [newButtonElementCheck]="createElement"
+        newButtonTitle="Click to create a new Item"
+        newButtonId="newItemButton"
+        newButtonText="New Item"
+        inputId="catalogItemSearchInput"
+        inputPlaceholder="Enter search text for Enterprise Product Identifier, Item Description, National Drug Code, Manufacturer, Manufacturer Catalog Number, Product Identifier, Product Noun or GTIN"
+        [inputSearchText]="itemService.searchInput"
+        (newCallback)="createNewItem()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()"
+        showScopeDropdown="true"
+        [scopeTypes]="scopeTypes"
+        [(selectedScopeType)]="selectedScopeType"
+        (scopeTypeChanged)="onScopeTypeChange($event)">
+      </lc-scoped-search-input>
+      <p *ngIf="showMaxRecordInfoMessage()" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+        {{maxRecordInfoMessage}}</p>
+      <div [class.mt-2]="!showMaxRecordInfoMessage()" [class.invisible]="!searchButtonClicked">
+      <div class="mt-2" *ngIf="searchButtonClicked">
+        <lc-data-wrapper
+          #itemSearchWrapper
+          [isLoading]="areItemResultsLoading"
+          [settings]="itemSearchWrapperSettings"
+          [pagingSelections]="itemSearchPagingSelections"
+          (allDataUpdated)="itemSearchAllDataUpdated($event)"
+          (dataDisplayUpdated)="itemSearchDataDisplayUpdated($event)"
+          (headerButtonClicked)="headerButtonClicked($event)"
+          (refreshButtonClicked)="executeSearch()">
+          <table id="sectionTable" role="table" class="table table-striped table-sm m-0"
+                 *ngIf="!areItemResultsLoading"
+                 [attr.aria-label]="itemSearchWrapperSettings.title"
+                 [attr.aria-rowcount]="itemSearchWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr>
+              <th *ngIf="isAdvancedOptionsEnabled" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox
+                  checkBoxId="selectAllCheckbox"
+                  ariaLabel="Click to select all or un-select all"
+                  title="Click to select all or un-select all"
+                  (change)="toggleAllCheckboxes(isAllSelected)"
+                  [(ngModel)]="isAllSelected"
+                >
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Action</th>
+              <th role="columnheader" scope="col">Enterprise Product Identifier</th>
+              <th role="columnheader" scope="col">Item Description</th>
+              <th role="columnheader" scope="col">Manufacturer</th>
+              <th role="columnheader" scope="col">Manufacturer Catalog Number</th>
+              <th role="columnheader" scope="col">National Drug Code</th>
+              <th role="columnheader" scope="col">Related Products</th>
+              <th role="columnheader" scope="col">Equivalent Products</th>
+              <th role="columnheader" scope="col">Preferred</th>
+              <th role="columnheader" scope="col">Source</th>
+              <th role="columnheader" scope="col">Catalog Records</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" id="{{'section' + i}}"
+                *ngFor="let itemSummary of itemService.displayedItemSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+              <td *ngIf="isAdvancedOptionsEnabled" role="cell" class="text-center">
+                <lc-checkbox
+                  checkBoxId="sectionCheckbox{{i}}"
+                  [(ngModel)]="itemSummary.selected"
+                  #sectionCheckbox="ngModel">
+                </lc-checkbox>
+              </td>
+              <td role="cell">
+                 <span *ngIf="canEditItemDetail && itemSummary.catalogSource !=='ABI'; else viewItemDetail">
+                     <lc-button [classes]="'btn-sm'"
+                                type="edit"
+                                ariaLabel="Edit the Item Detail"
+                                text="Edit"
+                                (click)="onItemSummaryClick(itemSummary)"
+                                [buttonId]="'itemSummary'+i"
+                                [titleAsTooltip]="true"
+                                [title]="'Click to Edit this Item '">
+                      </lc-button>
+                  </span>
+                <ng-template #viewItemDetail>
+                  <lc-button [classes]="'btn-sm'"
+                             type="view"
+                             ariaLabel="View the Item Detail"
+                             text="View"
+                             (click)="onItemSummaryClick(itemSummary)"
+                             [buttonId]="'itemSummary'+i"
+                             [titleAsTooltip]="true"
+                             [title]="'Click to view this Item'">
+                  </lc-button>
+                </ng-template>
+              </td>
+              <td role="cell">
+                {{itemSummary.enterpriseProductIdentifier}}
+              </td>
+              <td role="cell">
+                {{itemSummary.longItemDescription}}
+              </td>
+              <td role="cell">
+                {{itemSummary.manufacturer}}
+              </td>
+              <td role="cell">
+                {{itemSummary.manufacturerCatalogNumber}}
+              </td>
+              <td role="cell">
+                {{itemSummary.ndc}}
+              <td role="cell">
+                <!--              <lc-button *ngIf="itemSummary.productGroup"-->
+                <!--                         [classes]="'btn-sm'"-->
+                <!--                         type="view"-->
+                <!--                         ariaLabel="View Related Product Group Items"-->
+                <!--                         text="View"-->
+                <!--                         [buttonId]="'itemSummary'+i"-->
+                <!--                         [titleAsTooltip]="true"-->
+                <!--                         [title]="'Click to view the Related Product Group Items '">-->
+                <!--              </lc-button>-->
+                <span *ngIf="itemSummary.productGroup">
+              {{'View'}}
+                </span>
+              </td>
+              <td role="cell">
+                <!--                <lc-button *ngIf="itemSummary.productSubstituteGroup"-->
+                <!--                           [classes]="'btn-sm'"-->
+                <!--                           type="view"-->
+                <!--                           ariaLabel="View Equivalent Products"-->
+                <!--                           text="View"-->
+                <!--                           [buttonId]="'itemSummary'+i"-->
+                <!--                           [titleAsTooltip]="true"-->
+                <!--                           [title]="'Click to view the Equivalent Products'">-->
+                <!--                </lc-button>-->
+
+                <span *ngIf="itemSummary.productSubstituteGroup">
+                {{'View'}}
+                </span>
+              </td>
+
+
+              <!-- code here -->
+              <td role="cell">
+                <div *ngIf="itemSummary.preferredProductIndicator?.toLowerCase() === 'y'">
+                  <span class="fa-stack" title="Is preferred">
+                    <i class="fas fa-circle fa-stack-2x text-secondary"></i>
+                    <i class="fas fa-star fa-stack-1x fa-inverse text-warning"></i>
+                </span>
+                </div>
+              </td>
+              <!-- code here -->
+
+
+              <td role="cell">
+                {{itemSummary.catalogSource}}
+              </td>
+              <td role="cell">
+                {{itemSummary.totalCatalogRecords}}
+              </td>
+            </tr>
+            <tr *ngIf="itemService.displayedItemSearchSummaries?.length === 0">
+              <td class="text-center" attr.colspan="{{isAdvancedOptionsEnabled ? 14 : 13}}">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+      <lc-message-box messageBoxId="maxResultsMessageBox" #maxResultsMessageBox [title]="'Maximum Search Results Exceeded.'"
+                      [message]="maxRecordInfoMessage"
+                      [configuration]="maxResultsMessageBoxConfig" ></lc-message-box>
+    </div>
+    </div>
+  </div>
+</ui-view>

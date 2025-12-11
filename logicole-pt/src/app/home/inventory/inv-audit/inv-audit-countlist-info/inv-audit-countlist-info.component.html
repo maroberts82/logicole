@@ -1,0 +1,206 @@
+<!-- LOCATION -->
+<div class="card-body border bg-gradient-light text-dark">
+  <div class="row">
+    <div class="col-lg-1">
+      <label title="The item's location"><strong>Location</strong>
+      </label>
+    </div>
+    <div class="col-lg-1">
+      <label title="The item's enterprise product identifier"><strong>Enterprise Product Identifier</strong>
+      </label>
+    </div>
+    <div class="col-lg-2">
+      <label title="The item's description"><strong>Item Description</strong>
+      </label>
+    </div>
+    <div class="col-lg-1">
+      <label title="The qualitative condition of the item"><strong>Stratification</strong>
+      </label>
+    </div>
+    <div class="col-lg-1">
+      <label title="The lot number of the item"><strong>Lot Number</strong>
+      </label>
+    </div>
+    <div class="col-lg-1">
+      <label title="The expiration date of the item"><strong>Expiration Date</strong>
+      </label>
+    </div>
+    <div class="col-lg-1">
+      <label title="The item's Controlled Inventory Item Code"><strong>Controlled Inventory Code</strong>
+      </label>
+    </div>
+    <div class="col-lg-1">
+      <label title="Inventory Unit of Measure"><strong>Unit of Measure</strong>
+      </label>
+    </div>
+    <div class="col-lg-2" *ngIf="countType === 'In Progress'">
+      <div class="float-right">
+        <label title="Enter the Inventory Count Quantity"><strong>Count Quantity</strong>
+        </label>
+      </div>
+    </div>
+    <div class="col-lg-1" *ngIf="countType === 'Research'">
+      <label title="Enter the Inventory Research Quantity"><strong>Research Quantity</strong>
+      </label>
+    </div>
+    <div class="col-lg-2" *ngIf="countType === 'Research'">
+      <label title="Enter the Inventory Research Reason"><strong>Research Reason Text</strong>
+      </label>
+    </div>
+  </div>
+</div>
+<div *ngFor="let count of getCountlistByStorageArea() | orderBy: 'lotNumber' | orderBy: 'itemDescription' | limitTo: listStartIndex: listEndIndex; index as i">
+  <div class="card-body border">
+    <div class="row">
+      <div class="col-lg-1">
+        <label for="locationName" title="The item's location">
+          <div id="locationName">
+            {{count.locationRef.name}}
+          </div>
+        </label>
+      </div>
+      <div class="col-lg-1">
+        <label for="itemId" title="The item's enterprise product identifier">
+          <div id="itemId">
+            {{count.product.enterpriseProductIdentifier}}
+          </div>
+        </label>
+      </div>
+      <div class="col-lg-2">
+        <label for="itemDescription" title="The item's description">
+          <div id="itemDescription">
+            {{count.itemDescription}}
+          </div>
+        </label>
+      </div>
+      <div class="col-lg-1">
+        <label for="condition" title="The qualitative condition of the inventory">
+          <div id="condition">
+            <div *ngIf="(count.stratificationRef.name)==='Operating Serviceable'">
+              {{count.stratificationRef.name}}
+            </div>
+            <div *ngIf="(count.stratificationRef.name)!=='Operating Serviceable'" class="bg-gradient-warning"><i class="fas fa-warning"></i>
+              {{count.stratificationRef.name}}
+            </div>
+          </div>
+        </label>
+      </div>
+      <div class="col-lg-1">
+        <label for="lotNumber" title="The item's lot number">
+          <div id="lotNumber">
+            {{count.lotNumber}}
+          </div>
+        </label>
+      </div>
+      <div class="col-lg-1">
+        <label for="expirationDate" title="The items's expiration date">
+          <div id="expirationDate">
+            {{count.expirationDate | date:'dd MMM yyyy'}}
+          </div>
+        </label>
+      </div>
+      <div class="col-lg-1">
+        <label for="controlledInventoryCode" title="The item's Controlled Inventory Item Code">
+          <div id="controlledInventoryCode" *ngIf="true">
+            {{count.controlledInventoryCode}}
+          </div>
+        </label>
+      </div>
+      <div class="col-lg-1">
+        <label for="unitOfMeasure" title="The item's Unit of Measure">
+          <div id="unitOfMeasure">
+            {{count.unitOfInventoryPrice | currency}} per {{count.unitOfInventory}}
+          </div>
+        </label>
+      </div>
+      <div class="col-lg-2" *ngIf="countType === 'In Progress'">
+        <div class="form-group float-right">
+          <lc-number-input
+            [lcValue]="count.countQuantity"
+            [inputId]="'countQuantity'+i"
+            [label]="'Count Quantity'"
+            [hideLabel]="true"
+            [isRequired]="true"
+            (callback)="count.countQuantity = $event"
+            (quantityChange)="checkCountListData()"
+            [title]="'Enter the Inventory Count Quantity'">
+          </lc-number-input>
+        </div>
+      </div>
+      <div class="col-lg-1" *ngIf="countType === 'Research'">
+        <div class="form-group">
+          <lc-number-input
+            [lcValue]="count.researchQuantity"
+            [inputId]="'researchQuantity'+i"
+            [label]="'Research Quantity'"
+            [hideLabel]="true"
+            [isRequired]="true"
+            (callback)="count.researchQuantity = $event"
+            (quantityChange)="checkCountListData()"
+            [title]="'Enter the Research Quantity'">
+          </lc-number-input>
+        </div>
+      </div>
+      <div class="col-lg-2" *ngIf="countType === 'Research'">
+        <ul class="list-unstyled">
+        <div class="form-group">
+          <li>
+            <lc-text-input
+              [lcValue]="count.researchComments"
+              [inputId]="'researchComments'+i"
+              [label]="'Research Comments'"
+              [hideLabel]="true"
+              [isRequired]="true"
+              (callback)="count.researchComments = $event"
+              (quantityChange)="checkCountListData()"
+              [title]="'Enter the Research Reason'">
+            </lc-text-input>
+          </li>
+          <li *ngIf="requireSupervisorConcur(count)">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" [(ngModel)]="count.supervisorConcur" id="supervisorConcur">
+              <label for="supervisorConcur">
+                Inventory Supervisor Concur?
+              </label>
+            </div>
+          </li>
+        </div>
+        </ul>
+      </div>
+    </div>
+    <div class="row" *ngIf="!count.createdDuringAudit">
+      <div class="col-lg-12">
+        <div class="btn-group dropdown">
+          <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="transferToButton{{i}}"
+                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <i class="fas fa-exchange-alt"></i> Transfer To
+          </button>
+          <div class="dropdown-menu dropdown-menu-right" aria-labelledby="transferToButton">
+            <div *ngFor="let stratState of stratificationRefs;index as l">
+              <a class="dropdown-item" tabindex="" *ngIf="stratState.name !== count.stratificationRef.name"
+                 id="listSelection{{l}}" (click)="transferAuditCount(count, stratState)">{{stratState.name}}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row bg-white" *ngIf="count.createdDuringAudit">
+      <div class="col-lg-12">
+        <button id="deleteCount" type="button" class="btn btn-sm btn-danger float-left margin-10-e" (click)="deleteAuditCount(count)">
+          <i class="fas fa-trash"></i>
+        </button>
+        <span class="text-success h6" id="createdDuringAuditFlag"
+             title="This item was added to the count list during the count" *ngIf="count.createdDuringAudit">
+          This inventory record was added during the inventory count.</span><em
+          class="float-right">Added by {{count.createdBy}} on {{count.createdDate | date:'dd MMM yyyy'}}</em>
+      </div>
+    </div>
+  </div>
+</div>
+<lc-pagination
+  [align] = "'right'"
+  [setPageSize] = "PAGE_SIZE"
+  [setListSize] = "getCountlistByStorageArea().length"
+  (listLimitEnd)= "listEndIndex = $event"
+  (listLimitStart)= "listStartIndex = $event">
+</lc-pagination>

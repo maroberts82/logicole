@@ -1,0 +1,217 @@
+<div class="row mb-2"
+     *ngIf="workOrder.workflowState
+        && !workOrder.workflowState.currentStep?.workflowStepDefinition?.isEndOfWorkflow
+        && hasWorkflowActionsPermission">
+  <div class="col">
+    <form #workflowActionForm="ngForm">
+      <lc-workflow-actions #workflowActions
+                           (actionSuccess)="onActionSuccess($event)"
+                           (beforeAction)="onBeforeAction($event)"
+                           (cancelAction)="onCancelAction()"
+                           [actionHasForm]="actionsWithForm"
+                           [hideActionMessage]="[CONVERT_TO_REQUIREMENT]"
+                           [isDisabled]="isEditDisabled">
+        <ng-container *ngIf="showEquipmentNoCostsConfirmation">
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Affected Equipment were selected, but none appear in Costs/Assignment.
+            Continue with Work Order
+            Completion? Click 'Save' to continue.
+          </div>
+        </ng-container>
+        <ng-container *ngIf="showIsNotProrated">
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> 'Work request has not been prorated.
+            Continue with Work Order
+            Send for Review without prorating? Click 'Save' to continue.
+          </div>
+        </ng-container>
+        <ng-container *ngIf="actionsWithRelatedCause.includes(workflowActions?.selectedAction?.name)">
+          <lc-dropdown inputId="relatedCause"
+                       name="relatedCause"
+                       bindLabel="optionValue"
+                       bindValue="optionValue"
+                       loadingText="Loading ..."
+                       label="Related Cause"
+                       placeHolder="Search Related Causes ..."
+                       [options]="relatedCauseOptions"
+                       [isRequired]="false"
+                       [multiple]="false"
+                       [closeOnSelect]="true"
+                       [virtualScroll]="true"
+                       [searchUntilTermFound]="true"
+                       [(ngModel)]="workOrder.relatedCause"
+                       (ngModelChange)="setRelatedCause($event)"></lc-dropdown>
+        </ng-container>
+
+        <ng-container *ngIf="actionsWithCompletionDate.includes(workflowActions?.selectedAction?.name)">
+          <lc-date-input inputId="completionDate"
+                         name="completionDate"
+                         label="Actual Completion Date"
+                         [maxDate]="maxDateToday"
+                         [isRequired]="true"
+                         [(ngModel)]="workOrder.completionDate"
+                         #actualCompletionDate="ngModel"></lc-date-input>
+        </ng-container>
+
+        <ng-container *ngIf="actionsWithResponse.includes(workflowActions?.selectedAction?.name)">
+          <lc-text-area-input *ngIf="workOrder.newComment"
+                              inputId="commentText"
+                              [(ngModel)]="workOrder.newComment.text"
+                              name="reason" #reason="ngModel"
+                              label="Comment"
+                              placeholder="Add a comment"
+                              [isRequired]="actionsWithResponseRequired.includes(workflowActions?.selectedAction?.name)"
+                              [rows]="3">
+          </lc-text-area-input>
+        </ng-container>
+        <ng-container *ngIf="workflowActions?.selectedAction?.name === ELEVATE_PRIORITY
+                          || workflowActions?.selectedAction?.name === DOWNGRADE_PRIORITY">
+          <lc-work-order-change-priority [workOrder]="workOrder"
+                                         [action]="workflowActions?.selectedAction?.name"></lc-work-order-change-priority>
+        </ng-container>
+        <ng-container *ngIf="qualityActions.includes(workflowActions?.selectedAction?.name)">
+          <lc-work-order-new-quality-event [workOrder]="workOrder"
+                                           [action]="workflowActions?.selectedAction?.name"></lc-work-order-new-quality-event>
+        </ng-container>
+        <ng-container *ngIf="workflowActions?.selectedAction?.name === ASSIGN_TO_PROJECT">
+          <lc-work-order-project [workOrder]="workOrder"></lc-work-order-project>
+        </ng-container>
+      </lc-workflow-actions>
+    </form>
+  </div>
+</div>
+<div class="row mb-2">
+  <ng-container
+    *ngIf="workOrder.completionDate || workOrder.requirementRef?.requirementNumber || workOrder.projectRef?.projectNumber || workOrder.relatedCause">
+    <div class="col-md-3">
+      <lc-readonly-label-value label="Related Cause"
+                               [value]="workOrder.relatedCause"></lc-readonly-label-value>
+    </div>
+    <div class="col-md-3">
+      <lc-readonly-label-value label="Actual Completion Date"
+                               [value]="workOrder.completionDate | dmlesDate"></lc-readonly-label-value>
+    </div>
+  </ng-container>
+  <div class="col-md-3" *ngIf="workOrder.requirementRef?.requirementNumber">
+    <label class="mb-0"><b>Converted to Requirement</b></label>
+    <div>
+      <a *ngIf="hasViewSelectedRequirementPermission" href="#" id="viewRequirementDetailsLink"
+         title="Click to view requirement"
+         (click)="onNavigateToRequirement($event)">{{workOrder.requirementRef?.requirementNumber}}</a>
+      <ng-container *ngIf="!hasViewSelectedRequirementPermission">
+        {{workOrder.requirementRef?.requirementNumber}}
+      </ng-container>
+    </div>
+  </div>
+</div>
+<div class="row mb-2" *ngIf="isEquipmentInspectionRequired">
+  <div class="col">
+    <lc-work-order-equipment-inspection [workOrder]="workOrder" [isEditDisabled]="isEditDisabled"
+                                        (editTriggered)="onEditTriggered($event)"></lc-work-order-equipment-inspection>
+  </div>
+</div>
+<div class="row mb-2">
+  <div class="col">
+    <lc-work-order-comments [workOrder]="workOrder" [isEditDisabled]="isEditDisabled"
+                            (editTriggered)="onEditTriggered($event)"></lc-work-order-comments>
+  </div>
+</div>
+<div class="row mb-2">
+  <div class="col">
+    <lc-work-order-quality-events [workOrder]="workOrder"></lc-work-order-quality-events>
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <lc-workflow-history
+      [currentStep]="workOrder.workflowState?.currentStep"
+      [workflowStepHistories]="workOrder.workflowState?.workflowStepHistories"></lc-workflow-history>
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text">External Computerized Maintenance Management System (CMMS)/Maximo</span>
+    <lc-button buttonId="sendToMaximoButton" type="other" text="Send to External CMMS" icon="fa-share"
+               ariaLabel="Send to External Computerized Maintenance Management System/Maximo"
+               title="Send to External Computerized Maintenance Management System/Maximo"
+               (buttonClicked)="onSendToMaximo()" classes="ml-2"
+               [isDisabled]="!isSendToMaximoButtonEnabled"
+               *ngIf="isSendToMaximoButtonVisible && hasMaximoPermission"></lc-button>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-warning" *ngIf="isWaitingForMaximoResponse">
+      <i class="fas fa-exclamation-circle"></i>
+      Response not received from CMMS
+    </div>
+    <div class="alert alert-warning" *ngIf="!isSendToMaximoButtonEnabled">
+      <i class="fas fa-exclamation-circle"></i> Work Order needs at least one Assignment and
+      External CMMS Expense Center is required in order to send to External CMMS. This is set on
+      the Costs/Assignment tab.
+    </div>
+    <div class="alert alert-warning" *ngIf="isConfirmSentToMaximoVisible && hasMaximoPermission">
+      <i class="fas fa-exclamation-circle"></i> Work Order has already been sent to External Computerized Maintenance
+      Management System/Maximo and is expecting a Work Order
+      number. Do you want to Resend it?
+      <lc-button buttonId="confirmSendYes" type="yes" (buttonClicked)="onConfirmSendYes()" classes="ml-2"></lc-button>
+      <lc-button buttonId="confirmSendNo" type="no" (buttonClicked)="onConfirmSendNo()"></lc-button>
+    </div>
+    <div class="row">
+      <div class="col-3">
+        <lc-readonly-label-value label="Sent to External CMMS"
+                                 [value]="workOrder.isSentToMaximo | dmlesTrueFalse"></lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Is External CMMS Work Order"
+                                 [value]="workOrder.isMaximoWO | dmlesTrueFalse"></lc-readonly-label-value>
+      </div>
+    </div>
+
+    <div class="card mt-2">
+      <div class="card-header">
+        <span class="h5">History</span>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+          <thead>
+          <tr role="row">
+            <th role="columnheader" scope="col">Process</th>
+            <th role="columnheader" scope="col">Action</th>
+            <th role="columnheader" scope="col">Date</th>
+            <th role="columnheader" scope="col">Details</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr role="row"
+              *ngFor="let history of workOrder.maximoEventHistories | orderBy: '-date'">
+            <td role="cell">{{history.process}}</td>
+            <td role="cell">{{history.action}}</td>
+            <td role="cell">{{history.date | dmlesDateTime}}</td>
+            <td role="cell">{{history.details}}</td>
+          </tr>
+          <tr *ngIf="!workOrder.maximoEventHistories.length">
+            <td colspan="4" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-2" *ngIf="workOrder.legacyWorkRequestStatusHistory?.length">
+  <lc-legacy-work-request-status-history [legacyWorkRequestStatusHistory]="workOrder.legacyWorkRequestStatusHistory">
+  </lc-legacy-work-request-status-history>
+</div>
+
+<div class="mt-2" *ngIf="workOrder.legacyQualityAssuranceStatusHistory?.length">
+  <lc-legacy-quality-assurance-status-history
+    [legacyQualityAssuranceStatusHistory]="workOrder.legacyQualityAssuranceStatusHistory">
+  </lc-legacy-quality-assurance-status-history>
+</div>
+
+<div class="mt-2" *ngIf="workOrder.legacyQualityControlStatusHistory?.length">
+  <lc-legacy-quality-control-status-history
+    [legacyQualityControlStatusHistory]="workOrder.legacyQualityControlStatusHistory">
+  </lc-legacy-quality-control-status-history>
+</div>

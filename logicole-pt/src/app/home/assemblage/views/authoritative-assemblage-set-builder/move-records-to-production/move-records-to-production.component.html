@@ -1,0 +1,58 @@
+<ui-view>
+  <div class="float-right">
+    <lc-button buttonId="moveSelectedAuthoritativeAssemblagesToProduction"
+               type="other"
+               text="Move Selected Authoritative Assemblages to Production"
+               [isDisabled]="selectedRowIds === null || selectedRowIds.length === 0"
+               (buttonClicked)="onMoveSelectedAuthoritativeAssemblagesToProductionClicked()">
+    </lc-button>
+    <lc-button buttonId="moveAllAuthoritativeAssemblagesToProductionButton"
+               type="other"
+               text="Move ALL Authoritative Assemblages to Production"
+               (buttonClicked)="onMoveAllAuthoritativeAssemblagesToProductionClicked()">
+    </lc-button>
+  </div>
+  <div style="clear:both;" class="pt-2">
+    <lc-data-wrapper #approvedAuthoritativeAssemblagesDataWrapper
+                     [settings]="approvedAuthoritativeAssemblagesDataWrapperSettings"
+                     [isLoading]="loadingData"
+                     [pagingSelections]="authoritativeAssemblageSearchPagingSelections"
+                     (dataDisplayUpdated)="authoritativeAssemblageSearchDataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped table-clickable">
+          <thead>
+          <tr>
+            <th role="columnheader" scope="col">Identifier</th>
+            <th role="columnheader" scope="col">Increment</th>
+            <th role="columnheader" scope="col">Description</th>
+            <th role="columnheader" scope="col">Sub Assemblage</th>
+            <th role="columnheader" scope="col">Associated Organization</th>
+            <th role="columnheader" scope="col">Stock Number</th>
+            <th role="columnheader" scope="col">Status</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr #row *ngFor="let authoritativeAssemblage of authoritativeAssemblageStagingService.displayedAssemblageSearchSummaries; index as i"  id="movAuthoritativeAssemblagesToProduction{{i}}"
+              (click)="clickRow(row, authoritativeAssemblage)" (keyup.enter)="clickRow(row, authoritativeAssemblage)" tabindex="0">
+            <td>{{authoritativeAssemblage.identifier}}</td>
+            <td>{{authoritativeAssemblage.increment}}</td>
+            <td>{{authoritativeAssemblage.description}}</td>
+            <td>{{authoritativeAssemblage.subAssemblage}}</td>
+            <td>{{authoritativeAssemblage.associatedOrganization}}</td>
+            <td>{{authoritativeAssemblage.stockNumber}}</td>
+            <td>{{authoritativeAssemblage.workflowState.currentStep.name}}</td>
+          </tr>
+          <tr
+            *ngIf="authoritativeAssemblageStagingService.displayedAssemblageSearchSummaries === null || authoritativeAssemblageStagingService.displayedAssemblageSearchSummaries.length === 0">
+            <td colspan="13" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+
+  <lc-message-box #yesNoMessageBox messageBoxId="yesNoMessageBox" title="Confirmation" [message]="confirmMessage"
+                  [configuration]="yesNoMessageBoxConfig"
+                  (buttonClicked)="yesNoMessageBoxButtonClicked($event)"></lc-message-box>
+</ui-view>

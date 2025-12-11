@@ -1,0 +1,289 @@
+<lc-expand-collapse
+  [id]="'facilityAdditional'"
+  [collapsed]="collapsed"
+  headerTitle='Additional Information'>
+  <div header="facilityAdditionalHeader" *ngIf="canEdit">
+    <lc-button type="edit" classes="btn-sm float-right"
+               buttonId="editFacilityAdditional"
+               title="Edit Additional Information"
+               ariaLabel="Edit"
+               [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+               (buttonClicked)="editFacilityAdditionalInfo()"
+               *ngIf="!newFacility && !editingAdditionalInformation"></lc-button>
+
+    <lc-button type="cancel" classes="btn-sm float-right ml-2"
+               buttonId="cancelAdditionalUpdate"
+               title="Cancel Edit Additional Information"
+               ariaLabel="Cancel"
+               (buttonClicked)="cancelEditFacilityAdditional()"
+               *ngIf="!newFacility && editingAdditionalInformation"></lc-button>
+
+    <lc-button type="save" classes="btn-sm float-right"
+               [isDisabled]="loadingRpaSustainabilityRefs || loadingRecordTypeRefs || loadingCommandClaimantRefs || loadingFunctionalCapabilityRefs"
+               buttonId="saveFacilityAdditional"
+               title="Save Additional Information"
+               ariaLabel="Save"
+               (buttonClicked)="saveFacilityAdditional()"
+               *ngIf="!newFacility && editingAdditionalInformation"></lc-button>
+  </div>
+  <div section class="card-body" id="facilityAdditionalInformationSection" tabindex="0">
+    <div *ngIf="!newFacility && !editingAdditionalInformation">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Sustainability Code'"
+                                   [value]="utilService.formatValueDashValue(facilityService.selectedFacility.rpaSustainabilityRef.code,
+                                   facilityService.selectedFacility.rpaSustainabilityRef.title)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Property Record'"
+                                   [value]="facilityService.selectedFacility.propertyRecord">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Record Type'"
+                                   [value]="utilService.formatValueDashValue(facilityService.selectedFacility.recordTypeRef.code,
+                                    facilityService.selectedFacility.recordTypeRef.name)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Command Claimant'"
+                                   [value]="utilService.formatValueDashValue(facilityService.selectedFacility.rpaCommandClaimantRef.code,
+                                    facilityService.selectedFacility.rpaCommandClaimantRef.description)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-sm-1"
+             *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+          <em class="float-right cursor-pointer">
+            <span popoverTitle="Authoritative Data"
+                  placement="left"
+                  aria-label="Authoritative Data"
+                  container="body"
+                  [popover]="popTemplateRpimAdditional"
+                  tabindex="0"
+                  triggers="hover focus">
+              Authoritative Data <span class="fas fa-info-circle"
+                                    [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></span>
+            </span>
+          </em>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Neighborhood Name'"
+                                   [value]="facilityService.selectedFacility.rpaNeigborhoodName">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Functional Capability (Current Use)'"
+                                   [value]="utilService.formatValueDashValue(facilityService.selectedFacility.rpaCurrentUseFunctionRef.code,
+                                   facilityService.selectedFacility.rpaCurrentUseFunctionRef.definition)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Utilization Rate'"
+                                   [value]="facilityService.selectedFacility.rpaUtilizationRate + '%'">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Major Range and Test Facility'"
+                                   [value]="facilityService.selectedFacility.isIncludedInMajorRangeTest | dmlesTrueFalse">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-6">
+          <lc-readonly-label-value [label]="'Description'" valueClasses="pre-wrap"
+                                   [value]="facilityService.selectedFacility.rpaDescription">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newFacility || editingAdditionalInformation">
+      <form id="editFacilityAdditionalForm" name="editFacilityAdditionalForm">
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-dropdown inputId="editSustainabilityCode"
+                         name="editSustainabilityCode"
+                         label="Sustainability Code"
+                         bindLabel="displayText"
+                         loadingText="Loading..."
+                         [options]="rpaSustainabilityRefs"
+                         [loading]="loadingRpaSustainabilityRefs"
+                         [(ngModel)]="facilityAdditionalEdit.rpaSustainabilityRef"
+                         (valueChange)="sustainabilityCodeChanged()">
+            </lc-dropdown>
+          </div>
+          <div class="col-3 form-group">
+            <lc-text-input inputId="editPropertyRecord"
+                           name="editPropertyRecord"
+                           [isRequired]="false"
+                           label="Property Record"
+                           [placeholder]=""
+                           [lcValue]="facilityAdditionalEdit.propertyRecord"
+                           [(ngModel)]="facilityAdditionalEdit.propertyRecord"
+                           (callback)="facilityAdditionalEdit.propertyRecord=$event">
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-dropdown inputId="editRecordType"
+                         name="editRecordType"
+                         label="Record Type"
+                         bindLabel="displayText"
+                         loadingText="Loading..."
+                         [loading]="loadingRecordTypeRefs"
+                         [options]="recordTypeRefs"
+                         [(ngModel)]="facilityAdditionalEdit.recordTypeRef"
+                         (valueChange)="recordTypeChanged()">
+            </lc-dropdown>
+          </div>
+          <div class="col-2 form-group">
+            <lc-loading-icon *ngIf="loadingCommandClaimantRefs"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingCommandClaimantRefs">
+              <lc-rpim-data-copy
+                [popoverText]="facilityService.rpimAsset?.rpaCommandClaimantCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editingAdditionalInformation && isDifferenceWithRpimCommandClaimantCode(facilityAdditionalEdit.rpaCommandClaimantRef?.code) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaCommandClaimantCode)"
+                (click)="setCommandClaimantByCode(facilityService.rpimAsset?.rpaCommandClaimantCode)"
+              >
+              </lc-rpim-data-copy>
+              <lc-dropdown inputId="editCommandClaimant"
+                           name="editCommandClaimant"
+                           label="Command Claimant"
+                           bindLabel="displayText"
+                           [options]="commandClaimantRefs"
+                           (valueChange)="commandClaimantChanged()"
+                           [(ngModel)]="facilityAdditionalEdit.rpaCommandClaimantRef">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col-1"
+               *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+            <em class="float-right cursor-pointer">
+            <span popoverTitle="Authoritative Data"
+                  placement="left"
+                  aria-label="Authoritative Data"
+                  container="body"
+                  [popover]="popTemplateRpimAdditional"
+                  tabindex="0"
+                  triggers="hover focus">
+              Authoritative Data <span class="fas fa-info-circle"
+                                    [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></span>
+            </span>
+            </em>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-rpim-data-copy
+              [popoverText]="facilityService.rpimAsset?.rpaNeighborhoodName"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAdditionalInformation && isDifferenceWithRpimNeighborhoodName(facilityAdditionalEdit.rpaNeigborhoodName) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaNeighborhoodName)"
+              (click)="facilityAdditionalEdit.rpaNeigborhoodName = facilityService.rpimAsset?.rpaNeighborhoodName"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editRpaNeigborhoodName"
+                           name="editRpaNeigborhoodName"
+                           [isRequired]="false"
+                           label="Neighborhood Name"
+                           [placeholder]=""
+                           [lcValue]="facilityAdditionalEdit.rpaNeigborhoodName"
+                           [(ngModel)]="facilityAdditionalEdit.rpaNeigborhoodName"
+                           (callback)="facilityAdditionalEdit.rpaNeigborhoodName=$event">
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-loading-icon *ngIf="loadingFunctionalCapabilityRefs"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingFunctionalCapabilityRefs">
+              <lc-rpim-data-copy
+                [popoverText]="facilityService.rpimAsset?.rpaCurrentUseFunctionalCapabilityCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editingAdditionalInformation && isDifferenceWithRpimFunctionalCapabilityCode(facilityAdditionalEdit.rpaCurrentUseFunctionRef?.code) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaCurrentUseFunctionalCapabilityCode)"
+                (click)="setFunctionalCapabilityByCode(facilityService.rpimAsset?.rpaCurrentUseFunctionalCapabilityCode)"
+              >
+              </lc-rpim-data-copy>
+              <lc-dropdown inputId="editFunctionalCapability"
+                           name="editFunctionalCapability"
+                           label="Functional Capability (Current Use)"
+                           bindLabel="displayText"
+                           [options]="functionalCapabilityRefs"
+                           (valueChange)="functionalCapabilityChanged()"
+                           [(ngModel)]="facilityAdditionalEdit.rpaCurrentUseFunctionRef">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col-3 form-group">
+            <lc-rpim-data-copy
+              [popoverText]="facilityService.rpimAsset?.rpaUtilizationRate"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAdditionalInformation && isDifferenceWithRpimUtilizationRate(facilityAdditionalEdit.rpaUtilizationRate) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaUtilizationRate)"
+              (click)="facilityAdditionalEdit.rpaUtilizationRate = getUtilizationRateFromRPIR()"
+            >
+            </lc-rpim-data-copy>
+            <label for="editRpaUtilizationRate" class="bold no-bottom-margin">Utilization Rate</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="editRpaUtilizationRate"
+                     name="editRpaUtilizationRate"
+                     [(ngModel)]="facilityAdditionalEdit.rpaUtilizationRate"
+                     [required]="false">
+              <div class="input-group-append">
+                <span class="input-group-text">%</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <lc-switch switchId="facilityIncludedInMajorRangeTestEdit"
+                         name="facilityIncludedInMajorRangeTestEdit"
+                         [(ngModel)]="facilityAdditionalEdit.isIncludedInMajorRangeTest" ngDefaultControl
+                         [isDisabled]="false" [label]="'Major Range and Test Facility Indicator'">
+              </lc-switch>
+            </div>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-6 form-group">
+            <lc-rpim-data-copy
+              [popoverText]="facilityService.rpimAsset?.rpaDescriptionText"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAdditionalInformation && isDifferenceWithRpimDescriptionText(facilityAdditionalEdit.rpaDescription) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaDescriptionText)"
+              (click)="facilityAdditionalEdit.rpaDescription = facilityService.rpimAsset?.rpaDescriptionText"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-area-input inputId="editRpaDescription"
+                                name="editRpaDescription"
+                                title="Enter description. Text limited to 2000 characters."
+                                [charLimit]="2000"
+                                label="Description"
+                                [hideLabel]="false"
+                                [rows]="3"
+                                [(ngModel)]="facilityAdditionalEdit.rpaDescription">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<ng-template #popTemplateRpimAdditional let-message="message">
+  <div *ngIf="facilityService.rpimAsset?.realPropertyUniqueIdentifier" aria-live="polite">
+    <em>data was last imported: {{facilityService.rpimAsset?._metadata?.modifiedDate | dmlesDate}}</em>
+    <hr class="mt-sm-1 mb-sm-1">
+    <strong
+      [ngClass]="{'bg-warning':isDifferenceWithRpimCommandClaimantCode(facilityService.selectedFacility.rpaCommandClaimantRef?.code)}">Command
+      Claimant:</strong> {{facilityService.rpimAsset?.rpaCommandClaimantCode}}<br>
+    <strong
+      [ngClass]="{'bg-warning':isDifferenceWithRpimFunctionalCapabilityCode(facilityService.selectedFacility.rpaCurrentUseFunctionRef?.code)}">Functional
+      Capability:</strong> {{facilityService.rpimAsset?.rpaCurrentUseFunctionalCapabilityCode}}<br>
+    <strong
+      [ngClass]="{'bg-warning':isDifferenceWithRpimUtilizationRate(facilityService.selectedFacility.rpaUtilizationRate)}">Utilization
+      Rate:</strong> {{facilityService.rpimAsset?.rpaUtilizationRate}}<br>
+    <strong
+      [ngClass]="{'bg-warning':isDifferenceWithRpimNeighborhoodName(facilityService.selectedFacility.rpaNeigborhoodName)}">Neighborhood
+      Name:</strong> {{facilityService.rpimAsset?.rpaNeighborhoodName}}<br>
+    <strong
+      [ngClass]="{'bg-warning':isDifferenceWithRpimDescriptionText(facilityService.selectedFacility.rpaDescription)}">Description:</strong>
+    {{facilityService.rpimAsset?.rpaDescriptionText}}<br>
+  </div>
+</ng-template>

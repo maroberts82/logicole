@@ -1,0 +1,126 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Manufacturer Search page loaded</span>
+  <lc-left-side-panel id="manufacturerLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <span class="h5 mb-0" role="heading" aria-level="2">
+          <button class="btn btn-link text-white btn-sm p-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <i class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></i>
+            Search Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <lc-status-filter
+            filterName="Manufacturer Status"
+            configuredFieldName="active"
+            (statusChange)="executeSearch(assetClassificationService.manufacturerSearchInput.searchText)">
+          </lc-status-filter>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-date-range-filter filterId="lastRevisionDateFilter"
+                                    configuredFieldName="lastRevisionDate"
+                                    filterName="Revised By Date"
+                                    (statusChange)="onLastRevisionDateRangeChange($event)">
+              </lc-date-range-filter>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <lc-search-input
+        [newButtonElementCheck]="createElement"
+        newButtonTitle="Click to create a new Manufacturer"
+        newButtonId="newManufacturerButton"
+        newButtonText="New"
+        inputId="manufacturerSearchInput"
+        inputPlaceholder="Enter a manufacturer item to begin your search"
+        [inputSearchText]="assetClassificationService.manufacturerSearchInput.searchText"
+        (newCallback)="createNewManufacturer()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <p #recordWarning *ngIf="showMaxRecordInfoMessage()" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+        {{maxRecordInfoMessage}}</p>
+      <div [class.mt-2]="!showMaxRecordInfoMessage()" [class.invisible]="!searchButtonClicked || isSearchLoading">
+        <lc-data-wrapper #manufacturerSearchResultsWrapper
+                         [settings]="manufacturerSearchResultsWrapperSettings"
+                         [isLoading]="isSearchLoading"
+                         [pagingSelections]="manufacturerSearchResultsPagingSelections"
+                         [dataList]="assetClassificationService.allManufacturerSearchRecords"
+                         (headerButtonClicked)="onHeaderButtonClick($event)"
+                         (dataDisplayUpdated)="assetClassificationService.displayedManufacturerSearchResults=$event"
+                         (refreshButtonClicked)="executeSearch(assetClassificationService.manufacturerSearchInput.searchText)">
+          <table #manufacturerTable
+                 id="manufacturerTable"
+                 class="table table-striped"
+                 role="table"
+                 tabindex="0"
+                 [attr.aria-label]="manufacturerSearchResultsWrapperSettings.title"
+                 [attr.aria-rowcount]="manufacturerSearchResultsWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row" tabindex="0" aria-label="Manufacturer search results table header row">
+              <th *ngIf="isMultiSelectEnabled" role="columnheader" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox checkBoxId="selectAllCheckbox"
+                             ariaLabel="Click to select all or un-select all"
+                             title="Click to select all or un-select all"
+                             (change)="onSelectAllSwitchClick()"
+                             [(ngModel)]="isAllSelected">
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col" tabindex="0">Manufacturer Name</th>
+              <th role="columnheader" scope="col" tabindex="0">Manufacturer Code</th>
+              <th role="columnheader" scope="col" tabindex="0">Managed By</th>
+              <th role="columnheader" scope="col" tabindex="0">Revised By Date</th>
+              <th role="columnheader" scope="col" tabindex="0">Revised By</th>
+              <th role="columnheader" scope="col" tabindex="0">Active</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" *ngFor="let record of assetClassificationService.displayedManufacturerSearchResults; trackBy: trackByRecordId index as i" id="{{'manufacturerRecord' + i}}">
+              <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+                <lc-checkbox checkBoxId="checkBox{{i}}"
+                             #checkBox="ngModel"
+                             ariaLabel="Click to select this row"
+                             [(ngModel)]="record.selected"
+                             (change)="assetManagementBulkUpdateService.onSelectedManufacturerChange(record.selected, record)">
+                </lc-checkbox>
+              </td>
+              <td role="cell">
+                <a href="javascript:void(0);"
+                   title="View Manufacturer details"
+                   (click)="viewRecord(record)">
+                  {{record.manufacturerName}}
+                </a>
+              </td>
+              <td role="cell">{{record.manufacturerCode}}</td>
+              <td role="cell">{{record.managedByNodeRef.name}}</td>
+              <td role="cell">{{record.updatedDateTime | dmlesDate}}</td>
+              <td role="cell">{{record.updatedBy}}</td>
+              <td role="cell" [ngClass]="record.isActive?'text-success':'text-danger'"><b>{{record.isActive | lcActiveInactive}}</b></td>
+            </tr>
+            <tr *ngIf="assetClassificationService.displayedManufacturerSearchResults === null || assetClassificationService.displayedManufacturerSearchResults.length === 0">
+              <td class="text-center" [attr.colspan]="isMultiSelectEnabled ? 7 : 6">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

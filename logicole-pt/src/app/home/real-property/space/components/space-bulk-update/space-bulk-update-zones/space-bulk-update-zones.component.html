@@ -1,0 +1,92 @@
+<div>
+  <div class="row">
+    <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+      <lc-checkbox
+        checkBoxId="zonesCheckbox"
+        name="zonesCheckbox"
+        label="Zones"
+        [(ngModel)]="spaceBulkUpdateService.isZonesSelected"
+        (ngModelChange)="spaceBulkUpdateService.initializeZones()"
+        #zonesCheckbox="ngModel"
+      >
+      </lc-checkbox>
+    </div>
+  </div>
+  <div class="row mb-2">
+    <div class="form-group col-xl-12 col-lg-12 col-md-12 col-sm-12 text-danger bold"
+         *ngIf="spaceBulkUpdateService.isZonesSelected && !this.areRoomsInSameFacility">
+      {{roomsNotInSameFacilityError}}
+    </div>
+    <div class="form-group col-xl-12 col-lg-12 col-md-12 col-sm-12 text-danger bold"
+         *ngIf="spaceBulkUpdateService.isZonesSelected && this.areRoomsInSameFacility && !areZonesLoading && currentZones.length === 0">
+      {{noZonesInFacilityError}}
+    </div>
+    <div class="col-lg-1"
+         *ngIf="spaceBulkUpdateService.isZonesSelected && this.areRoomsInSameFacility && currentZones.length > 0">
+      <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+                 buttonId="bulkUpdateZoneAddButton"
+                 [titleAsTooltip]="true"
+                 (click)="addZoneUpdate()">
+      </lc-button>
+    </div>
+  </div>
+  <form #editBulkUpdateZonesForm="ngForm" id="editBulkUpdateZonesForm" name="editBulkUpdateZonesForm"
+        *ngIf="spaceBulkUpdateService.isZonesSelected && this.areRoomsInSameFacility && currentZones.length > 0">
+    <table class="table table-hover table-striped table-sm m-0">
+      <thead>
+      <tr *ngIf="spaceBulkUpdateService.roomZoneUpdates.length > 0">
+        <th scope="col" style="width: 20%">Update Action</th>
+        <th scope="col" style="width: 20%">{{spaceBulkUpdateService.zoneLabel}}</th>
+        <th scope="col" style="width: 50%"></th>
+        <th scope="col" style="width: 10%"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let roomZoneUpdate of spaceBulkUpdateService.roomZoneUpdates; index as i">
+        <td>
+          <lc-select-input
+            inputId="editUpdateAction{{i}}"
+            name="editUpdateAction{{i}}"
+            label="Update Action"
+            [hideLabel]="true"
+            [isRequired]="false"
+            [excludeBlankOptionTag]="true"
+            [options]="spaceBulkUpdateService.updateActionListMinusUpdate"
+            [optionsAsValueAndText]="true"
+            [(ngModel)]="roomZoneUpdate.updateAction">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-select-input
+            inputId="zoneType{{i}}"
+            name="zoneType{{i}}"
+            title="Zone Type"
+            label="Zone Type"
+            hideLabel="true"
+            [isRequired]="false"
+            [excludeBlankOptionTag]="true"
+            [(ngModel)]="roomZoneUpdate.id"
+            (ngModelChange)="setRoomZoneUpdateName(roomZoneUpdate.id, i)"
+            [optionsAsValueAndText]="true"
+            [options]="zoneList">
+          </lc-select-input>
+        </td>
+        <td></td>
+        <td>
+          <lc-button
+            buttonId="zoneUpdateRemoveButton{{i}}"
+            type="other"
+            [otherUseBtnPrimary]="false"
+            text="Remove"
+            classes="float-right btn-danger"
+            (buttonClicked)="removeZone(i)"
+            [title]="'Remove this Zone'"
+            [titleAsTooltip]="true"
+            tooltipPlacement="top">
+          </lc-button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </form>
+</div>

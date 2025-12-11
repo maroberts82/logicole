@@ -1,0 +1,490 @@
+<ui-view>
+  <div class="card">
+    <div class="card-header lc-card-header text-white bg-gradient-secondary">
+      <h4 class="lc-card-header-text">Product Details</h4>
+      <lc-pagination2
+        [customFirstTemplate]="abiSearchFirstTemplate"
+        [customPreviousTemplate]="abiSearchPreviousTemplate"
+        [customPageTemplate]="abiSearchPageTemplate"
+        [customNextTemplate]="abiSearchNextTemplate"
+        [customLastTemplate]="abiSearchLastTemplate"
+        [boundaryLinks]="true"
+        [totalItems]="paginationProducts.length"
+        [maxSize]="5"
+        [rotate]="true"
+        (pageChanged)="pageChanged($event)"
+        [itemsPerPage]="1"
+        previousText="&lsaquo;" nextText="&rsaquo;" firstText="&laquo;" lastText="&raquo;"
+        class="float-right mb-0 mr-5"
+        *ngIf="paginationProducts.length > 1"
+        [(ngModel)]="currentPage">
+      </lc-pagination2>
+
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-12">
+          <h3>{{abiProductDetail.longItemDescription}}
+            <ng-container>
+              <span class="fa-stack" *ngIf="abiProductDetail.isPreferredProduct">
+              <i class="fas fa-circle fa-stack-2x"></i>
+              <i class="fas fa-star fa-stack-1x fa-inverse"></i>
+              </span>
+            </ng-container>
+            <br>
+            <small>{{abiProductDetail.enterpriseProductIdentifier}}</small>
+            <br>
+            <small>{{abiProductDetail.shortItemDescription}}</small>
+          </h3>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <hr/>
+          <div class="row">
+            <div class="col-md-12 col-lg-3">
+              <lc-loading-icon *ngIf="loadingImages"></lc-loading-icon>
+              <div *ngIf="!loadingImages" id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+                <div title="Product Images" class="carousel-inner" role="listbox">
+                  <div class="carousel-item " role="option"
+                       *ngFor="let image of images; index as j; let firstItem = first;"
+                       [ngClass]="{ active: firstItem }">
+                    <img class="d-block img-fluid"
+                         style="vertical-align: middle;box-sizing: content-box;max-height: 350px;height: auto;max-width: 250px;width: auto;"
+                         [src]="images[j]" alt="Product {{abiProductDetail.longItemDescription}} Thumbnail {{j + 1}}"
+                         title="Product {{abiProductDetail.longItemDescription}} Thumbnail {{j + 1}}">
+                  </div>
+                </div>
+                <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev"
+                   *ngIf="images.length > 1">
+                  <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                  <span class="sr-only">Previous</span>
+                </a>
+                <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next"
+                   *ngIf="images.length > 1">
+                  <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                  <span class="sr-only">Next</span>
+                </a>
+              </div>
+            </div>
+            <div class="col-md-12 col-lg-9">
+              <div class="row">
+                <div class="col-md">
+                  <dl class="form-row" *ngIf="abiProductDetail.manufacturer">
+                    <dt class="col-4 text-right">Manufacturer:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.manufacturer }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.manufacturerCatalogNumber">
+                    <dt class="col-4 text-right">Manufacturer Catalog Number:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.manufacturerCatalogNumber }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.ndc">
+                    <dt class="col-4 text-right">National Drug Code (NDC):</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.ndc }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.commonModel">
+                    <dt class="col-4 text-right">Common Model:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.commonModel }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.deaCode">
+                    <dt class="col-4 text-right">DEA Code:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.deaCode}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.drugCategory">
+                    <dt class="col-4 text-right">Label Type:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.drugCategory}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.storageType">
+                    <dt class="col-4 text-right">Storage Type:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.storageType}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.hcpcsCode">
+                    <dt class="col-4 text-right">HCPCS Code:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.hcpcsCode}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.hcpcsDescription">
+                    <dt class="col-4 text-right">HCPCS Description:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.hcpcsDescription}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.hcpcsStatus">
+                    <dt class="col-4 text-right">HCPCS Status:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.hcpcsStatus}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.productUrl">
+                    <dt class="col-4"></dt>
+                    <dd class="col-8 text-left">
+                      <a target="_blank" [href]="abiProductDetail.productUrl">Product Website</a>
+                    </dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.productGroup">
+                    <dt class="col-4"></dt>
+                    <dd class="col-8 text-left">
+                      <button id="productDetailsViewRelatedProductsButtonLink" type="button"
+                              class="btn btn-link no-padding" role="link"
+                              (click)="productLinkOptionsClicked('productGroup')"
+                              title="Click to view related products">
+                        View related products
+                      </button>
+                    </dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.productSubstituteGroup">
+                    <dt class="col-4"></dt>
+                    <dd class="col-8 text-left">
+                      <button id="productDetailsViewEquivalentProductsButtonLink" type="button"
+                              class="btn btn-link no-padding" role="link"
+                              (click)="productLinkOptionsClicked('productSubstituteGroup')"
+                              title="Click to view equivalent products">
+                        View equivalent products
+                      </button>
+                    </dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.mmcPreferredProductIdentifier">
+                    <dt class="col-4"></dt>
+                    <dd class="col-8 text-left"
+                        *ngIf="((abiProductDetail.mmcProductIdentifiers) && (abiProductDetail.mmcProductIdentifiers.indexOf(abiProductDetail.mmcPreferredProductIdentifier) < 0))">
+                      <button id="productDetailsViewPreferredProductButtonLink" type="button"
+                              class="btn btn-link no-padding" role="link"
+                              (click)="productLinkOptionsClicked('mmcPreferredProductIdentifier')"
+                              title="Click to view preferred product information">
+                        View Preferred Product
+                      </button>
+                      <span class="fa-stack">
+                  <i class="fas fa-circle fa-stack-2x"></i>
+                  <i class="fas fa-star fa-stack-1x fa-inverse"></i>
+              </span>
+                    </dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.mmcProductIdentifiers && abiProductDetail.siteCount">
+                    <dt class="col-4"></dt>
+                    <dd class="col-8 text-left">
+                      <button id="productDetailsViewRelatedSiteRecordsButtonLink" type="button"
+                              class="btn btn-link no-padding" role="link"
+                              (click)="productLinkOptionsClicked('mmcProductIdentifiers')"
+                              title="Click to view this product's related site records">
+                        View related site records
+                        <span class="badge badge-secondary">{{abiProductDetail.siteCount}}</span>
+                      </button>
+                    </dd>
+                  </dl>
+                  <dl class="form-row"
+                      *ngIf="abiProductDetail.enterpriseProductIdentifier && abiProductDetail.equipmentCount">
+                    <dt class="col-4"></dt>
+                    <dd class="col-8 text-left">
+                      <button id="productDetailsViewRelatedSiteEquipmentButtonLink" type="button"
+                              class="btn btn-link no-padding" role="link"
+                              (click)="productLinkOptionsClicked('equipmentCount')"
+                              title="Click to view this product's related site equipment records">
+                        View site equipment records
+                        <span class="badge badge-secondary">{{abiProductDetail.equipmentCount}}</span>
+                      </button>
+                    </dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.productNoun && abiProductDetail.productType">
+                    <dt class="col-4 text-right">Product Type:</dt>
+                    <dd class="col-8 text-left">
+                      <button id="productDetailsSearchForProductTypeButtonLink" type="button"
+                              class="btn btn-link no-padding" role="link"
+                              (click)="productLinkOptionsClicked('productNoun')"
+                              title="Click to search for products in this Product Type category">
+                        {{abiProductDetail.productType}} {{abiProductDetail.productNoun}}
+                      </button>
+                    </dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="showFullDeviceHierarchy && abiProductDetail.deviceClassText">
+                    <dt class="col-4 text-right">Device Class:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.deviceClassText }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.deviceText">
+                    <dt class="col-4 text-right">
+              <span (click)="showFullDeviceHierarchy = !showFullDeviceHierarchy">
+                  <i class="fas fa-plus cursor-pointer"
+                     [ngClass]="showFullDeviceHierarchy ? 'fa fa-minus':'fa fa-plus'">
+                  </i>
+              </span> Device:
+                    </dt>
+                    <dd class="col-8 text-left">
+                      <button id="productDetailsSearchForDeviceButtonLink" type="button"
+                              class="btn btn-link no-padding" role="link"
+                              (click)="productLinkOptionsClicked('deviceText')"
+                              title="Click to search for products in this Device category">
+                        {{abiProductDetail.deviceText}}
+                      </button>
+                    </dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="showFullUnspscHierarchy && abiProductDetail.unspscSegment">
+                    <dt class="col-4 text-right">Product Segment:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.unspscSegment}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="showFullUnspscHierarchy && abiProductDetail.unspscFamily">
+                    <dt class="col-4 text-right">Product Family:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.unspscFamily}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="showFullUnspscHierarchy && abiProductDetail.unspscClass">
+                    <dt class="col-4 text-right">Product Class:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.unspscClass}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.unspscCommodity">
+                    <dt class="col-4 text-right">
+                        <span (click)="showFullUnspscHierarchy = !showFullUnspscHierarchy">
+                            <i class="fas cursor-pointer"
+                               [ngClass]="showFullUnspscHierarchy ? 'fa-minus':'fa fa-plus'">
+                            </i>
+                        </span> Product Commodity:
+                    </dt>
+                    <dd class="col-8 text-left">
+                      <button id="productDetailsSearchForProductCommodityButtonLink" type="button"
+                              class="btn btn-link no-padding" role="link"
+                              (click)="productLinkOptionsClicked('unspscCommodity')"
+                              title="Click to search for products in this Product Commodity category">
+                        {{abiProductDetail.unspscCommodity}}
+                      </button>
+                    </dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="showFullUnspscHierarchy && abiProductDetail.unspscCode">
+                    <dt class="col-4 text-right">Product (UNSPSC) Code:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.unspscCode}}</dd>
+                  </dl>
+                </div>
+                <div class="col-md">
+                  <dl class="form-row" *ngIf="abiProductDetail.productStatus">
+                    <dt class="col-4 text-right">Product Status:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.productStatus }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.commodityType">
+                    <dt class="col-4 text-right">Commodity Type:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.commodityType }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.packagingDescription">
+                    <dt class="col-4 text-right">Packaging Description:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.packagingDescription }}</dd>
+                  </dl>
+                  <dl class="form-row"
+                      *ngIf="abiProductDetail.productComposition && abiProductDetail.productComposition.toString()">
+                    <dt class="col-4 text-right">Product Composition:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.productComposition.toString() }}</dd>
+                  </dl>
+                  <dl class="form-row"
+                      *ngIf="abiProductDetail.trademarkBrandnames && abiProductDetail.trademarkBrandnames.toString()">
+                    <dt class="col-4 text-right">Trademark/Brand Names:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.trademarkBrandnames.toString() }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.brandGeneric">
+                    <dt class="col-4 text-right">Brand Type:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.brandGeneric }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.sizeShape">
+                    <dt class="col-4 text-right">Size/Shape:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.sizeShape }}</dd>
+                  </dl>
+                  <dl class="form-row"
+                      *ngIf="abiProductDetail.productProperties && abiProductDetail.productProperties.toString()">
+                    <dt class="col-4 text-right">Properties:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.productProperties.toString() }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.locations && abiProductDetail.locations.toString()">
+                    <dt class="col-4 text-right">Locations:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.locations.toString() }}</dd>
+                  </dl>
+                  <dl class="form-row"
+                      *ngIf="abiProductDetail.miscellaneous && abiProductDetail.miscellaneous.toString()">
+                    <dt class="col-4 text-right">Additional Information:</dt>
+                    <dd class="col-8 text-left">{{ abiProductDetail.miscellaneous.toString() }}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.age">
+                    <dt class="col-4 text-right">Age:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.age}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.gender">
+                    <dt class="col-4 text-right">Gender:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.gender}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.color">
+                    <dt class="col-4 text-right">Color:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.color}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.flavor">
+                    <dt class="col-4 text-right">Flavor:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.flavor}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.fragrance">
+                    <dt class="col-4 text-right">Fragrance:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.fragrance}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.disposableReusable">
+                    <dt class="col-4 text-right">Disposable:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.disposableReusable}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.diameter">
+                    <dt class="col-4 text-right">Diameter:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.diameter}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.volume">
+                    <dt class="col-4 text-right">Volume:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.volume}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.weight">
+                    <dt class="col-4 text-right">Weight:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.weight}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.lengthWidthHeight">
+                    <dt class="col-4 text-right">Dimensions:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.lengthWidthHeight}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.lengthWidthHeight2">
+                    <dt class="col-4 text-right">Secondary Dimensions:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.lengthWidthHeight2}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.sterileNonsterile">
+                    <dt class="col-4 text-right">Sterile/Nonsterile:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.sterileNonsterile}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.hazardCode">
+                    <dt class="col-4 text-right">Hazard Code:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.hazardCode}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.latexCode">
+                    <dt class="col-4 text-right">Latex Code:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.latexCode}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.implant">
+                    <dt class="col-4 text-right">Implant:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.implant}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.chargeableIndicator">
+                    <dt class="col-4 text-right">Chargeable Flag:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.chargeableIndicator}}</dd>
+                  </dl>
+                  <dl class="form-row" *ngIf="abiProductDetail.ehrIndicator">
+                    <dt class="col-4 text-right">EHR Flag:</dt>
+                    <dd class="col-8 text-left">{{abiProductDetail.ehrIndicator}}</dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr *ngIf="abiProductDetail.packaging && abiProductDetail.packaging.length > 0"/>
+          <div *ngIf="abiProductDetail.packaging && abiProductDetail.packaging.length > 0">
+            <h4>Packaging</h4>
+            <table class="table table-striped">
+              <tr class="bg-light">
+                <th>
+                  Enterprise Package Id
+                </th>
+                <th>
+                  Package Quantity
+                </th>
+                <th>
+                  Package Unit Description
+                </th>
+                <th>
+                  Dose or Use Count
+                </th>
+                <th>
+                  National Stock Numbers (NSN)
+                </th>
+                <th>
+                  Inner Pack Multiple
+                </th>
+                <th>
+                  Bar Codes
+                </th>
+                <th>
+                  Other Package Information
+                </th>
+              </tr>
+              <tr *ngFor="let productPackaging of abiProductDetail.packaging">
+                <td>{{productPackaging.enterprisePackageIdentifier}}</td>
+                <td>{{productPackaging.packageQuantity}}</td>
+                <td>{{productPackaging.packageUnitDescription }}</td>
+                <td>{{productPackaging.doseOrUseCount}}</td>
+                <td><span *ngFor="let nsn of productPackaging.nsn">{{nsn}}<br/></span></td>
+                <td>{{productPackaging.innerPackMultiple}}</td>
+                <td><span *ngFor="let bc of productPackaging.barcodes">{{bc}}<br/></span></td>
+                <td><span *ngFor="let otherPackage of productPackaging.otherPackageIdentifiers">{{otherPackage}}
+                  <br/></span>
+                </td>
+              </tr>
+            </table>
+          </div>
+          <hr
+            *ngIf="abiProductDetail.secondaryProductIdentifiers && abiProductDetail.secondaryProductIdentifiers.length > 0"/>
+          <div
+            *ngIf="abiProductDetail.secondaryProductIdentifiers && abiProductDetail.secondaryProductIdentifiers.length > 0">
+            <h4>Additional Product Identifiers</h4>
+            <table class="table table-striped">
+              <tr class="bg-light">
+                <th>
+                  Identifier
+                </th>
+                <th>
+                  Identifier Type
+                </th>
+              </tr>
+              <tr *ngFor="let secProduct of abiProductDetail.secondaryProductIdentifiers">
+                <td>{{secProduct.identifier}}</td>
+                <td>{{secProduct.identifierType}}</td>
+              </tr>
+            </table>
+          </div>
+          <hr *ngIf="abiProductDetail.productDocumentation && abiProductDetail.productDocumentation.length > 0"/>
+          <div *ngIf="abiProductDetail.productDocumentation && abiProductDetail.productDocumentation.length > 0">
+            <h4>Product Documentation</h4>
+            <table class="table table-striped">
+              <tr class="bg-light">
+                <th>
+                  Document Type
+                </th>
+                <th>
+                  Document Name
+                </th>
+                <th>
+                  Document Link
+                </th>
+              </tr>
+              <tr *ngFor="let doc of abiProductDetail.productDocumentation">
+                <td>{{doc.documentType}}</td>
+                <td>{{doc.documentName}}</td>
+                <td *ngIf="doc.documentType">
+                  <button id="viewProductDocumentButtonLink{doc.index}" role="link"
+                          [attr.aria-label]="'View product documentation for ' + doc.documentName"
+                          (click)="downloadAndDisplayPdfInNewTab(doc.documentURL)"
+                          class="btn btn-link no-padding">View
+                  </button>
+                </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="goBackFromProductsRelatedSiteRecordsButton"
+                 type="back" (buttonClicked)="goToPreviousState()">
+      </lc-button>
+      <lc-button buttonId="goBackToAbiSearchButton"
+                 type="back" text="Back to ABi Search"
+                 (buttonClicked)="goToAbiSearch()" *ngIf="showBackToAbiSearchButton">
+      </lc-button>
+    </div>
+  </div>
+  <ng-template #abiSearchFirstTemplate let-page let-disabled="disabled" let-currentPage="currentPage">
+    <span title="Go to First Page"><span aria-hidden="true">{{"&laquo;"}}</span> </span>
+  </ng-template>
+
+  <ng-template #abiSearchPreviousTemplate let-page let-disabled="disabled" let-currentPage="currentPage">
+    <span title="Go to Previous Page"><span aria-hidden="true">{{"&lsaquo;"}}</span></span>
+  </ng-template>
+
+  <ng-template #abiSearchPageTemplate let-page let-disabled="disabled" let-currentPage="currentPage">
+    <span title="Go to Page {{ page.number }}">{{page.number}}</span>
+  </ng-template>
+
+  <ng-template #abiSearchNextTemplate let-page let-disabled="disabled" let-currentPage="currentPage">
+    <span title="Go to Next Page"><span aria-hidden="true">{{"&rsaquo;"}}</span></span>
+  </ng-template>
+
+  <ng-template #abiSearchLastTemplate let-page let-disabled="disabled" let-currentPage="currentPage">
+    <span title="Go to Last Page"><span aria-hidden="true">{{"&raquo;"}}</span></span>
+  </ng-template>
+
+</ui-view>

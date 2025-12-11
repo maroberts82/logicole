@@ -1,0 +1,298 @@
+<div class="row" *ngIf="cartService.selectedGroupItemsMap">
+  <div class="col-12">
+    <h5 class="float-left mb-0">
+      <strong>{{cartService.selectedGroup.sellerName}}</strong>
+      Total Items: {{cartService.selectedGroupItemsMap.size}}
+    </h5>
+    <lc-detail-data-pager *ngIf="cartService.selectedGroupItemsMap.size > 1"
+                      [orderedData]="cartService.selectedGroupItemsMap"
+                      [dataCount]="cartService.selectedGroupItemsMap.size"
+                      [selectedData]="cartService.selectedItem"
+                      [pagerId]="'cartItemsDataPager'"
+                      (selectedDataChanged)="dataPagerChanged($event)"
+    ></lc-detail-data-pager>
+  </div>
+</div>
+<form #cartItemForm="ngForm" name="cartItemForm" id="cartItemForm">
+  <div class="card" *ngIf="cartService.selectedItem.catalogPurchase">
+      <div class="card-header">
+        <div class="row">
+          <div class="col-12">
+            <strong>{{cartService.selectedItem.catalogPurchase.catalog.shortDescription | dmlesTitleCase}}</strong>
+            <span *ngIf="cartService.selectedItem.catalogPurchase.catalog.itemRef.latexCode === 'Latex'" class="badge badge-primary ml-1" >
+                          Contains Latex
+            </span>
+            <lc-button
+              classes="float-right"
+              type="save"
+              [isDisabled]="updatingCartItem"
+              (click)="saveCartItem()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-1" id="itemOptions">
+        <div class="row">
+          <div class="col-2">
+            <lc-number-input
+              inputId="itemPurchaseQuantity"
+              name="itemPurchaseQuantity"
+              label="Quantity"
+              title="Quantity"
+              [isRequired]="true"
+              [isReadOnly]="!canUpdateQuantity"
+              [minimumValue]="minItemQuantity"
+              [maximumValue]="maxItemQuantity"
+              [(ngModel)]="cartItemCopy.quantity"
+            ></lc-number-input>
+          </div>
+          <div class="col-2">
+            <lc-readonly-label-value
+              [value]="cartService.selectedItem.catalogPurchase.catalog.itemPackaging.packageUnitDescription"
+              label="Packaging">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-2">
+            <div *ngIf="cartService.selectedGroup.sellerTypeOrderConfiguration.allowCartPriceChange; else itemPriceNonEditable">
+              <lc-currency-input
+                [ngModel]="cartItemCopy.cartPrice"
+                [min]="0.01"
+                label="Price"
+                inputId="itemPrice"
+                name="itemPrice"
+                [isRequired]="true"
+                [title]="'Price'"
+                (ngModelChange)="cartItemCopy.changedPrice = $event"
+              >
+              </lc-currency-input>
+            </div>
+            <ng-template #itemPriceNonEditable>
+              <lc-readonly-label-value
+                [value]="cartService.selectedItem.cartPrice | currency"
+                label="Price">
+              </lc-readonly-label-value>
+            </ng-template>
+          </div>
+          <div class="col-2">
+            <lc-dropdown
+              inputId="fundSelect"
+              name="fundSelect"
+              label="Funding"
+              loadingText="Loading ..."
+              bindLabel="name"
+              bindValue="id"
+              [loading]="isLoadingFunds"
+              [isRequired]="true"
+              [isReadOnly]="!canUpdateFunding"
+              [options]="fundingOptions"
+              [(ngModel)]="cartItemCopy.fundingNodeId"
+              [closeOnSelect]="true"
+              [multiple]="false"
+              (valueChange)="setFund(cartItemCopy.fundingNodeId)"
+            >
+            </lc-dropdown>
+          </div>
+          <div class="col-4 form-group">
+            <div>
+              <lc-checkbox *ngIf="canAddNonSubmitToCart"
+                           [label]="'Non-Submit Order'"
+                           checkBoxId="nonSubmitOrder"
+                           name="nonSubmitOrder"
+                           ariaLabel="Non-Submit Order"
+                           [(ngModel)]="cartItemCopy.isNonSubmitOrder"
+              ></lc-checkbox>
+            </div>
+            <div>
+              <lc-checkbox *ngIf="canUpdateItemAsFreeBuy"
+                           checkBoxId="freeBuyCheckBox"
+                           [label]="'Free Buy Item'"
+                           ariaLabel="Free buy item"
+                           name="freeBuy"
+                           [disabled]="cartService.selectedGroup.isNonReimbursable"
+                           [(ngModel)]="cartItemCopy.isFreeBuyItem"
+              ></lc-checkbox>
+            </div>
+            <div *ngIf="cartService.selectedGroup.sellerTypeOrderConfiguration.canAllowEmergencyOrders
+                           && ((cartService.selectedItem.catalogPurchase.catalog.itemRef.commodityType).toUpperCase() === ('Pharmaceutical').toUpperCase()
+                           || (cartService.selectedItem.catalogPurchase.catalog.itemRef.commodityType).toUpperCase() === ('Med/Surg').toUpperCase())">
+              <lc-checkbox
+                checkBoxId="emergencyOrderSwitch"
+                name="emergencyOrderSwitch"
+                label="Emergency Order"
+                ariaLabel="Emergency Order"
+                [(ngModel)]="cartItemCopy.isEmergencyOrder"
+                [disabled]="cartItemCopy.isHoldingOrder"
+              >
+              </lc-checkbox>
+            </div>
+            <div *ngIf="cartService.selectedGroup.sellerTypeOrderConfiguration.canAllowHoldingOrders && (cartService.selectedItem.catalogPurchase.catalog.itemRef.commodityType).toUpperCase() === ('Pharmaceutical').toUpperCase()">
+              <lc-checkbox
+                checkBoxId="holdingOrderSwitch"
+                name="holdingOrderSwitch"
+                label="Holding Order"
+                ariaLabel="Holding Order"
+                [(ngModel)]="cartItemCopy.isHoldingOrder"
+                [disabled]="cartItemCopy.isEmergencyOrder"
+              >
+              </lc-checkbox>
+            </div>
+          </div>
+          <div class="col-4" *ngIf="cartService.selectedGroup.sellerTypeOrderConfiguration.canAddConfigurableOptionsToOrder">
+            <lc-text-input
+              placeholder="Enter Specifications... "
+              label="Configurable Options"
+              [inputId]="'itemSpecialOptionInput'"
+              name="itemSpecialOptionInput"
+              [charLimit]="50"
+              [isRequired]="false"
+              [(ngModel)]="cartItemCopy.specialOptions"
+            ></lc-text-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-4">
+            <div class="form-group">
+              <lc-dropdown placeHolder='Please select an Advice Code'
+                           label="Advice Code"
+                           inputId="adviceCodeSelect"
+                           name="adviceCodeSelect"
+                           bindLabel="displayText"
+                           bindValue="id"
+                           [closeOnSelect]="true"
+                           [multiple]="false"
+                           [isRequired]="true"
+                           [(ngModel)]="cartItemCopy.adviceCodeRef.id"
+                           [options]="adviceCodes"
+                           (valueChange)="updateAdviceCode($event)"
+            >
+            </lc-dropdown>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="form-group">
+              <lc-dropdown placeHolder='Please select a Demand Code'
+                           label="Demand Code"
+                           inputId="demandCodeSelect"
+                           name="demandCodeSelect"
+                           bindLabel="displayText"
+                           bindValue="id"
+                           [closeOnSelect]="true"
+                           [multiple]="false"
+                           [isRequired]="true"
+                           [(ngModel)]="cartItemCopy.demandCodeRef.id"
+                           [options]="demandCodes"
+                           (valueChange)="updateDemandCode($event)"
+              >
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="form-group">
+              <lc-dropdown placeHolder='Please select a Priority Code'
+                           label="Priority Code"
+                           inputId="priorityCodeSelect"
+                           name="priorityCodeSelect"
+                           bindLabel="displayText"
+                           bindValue="id"
+                           [closeOnSelect]="true"
+                           [multiple]="false"
+                           [isRequired]="true"
+                           [(ngModel)]="cartItemCopy.priorityCodeRef.id"
+                           [options]="priorityCodes"
+                           (valueChange)="updatePriorityCode($event)"
+              >
+              </lc-dropdown>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-4">
+            <lc-dropdown
+              inputId="mediaStatusCodeSelect"
+              name="mediaStatusCodeSelect"
+              label="Media Status Code"
+              loadingText="Loading ..."
+              bindLabel="displayText"
+              bindValue="id"
+              [options]="mediaStatusCodes"
+              [multiple]="false"
+              [isRequired]="true"
+              [closeOnSelect]="true"
+              [(ngModel)]="cartItemCopy.mediaStatusCodeRef.id"
+              (valueChange)="updateMediaStatusCode($event)">
+            </lc-dropdown>
+          </div>
+          <div class="col-4">
+            <lc-dropdown
+              inputId="signalCodeSelect"
+              name="signalCodeSelect"
+              label="Signal Code"
+              loadingText="Loading ..."
+              bindLabel="displayText"
+              bindValue="id"
+              [options]="signalCodes"
+              [multiple]="false"
+              [isRequired]="true"
+              [closeOnSelect]="true"
+              [(ngModel)]="cartItemCopy.signalCodeRef.id"
+              (valueChange)="updateSignalCode($event)">
+            </lc-dropdown>
+          </div>
+          <div class="col-4">
+            <lc-date-input
+              inputId="requiredDeliveryDatePicker"
+              label="Required Delivery Date"
+              title="Enter the required delivery date."
+              name="requiredDeliveryDate"
+              [(ngModel)]="cartItemCopy.requiredDeliveryDate">
+            </lc-date-input>
+          </div>
+        </div>
+        <div class="row padding-top-5">
+          <div class="col-4">
+            <lc-dropdown placeHolder='Please select a Distribution Code'
+                         label="Distribution Code"
+                         inputId="distributionCodeSelect"
+                         name="distributionCodeSelect"
+                         bindLabel="displayText"
+                         bindValue="id"
+                         [closeOnSelect]="true"
+                         [multiple]="false"
+                         [(ngModel)]="cartItemCopy.distributionCodeRef.id"
+                         [options]="distributionCodes"
+                         (valueChange)="updateDistributionCode($event)"
+            >
+            </lc-dropdown>
+          </div>
+          <div class="col-2">
+            <lc-text-input
+              inputId="projectCode"
+              name="projectCode"
+              label="Project Code"
+              [(ngModel)]="cartItemCopy.projectCode">
+            </lc-text-input>
+          </div>
+          <div class="col-2">
+            <lc-text-input
+              *ngIf="cartService.selectedGroup.sellerTypeOrderConfiguration.hasSupplementalAddress"
+              inputId="supplementaryAddress"
+              name="supplementaryAddress"
+              label="Supplementary Address"
+              [isRequired]="isSupplementalAddressRequired(cartItemCopy)"
+              [isReadOnly]="!isSupplementalAddressRequired(cartItemCopy)"
+              [charLimit]="6"
+              [pattern]="'^[a-z\\d\\-\\S]{6}$'"
+              [patternMessage]="'Must be 6 Characters. No Spaces Allowed'"
+              [(ngModel)]="cartItemCopy.supplementalAddress">
+            </lc-text-input>
+          </div>
+        </div>
+      </div>
+    <div class="card-footer">
+      <lc-button
+        type="back"
+        buttonId="backButton"
+        (buttonClicked)="goBack()"></lc-button>
+    </div>
+    </div>
+  </form>

@@ -1,0 +1,50 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="lc-card-header-text h4">Roles</span>
+    <button type="button" id="editServiceRolesBtn" class="btn btn-primary float-right" *ngIf="!newServiceProvider && !editRoles"
+            title="Edit Roles"
+            (click)="editServiceRoles()">
+      <i class="fas fa-pencil-alt"></i> Edit
+    </button>
+    <div class="form-inline float-right" *ngIf="newServiceProvider || editRoles">
+      <input id="roleFilter" class="form-control mr-2 card-filter" placeholder="Filter roles"
+             [(ngModel)]="roleFilter" aria-label="Filter roles">
+      <div class="btn-group" role="group" aria-label="Roles options">
+        <button type="button" id="showSelectedServiceRolesBtn" class="btn btn-secondary" (click)="showSelectedRoles()"
+                [class.active]="!isShowAllSelectedRoles">Selected
+        </button>
+        <button type="button" id="showAllServiceRolesBtn" class="btn btn-secondary" (click)="showAllRoles()"
+                [class.active]="isShowAllSelectedRoles">All
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="readonlyRolesCardBody" class="card-body" *ngIf="!newServiceProvider && !editRoles">
+    <div *ngIf="isRoleRefsFound; else noneAssigned">
+      <ul class="no-padding">
+        <li style="list-style: none;" *ngFor="let role of serviceProvider.consumer.roleRefs">
+          {{ role.name }}
+        </li>
+      </ul>
+    </div>
+    <ng-template #noneAssigned><div>None Assigned</div></ng-template>
+  </div>
+  <div id="editableRolesCardBody" class="card-body" *ngIf="newServiceProvider || editRoles">
+    <div class="row">
+      <div class="col-4" *ngFor="let role of getRoles(); trackBy: trackByRoleId; let index=index">
+        <lc-switch switchId=roleSwitch{{index}} [(ngModel)]="role.selected"
+                   [label]="role.value.name">
+        </lc-switch>
+      </div>
+    </div>
+    <p *ngIf="noRoles">No Roles Found</p>
+  </div>
+  <div class="card-footer" *ngIf="!newServiceProvider && editRoles">
+    <button type="button" id="cancelEditServiceRolesBtn" class="btn btn-primary" title="Cancel" (click)="cancelEditRoles()">
+      <i class="fas fa-times"></i> Cancel
+    </button>
+    <button type="button" id="saveServiceRolesBtn" class="btn btn-success float-right" title="Save Roles" (click)="submitRoles()">
+      <i class="fas fa-save"></i> Save
+    </button>
+  </div>
+</div>

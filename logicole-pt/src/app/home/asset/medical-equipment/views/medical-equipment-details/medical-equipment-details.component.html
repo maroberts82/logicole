@@ -1,0 +1,121 @@
+<ui-view *ngIf="medicalEquipmentService.selectedEquipment && medicalEquipmentService.selectedEquipment.id">
+  <span class="sr-only" role="alert" aria-live="assertive">Equipment Record Details page loaded</span>
+  <div class="card">
+    <div class="card-header text-white bg-gradient-secondary">
+      <h4 class="float-left mt-1 mb-0" tabindex="0">
+        ECN: {{medicalEquipmentService.selectedEquipment.identifier}}
+      </h4>
+      <div *ngIf="medicalEquipmentService.selectedEquipment.isActive" class="float-left">
+        <lc-button *lcElementChecker="lossElement"
+                   buttonId="MELossButton"
+                   text="Loss"
+                   title="Medical Equipment Loss"
+                   tooltipPlacement="top"
+                   classes="btn-sm ml-2"
+                   type="other"
+                   icon="fa-folder-minus"
+                   [titleAsTooltip]="true"
+                   (buttonClicked)="onLoss();">
+        </lc-button>
+        <lc-button *lcElementChecker="transferElement"
+                   buttonId="transferMedicalEquipment"
+                   text="Transfer"
+                   title="Transfer Medical Equipment"
+                   tooltipPlacement="top"
+                   classes="btn-sm ml-2"
+                   type="other"
+                   icon="fa-exchange-alt"
+                   [titleAsTooltip]="true"
+                   (buttonClicked)="onTransfer();">
+        </lc-button>
+      </div>
+      <pagination
+        [boundaryLinks]="true"
+        [totalItems]="assetManagementBulkUpdateService.selectedMEs.length"
+        [maxSize]="5"
+        [rotate]="true"
+        (pageChanged)="onPageChanged($event.page-1)"
+        [itemsPerPage]="1"
+        previousText="&lsaquo;" nextText="&rsaquo;" firstText="&laquo;" lastText="&raquo;"
+        class="float-right mb-0 mr-5"
+        *ngIf="isPaginationVisible()"
+        [(ngModel)]="currentPage">
+      </pagination>
+    </div>
+    <div class="card-body">
+      <div class="row" *ngIf="!isECNEditing">
+        <div class="col-10">
+          <b class="mr-3">
+            <span class="float-left mr-3">Nomenclature:
+              <a title="Go to Nomenclature Details" href="javascript:void(0);" (click)="onGoToNomenclatureDetails()" aria-label="Go to Nomenclature Details">
+                {{medicalEquipmentService.selectedEquipment.nomenclatureRef?.nomenclatureCode + ' - ' + medicalEquipmentService.selectedEquipment.nomenclatureRef?.nomenclatureText}}</a>
+            </span>
+            <span class="float-left mr-3">Modality:
+              <a title="Go to Modality Details" href="javascript:void(0);" (click)="onGoToModalityDetails()" aria-label="Go to Modality Details">{{modalityName}}</a>
+            </span>
+            <span class="float-left mr-3">Product ID: {{medicalEquipmentService.selectedEquipment.itemRef?.enterpriseProductIdentifier}}</span>
+            <!--<span class="float-left mr-3">Product ID:
+              <a title="Go to Product Details" href="javascript:void(0);" (click)="onGoToProductDetails()" aria-label="Go to Product Details">{{medicalEquipmentService.selectedEquipment.itemRef?.enterpriseProductIdentifier}}</a>
+            </span>-->
+            <span class="float-left mr-3">Organization: {{medicalEquipmentService.selectedEquipment.managedByNodeRef?.organizationIdentifier + ' - ' + medicalEquipmentService.selectedEquipment.managedByNodeRef?.name}}</span>
+          </b>
+        </div>
+        <div class="col-2">
+          <div class="float-right d-flex justify-content-end">
+            <lc-switch switchId="isActive"
+                       name="isActive"
+                       [classes]="'bold'"
+                       [stateDescription]="medicalEquipmentService.selectedEquipment.isActive?'- Active':'- Inactive'"
+                       [stateClasses]="medicalEquipmentService.selectedEquipment.isActive?'ml-1 text-success bold':'ml-1 text-danger bold'"
+                       [(ngModel)]="medicalEquipmentService.selectedEquipment.isActive" ngDefaultControl [label]="'Record Status'"
+                       [isDisabled]="true">
+            </lc-switch>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="isECNEditing">
+        <div class="row">
+          <div class="col-4">
+            <lc-text-input inputId="meEcnId"
+                           label="ECN ID"
+                           name="meEcnId"
+                           [(ngModel)]="medicalEquipmentService.selectedEquipment.identifier"
+                           [isRequired]="true">
+            </lc-text-input>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body" *ngIf="!medicalEquipmentService.selectedEquipment?.medicalEquipmentAsset?.errorRecord">
+      <lc-tabs>
+        <lc-tab tabId="mainTab" text="Main">
+          <lc-main></lc-main>
+        </lc-tab>
+        <lc-tab tabId="inventoryAcquisitionTab" text="Inventory/Acquisition">
+          <lc-inventory-acquisition></lc-inventory-acquisition>
+        </lc-tab>
+        <lc-tab tabId="maintenanceTab" text="Maintenance">
+          <lc-maintenance></lc-maintenance>
+        </lc-tab>
+        <lc-tab tabId="cyberTab" text="Cyber">
+          <lc-cyber></lc-cyber>
+        </lc-tab>
+        <lc-tab tabId="readinessTab" text="Readiness">
+          <lc-readiness></lc-readiness>
+        </lc-tab>
+        <lc-tab tabId="productSupportTab" text="Product Support">
+          <lc-product-support></lc-product-support>
+        </lc-tab>
+        <lc-tab tabId="notesTab" text="Notes">
+          <lc-medical-equipment-notes></lc-medical-equipment-notes>
+        </lc-tab>
+        <lc-tab tabId="attachmentsTab" text="Attachments">
+          <lc-equipment-attachments #assetAttachmentsComponent></lc-equipment-attachments>
+        </lc-tab>
+      </lc-tabs>
+    </div>
+    <div class="card-footer" role="navigation">
+      <lc-button buttonId="backButton" type="back" ariaLabel="Back" (click)="onGoBack()"></lc-button>
+    </div>
+  </div>
+</ui-view>

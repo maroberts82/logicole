@@ -1,0 +1,48 @@
+<lc-data-wrapper #assetsDataWrapper [settings]="assetsDataWrapperSettings"
+                 [isLoading]="assetsLoading"
+                 (dataDisplayUpdated)="displayAssetList=$event"
+                 (allDataUpdated)="sortedFilteredDataUpdated=$event">
+  <div class="table-responsive" tabindex="0">
+    <table role="table" class="table table-striped table-sm m-0" aria-label="real property equipment">
+      <thead role="rowgroup">
+      <tr role="row">
+        <th *ngIf="assetsBeingEdited" scope="col" class="text-center no-padding switch-column">
+          <span class="sr-only">Record selector</span>
+        </th>
+        <th role="columnheader" scope="col">Equipment Identifier</th>
+        <th role="columnheader" scope="col">Facility</th>
+        <th role="columnheader" scope="col">System</th>
+        <th role="columnheader" scope="col">Subsystem</th>
+        <th role="columnheader" scope="col">Assembly</th>
+        <th role="columnheader" scope="col">Nomenclature</th>
+        <th role="columnheader" scope="col">Room Number - Name</th>
+        <th role="columnheader" scope="col">Other Location</th>
+      </tr>
+      </thead>
+      <tbody role="rowgroup">
+      <tr role="row" id="{{'asset' + i}}"
+          *ngFor="let asset of displayAssetList; index as i; trackBy: trackByAssetId">
+        <td *ngIf="assetsBeingEdited" role="cell" class="text-center no-padding switch-column">
+          <lc-checkbox checkBoxId="assetCheckBox{{i}}"
+                       ariaLabel="Select record {{i+1}}"
+                       [(ngModel)]="asset['selected']"
+                       (ngModelChange)="onAssetSelectedChange(asset.id, $event)">
+          </lc-checkbox>
+        </td>
+        <td role="cell">{{asset.identifier}}</td>
+        <td role="cell">{{asset.facilityRef.name}}</td>
+        <td role="cell">{{asset.facilitySystemRef.description}}</td>
+        <td role="cell">{{asset.facilitySubsystemRef.description}}</td>
+        <td role="cell">{{asset.assemblyCategoryRef.description}}</td>
+        <td role="cell">{{asset.nomenclatureRef.nomenclatureText}}</td>
+        <td role="cell">{{asset.roomNumberName}}</td>
+        <td role="cell">{{asset.otherLocation}}</td>
+      </tr>
+      <tr role="row"
+          *ngIf="displayAssetList === null || displayAssetList.length === 0">
+        <td [attr.colspan]="assetsBeingEdited ? 9 : 8" class="text-center">No equipment found</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>

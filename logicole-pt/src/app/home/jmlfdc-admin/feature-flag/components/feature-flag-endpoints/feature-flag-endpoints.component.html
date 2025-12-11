@@ -1,0 +1,106 @@
+<lc-expand-collapse
+  [collapsed]="!isSelectingEndpoints && selectedEndpoints.length === 0"
+  [headerTitle]="LABEL"
+  id="{{LABEL + 'Panel'}}">
+  <div header="Endpoints">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="{{'select' + LABEL}}}"
+      title="{{'Select ' + LABEL}}"
+      ariaLabel="{{'Select ' + LABEL}}"
+      (click)="onSelect()"
+      *ngIf="!isSelectingEndpoints && isEditable">
+    </lc-button>
+    <lc-button
+      type="select" classes="btn-sm float-right ml-2"
+      buttonId="{{'save' + LABEL}}"
+      title="{{'Save ' + LABEL}}"
+      ariaLabel="{{'Save ' + LABEL}}"
+      (click)="onClose()"
+      *ngIf="isSelectingEndpoints">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="{{'cancel' + LABEL}}"
+      title="{{'Cancel Select ' + LABEL}}"
+      ariaLabel="{{'Cancel Select ' + LABEL}}"
+      (click)="onCancel()"
+      *ngIf="isSelectingEndpoints">
+    </lc-button>
+  </div>
+  <div section class="card-body">
+    <table class="table table-hover table-striped table-sm m-0" *ngIf="!isSelectingEndpoints"
+           aria-label="Selected Endpoints">
+      <thead>
+      <tr *ngIf="selectedEndpoints?.length || 0 > 0">
+        <th scope="col">Business Method</th>
+        <th scope="col">Functional Area</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr role="row" id="{{'selected' + LABEL + i}}"
+          *ngFor="let endpoint of selectedEndpoints; index as i">
+        <td role="cell">{{endpoint.businessMethod}}</td>
+        <td role="cell">{{endpoint.functionalArea}}</td>
+      </tr>
+      </tbody>
+    </table>
+    <div class="row" [hidden]="!isSelectingEndpoints">
+      <div class="col">
+        <lc-data-wrapper
+          #availableEndpointsTableWrapper
+          [settings]="availableEndpointsTableWrapperSettings"
+          [pagingSelections]="availablePagingSelections"
+          (allDataUpdated)="allDataUpdated($event)"
+          (dataDisplayUpdated)="currentDataUpdated($event)"
+          (refreshButtonClicked)="loadEndpoints()">
+          <div class="table-responsive" tabindex="0">
+            <lc-loading-icon *ngIf="isLoadingEndpoints"></lc-loading-icon>
+            <table role="table" class="table table-striped table-sm m-0"
+                   *ngIf="!isLoadingEndpoints"
+                   [attr.aria-label]="availableEndpointsTableWrapperSettings.title"
+                   [attr.aria-rowcount]="availableEndpointsTableWrapper?.recordCount + 1">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">
+                  <lc-checkbox
+                    (change)="onToggleAllCheckboxes(isAllEndpointsSelected)"
+                    [(ngModel)]="isAllEndpointsSelected"
+                    ariaLabel="Click to select all or un-select all"
+                    checkBoxId="{{'selectAll' + LABEL + 'Checkbox'}}"
+                    name="{{'selectAll' + LABEL + 'Checkbox'}}"
+                    title="Click to select all or un-select all">
+                  </lc-checkbox>
+                </th>
+                <th scope="col">Business Method</th>
+                <th scope="col">Functional Area</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr role="row" id="{{'availablePermission' + i}}"
+                  *ngFor="let endpoint of currentEndpoints; trackBy: trackById; index as i">
+                <td role="cell">
+                  <lc-checkbox
+                    (change)='onCheckboxChange($event, endpoint)'
+                    [(ngModel)]="endpoint.isChecked"
+                    [ariaLabel]="'Select ' + LABEL.toLowerCase() + ' ' + endpoint.id + ' - ' + endpoint.businessMethod"
+                    checkBoxId="{{'Checkbox' + LABEL + i}}"
+                    name="{{'Checkbox' + LABEL + i}}">
+                  </lc-checkbox>
+                </td>
+                <td role="cell">{{endpoint.businessMethod}}</td>
+                <td role="cell">{{endpoint.functionalArea}}</td>
+              </tr>
+              <tr *ngIf="currentEndpoints?.length < 1" role="row">
+                <td role="cell" colspan="10" class="text-center">No {{LABEL.toLowerCase()}}
+                  found
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

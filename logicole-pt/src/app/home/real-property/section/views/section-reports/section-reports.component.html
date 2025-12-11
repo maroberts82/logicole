@@ -1,0 +1,78 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Section Reports page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h5" tabindex="0">
+        Report Type: <b>{{reportSelection}}</b>
+      </span>
+    </div>
+    <div class="card-body">
+      <lc-data-wrapper
+        #sectionReportsDataWrapper
+        [isLoading]="isLoading"
+        [settings]="sectionReportsDataSettings"
+        [pagingSelections]="sectionReportsPagingSelections"
+        (dataDisplayUpdated)="dataDisplayUpdated($event)"
+        (refreshButtonClicked)="onRefresh()"
+      >
+        <div class="table-responsive" tabindex="0">
+          <table role="table" class="table table-striped table-sm m-0"
+                 [attr.aria-label]="sectionReportsDataSettings.title"
+                 [attr.aria-rowcount]="sectionReportsDataWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Section Name</th>
+              <th role="columnheader" scope="col">RPE Count</th>
+              <th role="columnheader" scope="col">Install Year</th>
+              <th role="columnheader" scope="col">Section Rating</th>
+              <th role="columnheader" scope="col">Section CSCI</th>
+              <th role="columnheader" scope="col">Site Name</th>
+              <th role="columnheader" scope="col">Facility Name</th>
+              <th role="columnheader" scope="col">Facility Number</th>
+              <th role="columnheader" scope="col">Facility System</th>
+              <th role="columnheader" scope="col">Facility Subsystem</th>
+              <th role="columnheader" scope="col">Assembly Category</th>
+              <th role="columnheader" scope="col">Component Subtype</th>
+              <th role="columnheader" scope="col">Floor</th>
+              <th role="columnheader" scope="col">Section ID</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr id="{{'room' + i}}" role="row"
+                *ngFor="let sectionSummary of reportSectionSummaries; index as i">
+              <td role="cell">
+                <a id="{{'roomNumber' + i}}"
+                   href="javascript:void(0);"
+                   title="View section details"
+                   (click)="onGoToSection(sectionSummary)">
+                  {{sectionSummary?.sectionName || 'No Name'}}
+                </a>
+              </td>
+              <td role="cell">{{sectionSummary.rpieCount}}</td>
+              <td role="cell">{{sectionSummary.installYear}}</td>
+              <td role="cell">{{sectionSummary.sectionRating}}</td>
+              <td role="cell">{{sectionSummary.sectionConditionIndex}}</td>
+              <td role="cell">{{sectionSummary.siteName}}</td>
+              <td role="cell">{{sectionSummary.facilityRef.name}}</td>
+              <td role="cell">{{sectionSummary.facilityRef.facilityNumber}}</td>
+              <td role="cell">{{sectionSummary.system}}</td>
+              <td role="cell">{{sectionSummary.subsystem}}</td>
+              <td role="cell">{{sectionSummary.assemblyCategory}}</td>
+              <td role="cell">{{sectionSummary.componentSubtypeRef.description}}</td>
+              <td role="cell">{{sectionSummary.floorRef.name}}</td>
+              <td role="cell">{{sectionSummary.id}}</td>
+            </tr>
+            <tr
+              *ngIf="reportSectionSummaries === null || (reportSectionSummaries?.length || 0) === 0">
+              <td colspan="14" class="text-center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton" type="back" (buttonClicked)="goBack()" title="Go Back"></lc-button>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,134 @@
+<ui-view>
+  <label class="sr-only">Nomenclature Request details page loaded</label>
+  <lc-classification-request-status-bar
+    statusBarId="nomenclatureStatusBar"
+    [currentStatus]="classificationRequestService.selectedNomenclatureRequest.status">
+  </lc-classification-request-status-bar>
+  <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="2">
+    <span class="h4">Nomenclature Request Details</span>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <lc-nomenclature-request-details
+        #nomenclatureRequestDetails
+        [isEditDisabled]="isEditing && isEditing !== 'information'"
+        (editing)="editing($event)">
+      </lc-nomenclature-request-details>
+      <lc-nomenclature-request-notes
+        [isEditDisabled]="isEditing && isEditing !== 'notes'"
+        (editing)="editing($event)">
+      </lc-nomenclature-request-notes>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton"
+                 type="back"
+                 ariaLabel="Back"
+                 [titleAsTooltip]="true"
+                 (click)="goBack()">
+      </lc-button>
+      <lc-button *ngIf="canCancelRequest"
+                 buttonId="cancelButton"
+                 type="cancel"
+                 text="Cancel"
+                 classes="float-right ml-2"
+                 ariaLabel="Cancel"
+                 [isDisabled]="isEditing"
+                 (click)="showCancelMessageBox()">
+      </lc-button>
+      <lc-button *ngIf="canSubmitRequest"
+                 buttonId="submitButton"
+                 type="save"
+                 text="Submit For Review"
+                 classes="float-right ml-2"
+                 ariaLabel="Submit For Review"
+                 [isDisabled]="isEditing"
+                 (click)="submit()">
+      </lc-button>
+      <lc-button *ngIf="canRejectRequest"
+                 buttonId="rejectButton"
+                 type="cancel"
+                 text="Reject"
+                 classes="float-right ml-2"
+                 ariaLabel="Reject"
+                 [isDisabled]="isEditing"
+                 (click)="showRejectMessageBox()">
+      </lc-button>
+      <lc-button *ngIf="canAcceptRequest"
+                 buttonId="acceptButton"
+                 type="save"
+                 text="Accept"
+                 classes="float-right ml-2"
+                 ariaLabel="Accept"
+                 [isDisabled]="isEditing"
+                 (click)="accept()">
+      </lc-button>
+      <lc-button *ngIf="canReworkRequest"
+                 buttonId="reworkButton"
+                 type="other"
+                 icon="fa-reply"
+                 text="Rework"
+                 classes="float-right ml-2"
+                 ariaLabel="Rework"
+                 [isDisabled]="isEditing"
+                 (click)="showReworkMessageBox()">
+      </lc-button>
+      <lc-button *ngIf="canRetractRequest"
+                 buttonId="retractButton"
+                 type="other"
+                 icon="fa-reply"
+                 text="Retract"
+                 classes="float-right ml-2"
+                 ariaLabel="Retract"
+                 [isDisabled]="isEditing"
+                 (click)="showReworkMessageBox()">
+      </lc-button>
+    </div>
+  </div>
+  <lc-message-box #cancelNomenclatureMessageBox
+                  messageBoxId="cancelNomenclatureMessageBox"
+                  [title]="'Enter a cancellation reason'"
+                  [configuration]="cancelNomenclatureMessageBoxConfig"
+                  (buttonClicked)="cancel($event)">
+    <div class="form-group text-left">
+      <lc-text-input inputId="cancelReason"
+                     name="cancelReason"
+                     label="Cancellation"
+                     [isRequired]="true"
+                     [hideLabel]="true"
+                     [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.cancelReason"
+                     [charLimit]="250">
+      </lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box #rejectNomenclatureMessageBox
+                  messageBoxId="rejectNomenclatureMessageBox"
+                  [title]="'Enter a rejection reason'"
+                  [configuration]="rejectNomenclatureMessageBoxConfig"
+                  (buttonClicked)="reject($event)">
+    <div class="form-group text-left">
+      <lc-text-input inputId="rejectReason"
+                     name="rejectReason"
+                     label="Rejection Reason"
+                     [isRequired]="true"
+                     [hideLabel]="true"
+                     [(ngModel)]="classificationRequestService.selectedNomenclatureRequest.rejectReason"
+                     [charLimit]="250">
+      </lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box #reworkNomenclatureMessageBox
+                  messageBoxId="reworkNomenclatureMessageBox"
+                  [title]="reworkMessageBoxTitle"
+                  [configuration]="reworkNomenclatureMessageBoxConfig"
+                  (buttonClicked)="rework($event)">
+    <div class="form-group text-left">
+      <lc-text-input inputId="reworkReason"
+                     name="reworkReason"
+                     label="Rework Note"
+                     [isRequired]="true" [hideLabel]="true"
+                     [(ngModel)]="reworkReason"
+                     [charLimit]="250">
+      </lc-text-input>
+    </div>
+  </lc-message-box>
+</ui-view>

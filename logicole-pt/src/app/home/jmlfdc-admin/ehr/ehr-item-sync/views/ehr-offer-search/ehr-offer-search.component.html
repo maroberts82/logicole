@@ -1,0 +1,162 @@
+<ui-view>
+  <label class="sr-only">E H R Offer Search page loaded</label>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white d-flex justify-content-between">
+      <h5 id="siteManagementHeader" class="mb-0 mt-1">
+        <i class="fas fa-search"></i> Item Search Criteria
+      </h5>
+    </div>
+    <form (ngSubmit)="searchItems()" #ehrItemSearchForm="ngForm">
+      <div class="card-body">
+        <div class="row mb-2">
+          <div class="col-12">
+            <lc-site-customer #siteCustomerComponent
+            [selectedSite]="ehrOfferSearch.siteOrgId"
+            [selectedCustomer]="ehrOfferSearch.customerOrgId"
+            (siteChange)="ehrOfferSearch.siteOrgId = $event"
+            (customerChange)="ehrOfferSearch.customerOrgId = $event"
+            [listSelector]="'Item'">
+            </lc-site-customer>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-4">
+            <lc-text-input
+              inputId="enterpriseProductIdentifier" name="enterpriseProductIdentifier"
+              [(ngModel)]="ehrOfferSearch.enterpriseProductIdentifier"
+              label="Enterprise Product Identifier" title="Enterprise Product Identifier" [charLimit]="100">
+            </lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input
+              inputId="manufacturer" name="manufacturer"
+              [(ngModel)]="ehrOfferSearch.manufacturer"
+              label="Manufacturer" title="Manufacturer" [charLimit]="100">
+            </lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input
+              inputId="manufacturerCatalogNumber" name="manufacturerCatalogNumber"
+              [(ngModel)]="ehrOfferSearch.manufacturerCatalogNumber"
+              label="Manufacturer Catalog Number" title="Manufacturer Catalog Number" [charLimit]="100">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-4">
+            <lc-text-input
+              inputId="description" name="description"
+              [(ngModel)]="ehrOfferSearch.description"
+              label="Description" title="Description" [charLimit]="100">
+            </lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input
+              inputId="siteItemIdentifier" name="siteItemIdentifier"
+              [(ngModel)]="ehrOfferSearch.itemId"
+              label="Site Item Identifier" title="Site Item Identifier" [charLimit]="100">
+            </lc-text-input>
+          </div>
+          <div class="col-2">
+            <lc-number-input
+              inputId="unspscCode" name="unspscCode"
+              [(ngModel)]="ehrOfferSearch.unspscCode"
+              label="UNSPSC Code" title="UNSPSC Code" maximumValue="1000000000">
+            </lc-number-input>
+          </div>
+          <div class="col-3 mt-3">
+            <label for="statusButtons" class="mt-1 mr-1"><strong>EHR Status:</strong></label>
+            <div id="statusButtons" class="btn-group">
+              <button type="button" id="retrieveEHRButton" class="btn pt-1 pb-1"
+                      title="Click to retrieve EHR records" aria-label="Click to retrieve EHR records"
+                      [ngClass]="{'btn-primary bold':ehrOfferSearch.isEhrEnabled === true, 'btn-outline-dark':ehrOfferSearch.isEhrEnabled !== true}"
+                      (click)="setStatus(true)">Enabled
+              </button>
+              <button type="button" id="retrieveNonEHRButton" class="btn pt-1 pb-1"
+                      title="Click to retrieve Non-EHR records" aria-label="Click to retrieve Non-EHR records"
+                      [ngClass]="{'btn-primary bold':ehrOfferSearch.isEhrEnabled === false, 'btn-outline-dark':ehrOfferSearch.isEhrEnabled !== false}"
+                      (click)="setStatus(false)">Disabled
+              </button>
+              <button type="button" id="retrieveAllButton" class="btn pt-1 pb-1"
+                      title="Click to retrieve all records" aria-label="Click to retrieve all records"
+                      [ngClass]="{'btn-primary bold':ehrOfferSearch.isEhrEnabled === null, 'btn-outline-dark':ehrOfferSearch.isEhrEnabled !== null}"
+                      (click)="setStatus(null)">All
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer" style="overflow:auto">
+        <lc-submit-button
+          buttonId="searchItems"
+          classes="btn-primary float-right"
+          title="Search Items"
+          text="Search"
+          icon="fa-search"
+          [titleAsTooltip]="true"
+          (buttonClicked)="searchItems()">
+        </lc-submit-button>
+      </div>
+    </form>
+  </div>
+  <p *ngIf="ehrItemSyncService.offerSearchResults.length >= ehrItemSyncService.offerSearchResultsLimit" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+    Results are limited to {{ehrItemSyncService.offerSearchResultsLimit}} records. Please refine your search.
+  </p>
+  <div class="mt-2 animated fadeIn">
+    <lc-data-wrapper
+      #itemSyncWrapper
+      [settings]="itemSyncWrapperSettings"
+      (dataDisplayUpdated)="itemSyncDataDisplayUpdated($event)"
+      (refreshButtonClicked)="searchItems()"
+    >
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="searchingOffers"></lc-loading-icon>
+        <table class="table table-hover table-striped table-sm m-0 table-clickable"
+               *ngIf="!searchingOffers">
+          <thead>
+          <tr *ngIf="ehrItemSyncService.offerSearchResults.length > 0">
+            <th scope="col">EHR Catalog Item</th>
+            <th scope="col">DMLSS Item ID</th>
+            <th scope="col" class="text-center">Enterprise Product ID</th>
+            <th scope="col">Manufacturer</th>
+            <th scope="col">Manufacturer Catalog Number</th>
+            <th scope="col">Long Item Description</th>
+            <th scope="col">Unit Price</th>
+            <th scope="col">HCPCS Code</th>
+            <th scope="col">UNSPSC Code</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of ehrItemSyncService.offerSearchResults; trackBy: trackActiveData; index as i" id="{{'offer-search' + i}}">
+            <td>
+              <lc-switch switchId="enableItemSwitch{{i}}" [(ngModel)]="data.isEhrCatalogItem" ngDefaultControl
+                         [stateDescription]="data.isEhrCatalogItem?'Enabled':'Disabled'" label=""
+                         [stateClasses]="data.isEhrCatalogItem?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                         (change)="itemEnabledChanged(data, i)">
+              </lc-switch>
+            </td>
+            <td>{{data.siteItemIdentifier}}</td>
+            <td class="text-center">
+              <a class="padding-ew-10 cursor-pointer" (click)="activeDataSelected(data, i)"
+                 id="{{'enterpriseProductIdentifier'+i}}"
+                 tabindex="0"
+                 aria-label="click to for detail">
+                      {{data.enterpriseProductIdentifier}}
+              </a>
+            </td>
+            <td>{{data.manufacturer}}</td>
+            <td>{{data.manufacturerCatalogNumber}}</td>
+            <td>{{data.longItemDescription}}</td>
+            <td>{{data.price | currency}} {{data.packageUnitDescription}}</td>
+            <td>{{data.hcpcsCode}}</td>
+            <td>{{data.unspscCode}}</td>
+          </tr>
+          <tr *ngIf="ehrItemSyncService.offerSearchResults == null || ehrItemSyncService.offerSearchResults.length === 0">
+            <td colspan="8" align="center">No items found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

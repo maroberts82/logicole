@@ -1,0 +1,193 @@
+<form #requirementHeaderForm="ngForm"
+      id="requirementHeaderForm"
+      name="requirementHeaderForm">
+  <div class="row">
+    <ng-container *ngIf="isPackage">
+        <div [ngClass]="isNew ? 'form-group col-12' : 'form-group col-10'">
+          <lc-location-hierachy
+            ngDefaultControl
+            installationId="installation"
+            siteId="site"
+            facilityId="facility"
+            name="locationHierarchy"
+            [readOnlyInstallation]="true"
+            [readOnlySite]="true"
+            [readOnlyFacility]="true"
+            [disabled]="true"
+            [(ngModel)]="locationHierarchyContainer">
+          </lc-location-hierachy>
+        </div>
+        <div *ngIf="!isNew" class="form-group col-2">
+          <ng-container [ngTemplateOutlet]="activeStatus"></ng-container>
+        </div>
+    </ng-container>
+    <ng-container *ngIf="!isPackage">
+        <ng-container *ngIf="!isEditingHeader">
+          <div class="form-group col-8">
+            <lc-location-hierachy
+              ngDefaultControl
+              installationId="installation"
+              siteId="site"
+              facilityId="facility"
+              name="locationHierarchy"
+              [disableInstallation]="false"
+              [disableSite]="true"
+              [disableFacility]="true"
+              [closeOnSelectFacility]="true"
+              [isFacilityRequired]="isFacilityRequired"
+              [(ngModel)]="locationHierarchyContainer"
+              (siteChangeEvent)="onSiteChange($event)"
+              (facilityChangeEvent)="onFacilityChange($event)">
+            </lc-location-hierachy>
+          </div>
+          <div [ngClass]="!isNew ? 'form-group col-2' : 'form-group col-4'">
+            <ng-container [ngTemplateOutlet]="primaryPM"></ng-container>
+          </div>
+          <div *ngIf="!isNew" class="form-group col-2">
+            <ng-container [ngTemplateOutlet]="activeStatus"></ng-container>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="isEditingHeader">
+          <div class="form-group col-8">
+            <lc-location-hierachy
+              ngDefaultControl
+              installationId="installation"
+              siteId="site"
+              facilityId="facility"
+              name="locationHierarchy"
+              [readOnlyInstallation]="!allowEdit"
+              [readOnlySite]="!allowEdit"
+              [readOnlyFacility]="!allowEdit"
+              [closeOnSelectFacility]="true"
+              [isFacilityRequired]="isFacilityRequired"
+              [(ngModel)]="locationHierarchyContainer"
+              (siteChangeEvent)="onSiteChange($event)"
+              (facilityChangeEvent)="onFacilityChange($event)"
+              (locationHierarchyWriteEvent)="onLocationHierarchyWriteEvent($event)"
+              (clearAssetsEvent)="onClearAssetsEvent($event)">
+            </lc-location-hierachy>
+          </div>
+          <div class="form-group col-2">
+            <ng-container [ngTemplateOutlet]="primaryPM"></ng-container>
+          </div>
+          <div class="form-group col-2">
+            <ng-container [ngTemplateOutlet]="activeStatus"></ng-container>
+          </div>
+          <lc-message-box2 #messageBox (buttonClicked)="confirmLocationChange($event)"
+                           [configuration]="messageConfig"
+                           message='Changing the Installation, Site or Facility will clear any Assets or Area Supported information. Do you want to continue?'
+                           messageBoxId="messageBox"
+                           title='Confirmation'>
+          </lc-message-box2>
+        </ng-container>
+    </ng-container>
+  </div>
+  <div *ngIf="!isPackage" class="row">
+    <div class="form-group col">
+      <ng-container [ngTemplateOutlet]="interimFacility"></ng-container>
+    </div>
+  </div>
+  <div class="row">
+    <div [ngClass]="isPackage ? 'col-10' : 'col-8'">
+      <div class="row">
+        <ng-container *ngIf="isEditingHeader">
+          <div class="col-4 form-group">
+            <lc-readonly-label-value
+              label="Requirement Number"
+              [value]="requirement.requirementNumber">
+            </lc-readonly-label-value>
+          </div>
+        </ng-container>
+        <div class="col-4 form-group" *ngIf="requirement.dmlssRequirementNumber">
+          <lc-readonly-label-value
+            label="Legacy Identifier"
+            [value]="requirement.dmlssRequirementNumber">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-4 form-group">
+          <lc-text-input
+            inputId="requirementTitle"
+            name="title"
+            label="Requirement Title"
+            title="Enter the Requirement Title"
+            [isRequired]="true"
+            [(ngModel)]="requirement.title">
+          </lc-text-input>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #primaryPM>
+    <lc-readonly-label-value
+      label="Primary UM"
+      value='{{facilitySummary?.primaryUnitOfMeasureValue}} {{facilitySummary?.primaryUnitOfMeasurEuomCode}}'>
+    </lc-readonly-label-value>
+  </ng-template>
+  <ng-template #interimFacility>
+    <div class="row">
+      <div class="form-group col-8">
+        <div class="row">
+          <div  class="form-group col-4">
+            <lc-text-input inputId="interimFacilityNumber"
+                           name="interimFacilityNumber"
+                           label="Interim FAC#"
+                           isRequiredMessage="Either a Facility or Interim FAC# are required."
+                           title="Enter the Interim Facility Number"
+                           [isReadOnly]="isInterimFacilityReadOnly"
+                           [isRequired]="isInterimFacilityRequired"
+                           [(ngModel)]="requirement.interimFacilityNumber">
+            </lc-text-input>
+          </div>
+          <div class="form-group col-4">
+            <lc-readonly-label-value *ngIf="isFacilityRequired"
+              label="Responsible Organization"
+              value="{{facilitySummary?.managedByNodeRef?.orgIdAndName}}">
+            </lc-readonly-label-value>
+            <lc-dropdown [hidden]="!isInterimFacilityRequired"
+                         name="responsibleOrganization"
+                         placeHolder='Choose Responsible Organization'
+                         bindLabel="orgIdAndName"
+                         label="Responsible Organization"
+                         inputId="responsibleOrganizationSelect"
+                         [options]="site?.managedByNodeRef"
+                         [isRequired]="isFacilityTypeRequired"
+                         [(ngModel)]="requirement.managedByNodeRef">
+            </lc-dropdown>
+          </div>
+          <div class="form-group col-4">
+            <lc-readonly-label-value *ngIf="!isFacilityTypeRequired"
+                                     label="Facility Type"
+                                     value='{{facilitySummary?.facilityType}}'>
+            </lc-readonly-label-value>
+            <lc-dropdown [hidden]="!isFacilityTypeRequired"
+                         name="facilityType"
+                         placeHolder='Choose Facility Type'
+                         loadingText="Loading ..."
+                         bindLabel="name"
+                         label="Facility Type"
+                         inputId="interimFacilityTypeSelect"
+                         [options]="facilityTypeRefs"
+                         [loading]="loadingFacilityTypes"
+                         [isRequired]="isFacilityTypeRequired"
+                         [(ngModel)]="requirement.facilityTypeRef">
+            </lc-dropdown>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #activeStatus>
+    <div class="row">
+      <div class="col-12">
+        <b>Record Status </b><br>
+        <b
+          [ngClass]="requirement.isRecordActive ? 'text-success' : 'text-danger'">
+          {{requirement.isRecordActive ? 'Active' : 'Inactive'}}
+        </b>
+      </div>
+    </div>
+  </ng-template>
+</form>
+

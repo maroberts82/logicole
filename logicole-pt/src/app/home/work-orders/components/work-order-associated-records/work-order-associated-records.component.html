@@ -1,0 +1,136 @@
+<div class="row mb-2" *ngIf="workOrder.projectRef as project">
+  <div class="col">
+    <div class="card mt-2">
+      <div class="card-header lc-card-header">
+    <span class="h5 cursor-pointer lc-card-header-text" (click)="projectCollapsed=!projectCollapsed"
+          (keyup.enter)="projectCollapsed=!projectCollapsed" tabindex="0">
+      <em class="fas" [ngClass]="projectCollapsed ? 'fa-caret-right':'fa-caret-down'"></em> Associated Project
+    </span>
+
+        <div class="float-right">
+        </div>
+      </div>
+      <div class="card-body" [attr.aria-expanded]="!projectCollapsed"
+           [collapse]="projectCollapsed">
+        <div class="row">
+          <div class="col">
+            <dl class="mb-0">
+              <dt class="mb-0">Project</dt>
+              <dd>
+                <a *ngIf="hasViewSelectedProjectPermission" href="javascript:void(0);" title="View project"
+                   (click)="onOpenProject(project)">{{project.projectNumber}} - {{project.title}}</a>
+                <ng-container *ngIf="!hasViewSelectedProjectPermission">
+                  {{project.projectNumber}} - {{project.title}}
+                </ng-container>
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="row mb-2" *ngIf="associatedRequirement">
+  <div class="col">
+    <div class="card mt-2">
+      <div class="card-header lc-card-header">
+        <span class="h5 cursor-pointer lc-card-header-text" (click)="requirementCollapsed=!requirementCollapsed"
+              (keyup.enter)="requirementCollapsed=!requirementCollapsed" tabindex="0">
+          <em class="fas" [ngClass]="requirementCollapsed ? 'fa-caret-right':'fa-caret-down'"></em> Associated Requirement
+        </span>
+        <div class="float-right">
+        </div>
+      </div>
+      <div class="card-body" [attr.aria-expanded]="!requirementCollapsed"
+           [collapse]="requirementCollapsed">
+        <div class="row">
+          <div class="col">
+            <dl class="mb-0">
+              <dt class="mb-0">Requirement</dt>
+              <dd>
+                <a *ngIf="hasViewSelectedRequirementPermission" href="javascript:void(0);" title="View requirement"
+                   (click)="onOpenRequirement(associatedRequirement)">{{associatedRequirement.requirementNumber}} - {{associatedRequirement.title}}</a>
+                <ng-container *ngIf="!hasViewSelectedRequirementPermission">
+                  {{associatedRequirement.requirementNumber}} - {{associatedRequirement.title}}
+                </ng-container>
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <lc-data-wrapper #associatedWorkOrdersDataWrapper [settings]="associatedWorkOrdersDataWrapperSettings"
+                     [isLoading]="isLoading"
+                     [dataList]="displayWorkOrders"
+                     (dataDisplayUpdated)="displayWorkOrders=$event"
+                     (headerButtonClicked)="onAssociateWorkOrderHeaderButtonClick($event)">
+      <div class="table-responsive" tabindex="0">
+        <table id="workOrdersTable" class="table table-striped"
+               role="table" [attr.aria-label]="associatedWorkOrdersDataWrapperSettings.title"
+               [attr.aria-rowcount]="associatedWorkOrdersDataWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th *ngIf="workOrdersBeingEdited" scope="col" class="text-center no-padding switch-column">
+              <lc-checkbox checkBoxId="selectAll"
+                           title="Select all or un-select all"
+                           [ariaLabel]="'Select all or un-select all'"
+                           [(ngModel)]="areAllWorkOrdersSelected"
+                           (change)="onSelectAllSwitchClick()">
+              </lc-checkbox>
+            </th>
+            <th role="columnheader" scope="col">Work Order #</th>
+            <th role="columnheader" scope="col">Request Date</th>
+            <th role="columnheader" scope="col">Est. Start Date</th>
+            <th role="columnheader" scope="col">Priority</th>
+            <th role="columnheader" scope="col">Site Name</th>
+            <th role="columnheader" scope="col">Facility Name</th>
+            <th role="columnheader" scope="col">Facility Number</th>
+            <th role="columnheader" scope="col">Requester</th>
+            <th role="columnheader" scope="col">Subject</th>
+            <th role="columnheader" scope="col">Classification</th>
+            <th role="columnheader" scope="col">Status</th>
+            <th role="columnheader" scope="col">Last Action</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr *ngFor="let workOrder of displayWorkOrders; trackBy: trackById; index as index" role="row"
+              id="work-order-row{{index}}">
+            <td *ngIf="workOrdersBeingEdited" role="cell" class="text-center no-padding switch-column">
+              <lc-checkbox checkBoxId="checkBox{{index}}"
+                           [(ngModel)]="workOrder['selected']"
+                           ariaLabel="Click to select the record"
+                           (ngModelChange)="onWorkOrderSelectedChange(workOrder.workOrderNumber, $event)">
+              </lc-checkbox>
+            </td>
+            <td role="cell">
+              <a href="#" title="View work order" *ngIf="!workOrdersBeingEdited"
+                 (click)="onWorkOrderClicked($event, workOrder)">{{workOrder.workOrderNumber}}</a>
+              <ng-container *ngIf="workOrdersBeingEdited">{{workOrder.workOrderNumber}}</ng-container>
+            </td>
+            <td role="cell">{{workOrder.requestDate | dmlesDate}}</td>
+            <td role="cell">{{workOrder.estimatedStartDate | dmlesDate}}</td>
+            <td role="cell">{{workOrder.priorityGroupRef?.name}}</td>
+            <td role="cell">{{workOrder.siteRef?.name}}</td>
+            <td role="cell">{{workOrder.facilityRef?.name}}</td>
+            <td role="cell">{{workOrder.facilityRef?.facilityNumber}}</td>
+            <td role="cell">{{workOrder.requesterName}}</td>
+            <td role="cell">{{workOrder.subject}}</td>
+            <td role="cell">{{workOrder.classificationTypeRef?.name}}</td>
+            <td role="cell">{{(workOrder.workflowState?.currentStep?.name || 'Closed')}}</td>
+            <td role="cell">{{workOrder.lastAction}}</td>
+          </tr>
+          <tr *ngIf="displayWorkOrders == null || displayWorkOrders.length == 0">
+            <td class="text-center" attr.colspan="{{workOrdersBeingEdited ? 13 : 12}}"> No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</div>
+

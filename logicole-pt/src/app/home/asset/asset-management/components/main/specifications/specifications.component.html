@@ -1,0 +1,121 @@
+<lc-expand-collapse
+  *ngIf="!isSpecificationsEditing"
+  [collapsed]="collapsed"
+  [id]="'specificationsInformation'"
+  headerTitle='Specifications'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="editSpecifications"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Specifications Information"
+                 ariaLabel="Edit Specifications Information"
+                 [isDisabled]="assetService.editingAnyComponent"
+                 (click)="editSpecificationsInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <table class="table table-striped table-sm m-0" aria-label="Specifications Information Panel">
+        <thead>
+        <tr *ngIf="assetService.selectedAsset.features?.specifications">
+          <th scope="col">Unit of Measure</th>
+          <th scope="col">Value</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let spec of assetService.selectedAsset.features?.specifications">
+          <td>{{spec.specificationUnit}}</td>
+          <td>{{spec.specificationValue}}</td>
+        </tr>
+        <tr *ngIf="!assetService.selectedAsset.features?.specifications || assetService.selectedAsset.features?.specifications.length === 0">
+          <td colspan="8" class="text-center">No Specifications found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isSpecificationsEditable && isSpecificationsEditing"
+  [collapsed]="collapsed"
+  [id]="'editSpecificationsInformation'"
+  headerTitle='Edit Specifications'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="newSpecificationsButton" type="new" classes="btn-sm"
+                 title="Add new Specifications"
+                 ariaLabel="Add new Specifications"
+                 (click)="newSpecifications()">
+      </lc-button>
+      <lc-button buttonId="saveSpecifications" type="save" classes="btn-sm"
+                 title="Save Specifications Information"
+                 ariaLabel="Save Specifications Information"
+                 (click)="saveSpecificationsInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditSpecifications" type="cancel" classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="cancelSpecificationsEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <form #editSpecificationsForm="ngForm" id="editSpecificationsForm" name="editSpecificationsForm">
+        <table class="table table-striped table-sm m-0" aria-label="Specifications Information Panel">
+          <thead>
+          <tr *ngIf="assetService.specificationsListEdit">
+            <th scope="col" style="width: 30%"><span class="text-danger">*</span> Unit of Measure</th>
+            <th scope="col" style="width: 30%"><span class="text-danger">*</span> Value</th>
+            <th scope="col" style="width: 40%"></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let spec of assetService.specificationsListEdit; index as i">
+            <td>
+              <select [(ngModel)]="spec.specificationUnit"
+                      aria-label="Unit of Measure"
+                      class="form-control"
+                      id="editMeasurementUnit{{i}}"
+                      name="editMeasurementUnit{{i}}">
+                <option [ngValue]=""></option>
+                <option *ngFor="let unit of assetService.specificationsUnits | orderBy:'specificationUnitText'"
+                        label="{{unit.specificationUnitText}}"
+                        [ngValue]="unit.specificationUnitText">
+                </option>
+              </select>
+            </td>
+            <td>
+              <lc-text-input [(ngModel)]="spec.specificationValue"
+                             [hideLabel]="true"
+                             [isRequired]="true"
+                             inputId="specificationsValue{{i}}"
+                             label="Measurement Value"
+                             name="specificationsValue{{i}}">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-delete-button-set
+                [uniqueIdPrefix]="'specificationsUnit'"
+                [uniqueTextDescription]="'Specifications Unit'"
+                [recordIndex]="i"
+                [showMarkedForDeleteAndUndoButton]="spec.isMarkedForDelete"
+                (undoCallback)="spec.isMarkedForDelete = false"
+                [showDeleteButton]="!spec.isMarkedForDelete && !utilService.isNullOrEmpty(spec.specificationUnit)"
+                (deleteCallback)="spec.isMarkedForDelete = true"
+                [showRemoveButton]="!spec.isMarkedForDelete && utilService.isNullOrEmpty(spec.specificationUnit)"
+                (removeCallback)="removeSpecifications(i)">
+              </lc-delete-button-set>
+            </td>
+          </tr>
+          <tr *ngIf="!assetService.specificationsListEdit || assetService.specificationsListEdit.length == 0">
+            <td colspan="8" class="text-center">No Specifications found</td>
+          </tr>
+          </tbody>
+        </table>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

@@ -1,0 +1,122 @@
+<lc-dashboard-card-wrapper #cardWrapperComponent
+                           cardId="workOrder"
+                           cardName="Work Order"
+                           [isFlipCard]="true"
+                           flipCardToolTip="Flip to graphical view"
+                           flipCardToolTipFlipped="Flip to textual view"
+                           [isLoading]="isLoadingWorkOrderData"
+                           (flipButtonClicked)="onWorkOrderFlipClick()"
+                           (goToButtonClicked)="goTo(workOrderRoute)"
+                           (refreshButtonClicked)="onRefreshWorkOrder()">
+
+  <div class="project-front-content">
+    <div class="mb-2" *ngIf="dashboardService.workOrderStats?.workLoadForNextMonth > 0">
+      <li class="list-group-item disabled"><b>Work Load</b></li>
+      <lc-dashboard-badge
+          class="list-group-item"
+          textValue="Scheduled Work Orders for the month of {{dashboardService.workOrderStats.startOfWorkLoadMonth | date: 'MMMM'}}"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenMonthWorkLoad()"
+          [numberValue]="dashboardService.workOrderStats.workLoadForNextMonth">
+      </lc-dashboard-badge>
+    </div>
+    <div class="mb-2">
+      <div class="list-group-item disabled"><b>Work Orders</b></div>
+      <lc-dashboard-badge
+          class="list-group-item"
+          textValue="Work Orders Older Than {{dashboardService.workOrderStats.activeOldWorkOrdersDays}} Days"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenActiveOldWorkOrders()"
+          [numberValue]="dashboardService.workOrderStats.activeOldWorkOrdersSize">
+      </lc-dashboard-badge>
+      <lc-dashboard-badge
+          class="list-group-item"
+          textValue="Awaiting Final Acceptance"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenWorkOrdersInFinalAcceptance()"
+          [numberValue]="dashboardService.workOrderStats.workOrdersInFinalAcceptance">
+      </lc-dashboard-badge>
+      <lc-dashboard-badge
+          class="list-group-item"
+          textValue="Requiring Rework"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenWorkOrdersRequiringRework()"
+          [numberValue]="dashboardService.workOrderStats.workOrdersRequiringRework">
+      </lc-dashboard-badge>
+      <lc-dashboard-badge
+          class="list-group-item"
+          textValue="Awaiting Quality Control"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenWorkOrdersInQualityControl()"
+          [numberValue]="dashboardService.workOrderStats.workOrdersInQualityControl">
+      </lc-dashboard-badge>
+      <lc-dashboard-badge
+          class="list-group-item"
+          textValue="Awaiting Quality Assurance"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenWorkOrdersInQualityAssurance()"
+          [numberValue]="dashboardService.workOrderStats.workOrdersInQualityAssurance">
+      </lc-dashboard-badge>
+      <lc-dashboard-badge
+          class="list-group-item"
+          textValue="Awaiting Follow Up Action"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenWorkOrdersInFollowupAction()"
+          [numberValue]="dashboardService.workOrderStats.workOrdersMarkedForFollowup">
+      </lc-dashboard-badge>
+      <lc-dashboard-badge
+          class="list-group-item"
+          textValue="Work Orders Awaiting Parts for 30 days or more"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenAwaitingPartsWorkOrders()"
+          [numberValue]="dashboardService.workOrderStats.workOrdersAwaitingParts">
+      </lc-dashboard-badge>
+      <lc-dashboard-badge *ngIf="dashboardService.workOrderStats.externalCmmsErrors > 0 && hasCmmsErrorsPermission"
+          class="list-group-item"
+          textValue="External CMMS/Maximo Errors"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenCmmsErrors()"
+          [numberValue]="dashboardService.workOrderStats.externalCmmsErrors">
+      </lc-dashboard-badge>
+    </div>
+    <div>
+      <div class="list-group-item disabled"><b>Service Requests</b></div>
+      <lc-dashboard-badge
+          class="list-group-item"
+          textValue="Cancellation Requests"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenServiceRequestCancellationRequests()"
+          [numberValue]="dashboardService.workOrderStats.serviceRequestCancellationsSize">
+      </lc-dashboard-badge>
+      <lc-dashboard-badge
+          class="list-group-item"
+          textValue="Submitted Requests"
+          [useLink]="!cardWrapperComponent.isFlipped"
+          (linkClicked)="onOpenServiceRequestSubmittedRequests()"
+          [numberValue]="dashboardService.workOrderStats.serviceRequestSubmittedSize">
+      </lc-dashboard-badge>
+    </div>
+  </div>
+
+  <div class="project-back-content">
+    <lc-bar-chart-horizontal
+      [view]="view"
+      headerLabel="Work Orders"
+      yAxisLabel="# of Work Orders"
+      [showGridLines]="true"
+      [chartData]="workOrderChartData"
+      [showXAxis]="true"
+      [showYAxis]="true"
+      [showXAxisLabel]="true"
+      [showYAxisLabel]="true"
+      [colorScheme]="workOrderColorScheme"
+      [useColorGradient]="true"
+      [showLegend]="true"
+      [legendPosition]="'below'"
+      [autoScale]="true"
+      (chartClicked)="onChartClicked($event)"
+    ></lc-bar-chart-horizontal>
+  </div>
+
+
+</lc-dashboard-card-wrapper>

@@ -1,0 +1,63 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Put-away Items page loaded</span>
+  <div class="form-row bottom-margin-5 ml-0 animated slideInDown" aria-label="Action Buttons">
+    <div class="col-4 form-inline ">
+      <label class="margin-10-e" for="ownerView"><b>Inventory: </b></label>
+      <lc-loading-icon *ngIf="searchingForOwners"></lc-loading-icon>
+      <div *ngIf="!searchingForOwners">
+        <select aria-label="Select an Inventory system"
+                class="form-control padding-bottom-10"
+                id="ownerView"
+                name="ownerView"
+                [(ngModel)]="locationService.selectedInventorySystemId" style="padding-right: 1px"
+                (change)="getPutAwayRequests()">
+          <option *ngFor="let system of locationService.inventorySystems" role="option" [ngValue]="system.id" role="option">{{system.name}}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <span class="sr-only" role="contentinfo" aria-live="polite">{{'List of Put-Away Items, ' + (putAwayRequests && putAwayRequests.length > 0 ? putAwayRequests.length : 0) + ' items in the list'}}</span>
+      <lc-data-wrapper
+              #putAwayItemsManagementComponentWrapper
+              [settings]="putAwayItemsManagementWrapperSettings"
+              [pagingSelections]="putAwayItemsManagementPagingSelections"
+              (dataDisplayUpdated)="putAwayDisplayList=$event"
+              (refreshButtonClicked)="loadInventoryOwners()">
+        <div class="padding-ew-10" *ngIf="!loadingPutAwayRequests && !searchingForOwners && putAwayRequests?.length == 0">
+          No Delivery Lists
+        </div>
+        <lc-loading-icon *ngIf="loadingPutAwayRequests || searchingForOwners"></lc-loading-icon>
+        <div *ngIf="!loadingPutAwayRequests && !searchingForOwners">
+          <div class="table-responsive" tabindex="0">
+            <table id="putAwayTable" class="table table-striped table-sm m-0" role="table"
+                   [attr.aria-label]="putAwayItemsManagementWrapperSettings.title"
+                   [attr.aria-rowcount]="putAwayRequests.length">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Item Name</th>
+                <th role="columnheader" scope="col">Received Date</th>
+                <th role="columnheader" scope="col">Item Number</th>
+                <th role="columnheader" scope="col">Quantity</th>
+                <th role="columnheader" scope="col">Package Description</th>
+                  <th role="columnheader" scope="col">Unit Price</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                <tr role="row" id="{{'putAway' + i}}" *ngFor="let item of putAwayDisplayList; index as i; trackBy: trackByPutAwayId">
+                  <td role="cell">{{item.itemDescription}}</td>
+                  <td role="cell">{{item.createdDate | dmlesDate}}</td>
+                  <td role="cell">{{item.enterpriseProductIdentifier}}</td>
+                  <td role="cell">{{item.queuedForPutQty}}</td>
+                  <td role="cell">{{item.packageUnitDescription}}</td>
+                  <td role="cell">{{item.unitPrice | currency}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ui-view>

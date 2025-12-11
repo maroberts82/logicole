@@ -1,0 +1,38 @@
+<ui-view>
+    <lc-button *ngIf="!showDetailPanel" type="new" text="New Equipment Readiness Code" classes="mb-2" (buttonClicked)="addNewEquipmentReportingCode()"
+               [titleAsTooltip]="false"></lc-button>
+    <lc-equipment-reporting-code-detail #equipmentReportingCodeDetailComponent (canceled)="hideDetailPanel()" (saved)="submit($event)" (deleted)="delete($event)" [equipmentReportingCode]="selectedEquipmentReportingCode">
+    </lc-equipment-reporting-code-detail>
+  <div class="mt-2">
+    <lc-data-wrapper #equipmentReportingCodeWrapper
+                     [isLoading]="isLoading"
+                     [settings]="wrapperSettings"
+                     (refreshButtonClicked)="onRefreshClick()"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0" *ngIf="equipmentReportingCodes">
+        <table role="table" class="table table-hover table-striped table-sm m-0 table-clickable"
+               tabindex="0"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="equipmentReportingCodeWrapperComponent.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Code</th>
+            <th role="columnheader" scope="col">Description</th>
+            <th role="columnheader" scope="col">Managed By</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row" (click)="showDetails(equipmentReportingCode)" *ngFor="let equipmentReportingCode of equipmentReportingCodes; index as i">
+            <td role="cell">{{equipmentReportingCode.code}}</td>
+            <td role="cell">{{equipmentReportingCode.text}}</td>
+            <td role="cell">{{equipmentReportingCode.managedByNodeRef.name}}</td>
+          </tr>
+          <tr role="row" *ngIf="equipmentReportingCodes.length === 0">
+            <td role="cell" colspan="3" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

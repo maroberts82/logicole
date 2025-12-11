@@ -1,0 +1,122 @@
+<div class="row">
+  <div class="col">
+    <lc-button *ngIf="!newEquipmentAndTool && isAllowedToCreate"
+               buttonId="newEquipmentAndTool"
+               type="new"
+               text="New {{dataReferenceTitle}}"
+               [isDisabled]="isInEdit"
+               classes="mb-2" (buttonClicked)="onNewEquipmentAndTool()"></lc-button>
+    <form *ngIf="newEquipmentAndTool"
+          #newEquipmentAndToolForm="ngForm"
+          id="newEquipmentAndToolForm">
+      <div class="card">
+        <div class="card-header">{{dataReferenceTitle}}</div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-8">
+              <lc-text-input
+                inputId="newDescription"
+                label="Description"
+                name="description"
+                [trim]="false"
+                [isRequired]="true"
+                [(ngModel)]="newEquipmentAndTool.description"></lc-text-input>
+            </div>
+            <div class="col-4 pt-3">
+              <lc-special-character-select targetId="newDescription"
+                                           [(value)]="newEquipmentAndTool.description"
+                                           [specialCharacters]="specialCharacters$ | async"></lc-special-character-select>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            buttonId="cancelNewEquipmentAndTool"
+            type="cancel"
+            (buttonClicked)="onCancelNewEquipmentAndTool()">
+          </lc-button>
+          <lc-button
+            classes="float-right"
+            buttonId="saveNewEquipmentAndTool"
+            type="save"
+            (buttonClicked)="onSaveNewEquipmentAndTool()">
+          </lc-button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <lc-data-wrapper #equipmentAndToolsDataWrapper
+                     [settings]="equipmentAndToolsDataWrapperSettings"
+                     [dataList]="displayedEquipmentAndTools"
+                     (dataDisplayUpdated)="onDataDisplayUpdated($event)">
+      <div id="equipmentAndToolsTable" class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="equipmentAndToolsDataWrapperSettings.title"
+               [attr.aria-rowcount]="equipmentAndToolsDataWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th id="descriptionHeader" scope="col">Description</th>
+            <th id="managedByHeader" scope="col">Managed By</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr *ngFor="let equipmentAndTool of displayedEquipmentAndTools; index as i; trackBy: trackEquipmentAndTools"
+              role="row">
+            <td role="cell">
+              <ng-container *ngIf="editEquipmentAndTool?.id !== equipmentAndTool.id">
+                {{equipmentAndTool.description}}
+              </ng-container>
+              <ng-container *ngIf="editEquipmentAndTool?.id === equipmentAndTool.id">
+                <div class="row">
+                  <div class="col-8">
+                    <lc-text-input
+                      inputId="editDescription"
+                      name="description"
+                      label="Description"
+                      [hideLabel]="true"
+                      [isRequired]="true"
+                      [(ngModel)]="editEquipmentAndTool.description"></lc-text-input>
+                  </div>
+                  <div class="col">
+                    <lc-special-character-select targetId="editDescription"
+                                                 [(value)]="editEquipmentAndTool.description"
+                                                 [specialCharacters]="specialCharacters$ | async"></lc-special-character-select>
+                  </div>
+                </div>
+              </ng-container>
+            </td>
+            <td role="cell">
+              {{equipmentAndTool.managedByNodeRef?.name || 'N/A'}}
+              <div class="float-right">
+                <lc-inline-edit-delete-buttons
+                  buttonId="editEquipmentAndTool{{i}}"
+                  message="Test Equipment/Special Tools"
+                  label="Test Equipment/Special Tools"
+                  [isAllowedToEdit]="isAllowedToEdit && !isInEdit"
+                  [isAllowedToDelete]="isAllowedToDelete && !isInEdit"
+                  [record]="equipmentAndTool"
+                  (edit)="onEditEquipmentTool(equipmentAndTool)"
+                  (cancelEdit)="onCancelEditEquipmentTool()"
+                  (save)="onSaveEdit()"
+                  (remove)="onRemove()"
+                  (cancelRemove)="onCancelRemove()"
+                  (confirmRemove)="onConfirmRemove($event)">
+                </lc-inline-edit-delete-buttons>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="displayedEquipmentAndTools && displayedEquipmentAndTools.length === 0"
+              role="row">
+            <td role="cell" tabindex="0"
+                class="text-center" colspan="4">No records found
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</div>

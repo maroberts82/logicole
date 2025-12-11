@@ -1,0 +1,222 @@
+<div class="card animated fadeIn">
+  <div class="card-body">
+    <div class="row padding-ew-20">
+      <div class="col-md-12">
+        <div class="row">
+          <div class="col-5">
+            <h3>{{invExcessService.selectedEnterpriseExcessItem.itemDescription || "itemDescription"}}</h3>
+            <h4>Available from: {{invExcessService.selectedEnterpriseExcessItem.reportingService}} -
+              {{invExcessService.selectedEnterpriseExcessItem.reportingOrgRef.name}}</h4>
+            <h5>Quantity Reported: {{invExcessService.selectedEnterpriseExcessItem.reportedQty}}</h5>
+          </div>
+          <div class="col-2">
+            <h3>
+              <span>
+                  {{invExcessService.selectedEnterpriseExcessItem.availableQty}} available at
+                <br/>
+                  {{invExcessService.selectedEnterpriseExcessItem.unitOfSalePrice | currency}} {{invExcessService.selectedEnterpriseExcessItem.unitOfSale}}
+                </span>
+            </h3>
+          </div>
+          <div class="col-3">
+            <h4>Requesting Inventory Owner</h4>
+            <div *ngIf="searchingForInventoryOwners">
+              <lc-loading-icon *ngIf="searchingForInventoryOwners"></lc-loading-icon>
+            </div>
+            <div *ngIf="!searchingForInventoryOwners">
+              <select class="form-control padding-bottom-10" id="inventoryOwnerView" name="inventoryOwnerView"
+                      [compareWith]="compareInventoryOwnersById"
+                      [(ngModel)]="selectedInventoryOwner"
+                      style="padding-right: 1px">
+                <option *ngFor="let inventoryOwner of inventoryOwners" [ngValue]="inventoryOwner">
+                  {{inventoryOwner.description}}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="col-2 float-right" *ngIf="invExcessService.selectedEnterpriseExcessStatus == 'Available'">
+            <h4 class="clearfix margin-2-n d-flex justify-content-center">Desired Quantity</h4>
+            <div class="clearfix margin-2-n d-flex justify-content-center">
+              <lc-quantity-ticker
+                [idPrefix]="invExcessService.selectedEnterpriseExcessItem.itemId"
+                [index]="0"
+                [customMin]="0"
+                [customMax]="invExcessService.selectedEnterpriseExcessItem.availableQty"
+                [quantity]="invExcessService.desiredQuantityOfAvailableItem"
+                (quantityChange)="invExcessService.desiredQuantityOfAvailableItem = $event"
+              >
+              </lc-quantity-ticker>
+            </div>
+            <div class="d-flex justify-content-center">
+              <button type="button" (click)="requestItem()" id="requestItemButton"
+                      uib-popover="Request Item(s)" popover-trigger="mouseenter"
+                      popover-placement="left"
+                      [disabled]="requestingItem || invExcessService.desiredQuantityOfAvailableItem === 0"
+                      class="btn btn-med btn-primary float-right">
+                <i class="fas" [ngClass]="(requestingItem) ? 'fa-spinner fa-spin':'fa-check-circle'"></i>
+                Request Item(s)
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-2">
+            <ul class="list-unstyled mb-1">
+              <li><b>Item ID</b></li>
+              <li>{{invExcessService.selectedEnterpriseExcessItem.itemId}}</li>
+            </ul>
+            <ul class="list-unstyled mb-1">
+              <li><b>Enterprise Product Identifier</b></li>
+              <li>{{invExcessService.selectedEnterpriseExcessItem.enterpriseProductIdentifier || 'Coming Soon'}}</li>
+            </ul>
+          </div>
+          <div class="col-2">
+            <ul class="list-unstyled mb-1">
+              <li><b>Point of Contact</b></li>
+              <li>{{invExcessService.selectedEnterpriseExcessItem.reportingOrgContact.firstName}}
+                {{invExcessService.selectedEnterpriseExcessItem.reportingOrgContact.lastName}}
+              </li>
+            </ul>
+            <ul class="list-unstyled mb-1">
+              <li><b>Point of Contact Phone Number</b></li>
+              <li>{{invExcessService.selectedEnterpriseExcessItem.reportingOrgContact.workPhone}}</li>
+            </ul>
+          </div>
+          <div class="col-2">
+            <ul class="list-unstyled mb-1">
+              <li><b>Reported Date</b></li>
+              <li>{{invExcessService.selectedEnterpriseExcessItem.reportedDate | dmlesDate}}</li>
+            </ul>
+          </div>
+          <div class="col-2">
+            <ul class="list-unstyled mb-1">
+              <li><b>All-Service Date</b></li>
+              <li>{{invExcessService.selectedEnterpriseExcessItem.allServicesDate | dmlesDate}}</li>
+            </ul>
+            <ul class="list-unstyled mb-1">
+              <li><b>Disposition Date</b></li>
+              <li>{{invExcessService.selectedEnterpriseExcessItem.dispositionDate | dmlesDate}}</li>
+            </ul>
+          </div>
+          <div class="col-2">
+            <button type="button" (click)="retrieveProductInfo()" id="displayProductInformationButton"
+                    uib-popover="Display Product Information" popover-trigger="mouseenter"
+                    popover-placement="left"
+                    [disabled]="retrievingProductInfo"
+                    class="btn btn-med btn-info">
+              <i class="fas" [ngClass]="(retrievingProductInfo) ? 'fa-spinner fa-spin':'fa-boxes'"></i>
+              {{displayProductInfoButtonText}}
+            </button>
+          </div>
+        </div>
+        <br>
+        <div class="row"
+             *ngIf="invExcessService.selectedEnterpriseExcessItem.excessRequests.length == 0">
+          <div class="col-12">
+            No Excess Requests To Display
+          </div>
+        </div>
+        <div class="row"
+             *ngIf="invExcessService.selectedEnterpriseExcessItem.excessRequests.length > 0">
+          <div class="col-8" *ngIf="invExcessService.selectedEnterpriseExcessStatus == 'Shipment Status'">
+            <table class="table text-right" id="requestsForMyOrgsShipmentStatusTable">
+              <tr>
+                <th>Request Organization Name</th>
+                <th>Request Organization ID</th>
+                <th>Requested Quantity</th>
+                <th>TCN/GBL</th>
+                <th>Shipment Mode</th>
+                <th>Ship Date</th>
+                <th>Receipt Date</th>
+                <th>Status Date</th>
+              </tr>
+              <tr
+                *ngFor="let requestForMyOrgsExcessItem of invExcessService.selectedEnterpriseExcessItem.excessRequests; index as j"
+                id="requestsForMyOrgsShipmentStatusTable{{j}}">
+                <td>{{requestForMyOrgsExcessItem.requestingOrgRef.name}}</td>
+                <td>{{requestForMyOrgsExcessItem.requestingOrgRef.name}}</td>
+                <td>{{requestForMyOrgsExcessItem.requestedQty}}</td>
+                <td>{{requestForMyOrgsExcessItem.tcnGbl}}</td>
+                <td>{{requestForMyOrgsExcessItem.shipmentMode}}</td>
+                <td>{{requestForMyOrgsExcessItem.shipmentDate | dmlesDate}}</td>
+                <td>{{requestForMyOrgsExcessItem.receiptDate | dmlesDate}}</td>
+                <td>{{requestForMyOrgsExcessItem.shippingStatusDate | dmlesDate}}</td>
+              </tr>
+            </table>
+          </div>
+          <div class="col-8" *ngIf="invExcessService.selectedEnterpriseExcessStatus == 'Delinquent Shipment'">
+            <table class="table text-right" id="requestsForMyOrgsDelinquentShipmentTable">
+              <tr>
+                <th>Request Organization Name</th>
+                <th>Request Organization ID</th>
+                <th>Requested Date</th>
+                <th>Requested Quantity</th>
+                <th>Shipped Quantity</th>
+                <th>Received Quantity</th>
+                <th>Delinquent Days</th>
+                <th>Status</th>
+              </tr>
+              <tr
+                *ngFor="let requestForMyOrgsExcessItem of invExcessService.selectedEnterpriseExcessItem.excessRequests; index as j"
+                id="requestsForMyOrgsDelinquentItemsTable{{j}}">
+                <td>{{requestForMyOrgsExcessItem.requestingOrgRef.name}}</td>
+                <td>{{requestForMyOrgsExcessItem.requestingOrgRef.name}}</td>
+                <td>{{requestForMyOrgsExcessItem.requestDate | dmlesDate}}</td>
+                <td>{{requestForMyOrgsExcessItem.requestedQty}}</td>
+                <td>{{requestForMyOrgsExcessItem.shippedQty}}</td>
+                <td>{{requestForMyOrgsExcessItem.receivedQty}}</td>
+                <td>{{requestForMyOrgsExcessItem.delinquentDaysQty}}</td>
+                <td>{{requestForMyOrgsExcessItem.shippingStatus}}</td>
+              </tr>
+            </table>
+          </div>
+          <div class="col-8" *ngIf="invExcessService.selectedEnterpriseExcessStatus == 'History'">
+            <table class="table text-right" id="requestsForMyOrgsHistoryTable">
+              <tr>
+                <th>Request Organization Name</th>
+                <th>Request Organization ID</th>
+                <th>Requested Quantity</th>
+                <th>Requested Date</th>
+                <th>Shipped Quantity</th>
+                <th>Shipment Mode</th>
+                <th>Ship Date</th>
+                <th>Received Quantity</th>
+                <th>Status</th>
+              </tr>
+              <tr
+                *ngFor="let requestForMyOrgsExcessItem of invExcessService.selectedEnterpriseExcessItem.excessRequests; index as j"
+                id="requestsForMyOrgsHistoryTable{{j}}">
+                <td>{{requestForMyOrgsExcessItem.requestingOrgRef.name}}</td>
+                <td>{{requestForMyOrgsExcessItem.requestingOrgRef.name}}</td>
+                <td>{{requestForMyOrgsExcessItem.requestedQty}}</td>
+                <td>{{requestForMyOrgsExcessItem.requestDate | dmlesDate}}</td>
+                <td>{{requestForMyOrgsExcessItem.shippedQty}}</td>
+                <td>{{requestForMyOrgsExcessItem.shipmentMode}}</td>
+                <td>{{requestForMyOrgsExcessItem.shipmentDate}}</td>
+                <td>{{requestForMyOrgsExcessItem.receivedQty}}</td>
+                <td>{{requestForMyOrgsExcessItem.shippingStatus}}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        <div class="card" *ngIf="isProductInfoDisplayed">
+          <div class="card-header">
+            <h3 class="clearfix margin-2-n d-flex justify-content-center"> Product Information</h3>
+          </div>
+          <lc-product [product]="invExcessService.selectedEnterpriseExcessItem.product" [isShowingLinks]="false"
+                      (productLinkClicked)="productLinkOptionsClicked($event)"></lc-product>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer clearfix">
+    <div class="col-md-12">
+      <button type="button" (click)="goBack()" id="backCardButtonBottom"
+              uib-popover="Return to Inventory Record Listing" popover-trigger="mouseenter"
+              popover-placement="right"
+              class="btn btn-primary float-left"><i
+        class="fas fa-arrow-left"></i> Back
+      </button>
+    </div>
+  </div>
+</div>

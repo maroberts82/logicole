@@ -1,0 +1,193 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="h5 cursor-pointer lc-card-header-text" (click)="actualCostCollapsed = !actualCostCollapsed"
+          (keyup.enter)="actualCostCollapsed=!actualCostCollapsed" tabindex="0">
+      <span class="fas" [ngClass]="actualCostCollapsed ? 'fa-caret-right':'fa-caret-down'"></span> Assignment - Actual/Rework Costs
+    </span>
+
+    <div class="float-right" *ngIf="isAllowedToEditCostsElement">
+      <lc-button buttonId="editActualCosts" *ngIf="!cost.inEdit"
+                 type="edit" (buttonClicked)="onEditActualCost()" [isDisabled]="isEditDisabled"></lc-button>
+      <lc-button buttonId="saveActualCosts" *ngIf="cost.inEdit"
+                 type="save" (buttonClicked)="onSaveActualCosts()"></lc-button>
+      <lc-button buttonId="cancelActualCosts" *ngIf="cost.inEdit"
+                 type="cancel" (buttonClicked)="onCancelActualCosts()"></lc-button>
+    </div>
+  </div>
+  <div class="card-body" [attr.aria-expanded]="!actualCostCollapsed"
+       [collapse]="actualCostCollapsed">
+    <form id="actualCostsForm" name="actualCostsForm">
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value *ngIf="!cost.inEdit" [value]="cost?.costType"
+                                   label="Cost Type"></lc-readonly-label-value>
+          <lc-select-input (valueChange)="costTypeSelected($event)"
+                           *ngIf="cost.inEdit"
+                           [(ngModel)]="cost.costType"
+                           [excludeBlankOptionTag]="true"
+                           [optionsAsValueAndText]="false"
+                           [options]="costTypeOptions"
+                           inputId="costTypeInput"
+                           label="Cost Type"
+                           name="costTypeInput"></lc-select-input>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value *ngIf="!cost.inEdit" [value]="cost.assetRef?.identifier"
+                                   label="Equipment"></lc-readonly-label-value>
+          <lc-select-input (valueChange)="assetSelected($event)"
+                           *ngIf="cost.inEdit"
+                           [(ngModel)]="selectedAssetOption"
+                           [optionsAsValueAndText]="true"
+                           [options]="availableAssetOptions"
+                           inputId="assetSelectInput"
+                           label="Equipment"
+                           name="assetSelectInput"></lc-select-input>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value *ngIf="!cost.inEdit" [value]="cost.servicePerformedDate | dmlesDate"
+                                   label="Service Performed Date"></lc-readonly-label-value>
+          <lc-date-input *ngIf="cost.inEdit"
+                         [(ngModel)]="cost.servicePerformedDate"
+                         [isRequired]="cost.costSummary.labor > 0 || cost.costSummary.material > 0 || cost.costSummary.parts > 0"
+                         [minDate]="assignment.assignedDate"
+                         inputId="servicePerformedDateInput"
+                         label="Service Performed Date"
+                         name="servicePerformedDateInput"></lc-date-input>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value *ngIf="!cost.inEdit" [value]="cost.laborHours?.toString()"
+                                   label="Labor Hours"></lc-readonly-label-value>
+          <lc-number-input (ngModelChange)="onLaborHours(cost)"
+                           *ngIf="cost.inEdit"
+                           [disabled]="(assignment.estimatedCosts.laborFunding?.projectFundingNodeRef?.id || '') === ''"
+                           [(ngModel)]="cost.laborHours"
+                           inputId="laborHoursInput"
+                           label="Labor Hours"
+                           name="laborHoursInput"></lc-number-input>
+        </div>
+      </div>
+      <div class="row pt-2">
+        <div class="col-12">
+          <table class="table table-striped" aria-label="Actual Costs by Cost Type">
+            <thead>
+            <tr>
+              <td class="col-1">&nbsp;</td>
+              <th scope="col" class="col-3" *ngIf="cost.costType === CostType.ACTUAL">Project Center</th>
+              <th scope="col" class="col-3" *ngIf="cost.costType === CostType.ACTUAL">Expense Center</th>
+              <th scope="col" class="col-3" *ngIf="cost.costType === CostType.ACTUAL">Commodity Class</th>
+              <th scope="col" class="col-2">Cost</th>
+              <td class="col-9" *ngIf="cost.costType !== CostType.ACTUAL">&nbsp;</td>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <ng-container [ngTemplateOutlet]="centersAndCommodityText"
+                            [ngTemplateOutletContext]="{
+                                funding: cost.costSummary?.partsFunding,
+                                title: 'Parts Cost',
+                                costType: cost.costType}">
+              </ng-container>
+              <td class="col-2">
+                <ng-container *ngIf="!cost.inEdit">{{cost.costSummary?.parts | currency}}</ng-container>
+                <ng-container *ngIf="cost.inEdit && (assignment.estimatedCosts.partsFunding?.projectFundingNodeRef?.id || '') !== ''">
+                  <lc-currency-input [(ngModel)]="cost.costSummary.parts"
+                                     [hideLabel]="true"
+                                     inputId="actualPartsCost"
+                                     label="Parts Cost"
+                                     name="actualPartsCost"></lc-currency-input>
+                </ng-container>
+              </td>
+              <td class="col-9" *ngIf="cost.costType !== CostType.ACTUAL">&nbsp;</td>
+            </tr>
+            <tr>
+              <ng-container [ngTemplateOutlet]="centersAndCommodityText"
+                            [ngTemplateOutletContext]="{
+                                funding: cost.costSummary?.materialFunding,
+                                title: 'Material Cost',
+                                costType: cost.costType}">
+              </ng-container>
+              <td class="col-2">
+                <ng-container *ngIf="!cost.inEdit">{{cost.costSummary?.material | currency}}</ng-container>
+                <ng-container *ngIf="cost.inEdit && (assignment.estimatedCosts.materialFunding?.projectFundingNodeRef?.id || '') !== ''">
+                  <lc-currency-input [(ngModel)]="cost.costSummary.material"
+                                     [hideLabel]="true"
+                                     inputId="actualMaterialCost"
+                                     label="Material Cost"
+                                     name="actualMaterialCost"></lc-currency-input>
+                </ng-container>
+              </td>
+              <td class="col-9" *ngIf="cost.costType !== CostType.ACTUAL">&nbsp;</td>
+            </tr>
+            <tr>
+              <ng-container [ngTemplateOutlet]="centersAndCommodityText"
+                            [ngTemplateOutletContext]="{
+                                funding: cost.costSummary?.laborFunding,
+                                title: 'Labor Cost',
+                                costType: cost.costType}">
+              </ng-container>
+              <td class="col-2">
+                <ng-container *ngIf="!cost.inEdit">
+                  {{cost.costSummary?.labor | currency}}
+                  <span *ngIf="cost.isLaborCostOverride"
+                        [popover]="laborCostOverrideWarningTemplate"
+                        aria-haspopup="true"
+                        aria-label="Labor Cost Override Warning" class="fas fa-info-circle pl-1 cursor-pointer"
+                        container="body"
+                        placement="bottom"
+                        role="tooltip"
+                        tabindex="0"
+                        triggers="hover focus">
+                    </span>
+                  <ng-template #laborCostOverrideWarningTemplate>
+                    <div aria-live="polite">
+                      The calculated labor cost has been modified.
+                    </div>
+                  </ng-template>
+                </ng-container>
+                <ng-container *ngIf="cost.inEdit && (assignment.estimatedCosts.laborFunding?.projectFundingNodeRef?.id || '') !== ''">
+                  <lc-currency-input (ngModelChange)="onOverrideLaborCost()"
+                                     [(ngModel)]="cost.costSummary.labor"
+                                     [hideLabel]="true"
+                                     inputId="actualLaborCost"
+                                     label="Labor Cost"
+                                     name="actualLaborCost"></lc-currency-input>
+                  <div *ngIf="cost.isLaborCostOverride"
+                       class="alert alert-warning text-left mb-0" role="alert">
+                    The calculated labor cost has been modified.
+                  </div>
+                </ng-container>
+              </td>
+              <td class="col-9" *ngIf="cost.costType !== CostType.ACTUAL">&nbsp;</td>
+            </tr>
+            </tbody>
+          </table>
+
+        </div>
+      </div>
+
+      <ng-template #centersAndCommodityText let-funding="funding" let-title="title" let-costType="costType">
+        <td class="col-1"><strong>{{title}}</strong></td>
+        <td class="col-3"
+            *ngIf="costType === 'Actual'">{{[funding?.projectFundingNodeRef?.name, funding?.projectFundingNodeRef?.description] | stringArrayConcat: ' - '}}
+          <span *ngIf="funding?.projectFundingNodeRef?.name || '' !== ''" [outsideClick]="true"
+                [popoverContext]="{fundingNodeRef: funding?.projectFundingNodeRef}"
+                [popoverTitle]="'Appropriation Information'" [popover]="sloaPopover" class="fas fa-exclamation-circle"
+                placement="right" tabindex="0" triggers="mouseenter focus">
+          </span>
+        </td>
+        <td class="col-3"
+            *ngIf="costType === 'Actual'">{{[funding?.expenseFundingNodeRef?.name, funding?.expenseFundingNodeRef?.description] | stringArrayConcat: ' - '}}</td>
+        <td class="col-3"
+            *ngIf="costType === 'Actual'">{{[funding?.commodityCodeRef?.code, funding?.commodityCodeRef?.name] | stringArrayConcat: ' - '}}</td>
+      </ng-template>
+
+      <ng-template #sloaPopover let-fundingNodeRef="fundingNodeRef">
+        <strong>Fund ID:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.mainAccountCode}}<br/>
+        <strong>Functional Area:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.functionalArea}}<br/>
+        <strong>Fund Target:</strong> {{fundingNodeRef.target | currency}}<br/>
+        <strong>Fund Start Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].beginDate | dmlesDate}}<br/>
+        <strong>Fund End Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].endDate | dmlesDate}}
+      </ng-template>
+    </form>
+  </div>
+</div>

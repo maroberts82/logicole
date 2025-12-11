@@ -1,0 +1,91 @@
+<ui-view>
+  <label class="sr-only" aria-live="polite">Medical Equipment Work Orders Search page loaded</label>
+  <lc-left-side-panel id="workOrdersLeftSidePanel" panelWidth="400px" [isOpen]="sidePanelService.isLeftPanelShown">
+    <lc-expand-collapse [id]="'searchOptionsPanel'"
+                        headerTitle="Search Options"
+                        [isPrimaryHeader]="true"
+                        [isSideNav]="true">
+      <div section>
+        <lc-work-order-domain-selector [activeFilter]="MEDICAL_EQUIPMENT"></lc-work-order-domain-selector>
+        <div class="my-2">
+          <lc-date-range-filter #creationDateFilter
+                                filterId="creationDate"
+                                configuredFieldName="creationDate"
+                                filterName="Creation Date (YYYY-MM-DD - YYYY-MM-DD)"
+                                (statusChange)="onCreationDateRangeChange()"></lc-date-range-filter>
+        </div>
+      </div>
+    </lc-expand-collapse>
+
+    <lc-search-filters [class.d-none]="isSearchLoading"
+                       [facets]="searchFacets"
+                       (searchFiltersUpdated)="onSearchFilterChange()"
+                       [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-12">
+          <div class="input-group input-group-lg">
+            <div class="input-group-prepend" *lcElementChecker="createElement">
+              <lc-button type="new"
+                         buttonId="createWorkOrderButton"
+                         text="New"
+                         classes="btn-lg"
+                         title="Create a new Work Order"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="bottom"
+                         (buttonClicked)="onCreateWorkOrder()">
+              </lc-button>
+            </div>
+            <input id="workOrdersSearch" type="search" class="form-control" style="padding-right: 60px"
+                   aria-label="Search criteria input"
+                   [placeholder]="searchPlaceholderText"
+                   [(ngModel)]="searchInput.searchText" [ngModelOptions]="{standalone: true}"
+                   (keyup.enter)="onSearch()"/>
+            <div class="input-group-append">
+              <button id="clearButton" class="btn transparent-button-with-border" role="button"
+                      *ngIf="searchInput.searchText && searchInput.searchText.length > 0"
+                      aria-label="Clear search criteria"
+                      title="Clear your search"
+                      (click)="onClearSearchInput()">
+                <i class="fas fa-times fa-lg"></i>
+              </button>
+              <button id="searchButton" class="btn btn-primary" type="submit" role="button"
+                      aria-label="Search work orders"
+                      title="Search Work Orders"
+                      (click)="onSearch()">
+                <i class="fas fa-search"></i> Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <h5 *ngIf="preDefinedSearchLabel" class="mt-2">
+        Pre-Defined Search:
+        <span class="badge badge-primary badge-pill">
+        {{preDefinedSearchLabel}}
+          <i class="fas fa-times-circle cursor-pointer" (click)="onClearSearchInput()"></i>
+      </span>
+      </h5>
+      <div class="row">
+        <div class="col-12">
+          <div class="mt-2" [class.invisible]="!searchButtonClicked || isSearchLoading">
+            <lc-data-wrapper #workOrdersDataWrapper
+                             [settings]="workOrdersDataWrapperSettings"
+                             [pagingSelections]="workOrdersPagingSelections"
+                             [isLoading]="isSearchLoading"
+                             [dataList]="displayWorkOrders"
+                             (dataDisplayUpdated)="displayWorkOrders=$event"
+                             (headerButtonClicked)="onHeaderButtonClick($event)"
+                             (refreshButtonClicked)="onSearch()"
+                             [useBuiltInTable]="true"
+                             [isMultiSelectEnabled]="isMultiSelectEnabled">
+            </lc-data-wrapper>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

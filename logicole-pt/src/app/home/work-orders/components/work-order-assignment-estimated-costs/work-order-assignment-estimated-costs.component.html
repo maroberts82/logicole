@@ -1,0 +1,351 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="h5 cursor-pointer lc-card-header-text" (click)="estimatedCostCollapsed=!estimatedCostCollapsed"
+          (keyup.enter)="estimatedCostCollapsed=!estimatedCostCollapsed" tabindex="0">
+      <span class="fas" [ngClass]="estimatedCostCollapsed ? 'fa-caret-right':'fa-caret-down'"></span> Assignment - Estimated Costs
+    </span>
+
+    <div class="float-right" *ngIf="isAllowedToEditEstimateCosts">
+      <lc-button buttonId="editEstimatedCosts" *ngIf="!isEditAssignmentEstimate"
+                 type="edit" (buttonClicked)="onEditEstimatedCosts(false)" [isDisabled]="isEditDisabled"></lc-button>
+      <lc-button buttonId="saveEstimatedCosts" *ngIf="isEditAssignmentEstimate || editRowMode"
+                 type="save" (buttonClicked)="onSaveEstimatedCosts()"></lc-button>
+      <lc-button buttonId="cancelEstimatedCosts" *ngIf="isEditAssignmentEstimate || editRowMode"
+                 type="cancel" (buttonClicked)="onCancelEstimatedCosts()"></lc-button>
+    </div>
+  </div>
+  <div class="card-body" [attr.aria-expanded]="!estimatedCostCollapsed"
+       [collapse]="estimatedCostCollapsed">
+    <div class="table-responsive" tabindex="0">
+      <form id="estimatedCostsForm" name="estimatedCostsForm">
+        <table class="table table-striped" aria-label=" Estimated Cost">
+          <thead>
+          <tr *ngIf="!isEditAssignmentEstimate">
+            <td colspan="3">
+              <div class="row">
+                <div class="col-3"></div>
+                <div class="col-9">
+                  <div class="row">
+                    <div class="col-4"><strong>Project Center</strong></div>
+                    <div class="col-4"><strong>Expense Center</strong></div>
+                    <div class="col-4"><strong>Commodity Class</strong></div>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr *ngIf="isEditAssignmentEstimate">
+            <td colspan="4">
+              <div class="row">
+                <div class="col-2"></div>
+                <div class="col-3"><strong>Project Center</strong></div>
+                <div class="col-3"><strong>Expense Center</strong></div>
+                <div class="col-2"><strong>Commodity Class</strong></div>
+              </div>
+            </td>
+            <td></td>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <ng-container *ngIf="!isEditAssignmentEstimate">
+              <td colspan="3">
+                <ng-container
+                  [ngTemplateOutlet]="centersAndCommodityText"
+                  [ngTemplateOutletContext]="{funding: assignment.estimatedCosts?.partsFunding, title: 'Total Parts Costs'}">
+                </ng-container>
+              </td>
+              <td class="text-right">{{assignment.estimatedCosts.parts | currency}}</td>
+            </ng-container>
+            <ng-container *ngIf="isEditAssignmentEstimate">
+              <td colspan="4">
+                <div class="row">
+                  <div class="col-2">
+                    <strong>Total Parts Costs</strong>
+                  </div>
+
+                  <ng-container
+                    [ngTemplateOutlet]="centersAndCommodityDropdowns"
+                    [ngTemplateOutletContext]="{assignmentCostType: AssignmentCostType.PARTS, isRequired: assignment.estimatedCosts.parts > 0}">
+                  </ng-container>
+
+                  <div class="col-2">
+                    <lc-currency-input inputId="estimatedPartsCosts"
+                                       name="estimatedPartsCosts"
+                                       label="Parts Costs"
+                                       [hideLabel]="true"
+                                       [(ngModel)]="assignment.estimatedCosts.parts"
+                                       (ngModelChange)="calculateTotals()"></lc-currency-input>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+            <td></td>
+          </tr>
+          <tr>
+            <ng-container *ngIf="!isEditAssignmentEstimate">
+              <td colspan="3">
+                <ng-container
+                  [ngTemplateOutlet]="centersAndCommodityText"
+                  [ngTemplateOutletContext]="{funding: assignment.estimatedCosts?.materialFunding, title: 'Total Material Costs'}">
+                </ng-container>
+              </td>
+              <td class="text-right">{{assignment.estimatedCosts.material | currency}}</td>
+            </ng-container>
+            <ng-container *ngIf="isEditAssignmentEstimate">
+              <td colspan="4">
+                <div class="row">
+                  <div class="col-2">
+                    <strong>Total Material Costs</strong>
+                  </div>
+
+                  <ng-container
+                    [ngTemplateOutlet]="centersAndCommodityDropdowns"
+                    [ngTemplateOutletContext]="{assignmentCostType: AssignmentCostType.MATERIAL, isRequired: assignment.estimatedCosts.material > 0}">
+                  </ng-container>
+
+                  <div class="col-2">
+                    <lc-currency-input inputId="estimatedMaterialCosts"
+                                       name="estimatedMaterialCosts"
+                                       label="Material Costs"
+                                       [hideLabel]="true"
+                                       [(ngModel)]="assignment.estimatedCosts.material"
+                                       (ngModelChange)="calculateTotals()"></lc-currency-input>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+            <td></td>
+          </tr>
+          <tr>
+            <ng-container *ngIf="!isEditAssignmentEstimate">
+              <td colspan="3">
+                <ng-container
+                  [ngTemplateOutlet]="centersAndCommodityText"
+                  [ngTemplateOutletContext]="{funding: assignment.estimatedCosts?.laborFunding, title: 'Total Labor Costs'}">
+                </ng-container>
+              </td>
+              <td class="text-right">{{assignment.estimatedCosts.labor | currency}}</td>
+            </ng-container>
+            <ng-container *ngIf="isEditAssignmentEstimate">
+              <td colspan="4">
+                <div class="row">
+                  <div class="col-2">
+                    <strong>Total Labor Costs</strong>
+                    <lc-button *ngIf="isEditAssignmentEstimate"
+                               buttonId="addLaborCost"
+                               type="new" classes="ml-2"
+                               (buttonClicked)="onAddAnotherCost()"></lc-button>
+                  </div>
+
+                  <ng-container
+                    [ngTemplateOutlet]="centersAndCommodityDropdowns"
+                    [ngTemplateOutletContext]="{assignmentCostType: AssignmentCostType.LABOR, isRequired: assignment.estimatedCosts.labor > 0}">
+                  </ng-container>
+
+                  <div class="col-2">
+                    <lc-currency-input *ngIf="isEditAssignmentEstimate"
+                                       inputId="estimatedLaborCosts"
+                                       name="estimatedLaborCosts"
+                                       label="Labor Costs"
+                                       [hideLabel]="true"
+                                       [(ngModel)]="assignment.estimatedCosts.labor"
+                                       (change)="onOverrideLaborCost()"></lc-currency-input>
+                    <div *ngIf="assignment.isEstimatedLaborCostOverride && isEditAssignmentEstimate"
+                         class="alert alert-warning text-left mb-0" role="alert">
+                      The calculated labor costs have been modified.
+                    </div>
+
+                    <span class="cursor-pointer"
+                          *ngIf="assignment.isEstimatedLaborCostOverride && !isEditAssignmentEstimate">
+                <span placement="bottom"
+                      aria-label="Labor Cost Override Warning"
+                      container="body"
+                      aria-haspopup="true"
+                      [popover]="laborCostOverrideWarningTemplate"
+                      tabindex="0"
+                      triggers="hover focus">
+                      <span class="fas fa-info-circle"></span>
+                </span>
+                      <ng-template #laborCostOverrideWarningTemplate>
+                        <div aria-live="polite">
+                          The calculated labor costs have been modified.
+                        </div>
+                      </ng-template>
+                    </span>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+            <td></td>
+          </tr>
+          <tr *ngIf="assignment.estimatedLaborCosts?.length > 0">
+            <th scope="col" style="width: 40%" class="pl-4">Labor Rate Factor</th>
+            <th scope="col" style="width: 10%">Labor Rate</th>
+            <th scope="col" style="width: 25%" class="text-right">Labor Hours</th>
+            <th scope="col" style="width: 30%" class="text-right">Labor Costs</th>
+            <td style="width: 50px; display: block;"></td>
+          </tr>
+          <tr *ngFor="let current of assignment?.estimatedLaborCosts; index as index">
+            <td class="pl-4">
+              <ng-container *ngIf="!current.isMarkedForEdit">{{current.laborRateFactorRef.name}}</ng-container>
+              <lc-dropdown *ngIf="current.isMarkedForEdit"
+                           inputId="laborRateFactorDropdown{{index}}"
+                           name="laborRateFactorDropdown{{index}}"
+                           label="Labor Rate Factor"
+                           [hideLabel]="true"
+                           bindLabel="name"
+                           loadingText="Loading..."
+                           [loading]="isLaborRateFactorsLoading"
+                           [options]="laborRateOptions"
+                           [isRequired]="true"
+                           [(ngModel)]="current.laborRateFactorRef"
+                           (ngModelChange)="calculateLaborCost(current)"></lc-dropdown>
+            </td>
+            <td>
+              {{ (assignment.personnel?.laborRate ? assignment.personnel?.laborRate : (assignment.defaultLaborRate ? assignment.defaultLaborRate : 0)) | currency}}
+            </td>
+            <td class="text-right">
+              <ng-container *ngIf="!current.isMarkedForEdit">{{current.hours  | number: '1.0-2'}}</ng-container>
+              <lc-number-input *ngIf="current.isMarkedForEdit"
+                               inputId="estimatedLaborHours{{index}}"
+                               name="estimatedLaborHours{{index}}"
+                               label="Labor Hours"
+                               [isRequired]="true"
+                               [hideLabel]="true"
+                               [(ngModel)]="current.hours"
+                               (ngModelChange)="calculateLaborCost(current)"></lc-number-input>
+            </td>
+            <td class="text-right">
+              {{current.cost | currency}}
+            </td>
+            <td>
+              <div class="text-right" *ngIf="isAllowedToEditEstimateCosts">
+                <div *ngIf="!current.isMarkedForDelete && !isEditDisabled" class="btn-group center-block" role="group"
+                     aria-label="laborCostsActions">
+                  <span (click)="onEditRow(current)" aria-label="Click to edit this Labor Costs"
+                        class="fas fa-edit float-right vertical-line-right pr-2 cursor-pointer btn-link"
+                        id="laborCostsEdit{{index}}" role="button" tabindex="0" title="Edit Labor Costs">
+                  </span>
+                  <span (click)="onDelete(current, true)" aria-label="Click to delete this Labor Costs"
+                        class="fas fa-trash float-right pl-2 cursor-pointer link btn-link"
+                        id="deleteLaborCosts{{index}}" role="button" tabindex="0" title="Delete Labor Costs">
+                  </span>
+                </div>
+                <div *ngIf="current.isMarkedForDelete" class="btn-group center-block" role="group"
+                     aria-label="laborCostsCancelActions">
+                  <span (click)="onDelete(current, false)" aria-label="Click to cancel removing this Labor Costs"
+                        class="fas fa-times float-right vertical-line-right pr-2 cursor-pointer link btn-link"
+                        id="cancelDeleteLaborCosts{{index}}" role="button" tabindex="0" title="Cancel Delete">
+                  </span>
+                  <span (click)="onDeleteConfirmation()" aria-label="Click to confirm removing this Labor Costs"
+                        class="fas fa-check float-right pl-2 cursor-pointer link btn-link"
+                        id="onDeleteConfirmation{{index}}" role="button" tabindex="0" title="Confirm Delete">
+                  </span>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td colspan="2"></td>
+            <td class="text-right"><strong>Total Labor Hours:&nbsp; </strong>
+              {{assignment.estimatedLaborCosts?.length > 0 ? (assignment.totalAssignmentEstimatedLaborHours | number: '1.0-2') : ''}}
+            </td>
+            <td class="text-right">
+              <strong>Total Costs:&nbsp; </strong>{{assignment.estimatedCosts?.total | currency}}
+            </td>
+            <td *ngIf="isEditAssignmentEstimate"></td>
+          </tr>
+
+          </tbody>
+        </table>
+
+        <ng-template #centersAndCommodityDropdowns let-assignmentCostType="assignmentCostType"
+                     let-isRequired="isRequired">
+          <div class="col-3">
+            <lc-dropdown (valueChange)="projectCenterChanged($event, assignmentCostType)"
+                         [(ngModel)]="projectCenterSelectedOption[assignmentCostType]"
+                         [closeOnSelect]="true"
+                         [hideLabel]="true"
+                         [isRequired]="isRequired || (expenseCenterSelectedOption[assignmentCostType]?.id || '') !== '' || (commodityCodeSelectedOption[assignmentCostType]?.id || '') !== ''"
+                         [multiple]="false"
+                         [options]="projectCenterOptions[assignmentCostType]"
+                         [searchUntilTermFound]="true"
+                         [virtualScroll]="true"
+                         bindLabel="label"
+                         inputId="{{'projectCenter' + assignmentCostType}}"
+                         label="Project Center"
+                         name="{{'projectCenter' + assignmentCostType}}">
+            </lc-dropdown>
+          </div>
+          <div class="col-3">
+            <lc-dropdown [(ngModel)]="expenseCenterSelectedOption[assignmentCostType]"
+                         [closeOnSelect]="true"
+                         [hideLabel]="true"
+                         [isRequired]="isRequired || (projectCenterSelectedOption[assignmentCostType]?.id || '') !== '' || (commodityCodeSelectedOption[assignmentCostType]?.id || '') !== ''"
+                         [multiple]="false"
+                         [options]="expenseCenterOptions[assignmentCostType]"
+                         [searchUntilTermFound]="true"
+                         [virtualScroll]="true"
+                         bindLabel="label"
+                         inputId="{{'expenseCenter' + assignmentCostType}}"
+                         label="Expense Center"
+                         name="{{'expenseCenter' + assignmentCostType}}">
+            </lc-dropdown>
+          </div>
+          <div class="col-2">
+            <lc-dropdown [(ngModel)]="commodityCodeSelectedOption[assignmentCostType]"
+                         [closeOnSelect]="true"
+                         [hideLabel]="true"
+                         [isRequired]="isRequired || (projectCenterSelectedOption[assignmentCostType]?.id || '') !== '' || (expenseCenterSelectedOption[assignmentCostType]?.id || '') !== ''"
+                         [multiple]="false"
+                         [options]="commodityCodeOptions[assignmentCostType]"
+                         [searchUntilTermFound]="true"
+                         [virtualScroll]="true"
+                         bindLabel="label"
+                         inputId="{{'commodityCode' + assignmentCostType}}"
+                         label="Commodity Class"
+                         name="{{'commodityCode' + assignmentCostType}}">
+            </lc-dropdown>
+          </div>
+        </ng-template>
+
+        <ng-template #centersAndCommodityText let-funding="funding" let-title="title">
+          <div class="row">
+            <div class="col-3">
+              <strong>{{title}}</strong>
+            </div>
+            <div class="col-9">
+              <div class="row">
+                <div class="col-4">{{[funding?.projectFundingNodeRef?.name, funding?.projectFundingNodeRef?.description] | stringArrayConcat: ' - '}}
+                  <span *ngIf="funding?.projectFundingNodeRef?.name || '' !== ''" [outsideClick]="true"
+                        [popoverContext]="{fundingNodeRef: funding?.projectFundingNodeRef}"
+                        [popoverTitle]="'Appropriation Information'" [popover]="sloaPopover"
+                        class="fas fa-exclamation-circle" placement="right" tabindex="0" triggers="mouseenter focus">
+                  </span>
+                </div>
+                <div class="col-4">{{[funding?.expenseFundingNodeRef?.name, funding?.expenseFundingNodeRef?.description] | stringArrayConcat: ' - '}}</div>
+                <div class="col-4">
+                  {{[funding?.commodityCodeRef?.code, funding?.commodityCodeRef?.name] | stringArrayConcat: ' - '}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template #sloaPopover let-fundingNodeRef="fundingNodeRef">
+          <strong>Fund ID:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.mainAccountCode}}<br/>
+          <strong>Functional Area:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.functionalArea}}<br/>
+          <strong>Fund Target:</strong> {{fundingNodeRef.target | currency}}<br/>
+          <strong>Fund Start Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].beginDate | dmlesDate}}<br/>
+          <strong>Fund End Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].endDate | dmlesDate}}
+        </ng-template>
+
+      </form>
+    </div>
+  </div>
+</div>
+

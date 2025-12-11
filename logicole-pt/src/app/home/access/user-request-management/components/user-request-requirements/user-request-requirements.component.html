@@ -1,0 +1,60 @@
+<div class="row" *ngIf="!candidateMode">
+  <div class="col">
+    <div class="btn-group" *ngIf="canAddNewRequirement()">
+      <button type="button" id="addNewRequirementButton"
+              class="btn btn-primary" [attr.aria-label]="'Add new requirement'">
+        <i class="fas fa-plus" style="pointer-events: auto;"></i> Add</button>
+      <button type="button" id="addNewRequirementDropdownButton"
+              class="btn btn-primary dropdown-toggle dropdown-toggle-split"
+              data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+              [attr.disabled]="userRequestRequirementsService.editingAnyRequirement ? '' : null"
+              [attr.aria-label]="'Choose one of the following requirement types'"></button>
+      <div class="dropdown-menu dropdown-menu-right">
+        <button type="button" id="addReviewAcknowledgeRequirementButton"
+                class="dropdown-item btn btn-link"
+                (click)="addReviewAcknowledgeRequirement()">Review and Acknowledge</button>
+        <button type="button" id="addDocumentCompletionRequirementButton"
+                class="dropdown-item btn btn-link"
+                (click)="addDocumentCompletionRequirement()">Document Completion</button>
+        <button type="button" id="addUploadRequirementButton"
+                class="dropdown-item btn btn-link"
+                (click)="addUploadRequirement()">File Upload</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <div *ngIf="userRequestManagementService.userRequest.requirements != null && userRequestManagementService.userRequest.requirements.length > 0">
+      <div *ngFor="let requirement of userRequestManagementService.userRequest.requirements; index as i">
+        <div *ngIf="requirement.requirementType === userRequestRequirementsService.REQUIREMENT_TYPE_TEXT_ACKNOWLEDGEMENT">
+          <lc-user-request-requirement-review-and-acknowledge
+            [index]="i"
+            [requirement]="requirement"
+            [candidateMode]="candidateMode"
+            [currentUserIsThePrimaryAccessManager]="currentUserIsThePrimaryAccessManager">
+          </lc-user-request-requirement-review-and-acknowledge>
+        </div>
+        <div *ngIf="requirement.requirementType === userRequestRequirementsService.REQUIREMENT_TYPE_DOCUMENT_COMPLETION">
+          <lc-user-request-requirement-document-completion
+            [index]="i"
+            [requirement]="requirement"
+            [candidateMode]="candidateMode"
+            [currentUserIsThePrimaryAccessManager]="currentUserIsThePrimaryAccessManager">
+          </lc-user-request-requirement-document-completion>
+        </div>
+        <div *ngIf="requirement.requirementType === userRequestRequirementsService.REQUIREMENT_TYPE_FILE_UPLOAD">
+          <lc-user-request-requirement-file-upload
+            [index]="i"
+            [requirement]="requirement"
+            [candidateMode]="candidateMode"
+            [currentUserIsThePrimaryAccessManager]="currentUserIsThePrimaryAccessManager">
+          </lc-user-request-requirement-file-upload>
+        </div>
+      </div>
+    </div>
+    <div class="mt-2" *ngIf="userRequestManagementService.userRequest.requirements == null || userRequestManagementService.userRequest.requirements.length < 1">
+      No requirements added
+    </div>
+  </div>
+</div>

@@ -1,0 +1,942 @@
+<div class="row">
+  <div class="col-sm-4">
+    <div class="form-group">
+      <div *ngIf="selectedSite">
+        <label for="org-readonly" class="mb-0"><strong> Site</strong></label>
+        <input type="text" class="form-control" id="org-readonly" name="org-readonly"
+               disabled value="{{selectedSite.name}}"/>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-3">
+    <div *ngIf="selectedFundingSource" class="form-group">
+      <label for="financialSystemReadOnly" class="mb-0"><strong> Financial System</strong></label>
+      <input type="text" class="form-control" id="financialSystemReadOnly" name="financialSystemReadOnly"
+             disabled value="{{selectedFundingSource.financialSystemRef.name}}"/>
+    </div>
+    <div *ngIf="!selectedFundingSource && selectedFinancialSystem" class="form-group">
+      <label for="financialSystem" class="mb-0"><strong> Financial System</strong></label>
+      <input type="text" class="form-control" id="financialSystem" name="financialSystem"
+             disabled value="{{selectedFinancialSystem.name}}"/>
+    </div>
+  </div>
+  <div class="col-sm-3">
+    <div *ngIf="selectedFundingSource" class="form-group">
+      <label for="subTypeReadOnly" class="mb-0"><strong> Type</strong></label>
+      <input type="text" class="form-control" id="subTypeReadOnly" name="subTypeReadOnly"
+             disabled value="{{selectedFundingSource.subType}}"/>
+    </div>
+    <div *ngIf="!selectedFundingSource" class="form-group">
+      <label for="subType" class="mb-0"><strong> Type</strong></label>
+      <select class="form-control" id="subType" name="subType" (change)="selectType()"
+              [disabled]="!selectedSite"
+              required [(ngModel)]="selectedSubType" title="Select a type from the dropdown list">
+        <option *ngFor="let config of allowCreateFundingNodeConfigs" value="{{config.subType}}">
+          {{config.subType}}
+        </option>
+      </select>
+    </div>
+  </div>
+  <div *ngIf="selectedFundingSource?.subType === 'Memorandum'" class="col-sm-2">
+    <div *ngIf="isEditing" class="form-group">
+      <label for="memorandumReasonRead" class="mb-0"><strong> Memorandum Reason</strong></label>
+      <input type="text" class="form-control" id="memorandumReasonRead" name="memorandumReasonRead"
+             disabled value="{{MemorandumReasonDescription.get(selectedFundingSource?.memorandumReason)}}"/>
+    </div>
+    <div *ngIf="!isEditing" class="form-group">
+      <label for="memorandumReason" class="mb-0"><strong> Memorandum Reason</strong></label>
+      <select class="form-control" id="memorandumReason" name="memorandumReason"
+              [(ngModel)]="selectedMemorandumReason" (change)="selectMemorandumReason()"
+              title="Select a Memorandum Reason from the dropdown list">
+        <option selected value=''>{{'-- none --'}}
+        </option>
+        <ng-container *ngIf="memorandumReasons$ | async as memorandumReasons">
+          <option *ngFor="let memorandumReason of memorandumReasons | orderBy:'name'" value="{{memorandumReason.name}}">
+            {{memorandumReason.name}} - {{memorandumReason.description}}
+          </option>
+        </ng-container>
+      </select>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="app-table-header card-header bg-gradient-secondary text-white">
+    <span class="h5 card-title with-button float-left">
+       {{(isEditing) ? 'Edit' : 'New'}} {{fundingSourceDisplay}}
+      <span *ngIf="isEditing && selectedFundingSource" class="badge ml-1"
+            [ngClass]="(FundingStatus.ACTIVE == selectedFundingSource?.status) ? 'badge-success':'badge-danger'">
+            {{selectedFundingSource.status | dmlesTitleCase}}
+      </span>
+      <lc-loading-icon *ngIf="loadingFundingSource" class="ml-1"></lc-loading-icon>
+    </span>
+    <div class="form-inline float-right">
+      <div *ngIf="!isEditing && (isStepOne && isStepOneComplete && isStepTwo && isStepThree && fundingSourceChanged)"
+           class="form-check-inline">
+        <input class="form-check-input" type="checkbox" value="" id="addAnotherTop"
+               name="addAnotherTop" [(ngModel)]="addAnother">
+        <label class="form-check-label" for="addAnotherTop"> Add Another</label>
+      </div>
+      <button *ngIf="(FundingStatus.ACTIVE === selectedFundingSource?.status && isEditing)"
+              type="button" class="btn btn-primary mr-1" id="fundingSourceRetireButton"
+              [disabled]="!fundingSourceConfig.allowRetire && selectedFundingSource?.endDate"
+              title="Retire {{fundingSourceDisplay}}" (click)="onRetireFundingSource(true)">
+        <i aria-hidden="true" class="fas fa-toggle-off"></i> Retire
+      </button>
+      <button *ngIf="(FundingStatus.RETIRED === selectedFundingSource?.status && isEditing)"
+              type="button" class="btn btn-primary mr-1" id="fundingSourceUnretireButton"
+              [disabled]="!fundingSourceConfig.allowRetire"
+              title="Unretire {{fundingSourceDisplay}}" (click)="onRetireFundingSource(false)">
+        <i aria-hidden="true" class="fas fa-toggle-on"></i> Unretire
+      </button>
+      <button *ngIf="(FundingStatus.ACTIVE === selectedFundingSource?.status && isEditing && !selectedFundingSource?.endDate)"
+              type="button" class="btn btn-primary mr-1" id="fundingSourceExpireButton"
+              [disabled]="!fundingSourceConfig.allowExpire"
+              title="Expire {{fundingSourceDisplay}}" (click)="onExpireFundingSource()">
+        <i aria-hidden="true" class="fas fa-toggle-on"></i> Expire
+      </button>
+      <button *ngIf="!isEditing" class="btn btn-success" id="fundingSourceCreateButton"
+              [disabled]="!(isStepOne && isStepOneComplete && isStepTwo && isStepThree && fundingSourceChanged)"
+              (click)="onSaveFundingSource()" title="Create {{fundingSourceDisplay}}">
+        <i aria-hidden="true" class="fas fa-save"></i> Create
+      </button>
+      <button *ngIf="isEditing" class="btn btn-success" id="fundingSourceSaveButton"
+              [disabled]="shouldSave"
+              (click)="onSaveFundingSource()" title="Save {{fundingSourceDisplay}}">
+        <i aria-hidden="true" class="fas fa-save"></i> Save
+      </button>
+    </div>
+  </div>
+  <div *ngIf="!loadingFundingSource && selectedFundingSource" class="card-body">
+    <div *ngIf="isFundingSourceContinuation" class="alert alert-danger" role="alert">
+      <p>There is a <strong>
+        Continuing Resolution</strong> in effect.  <strong>
+        Authorization ID:</strong> {{fundingSourceContinuation.authorizationId}}, <strong>
+        End Date:</strong> {{fundingSourceContinuation.endDate | date:'mediumDate'}}
+      </p>
+    </div>
+    <form name="fundingSourceInfoForm">
+      <div class="row">
+        <div class="col-sm-7">
+          <div class="card">
+            <div class="card-header">
+              <span class="h6 card-title"><strong> General Data</strong>
+                <span class="fas fa-lock fa-lg float-right text-warning" id="generalDataLocked"
+                      role="img" title="Select a Site to unlock this section" *ngIf="!isSiteSelected && !isStepOne">
+                </span>
+                <span class="fas fa-spinner fa-lg float-right text-warning" id="generalDataIncomplete"
+                      role="img" title="General Data incomplete" *ngIf="isSiteSelected && !isStepOne">
+                </span>
+                <span class="fas fa-check fa-lg float-right text-success" id="generalDataComplete"
+                      role="img" title="General Data complete" *ngIf="isStepOne">
+                </span>
+              </span>
+            </div>
+            <div class="card-body" *ngIf="isSiteSelected">
+              <div class="row">
+                <div class="col-sm-12">
+                  <div *ngIf="isVA" class="form-group">
+                    <label for="fundIdentification">
+                      <strong> Fund Identifier</strong><span aria-hidden="true" class="text-danger"> *</span>
+                      <ng-container *ngIf="isEditing"
+                                    [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                    [ngTemplateOutletContext]="{
+                                      newValue: selectedFundingSource.fundIdentification,
+                                      oldValue: storedFundingSource?.fundIdentification
+                                    }">
+                      </ng-container>
+                    </label>
+                    <select #selectedFundIdentification="ngModel" class="form-control"
+                            id="fundIdentification"
+                            name="fundIdentification"
+                            title="Select a Fund Identifier from the dropdown list"
+                            [(ngModel)]="selectedFundingSource.fundIdentification"
+                            [disabled]="isEditing"
+                            (change)="onSelectFundIdentification(selectedFundIdentification.value)">
+                      <ng-container *ngIf="fundIdentifications$ | async as fundIdentifications">
+                        <option *ngFor="let fundIdentification of fundIdentifications"
+                                [ngValue]="fundIdentification.code">
+                          {{fundIdentification.code}} - {{fundIdentification.description}}
+                        </option>
+                      </ng-container>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="mainAccountCode">
+                      <strong> Main Account Code</strong><span aria-hidden="true" class="text-danger"> *</span>
+                      <ng-container *ngIf="isEditing"
+                                    [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                    [ngTemplateOutletContext]="{
+                                      newValue: selectedFundingSource.sloa.mainAccountCode,
+                                      oldValue: storedFundingSource?.sloa?.mainAccountCode
+                                    }">
+                      </ng-container>
+                    </label>
+                    <select *ngIf="mainAccountCodes" class="form-control" id="mainAccountCode" name="mainAccountCode"
+                            required
+                            [disabled]="isEditing"
+                            [(ngModel)]="selectedMainAccount"
+                            (change)="onSelectMainAccount(selectedMainAccount)"
+                            title="Select a Main Account Code from the dropdown list">
+                      <option disabled selected value=null>-- select --</option>
+                      <option *ngFor="let mac of mainAccountCodes | mainAccountCodeFilterPipe:mainAccountCodesFilter:selectedFundingSource.subType
+                        | orderBy:'code'" [ngValue]="mac">
+                        {{mac.code}} - {{mac.description}}
+                      </option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="deptRegular">
+                      <strong> Department Regular Code</strong><span aria-hidden="true" class="text-danger"> *</span>
+                      <ng-container *ngIf="isEditing"
+                                    [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                    [ngTemplateOutletContext]="{
+                                      newValue: selectedFundingSource.sloa.departmentRegular,
+                                      oldValue: storedFundingSource?.sloa?.departmentRegular
+                                    }">
+                      </ng-container>
+                    </label>
+                    <select class="form-control" id="deptRegular" name="deptRegular" disabled (change)="onDataChanged()"
+                            [(ngModel)]="selectedFundingSource.sloa.departmentRegular"
+                            title="Select a Department Regular Code from the dropdown list">
+                      <ng-container *ngIf="treasuryDepartments$ | async as treasuryDepartments">
+                        <option *ngFor="let treasuryDepartment of treasuryDepartments" value="{{treasuryDepartment.code}}">
+                          {{treasuryDepartment.code}} - {{treasuryDepartment.description}}
+                        </option>
+                      </ng-container>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-sm-9">
+                  <div class="form-group">
+                    <label for="mainAccountType">
+                      <strong> Main Account Type</strong><span aria-hidden="true" class="text-danger"> *</span>
+                    </label>
+                    <select class="form-control" id="mainAccountType" name="mainAccountType" disabled
+                            [(ngModel)]="selectedFundingSource.sloa.mainAccountType">
+                      <ng-container *ngIf="mainAccountTypes$ | async as mainAccountTypes">
+                        <option *ngFor="let matc of mainAccountTypes | mainAccountTypeFilterPipe:mainAccountTypesFilter"
+                                value="{{matc.code}}">
+                          {{matc.code}} - {{matc.description}}
+                        </option>
+                      </ng-container>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-sm-3">
+                  <div *ngIf="showDuration" class="form-group">
+                    <label for="duration">
+                      <strong>Duration</strong><span aria-hidden="true" class="text-danger"> *</span>
+                      <ng-container *ngIf="isEditing"
+                                    [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                    [ngTemplateOutletContext]="{
+                                      newValue: selectedFundingSource.duration,
+                                      oldValue: storedFundingSource?.duration
+                                    }">
+                      </ng-container>
+                    </label>
+                    <select class="form-control" id="duration" name="duration" (change)="onSelectDuration()"
+                            [disabled]="!durationEnabled || !selectedFundingSource.isEditable"
+                            [(ngModel)]="selectedFundingSource.duration"
+                            title="Select a Duration from the dropdown list">
+                      <option disabled selected value=null>-- select --</option>
+                      <option *ngFor="let duration of matDurations" [ngValue]="duration.years">
+                        {{duration.name}}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-sm-4">
+                  <div class="form-group">
+                    <label for="beginPeriodFiscalYear">
+                      <strong> Starting Fiscal Year</strong><span aria-hidden="true" class="text-danger"> *</span>
+                      <ng-container *ngIf="isEditing"
+                                    [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                    [ngTemplateOutletContext]="{
+                                      newValue: selectedFundingSource.startFiscalYear,
+                                      oldValue: storedFundingSource?.startFiscalYear
+                                    }">
+                      </ng-container>
+                    </label>
+                    <select class="form-control" id="beginPeriodFiscalYear" name="beginPeriodFiscalYear" required
+                            [disabled]="!selectedFundingSource.isEditable || !selectedMainAccountType || !startFiscalYearEditable"
+                            [(ngModel)]="selectedFundingSource.startFiscalYear"
+                            title="Select a Beginning Fiscal Year from the dropdown list" (change)="onCheckStepOne()">
+                      <option disabled selected value=''>-- select --</option>
+                      <option *ngFor="let fiscalYear of fiscalYears
+                                      | fiscalYearFilterPipe:fiscalYearsFilter
+                                      | orderBy:'-fiscalYear'"
+                              value="{{fiscalYear}}">{{fiscalYear}}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-5">
+          <div class="card bg-gradient-secondary">
+            <div class="card-body">
+              <div class="form-group bg-gradient-secondary">
+                <div class="row">
+                  <div [ngClass]="relatedExpenseCenters.length ? 'col-4' : 'col-8'">
+                    <label class="text-white" for="targetId">
+                       Target Amount<span aria-hidden="true" class="text-danger" *ngIf="fundingSourceConfig.isTargetRequired"> *</span>
+                      <ng-container *ngIf="isEditing"
+                                    [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                    [ngTemplateOutletContext]="{
+                                      newValue: selectedFundingSource.target,
+                                      oldValue: storedFundingSource?.target
+                                    }">
+                      </ng-container>
+                    </label>
+                  </div>
+                  <div *ngIf="relatedExpenseCenters.length" class="col-4">
+                    <label class="text-white" for="directTargetId">
+                       {{relatedExpenseCenters[0].name}}
+                      <span aria-hidden="true" class="text-danger" *ngIf="fundingSourceConfig.isTargetRequired"> *</span>
+                      <ng-container *ngIf="isEditing"
+                                    [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                    [ngTemplateOutletContext]="{
+                                        newValue: relatedExpenseCenters[0].target,
+                                        oldValue: storedTarget0
+                                      }">
+                      </ng-container>
+                    </label>
+                  </div>
+                  <div *ngIf="relatedExpenseCenters.length" class="col-4">
+                    <label class="text-white" for="salesTargetId">
+                       {{relatedExpenseCenters[1].name}}
+                      <span aria-hidden="true" class="text-danger" *ngIf="fundingSourceConfig.isTargetRequired"> *</span>
+                        <ng-container *ngIf="isEditing"
+                                      [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                      [ngTemplateOutletContext]="{
+                                        newValue: relatedExpenseCenters[1].target,
+                                        oldValue: storedTarget1
+                                      }">
+                      </ng-container>
+                    </label>
+                  </div>
+                </div>
+                <div class="row">
+                  <div [ngClass]="relatedExpenseCenters.length ? 'col-4' : 'col-8'">
+                    <div
+                      (change)="onTargetChanged()"
+                      (keyup)="onTargetChanged()">
+                      <lc-currency-input [title]="'Target Amount'" name="target" id="targetId"
+                                         inputId="target" label="Target Amount"
+                                         [(ngModel)]="selectedFundingSource.target"
+                                         [isRequired]="fundingSourceConfig?.isTargetRequired"
+                                         [hideLabel]="true"
+                                         [isReadOnly]="isEditing && !fundingSourceConfig?.isTargetEditable"
+                                         (isValueValid)="isTargetValid = $event">
+                      </lc-currency-input>
+                    </div>
+                  </div>
+                  <div *ngIf="relatedExpenseCenters.length" class="col-4">
+                    <div (change)="onCheckStepOneComplete()"
+                         (keyup)="onCheckStepOneComplete()">
+                      <lc-currency-input name="directTarget" id="directTargetId"
+                                         inputId="directTarget" label="{{relatedExpenseCenters[0].name}}"
+                                         [title]="relatedExpenseCenters[0].name + ' Target'"
+                                         [(ngModel)]="relatedExpenseCenters[0].target"
+                                         [isRequired]="fundingSourceConfig.isTargetRequired"
+                                         [hideLabel]="true"
+                                         [isReadOnly]="FundingStatus.ACTIVE !== selectedFundingSource.status || FundingSourceSubType.SUPPLEMENTAL === selectedFundingSource.subType"
+                                         (isValueValid)="isTargetValid = $event">
+                      </lc-currency-input>
+                    </div>
+                  </div>
+                  <div *ngIf="relatedExpenseCenters.length" class="col-4">
+                    <div (change)="onCheckStepOneComplete()"
+                         (keyup)="onCheckStepOneComplete()">
+                      <lc-currency-input name="salesTarget" id="salesTargetId"
+                                         inputId="salesTarget" label="{{relatedExpenseCenters[1].name}}"
+                                         [title]="relatedExpenseCenters[1].name + ' Target'"
+                                         [(ngModel)]="relatedExpenseCenters[1].target"
+                                         [isRequired]="fundingSourceConfig.isTargetRequired"
+                                         [hideLabel]="true"
+                                         [isReadOnly]="FundingStatus.ACTIVE !== selectedFundingSource.status || FundingSourceSubType.SUPPLEMENTAL === selectedFundingSource.subType"
+                                         (isValueValid)="isTargetValid = $event">
+                      </lc-currency-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <table *ngIf="selectedFundingSource.cumulativeFundAmount > 0" class="table">
+                <tbody>
+                  <tr>
+                    <td class="text-white"><strong>Cumulative Amount</strong></td>
+                    <td class="text-white float-right">
+                      {{selectedFundingSource.cumulativeFundAmount | currency}}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card mt-3">
+            <div class="card-body bg-light">
+              <span class="h6 card-title text-center">
+                <i aria-hidden="true" class="fas fa-calendar-alt"></i><strong> Period of Availability</strong>
+              </span>
+              <table class="table mb-0">
+                <tbody>
+                <tr>
+                  <td class="pt-1 pb-1"><strong>Start Date</strong></td>
+                  <td class="pt-1 pb-1">{{selectedFundingSource.beginDate | date:'mediumDate'}}</td>
+                </tr>
+                <tr>
+                  <td class="pt-1 pb-1"><strong>End Date</strong></td>
+                  <td class="pt-1 pb-1">{{selectedFundingSource.endDate | date:'mediumDate'}}</td>
+                </tr>
+                <tr>
+                  <td class="pt-1 pb-1"><strong>Beginning Fiscal Year</strong></td>
+                  <td class="pt-1 pb-1">{{selectedFundingSource.startFiscalYear}}</td>
+                </tr>
+                <tr>
+                  <td class="pt-1 pb-1"><strong>Ending Fiscal Year</strong></td>
+                  <td class="pt-1 pb-1">{{selectedFundingSource.endFiscalYear}}</td>
+                </tr>
+                <tr>
+                  <td class="pt-1 pb-1"><strong>Program Year</strong></td>
+                  <td class="pt-1 pb-1">{{selectedFundingSource.sloa.programYear}}</td>
+                </tr>
+                <tr>
+                  <td class="pt-1 pb-1"><strong>Availability Type Code</strong></td>
+                  <td class="pt-1 pb-1">{{selectedFundingSource.sloa.availabilityType}}</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header">
+          <span class="h6 card-title"><strong> Standard Line of Accounting (SLOA) Data</strong>
+            <span class="fas fa-lock fa-lg float-right text-warning" id="requiredSLOALocked"
+                  role="img" title="Complete General Data and Target Amount to unlock this section" *ngIf="!isStepOneComplete && !isStepTwo">
+            </span>
+            <span class="fas fa-spinner fa-lg float-right text-warning" id="requiredSLOAIncomplete"
+                  role="img" title="Required SLOA Data incomplete" *ngIf="isStepOneComplete && !isStepTwo">
+            </span>
+            <span class="fas fa-check fa-lg float-right text-success" id="requiredSLOAComplete"
+                  role="img" title="Required SLOA Data complete" *ngIf="isStepTwo">
+            </span>
+          </span>
+        </div>
+        <div class="card-body" *ngIf="isStepOneComplete || isStepTwo">
+          <div class="row">
+            <div class="col-sm-6">
+              <div class="form-group" *ngIf="altConfig['fundCode']">
+                <label for="fundCode"><strong> Fund Code</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['fundCode']['isRequired']" class="text-danger"> *</span>
+                  <span *ngIf="!selectedFundingSource.startFiscalYear"
+                        class="text-muted"> (Select Fiscal Year first)</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.fundCode,
+                                  oldValue: storedFundingSource?.sloa?.fundCode
+                                }">
+                  </ng-container>
+                </label>
+                <select class="form-control" id="fundCode" name="fundCode" (change)="onSelectFundCode()"
+                        [(ngModel)]="selectedFundingSource.sloa.fundCode"
+                        [required]="altConfig['fundCode']['isRequired']"
+                        [disabled]="!altConfig['fundCode']['isEditable']
+                                    || !selectedFundingSource.isEditable
+                                    || !selectedFundingSource.startFiscalYear"
+                        title="Select a Fund Code from the dropdown list">
+                  <option disabled selected value=null>
+                    {{(altConfig['fundCode']['isRequired']) ? '-- select --':'-- none --'}}
+                  </option>
+                  <option *ngFor="let fundCode of fundCodes | fundCodeFilterPipe:fundCodesFilter | orderBy:'code'" value="{{fundCode.code}}">
+                    {{fundCode.code}} - {{fundCode.description}}
+                  </option>
+                </select>
+              </div>
+              <div class="form-group" *ngIf="altConfig['subAllocationHolder']">
+                <label for="subAllocationHolder"><strong> Sub Allocation Holder</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['subAllocationHolder']['isRequired']"
+                        class="text-danger"> *</span>
+                  <span *ngIf="!selectedFundingSource.sloa.fundCode"
+                        class="text-muted"> (Select Fund Code first)</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.subAllocationHolder,
+                                  oldValue: storedFundingSource?.sloa?.subAllocationHolder
+                                }">
+                  </ng-container>
+                </label>
+                <select class="form-control" id="subAllocationHolder" name="subAllocationHolder"
+                        [required]="altConfig['subAllocationHolder']['isRequired']"
+                        [disabled]="!altConfig['subAllocationHolder']['isEditable']
+                                    || !selectedFundingSource.isEditable
+                                    || !selectedFundingSource.sloa.fundCode"
+                        [(ngModel)]="selectedFundingSource.sloa.subAllocationHolder"
+                        title="Select a Sub Allocation Holder from the dropdown list" (change)="onCheckStepTwo()">
+                  <option disabled selected value=''>
+                    {{(altConfig['subAllocationHolder']['isRequired']) ? '-- select --':'-- none --'}}
+                  </option>
+                  <ng-container *ngIf="subAllocationHolders$ | async as subAllocationHoldersList">
+                    <option *ngFor="let subAllocationHolder of subAllocationHoldersList | subAllocationHolderFilterPipe:subAllocationHolders | orderBy:'code'"
+                            value="{{subAllocationHolder.code}}">
+                      {{subAllocationHolder.code}} - {{subAllocationHolder.description}}
+                    </option>
+                  </ng-container>
+                </select>
+              </div>
+              <div class="form-group" *ngIf="altConfig['subAccount']">
+                <label for="subAccount"><strong> Sub Account</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['subAccount']['isRequired']" class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.subAccount,
+                                  oldValue: storedFundingSource?.sloa?.subAccount
+                                }">
+                  </ng-container>
+                </label>
+                <input type="text" class="form-control" id="subAccount" name="subAccount"
+                       maxlength="3" pattern="[0-9]{3}" (change)="onCheckStepTwo()"
+                       [(ngModel)]="selectedFundingSource.sloa.subAccount"
+                       [required]="altConfig['subAccount']['isRequired']"
+                       [disabled]="!altConfig['subAccount']['isEditable'] || !selectedFundingSource.isEditable"/>
+              </div>
+              <div class="form-group" *ngIf="altConfig['businessEventType']">
+                <label for="businessEventType"><strong> Business Event Type</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['businessEventType']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.businessEventType,
+                                  oldValue: storedFundingSource?.sloa?.businessEventType
+                                }">
+                  </ng-container>
+                </label>
+                <input type="text" class="form-control" id="businessEventType" name="businessEventType"
+                       maxlength="8" pattern="[A-Za-z0-9]+" style="text-transform:uppercase" (change)="onCheckStepTwo()"
+                       [(ngModel)]="selectedFundingSource.sloa.businessEventType"
+                       [required]="altConfig['businessEventType']['isRequired']"
+                       [disabled]="!altConfig['businessEventType']['isEditable'] || !selectedFundingSource.isEditable"/>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="form-group" *ngIf="altConfig['reimbursable']">
+                <label for="reimbursable"><strong> Reimbursable Flag</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['reimbursable']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.reimbursable,
+                                  oldValue: storedFundingSource?.sloa?.reimbursable
+                                }">
+                  </ng-container>
+                </label>
+                <select class="form-control" id="reimbursable" name="reimbursable" (change)="onCheckStepTwo()"
+                        [required]="altConfig['reimbursable']['isRequired']"
+                        [disabled]="!altConfig['reimbursable']['isEditable'] || !selectedFundingSource.isEditable"
+                        [(ngModel)]="selectedFundingSource.sloa.reimbursable"
+                        title="Select a Reimbursable Flag from the dropdown list">
+                  <option value="R">R - Reimbursable</option>
+                  <option value="D">D - Direct</option>
+                </select>
+              </div>
+              <div class="form-group" *ngIf="altConfig['functionalArea']">
+                <label for="functionalArea"><strong> Functional Area</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['functionalArea']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.functionalArea,
+                                  oldValue: storedFundingSource?.sloa?.functionalArea
+                                }">
+                  </ng-container>
+                </label>
+                <select class="form-control" id="functionalArea" name="functionalArea" (change)="onCheckStepTwo()"
+                        [required]="altConfig['functionalArea']['isRequired']"
+                        [disabled]="!altConfig['functionalArea']['isEditable'] || !selectedFundingSource.isEditable"
+                        [(ngModel)]="selectedFundingSource.sloa.functionalArea"
+                        title="Select a Functional Area from the dropdown list">
+                  <option disabled selected value=''>
+                    {{(altConfig['functionalArea']['isRequired']) ? '-- select --':'-- none --'}}
+                  </option>
+                  <option *ngFor="let functionalArea of functionalAreas | orderBy:'name'"
+                          value="{{functionalArea.name}}">{{functionalArea.name}}
+                  </option>
+                </select>
+              </div>
+              <div class="form-group" *ngIf="altConfig['agencyAccountingId']">
+                <label for="agencyAccounting"><strong> Agency Accounting Identifier</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['agencyAccountingId']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.agencyAccountingId,
+                                  oldValue: storedFundingSource?.sloa?.agencyAccountingId
+                                }">
+                  </ng-container>
+                </label>
+                <input type="text" class="form-control" id="agencyAccounting" name="agencyAccounting"
+                       maxlength="6" pattern="[A-Za-z0-9]+" style="text-transform:uppercase"
+                       (change)="onCheckStepTwo()"
+                       (keyup)="onCheckStepTwo()"
+                       [required]="altConfig['agencyAccountingId']['isRequired']"
+                       [disabled]="!altConfig['agencyAccountingId']['isEditable'] || !selectedFundingSource.isEditable"
+                       [(ngModel)]="selectedFundingSource.sloa.agencyAccountingId"/>
+              </div>
+              <div class="form-group" *ngIf="altConfig['agencyDisbursingId']">
+                <label for="agencyDisbursing"><strong> Agency Disbursing Identifier</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['agencyDisbursingId']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.agencyDisbursingId,
+                                  oldValue: storedFundingSource?.sloa?.agencyDisbursingId
+                                }">
+                  </ng-container>
+                </label>
+                <input type="text" class="form-control" id="agencyDisbursing" name="agencyDisbursing"
+                       maxlength="8" pattern="[A-Za-z0-9]+" style="text-transform:uppercase"
+                       (change)="onCheckStepTwo()"
+                       (keyup)="onCheckStepTwo()"
+                       [required]="altConfig['agencyDisbursingId']['isRequired']"
+                       [disabled]="!altConfig['agencyDisbursingId']['isEditable'] || !selectedFundingSource.isEditable"
+                       [(ngModel)]="selectedFundingSource.sloa.agencyDisbursingId"/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="selectedFundingSource?.financialSystemFields?.length > 0" class="card mt-2">
+        <div class="card-header">
+          <span class="h6 card-title">
+            <strong> Financial System Data for {{selectedFundingSource.financialSystemRef.name}}</strong>
+            <span class="fas fa-lock fa-lg float-right text-warning" id="requiredAcntLocked"
+                  role="img" title="Complete SLOA Data to unlock this section" *ngIf="!isStepTwo && !isStepThree">
+            </span>
+            <span class="fas fa-spinner fa-lg float-right text-warning" id="requiredAcntIncomplete"
+                  role="img" title="Required Financial System Data incomplete" *ngIf="isStepTwo && !isStepThree">
+            </span>
+            <span class="fas fa-check fa-lg float-right text-success" id="requiredAcntComplete"
+                  role="img" title="Required Financial System Data complete" *ngIf="isStepThree">
+            </span>
+          </span>
+        </div>
+        <div class="card-body" *ngIf="isStepTwo || isStepThree">
+          <div class="row">
+            <div class="col-sm-6">
+              <ng-container *ngIf="isVA">
+                <div class="form-group" *ngIf="altConfig['accountingClassificationCode']">
+                  <label for="functionalArea"><strong> {{altConfig['accountingClassificationCode'].label}}</strong>
+                    <span aria-hidden="true" *ngIf="altConfig['accountingClassificationCode']['isRequired']"
+                          class="text-danger"> *</span>
+                  </label>
+                  <ng-container *ngIf="!isEditing">
+                    <select class="form-control" id="{{altConfig['accountingClassificationCode'].name}}" name="{{altConfig['accountingClassificationCode'].name}}"
+                            title="Select a {{altConfig['accountingClassificationCode'].label}} from the dropdown list"
+                            [required]="altConfig['accountingClassificationCode']['isRequired']"
+                            [disabled]="!altConfig['accountingClassificationCode']['isEditable']"
+                            [(ngModel)]="namedFundingSourceField['accountingClassificationCode'].value"
+                            (change)="onAccountingClassificationChange(namedFundingSourceField['accountingClassificationCode'].value)">
+                      <option disabled selected value=''>
+                        {{(altConfig['accountingClassificationCode']['isRequired']) ? '-- select --':'-- none --'}}
+                      </option>
+                      <option *ngFor="let item of lineOfAccountingData.accountingClassificationRefs"
+                              value="{{item.code}}">{{item.code}} - {{item.description}}
+                      </option>
+                    </select>
+                  </ng-container>
+                  <ng-container *ngIf="isEditing">
+                    <input required disabled type="text" class="form-control"
+                      value="{{namedFundingSourceField['accountingClassificationCode'].value}}"/>
+                  </ng-container>
+                </div>
+
+                <div class="form-group" *ngIf="altConfig['costCenter']">
+                  <label for="functionalArea"><strong> {{altConfig['costCenter'].label}}</strong>
+                    <span aria-hidden="true" *ngIf="altConfig['costCenter']['isRequired']"
+                          class="text-danger"> *</span>
+                  </label>
+                  <ng-container *ngIf="!isEditing">
+                    <select class="form-control" id="{{altConfig['costCenter'].name}}" name="{{altConfig['costCenter'].name}}"
+                            title="Select a {{altConfig['costCenter'].label}} from the dropdown list"
+                            [required]="altConfig['costCenter']['isRequired']"
+                            [disabled]="!altConfig['costCenter']['isEditable']"
+                            [(ngModel)]="namedFundingSourceField['costCenter'].value"
+                            (change)="onCheckStepThree()">
+                      <option disabled selected value=''>
+                        {{(altConfig['costCenter']['isRequired']) ? '-- select --':'-- none --'}}
+                      </option>
+                      <option *ngFor="let item of lineOfAccountingData.costCenterRefs"
+                              value="{{item.code}}">{{item.code}} - {{item.description}}
+                      </option>
+                    </select>
+                  </ng-container>
+                  <ng-container *ngIf="isEditing">
+                    <input required disabled type="text" class="form-control"
+                           value="{{namedFundingSourceField['costCenter'].value}}"/>
+                  </ng-container>
+                </div>
+              </ng-container>
+
+              <div *ngFor="let field of selectedFundingSource.financialSystemFields; index as i;">
+                <div class="form-group" *ngIf="altConfig[field.name] && !altConfig[field.name]?.controlType">
+                  <label for="{{'accountingField'+i}}"><strong> {{altConfig[field.name]['label']}}</strong>
+                    <span aria-hidden="true" *ngIf="altConfig[field.name]['isRequired']" class="text-danger"> *</span>
+                  </label>
+                  <input type="text" class="form-control" id="{{'accountingField'+i}}" name="{{'accountingField'+i}}"
+                         [maxlength]="altConfig[field.name]['length']?.toString() || '25'" (change)="onCheckStepThree()"
+                         [required]="altConfig[field.name]['isRequired']"
+                         [disabled]="!altConfig[field.name]['isEditable'] ||
+                              FundingStatus.ACTIVE !== selectedFundingSource.status"
+                         [(ngModel)]="field.value" style="text-transform:uppercase" pattern="[A-Za-z0-9]+"/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header">
+          <span class="h6 card-title"><strong> Other Optional Data</strong>
+            <span class="fas fa-lock fa-lg float-right text-warning" id="OtherDataLocked"
+                  role="img" title="Complete Required Data to unlock this section" *ngIf="!isStepThree">
+            </span>
+            <span class="fas fa-check fa-lg float-right text-success" id="OtherDataComplete"
+                  role="img" title="Remaining data elements are optional" *ngIf="isStepThree">
+            </span>
+          </span>
+        </div>
+        <div class="card-body" *ngIf="isStepThree">
+          <div class="row">
+            <div class="col-sm-6">
+              <div class="form-group" *ngIf="altConfig['subClass']">
+                <label for="subClass"><strong> Sub Class</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['subClass']['isRequired']" class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.subClass,
+                                  oldValue: storedFundingSource?.sloa?.subClass
+                                }">
+                  </ng-container>
+                </label>
+                <select class="form-control" id="subClass" name="subClass"
+                        [required]="altConfig['subClass']['isRequired']"
+                        [disabled]="!altConfig['subClass']['isEditable'] || !selectedFundingSource.isEditable"
+                        [(ngModel)]="selectedFundingSource.sloa.subClass" (change)="onDataChanged()"
+                        title="Select a Sub Class Code from the dropdown list">
+                  <option disabled selected value=''>
+                    {{(altConfig['subClass']['isRequired']) ? '-- select --':'-- none --'}}
+                  </option>
+                  <ng-container *ngIf="subClasses$ | async as subClasses">
+                    <option *ngFor="let subClass of subClasses" value="{{subClass.code}}">
+                      {{subClass.code}} - {{subClass.description}}
+                    </option>
+                  </ng-container>
+                </select>
+              </div>
+              <div class="form-group" *ngIf="altConfig['projectIdentifier']">
+                <label for="project"><strong> Project (WBS)</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['projectIdentifier']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.projectIdentifier,
+                                  oldValue: storedFundingSource?.sloa?.projectIdentifier
+                                }">
+                  </ng-container>
+                </label>
+                <input type="text" class="form-control" id="project" name="project"
+                       maxlength="25" style="text-transform:uppercase" (change)="onDataChanged()"
+                       [required]="altConfig['projectIdentifier']['isRequired']"
+                       [disabled]="!altConfig['projectIdentifier']['isEditable'] || !selectedFundingSource.isEditable"
+                       [(ngModel)]="selectedFundingSource.sloa.projectIdentifier"/>
+              </div>
+              <div class="form-group" *ngIf="altConfig['activity']">
+                <label for="activity"><strong> Activity</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['activity']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.activity,
+                                  oldValue: storedFundingSource?.sloa?.activity
+                                }">
+                  </ng-container>
+                </label>
+                <input type="text" class="form-control" id="activity" name="activity"
+                       [required]="altConfig['activity']['isRequired']"
+                       [disabled]="!altConfig['activity']['isEditable'] || !selectedFundingSource.isEditable"
+                       maxlength="16" style="text-transform:uppercase" (change)="onDataChanged()"
+                       [(ngModel)]="selectedFundingSource.sloa.activity"/>
+              </div>
+              <div class="form-group" *ngIf="altConfig['workOrderId']">
+                <label for="workOrderNumber"><strong> Work Order Number</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['workOrderId']['isRequired']" class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.workOrderId,
+                                  oldValue: storedFundingSource?.sloa?.workOrderId
+                                }">
+                  </ng-container>
+                </label>
+                <input type="text" class="form-control" id="workOrderNumber" name="workOrderNumber"
+                       [required]="altConfig['workOrderId']['isRequired']"
+                       [disabled]="!altConfig['workOrderId']['isEditable'] || !selectedFundingSource.isEditable"
+                       maxlength="16" style="text-transform:uppercase" (change)="onDataChanged()"
+                       [(ngModel)]="selectedFundingSource.sloa.workOrderId"/>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="form-group" *ngIf="altConfig['departmentTransfer']">
+                <label for="deptTransfer"><strong> Department Transfer Code</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['departmentTransfer']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.departmentTransfer,
+                                  oldValue: storedFundingSource?.sloa?.departmentTransfer
+                                }">
+                  </ng-container>
+                </label>
+                <select class="form-control" id="deptTransfer" name="deptTransfer" (change)="onDataChanged()"
+                        [required]="altConfig['departmentTransfer']['isRequired']"
+                        [disabled]="!altConfig['departmentTransfer']['isEditable'] || !selectedFundingSource.isEditable"
+                        [(ngModel)]="selectedFundingSource.sloa.departmentTransfer"
+                        title="Select a Department Transfer Code from the dropdown list">
+                  <option disabled selected value=''>
+                    {{(altConfig['departmentTransfer']['isRequired']) ? '-- select --':'-- none --'}}
+                  </option>
+                  <ng-container *ngIf="treasuryDepartments$ | async as treasuryDepartments">
+                    <option *ngFor="let treasuryDepartment of treasuryDepartments | orderBy:'code'"
+                            value="{{treasuryDepartment.code}}">
+                      {{treasuryDepartment.code}} - {{treasuryDepartment.description}}
+                    </option>
+                  </ng-container>
+                </select>
+              </div>
+              <div class="form-group" *ngIf="altConfig['budgetLineItemId']">
+                <label for="budgetLineItem"><strong> Budget Line Item</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['budgetLineItemId']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.budgetLineItemId,
+                                  oldValue: storedFundingSource?.sloa?.budgetLineItemId
+                                }">
+                  </ng-container>
+                </label>
+                <select class="form-control" id="budgetLineItem" name="budgetLineItem" (change)="onCheckStepTwo()"
+                        [required]="altConfig['budgetLineItemId']['isRequired']"
+                        [disabled]="!altConfig['budgetLineItemId']['isEditable'] || !selectedFundingSource.isEditable"
+                        [(ngModel)]="selectedFundingSource.sloa.budgetLineItemId"
+                        title="Select a Budget Line Item from the dropdown list">
+                  <option disabled selected value=''>
+                    {{(altConfig['budgetLineItemId']['isRequired']) ? '-- select --':'-- none --'}}
+                  </option>
+                  <ng-container *ngIf="budgetLineItems$ | async as budgetLineItems">
+                    <option *ngFor="let budgetLineItem of budgetLineItems | orderBy:'code'"
+                            value="{{budgetLineItem.code}}">
+                      {{budgetLineItem.code}} - {{budgetLineItem.description}}
+                    </option>
+                  </ng-container>
+                </select>
+              </div>
+              <div class="form-group" *ngIf="altConfig['budgetActivity']">
+                <label for="budgetActivity"><strong> Budget Activity</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['budgetActivity']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.budgetActivity,
+                                  oldValue: storedFundingSource?.sloa?.budgetActivity
+                                }">
+                  </ng-container>
+                </label>
+                <input type="text" class="form-control" id="budgetActivity" name="budgetActivity"
+                       maxlength="2" pattern="[A-Za-z0-9]+" style="text-transform:uppercase" (change)="onDataChanged()"
+                       [(ngModel)]="selectedFundingSource.sloa.budgetActivity"
+                       [required]="altConfig['budgetActivity']['isRequired']"
+                       [disabled]="!altConfig['budgetActivity']['isEditable'] || !selectedFundingSource.isEditable"/>
+              </div>
+              <div class="form-group" *ngIf="altConfig['budgetSubActivity']">
+                <label for="budgetSubActivity"><strong> Budget Sub Activity</strong>
+                  <span aria-hidden="true" *ngIf="altConfig['budgetSubActivity']['isRequired']"
+                        class="text-danger"> *</span>
+                  <ng-container *ngIf="isEditing"
+                                [ngTemplateOutlet]="fieldModifiedWarningTemplate"
+                                [ngTemplateOutletContext]="{
+                                  newValue: selectedFundingSource.sloa.budgetSubActivity,
+                                  oldValue: storedFundingSource?.sloa?.budgetSubActivity
+                                }">
+                  </ng-container>
+                </label>
+                <input type="text" class="form-control" id="budgetSubActivity" name="budgetSubActivity"
+                       maxlength="6" pattern="[A-Za-z0-9]+" style="text-transform:uppercase" (change)="onDataChanged()"
+                       [(ngModel)]="selectedFundingSource.sloa.budgetSubActivity"
+                       [required]="altConfig['budgetSubActivity']['isRequired']"
+                       [disabled]="!altConfig['budgetSubActivity']['isEditable'] || !selectedFundingSource.isEditable"/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="card-footer">
+    <div class="col-md-12">
+      <div class="btn-group float-left">
+        <button type="button" class="btn btn-primary" id="backButtonBottom"
+                (click)="onGoBack()" title="Return to Funding Source Search">
+          <i aria-hidden="true" class="fas fa-arrow-left"></i> Back
+        </button>
+      </div>
+      <div class="form-inline float-right">
+        <div *ngIf="!isEditing && (isStepOne && isStepOneComplete && isStepTwo && isStepThree && fundingSourceChanged)"
+             class="form-check-inline">
+          <input class="form-check-input" type="checkbox" value=""
+                 id="addAnotherBottom" name="addAnotherBottom" [(ngModel)]="addAnother">
+          <label class="form-check-label" for="addAnotherBottom"> Add Another</label>
+        </div>
+        <div class="btn-group">
+          <button *ngIf="!isEditing" class="btn btn-success" id="createButtonBottom" (click)="onSaveFundingSource()"
+                  [disabled]="!(isStepOne && isStepOneComplete && isStepTwo && isStepThree && fundingSourceChanged)"
+                  title="Create {{fundingSourceDisplay}}">
+            <i aria-hidden="true" class="fas fa-save"></i> Create
+          </button>
+          <button *ngIf="isEditing" class="btn btn-success" id="saveButtonBottom" (click)="onSaveFundingSource()"
+                  [disabled]="shouldSave" title="Save {{fundingSourceDisplay}}">
+            <i aria-hidden="true" class="fas fa-save"></i> Save
+          </button>
+          <button type="button" class="btn btn-danger" [disabled]="!fundingSourceChanged" id="revertButtonBottom"
+                  (click)="onRevert()" title="Revert all data to original values">
+            <i aria-hidden="true" class="fas fa-redo"></i> Revert
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<ng-template #fieldModifiedWarningTemplate let-newValue="newValue" let-oldValue="oldValue">
+  <span *ngIf="newValue !== oldValue && (oldValue || newValue)" aria-live="polite" class="ml-3">
+    [Value changed from {{oldValue}}]</span>
+</ng-template>

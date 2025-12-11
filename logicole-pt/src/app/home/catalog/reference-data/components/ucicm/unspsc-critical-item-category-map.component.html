@@ -1,0 +1,45 @@
+<ui-view>
+
+    <lc-button *ngIf="!showDetailPanel" type="new"
+               text="New United Nations Standard Products and Services Code (UNSPSC) Critical Item Category Map"
+               classes="mb-2"
+               (buttonClicked)="addNewUnspscCriticalItemCategoryMap()"
+               [titleAsTooltip]="true" tooltipPlacement="top"></lc-button>
+
+   <lc-unspsc-critical-item-category-map-detail #unspscCriticalItemCategoryMapDetailComponent
+                                               (canceled)="hideDetailPanel()" (saved)="submit($event)"
+                                               (deleted)="delete($event)"
+                                               [unspscCriticalItemCategoryMap]="selectedUnspscCriticalItemCategoryMap">
+  </lc-unspsc-critical-item-category-map-detail>
+  <div class="mt-2">
+    <lc-data-wrapper #unspscCriticalItemCategoryMapWrapper
+                     [isLoading]="isLoading"
+                     [settings]="wrapperSettings"
+                     (refreshButtonClicked)="onRefreshClick()"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0" *ngIf="unspscCriticalItemCategoryMaps">
+        <table role="table" class="table table-hover table-striped table-sm m-0 table-clickable"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="unspscCriticalItemCategoryMapWrapperComponent.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Critical Item Category</th>
+            <th role="columnheader" scope="col">Commodity</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row"
+              (click)="unspscCriticalItemCategoryMapDetailComponent.canceled.emit('canceled');showDetails(unspscCriticalItemCategoryMap)"
+              *ngFor="let unspscCriticalItemCategoryMap of unspscCriticalItemCategoryMaps;index as i;">
+            <td role="cell">{{unspscCriticalItemCategoryMap.criticalItemCategoryRef.name}}</td>
+            <td role="cell">{{unspscCriticalItemCategoryMap.commodityTitle}}</td>
+          </tr>
+          <tr role="row" *ngIf="unspscCriticalItemCategoryMaps === null || unspscCriticalItemCategoryMaps.length === 0">
+            <td role="cell" colspan="3" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

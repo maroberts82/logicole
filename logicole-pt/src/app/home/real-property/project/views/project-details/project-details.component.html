@@ -1,0 +1,485 @@
+<ui-view>
+  <ng-container *ngIf="project">
+    <ng-container *ngIf="projectService.descriptionBoxClicked">
+      <lc-message-box-control
+        [configuration]="projectService.projectBoxConfig"
+        [editing]="editingDescription"
+        [content]="project.description"
+        [model]="project.description"
+        [clickHander]="onDescriptionBoxClosed.bind(this)"
+        messageBoxTitle="Description"
+        textAreaTitle="Edit Description">
+      </lc-message-box-control>
+    </ng-container>
+    <ng-container *ngIf="projectService.justificationBoxClicked">
+      <lc-message-box-control
+        [configuration]="projectService.projectBoxConfig"
+        [editing]="editingJustification"
+        [content]="project.justification"
+        [model]="project.justification"
+        [clickHander]="onJustificationBoxClosed.bind(this)"
+        messageBoxTitle="Justification"
+        textAreaTitle="Edit Justification">
+      </lc-message-box-control>
+    </ng-container>
+
+    <div class="container-fluid">
+      <div class="row"
+           *ngIf="project.workflowState && project?.workflowState.currentStep">
+        <div class="col">
+          <lc-workflow-steps
+            [workflowItem]="project"
+            [workflowApiService]="projectService.projectsApiService"
+            workflowItemName="Project Workflow">
+          </lc-workflow-steps>
+        </div>
+      </div>
+      <div class="card" id="projectDetailsHeader">
+        <div id="detailsCardHeader" class="card-header text-white bg-gradient-secondary">
+          <span class="h4 float-left mt-1 mb-0" tabindex="0" role="heading" aria-level="2">
+            {{project.projectNumber}} -
+            {{project.title ? project.title : 'Project Details'}}
+          </span>
+          <div class="float-right" *ngIf="canEditHeader">
+            <ng-container *ngIf="locationHierarchy$ | async as locationHierarchy">
+              <lc-button *ngIf="!editingProjectHeader"
+                         buttonId="requirementHeaderEdit"
+                         type="edit"
+                         title=""
+                         classes="btn-sm float-right"
+                         [isDisabled]="locationHierarchy.loadingLocationHierarchy || !isEditable"
+                         (buttonClicked)="onEditProjectHeader()">
+              </lc-button>
+              <ng-container *ngIf="editingProjectHeader">
+                <lc-button buttonId="projectHeaderCancelEdit"
+                           type="cancel"
+                           title=""
+                           classes="btn-sm float-right ml-2"
+                           (buttonClicked)="onCancelEditProjectHeader()">
+                </lc-button>
+                <lc-button buttonId="projectHeaderSave"
+                           type="save"
+                           title=""
+                           classes="btn-sm float-right"
+                           (buttonClicked)="onSaveProjectHeader()">
+                </lc-button>
+              </ng-container>
+            </ng-container>
+          </div>
+          <lc-pagination2
+            (pageChanged)="onPageChanged($event.page-1)"
+            [(ngModel)]="currentPage"
+            [boundaryLinks]="true"
+            [hidden]="projectService.selectedProjectSummaries.length === 0 || !isPagingActive"
+            [itemsPerPage]="1"
+            [maxSize]="5"
+            [rotate]="true"
+            [totalItems]="projectService.selectedProjectSummaries.length"
+            class="float-right mb-0 mr-5"
+            contextLabel="Selected Projects"
+            firstText="&laquo;"
+            lastText="&raquo;"
+            nextText="&rsaquo;"
+            previousText="&lsaquo;">
+          </lc-pagination2>
+        </div>
+        <div class="card-body">
+          <ng-container>
+            <form id="projectHeaderForm" [formGroup]="projectHeaderForm" *ngIf="projectHeaderForm">
+              <lc-loading-icon loadingMsg="Loading Location Hierarchy ..." *ngIf="isLoadingLocationHierarchies"></lc-loading-icon>
+              <div class="row" *ngIf="!editingProjectHeader && locationHierarchy$ | async">
+                <div class="col-9">
+                  <div *ngFor="let locationHierarchy of locationHierarchies; index as i;" [ngClass]="{'mt-2' : i > 0}">
+                    <a class="mr-2" tabindex="0"
+                       (click)="locationHierarchyService.goToInstallationDetails()">{{locationHierarchy.installation.name}}</a>
+                    <span class="mr-2">/</span>
+                    <a class="mr-2" tabindex="0" (click)="locationHierarchyService.goToSiteDetails()">{{(locationHierarchy?.site?.rpsuid) ? locationHierarchy.site.rpsuid + ' - ' : ''}}{{locationHierarchy.site.name}}</a>
+                    <span class="mr-2">/</span>
+                    <a class="mr-2" tabindex="0"
+                       (click)="locationHierarchyService.goToFacilityDetails(locationHierarchy.facility)">{{(locationHierarchy.facility.facilityNumber) ? locationHierarchy.facility.facilityNumber + ' - ' : ''}}{{locationHierarchy.facility.name}}</a>
+                    <span class="mr-2">/</span>
+                    <span class="mr-2">{{project.projectNumber}}</span>
+                    <span class="mr-2" *ngIf="project.dmlssProjectNumber">/</span>
+                    <span class="mr-2" *ngIf="project.dmlssProjectNumber">{{project.dmlssProjectNumber}}</span>
+                    <span class="mr-2">/</span>
+                    <span>{{project.title}}</span>
+                  </div>
+                </div>
+                <div class="col-3">
+                  <div class="float-right" *ngIf="isStatusEditable && canEditActive">
+                    <lc-switch
+                      (click)="onValidateActiveChange()"
+                      (valueChange)="onActiveChange($event)"
+                      [classes]="'bold'"
+                      [isDisabled]="!canEditActive"
+                      [label]="'Record Status'"
+                      [stateClasses]="project?.isRecordActive ? 'm1-1 text-success bold' : 'm1-1 text-danger bold'"
+                      [stateDescription]="project?.isRecordActive ? ' - Active' : ' - Inactive'"
+                      formControlName="projectActive"
+                      switchId="projectActive">
+                    </lc-switch>
+                  </div>
+                  <div class="float-right" *ngIf="!isStatusEditable || !canEditActive">
+                    <b>Record Status </b>
+                    <b [ngClass]="project?.isRecordActive ? 'text-success' : 'text-danger'">
+                      {{project?.isRecordActive ? '- Active' : '- Inactive'}}
+                    </b>
+                  </div>
+                </div>
+              </div>
+              <div class="row" *ngIf="editingProjectHeader">
+                <div class="col-10">
+                  <lc-project-location-hierarchy
+                    installationId="installation"
+                    siteId="site"
+                    responsibleOrganizationId="responsibleOrganization"
+                    facilityId="facility"
+                    formControlName="locationHierarchy"
+                    [disableInstallation]="false"
+                    [disableSite]="false"
+                    [disableResponsibleOrganization]="false"
+                    [disableFacility]="false"
+                    [multipleFacilitySelection]="true"
+                    [closeOnSelectFacility]="false">
+                  </lc-project-location-hierarchy>
+                </div>
+                <div class="col-2">
+                  <div class="float-right">
+                    <b>Record Status </b>
+                    <b [ngClass]="project?.isRecordActive ? 'text-success' : 'text-danger'">
+                      {{project?.isRecordActive ? '- Active' : '- Inactive'}}
+                    </b>
+                  </div>
+                </div>
+              </div>
+              <div class="row" *ngIf="editingProjectHeader">
+                <div class="col-xl-4 col-md-4 col-sm-4 form-group">
+                  <lc-text-input formControlName="projectNumber"
+                                 inputId="projectNumber"
+                                 label="Project Number"
+                                 isRequired="true"
+                                 title="Enter the Project Number">
+                  </lc-text-input>
+                </div>
+                <div class="col-xl-4 col-md-4 col-sm-4 form-group" *ngIf="project.dmlssProjectNumber">
+                  <lc-readonly-label-value
+                    label="Legacy Identifier"
+                    [value]="project.dmlssProjectNumber">
+                  </lc-readonly-label-value>
+                </div>
+                <div class="col-xl-4 col-md-4 col-sm-4 form-group">
+                  <lc-text-input formControlName="projectTitle"
+                                 inputId="projectTitle"
+                                 label="Project Title"
+                                 isRequired="true"
+                                 title="Enter the Project Title">
+                  </lc-text-input>
+                </div>
+              </div>
+            </form>
+          </ng-container>
+        </div>
+      </div>
+      <div class="card animated fadeIn position-sticky" style="z-index:99">
+        <div id="requirementDetailsTabHeader" class="card-header bg-gradient-secondary">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-orientation="horizontal" tabindex="0"
+              aria-label="Requirement Details tabs.  Tabs include Details, Estimate, and Analysis, Notes and Attachments">
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.detailsTab.id" class="nav-link "
+                 [ngClass]="tabId === ProjectDetailsTabs.detailsTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="true" aria-controls="detailsPane"
+                 data-toggle="tab" href="#detailsPane" (click)="onTabClicked(ProjectDetailsTabs.detailsTab)">{{ProjectDetailsTabs.detailsTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.equipmentTab.id"
+                 [ngClass]="tabId === ProjectDetailsTabs.equipmentTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="equipmentPane"
+                 data-toggle="tab" href="#equipmentPane" (click)="onTabClicked(ProjectDetailsTabs.equipmentTab)">{{ProjectDetailsTabs.equipmentTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.spaceTab.id"
+                 [ngClass]="tabId === ProjectDetailsTabs.spaceTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="spacePane"
+                 data-toggle="tab" href="#spacePane" (click)="onTabClicked(ProjectDetailsTabs.spaceTab)">{{ProjectDetailsTabs.spaceTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.estimateTab.id"
+                 [ngClass]="tabId === ProjectDetailsTabs.estimateTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="estimatePane"
+                 data-toggle="tab" href="#estimatePane" (click)="onTabClicked(ProjectDetailsTabs.estimateTab)">{{ProjectDetailsTabs.estimateTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.fundingTab.id" class="nav-link"
+                 [ngClass]="tabId === ProjectDetailsTabs.fundingTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="fundingPane"
+                 data-toggle="tab" href="#fundingPane" (click)="onTabClicked(ProjectDetailsTabs.fundingTab)">{{ProjectDetailsTabs.fundingTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.contractTab.id"
+                 [ngClass]="tabId === ProjectDetailsTabs.contractTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="contractPane"
+                 data-toggle="tab" href="#contractPane" (click)="onTabClicked(ProjectDetailsTabs.contractTab)">{{ProjectDetailsTabs.contractTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.assignTab.id"
+                 [ngClass]="tabId === ProjectDetailsTabs.assignTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="assignPane"
+                 data-toggle="tab" href="#assignPane" (click)="onTabClicked(ProjectDetailsTabs.assignTab)">{{ProjectDetailsTabs.assignTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.impactsTab.id"
+                 [ngClass]="tabId === ProjectDetailsTabs.impactsTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="impactsPane"
+                 data-toggle="tab" href="#impactsPane" (click)="onTabClicked(ProjectDetailsTabs.impactsTab)">{{ProjectDetailsTabs.impactsTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.businessContactsTab.id"
+                 [ngClass]="tabId === ProjectDetailsTabs.businessContactsTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="businessContactsPane"
+                 data-toggle="tab" href="#businessContactsPane" (click)="onTabClicked(ProjectDetailsTabs.businessContactsTab)">{{ProjectDetailsTabs.businessContactsTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.associatedRecordsTab.id"
+                 [ngClass]="tabId === ProjectDetailsTabs.associatedRecordsTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false"
+                 aria-controls="associatedRecordsPane"
+                 data-toggle="tab" href="#associatedRecordsPane" (click)="onTabClicked(ProjectDetailsTabs.associatedRecordsTab)">{{ProjectDetailsTabs.associatedRecordsTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.journalsTab.id" class="nav-link"
+                 [ngClass]="tabId === ProjectDetailsTabs.journalsTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="journalsPane"
+                 data-toggle="tab"
+                 href="#journalsPane" (click)="onTabClicked(ProjectDetailsTabs.journalsTab)">{{ProjectDetailsTabs.journalsTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.attachmentsTab.id"
+                 [ngClass]="tabId === ProjectDetailsTabs.attachmentsTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="attachmentsPane"
+                 data-toggle="tab" href="#attachmentsPane" (click)="onTabClicked(ProjectDetailsTabs.attachmentsTab)">{{ProjectDetailsTabs.attachmentsTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="ProjectDetailsTabs.workflowTab.id"
+                 [ngClass]="tabId === ProjectDetailsTabs.workflowTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="workflowPane"
+                 data-toggle="tab" href="#workflowPane" (click)="onTabClicked(ProjectDetailsTabs.workflowTab)">{{ProjectDetailsTabs.workflowTab.tabName}}</a>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body tab-content p-0">
+          <div id="detailsPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.detailsTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.detailsTab.id">
+            <lc-project-additional-details
+              [project]="project"
+              [isEditable]="isEditable"
+              [configuration]="projectService.projectBoxConfig" (editingChanged)="onAdditionalDetailsEditingChanged($event)"></lc-project-additional-details>
+          </div>
+          <div id="equipmentPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.equipmentTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.equipmentTab.id">
+            <lc-project-equipment [project]="project" [isEditable]="isEditable"></lc-project-equipment>
+          </div>
+          <div id="spacePane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.spaceTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.spaceTab.id">
+            <lc-project-space [project]="project" [isEditable]="isEditable"></lc-project-space>
+          </div>
+          <div id="estimatePane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.estimateTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.estimateTab.id">
+            <lc-project-estimate [project]="project" [isEditable]="isEditable"></lc-project-estimate>
+          </div>
+          <div id="fundingPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.fundingTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.fundingTab.id">
+            <lc-project-funding [project]="project" [isEditable]="isEditable"></lc-project-funding>
+          </div>
+          <div id="contractPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.contractTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.contractTab.id">
+            <lc-project-contract [project]="project" [isEditable]="isEditable"></lc-project-contract>
+          </div>
+          <div id="assignPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.assignTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.assignTab.id">
+            <lc-project-assign [project]="project" [isEditable]="isEditable"></lc-project-assign>
+          </div>
+          <div id="impactsPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.impactsTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.equipmentTab.id">
+            <lc-project-impacts [project]="project" [isEditable]="isEditable"></lc-project-impacts>
+          </div>
+          <div id="businessContactsPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.businessContactsTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.businessContactsTab.id">
+            <lc-project-contacts [project]="project" [isEditable]="isEditable"></lc-project-contacts>
+          </div>
+          <div id="associatedRecordsPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.associatedRecordsTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.associatedRecordsTab.id">
+            <lc-project-associated-records [project]="project" [isEditable]="isEditable"></lc-project-associated-records>
+          </div>
+          <div id="journalsPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.journalsTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.journalsTab.id">
+            <lc-project-journals [project]="project" [isEditable]="isEditable"></lc-project-journals>
+          </div>
+          <div id="attachmentsPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.attachmentsTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.attachmentsTab.id">
+            <lc-project-attachments [project]="project" [isEditable]="isEditable"></lc-project-attachments>
+          </div>
+          <div id="workflowPane" tabindex="0"
+               [ngClass]="tabId === ProjectDetailsTabs.workflowTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="ProjectDetailsTabs.workflowTab.id">
+            <lc-project-workflow #projectWorkflowComponent
+                                 [project]="project"
+                                 [isEditable]="isEditable"
+                                 (cancelProjectClicked)="onOpenCancelProjectDlg()"
+              (refreshWorkflowSteps)="onRefreshWorkflowSteps($event)"></lc-project-workflow>
+            <lc-workflow-history [workflowStepHistories]="project?.getWorkflowState()?.workflowStepHistories" [isInnerObject]="false"></lc-workflow-history>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button buttonId="backButton" type="back" title="Back" (buttonClicked)="goBack()"></lc-button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</ui-view>
+<lc-message-box
+        messageBoxId="confirmAssociateRequirementsBox"
+        #confirmAssociateRequirementsBox
+        message="Are you sure you want to Associate / Disassociate the selected Requirements?"
+        title="Requirements Confirmation"
+        [configuration]="projectService.associatedRequirementsBoxConfig"
+        (buttonClicked)="onCloseConfirmDeleteAssociateRequirementBox($event)">
+</lc-message-box>
+
+<lc-message-box2
+  #confirmActiveChangeYesNoBox
+  (buttonClicked)="onConfirmActiveChange($event, confirmActiveChangeYesNoBox)"
+  [configuration]="confirmActiveChangeYesNoBoxConfig"
+  messageBoxId="confirmActiveChangeYesNoBox"
+  title="Set {{(project?.isRecordActive) ? 'Inactive' : 'Active'}} Warning">
+
+  <span *ngIf="(associatedRequirements?.length || 0) === 0">
+    Click <strong>Yes</strong> to set this Project to
+    <span class="text-{{(project?.isRecordActive) ? 'danger' : 'success'}} bold">{{(project?.isRecordActive) ? 'Inactive' : 'Active'}}</span>.<br/><br/>
+    Select <strong>No</strong> to cancel this action and leave the project as
+    <span class="text-{{(project?.isRecordActive) ? 'success' : 'danger'}} bold">{{(project?.isRecordActive) ? 'Active' : 'Inactive'}}</span>.<br/>
+  </span>
+  <span *ngIf="associatedOpenRequirements === 0 && (associatedRequirements?.length || 0) > 0">
+    This Project contains {{associatedRequirements?.length}} associated Requirement(s). All associated
+    Requirements will be set to <span class="text-danger bold">Inactive</span> with this project.<br/><br/>
+    Click <strong>Yes</strong> to set this Project and associated Requirements to <span class="text-danger bold">Inactive</span>.<br/><br/>
+    Select <strong>No</strong> to cancel this action and leave the project as <span class="text-success bold">Active</span>.<br/><br/>
+  </span>
+
+  <ng-template [ngTemplateOutlet]="associatedRequirementsTable" *ngIf="(associatedRequirements?.length || 0) > 0"></ng-template>
+</lc-message-box2>
+
+<lc-message-box2
+  #confirmActiveChangeCloseBox
+  (buttonClicked)="onConfirmActiveChange($event, confirmActiveChangeCloseBox)"
+  [configuration]="confirmActiveChangeCloseBoxConfig"
+  messageBoxId="confirmActiveChangeCloseBox"
+  title="Set {{(project && project.isRecordActive) ? 'Inactive' : 'Active'}} Warning">
+    <span>
+      This Project has {{associatedOpenRequirements}} requirement(s) which have a status of not
+      <span class="text-success bold">Closed</span>. This Project will not be set to
+      <span class="text-danger bold">Inactive</span> until all associated Requirement(s) are set to
+      <span class="text-success bold">Closed</span>.<br/><br/>
+    </span>
+
+  <ng-template [ngTemplateOutlet]="associatedRequirementsTable"></ng-template>
+</lc-message-box2>
+
+<lc-message-box2
+  #confirmActiveChangeCascadeBox
+  (buttonClicked)="onConfirmActiveChange($event, confirmActiveChangeCascadeBox)"
+  [configuration]="confirmActiveChangeCascadeBoxConfig"
+  messageBoxId="confirmActiveChangeCascadeBox"
+  title="Set {{(project && project.isRecordActive) ? 'Inactive' : 'Active'}} Warning">
+
+  This project will be set to <span class="text-success bold">Active</span>.<br/><br/>
+  Select <strong>No</strong> to cancel this action and leave the project as <span class="text-danger bold">Inactive</span>.<br/><br/>
+  Select <strong>Yes</strong> to set only this project to <span class="text-success bold">Active</span>.<br/><br/>
+  <div *ngIf="(project && project.requirementRefList?.length || 0) > 0">
+    Select <strong>Yes, with cascade</strong> to set this project and the following {{project.requirementRefList?.length || 0}}
+    associated requirements to <span class="text-success bold">Active</span>.<br/><br/>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-bordered table-striped">
+        <thead>
+        <tr>
+          <th scope="col">Requirement Number</th>
+          <th scope="col">Title</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let requirementRef of project.requirementRefList; index as i">
+          <td>{{requirementRef.requirementNumber}}</td>
+          <td>{{requirementRef.title}}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <br/>
+  </div>
+</lc-message-box2>
+
+<ng-template #associatedRequirementsTable>
+  <div class="table-responsive" tabindex="0">
+    <table class="table table-bordered table-striped">
+      <thead>
+      <tr>
+        <th scope="col">Requirement Number</th>
+        <th scope="col">Title</th>
+        <th scope="col">Workflow Step</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let requirement of associatedRequirements; index as i">
+        <td>{{requirement.requirementNumber}}</td>
+        <td>{{requirement.title}}</td>
+        <td role="cell" [ngClass]="(requirement.workflowState?.currentStep?.name || 'N/A') === WorkflowStepName.CLOSED ? 'text-success' : 'text-danger'">
+          <b>{{(requirement.workflowState?.currentStep?.name || 'N/A')}}</b>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <br/>
+</ng-template>
+
+<lc-message-box2 messageBoxId="cancelConfirmMsgBox"
+                 #cancelConfirmMsgBox
+                 title="Confirmation"
+                 message="Do you want to cancel the project {{project?.projectNumber}}?"
+                 [configuration]="cancelConfirmMsgBoxConfig"
+                 (buttonClicked)="cancelProject($event)"></lc-message-box2>
+<lc-message-box
+  messageBoxId="confirmConstructionContractBox"
+  #confirmConstructionContractBox
+  message="All Change Orders associated with this Construction Contract will be deleted. Do you wish to continue?"
+  title="Construction Contract Delete Confirmation"
+  [configuration]="projectService.constructionContractBoxConfig"
+  (buttonClicked)="onCloseConfirmDeleteConstructionContractBox($event)">
+</lc-message-box>
+<lc-message-box
+  messageBoxId="confirmChangeOrderBox"
+  #confirmChangeOrderBox
+  message="All Funding Details associated with this Change Order will be deleted. Do you wish to continue?"
+  title="Change Order Delete Confirmation"
+  [configuration]="projectService.changeOrderBoxConfig"
+  (buttonClicked)="onCloseConfirmDeleteChangeOrderBox($event)">
+</lc-message-box>
+<lc-message-box
+  messageBoxId="confirmFacilitiesBox"
+  #confirmFacilitiesBox
+  message="Removing this facility will also remove any associated RPIE, Space, Zone, and Occupant information. Do you wish to continue?"
+  title="Facilities Delete Confirmation"
+  [configuration]="projectService.facilitiesBoxConfig"
+  (buttonClicked)="onCloseConfirmDeleteFacilitiesBox($event)">
+</lc-message-box>

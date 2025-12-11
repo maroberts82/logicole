@@ -1,0 +1,197 @@
+<div class="card mt-2" *ngIf="proratedCosts">
+  <div class="card-header lc-card-header">
+    <span class="h5 cursor-pointer lc-card-header-text" tabindex="0">
+       Prorate Costs and Hours
+    </span>
+
+    <div class="float-right">
+      <lc-button buttonId="saveEstimatedCosts"
+                 type="save" (buttonClicked)="onSaveProrate()"></lc-button>
+      <lc-button buttonId="cancelEstimatedCosts"
+                 type="cancel" (buttonClicked)="onCancelProrate()"></lc-button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row mt-2">
+      <div class="col">
+        <table class="table table-striped">
+          <tr>
+            <td></td>
+            <td class="text-right"><b>Original Value</b></td>
+            <td class="text-right"></td>
+            <td class="text-right"><b># Equipment</b></td>
+            <td class="text-right"></td>
+            <td class="text-right"><b>Value Per</b></td>
+          </tr>
+          <tr>
+            <td><b>Equipment</b></td>
+            <td class="text-right">{{costToProrate.assetRef.identifier}}</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="text-right">See Preview</td>
+          </tr>
+          <tr>
+            <td><b>Service Performed Date</b></td>
+            <td class="text-right">{{costToProrate.servicePerformedDate | dmlesDate}}</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="text-right">{{costToProrate.servicePerformedDate | dmlesDate}}</td>
+          </tr>
+          <tr>
+            <td width="5%"><b>Labor Hours</b></td>
+            <td width="1%" class="text-right">{{costToProrate.laborHours}}</td>
+            <td width="1%" class="text-right"><span>&#247;</span></td>
+            <td width="1%" class="text-right">{{proratedCosts.length}}</td>
+            <td width="1%" class="text-right">=</td>
+            <td width="1%" class="text-right">
+              {{laborHoursPer}}
+              <i class="cursor-pointer" *ngIf="laborHoursExcess">
+                <span placement="bottom"
+                      aria-label="Labor Cost Override Warning"
+                      container="body"
+                      aria-haspopup="true"
+                      [popover]="excessAmount"
+                      [popoverContext]="{label: 'Labor Hours', value: laborHoursExcess}"
+                      tabindex="0"
+                      triggers="hover focus">
+                      <i class="fas fa-info-circle"></i>
+                </span>
+              </i>
+            </td>
+          </tr>
+          <tr>
+            <td width="5%"><b>Labor Costs</b></td>
+            <td width="1%" class="text-right">{{costToProrate.costSummary.labor | currency}}</td>
+            <td width="1%" class="text-right"><span>&#247;</span></td>
+            <td width="1%" class="text-right">{{proratedCosts.length}}</td>
+            <td width="1%" class="text-right">=</td>
+            <td width="1%" class="text-right">
+              {{laborCostsPer | currency}}
+              <i class="cursor-pointer" *ngIf="laborCostsExcess">
+                <span placement="bottom"
+                      aria-label="Excess Labor Cost Warning"
+                      container="body"
+                      aria-haspopup="true"
+                      [popover]="excessAmount"
+                      [popoverContext]="{label: 'Labor Costs', value: (laborCostsExcess | currency)}"
+                      tabindex="0"
+                      triggers="hover focus">
+                      <i class="fas fa-info-circle"></i>
+                </span>
+              </i>
+            </td>
+          </tr>
+          <tr>
+            <td width="5%"><b>Parts Costs</b></td>
+            <td width="1%" class="text-right">{{costToProrate.costSummary.parts | currency}}</td>
+            <td width="1%" class="text-right"><span>&#247;</span></td>
+            <td width="1%" class="text-right">{{proratedCosts.length}}</td>
+            <td width="1%" class="text-right">=</td>
+            <td width="1%" class="text-right">
+              {{partsCostsPer| currency}}
+              <i class="cursor-pointer" *ngIf="partsCostsExcess">
+                <span placement="bottom"
+                      aria-label="Excess Parts Cost Warning"
+                      container="body"
+                      aria-haspopup="true"
+                      [popover]="excessAmount"
+                      [popoverContext]="{label: 'Parts Costs', value: (partsCostsExcess | currency)}"
+                      tabindex="0"
+                      triggers="hover focus">
+                      <i class="fas fa-info-circle"></i>
+                </span>
+              </i>
+            </td>
+          </tr>
+          <tr>
+            <td width="5%"><b>Material Costs</b></td>
+            <td width="1%" class="text-right">{{costToProrate.costSummary.material | currency}}</td>
+            <td width="1%" class="text-right"><span>&#247;</span></td>
+            <td width="1%" class="text-right">{{proratedCosts.length}}</td>
+            <td width="1%" class="text-right">=</td>
+            <td width="1%"
+                class="text-right">
+              {{materialCostsPer | currency}}
+              <i class="cursor-pointer" *ngIf="materialCostsExcess">
+                <span placement="bottom"
+                      aria-label="Excess Material Cost Warning"
+                      container="body"
+                      aria-haspopup="true"
+                      [popover]="excessAmount"
+                      [popoverContext]="{label: 'Material Costs', value: (materialCostsExcess | currency)}"
+                      tabindex="0"
+                      triggers="hover focus">
+                      <i class="fas fa-info-circle"></i>
+                </span>
+              </i>
+            </td>
+          </tr>
+          <tr>
+            <td width="5%"><b>Total Costs</b></td>
+            <td width="1%" class="text-right">{{costToProrate.costSummary.total | currency}}</td>
+            <td width="1%" class="text-right"><span>&#247;</span></td>
+            <td width="1%" class="text-right">{{proratedCosts.length}}</td>
+            <td width="1%" class="text-right">=</td>
+            <td width="1%" class="text-right">
+              {{totalCostsPer | currency}}
+              <i class="cursor-pointer" *ngIf="totalCostsExcess">
+                <span placement="bottom"
+                      aria-label="Excess Total Cost Warning"
+                      container="body"
+                      aria-haspopup="true"
+                      [popover]="excessAmount"
+                      [popoverContext]="{label: 'Parts Costs', value: (totalCostsExcess | currency)}"
+                      tabindex="0"
+                      triggers="hover focus">
+                      <i class="fas fa-info-circle"></i>
+                </span>
+              </i>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <lc-data-wrapper #proratedCostPreviewDataWrapper [settings]="proratedCostPreviewDataWrapperSettings"
+                         [dataList]="proratedCosts"
+                         (dataDisplayUpdated)="onUpdateDisplay($event)">
+
+          <table class="table table-striped">
+            <thead>
+            <tr>
+              <th>Equipment</th>
+              <th>Service Performed Date</th>
+              <th class="text-right">Labor Hours</th>
+              <th class="text-right">Labor Costs</th>
+              <th class="text-right">Parts Costs</th>
+              <th class="text-right">Material Costs</th>
+              <th class="text-right">Total Costs</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let cost of displayProratedCosts; index as index">
+              <td>{{cost.assetRef.identifier}}</td>
+              <td>{{costToProrate.servicePerformedDate | dmlesDate}}</td>
+              <td class="text-right">{{cost.laborHours}}</td>
+              <td class="text-right">{{cost.costSummary.labor | currency}}</td>
+              <td class="text-right">{{cost.costSummary.parts | currency}}</td>
+              <td class="text-right">{{cost.costSummary.material | currency}}</td>
+              <td class="text-right">{{cost.costSummary.total | currency}}</td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #excessAmount let-label="label" let-value="value">
+  <div aria-live="polite">
+    The {{label}} could not be divided evenly across all records. The amount that could not be divided evenly will be
+    added to the first record. The {{label}} for the first record will be {{value}}.
+  </div>
+</ng-template>

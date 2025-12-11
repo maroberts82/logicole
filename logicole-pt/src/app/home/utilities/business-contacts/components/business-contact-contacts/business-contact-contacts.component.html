@@ -1,0 +1,46 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header" id="contactContactHeading">
+    <div class="row">
+      <div class="col-2" role="heading" aria-level="5">
+        <a class="h5 text-dark pt-1 mb-0 mr-2 float-left" tabindex="0"
+           (click)="panelContactCollapsed = !panelContactCollapsed"
+           (keyup.enter)="panelContactCollapsed = !panelContactCollapsed"
+           data-toggle="collapse" [attr.aria-expanded]="!panelContactCollapsed">
+          <i class="fas" [ngClass]="(panelContactCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+          Contact
+        </a>
+      </div>
+    </div>
+  </div>
+  <div id="contactContactSection"
+       class="card-body collapse"
+       [class.show]="!panelContactCollapsed"
+       [attr.aria-hidden]="panelContactCollapsed"
+       tabindex="0"
+       *ngIf="!businessContactsService?.loadingBusinessContact">
+    <div>
+      <div class="row"  *lcElementChecker="editElement">
+        <div class="col">
+          <lc-button
+            buttonId="addServiceContactContact"
+            type="new"
+            title="Add Contact"
+            ariaLabel="New"
+            classes="btn-sm float-left"
+            [titleAsTooltip]="true"
+            [isDisabled]="businessContactsService.editingContact || !businessContactsService?.currentBusinessContact?.isActive"
+            (click)="addContact()"
+            *ngIf="businessContactsService.editAllowed">
+          </lc-button>
+        </div>
+      </div>
+      <div *ngIf="businessContactsService.contactEdit.contacts && businessContactsService.contactEdit.contacts.length > 0">
+        <div *ngFor="let contact of businessContactsService.contactEdit.contacts | orderBy: '-isPrimary';index as i">
+          <div *ngIf="!contact?.isDeleted">
+            <business-contact-contact (saveBusinessContactClicked)="saveContacts(i)" #contact [index]="i"></business-contact-contact>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

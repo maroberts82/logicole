@@ -1,0 +1,68 @@
+<ui-view>
+  <lc-status-bar [statusSettings]="invAuditsService.statusSettings"></lc-status-bar>
+  <div class="row">
+    <div class="col-2 vertical-line-right">
+      <div class="card animated fadeIn">
+        <div class="card-header bg-gradient-secondary text-white">
+          <h5 class="float-left margin-5-n no-bottom-margin"><i class="fas fa-pencil-alt-square-o"></i> {{invAuditsService.selectedAudit.controlNumber + ' - Storage Locations'}}</h5>
+        </div>
+        <div class="card-body no-padding">
+          <ul class="list-group list-group-flush" *ngIf="invAuditsService.selectedCountListByStorageArea">
+            <li class="list-group-item animated" [ngClass]="{'active bg-gradient-primary text-dark': storageArea.id == invAuditsService.selectedCountStorageArea.id}"
+                (click)="invAuditsService.setSelectCountStorageArea(storageArea)" *ngFor="let storageArea of invAuditsService.selectedCountListStorageAreas | orderBy: 'storageArea.name'; index as i">
+              <div class="row">
+                <div class="col-xl-9 col-lg-9 col-md-9">
+                  <b>{{storageArea.name}}</b>
+                </div>
+                <div class="col-xl-3 col-lg-3 col-md-3">
+                  <div *ngIf="invAuditsService.countDone[storageArea.id]">
+                    <span class="badge" [ngClass]="'badge-success'">{{invAuditsService.counts[storageArea.id]}} / {{invAuditsService.totalCounts[storageArea.id]}}</span>
+                  </div>
+                  <div *ngIf="!invAuditsService.countDone[storageArea.id]">
+                    <span class="badge" [ngClass]="'badge-warning'">{{invAuditsService.counts[storageArea.id]}} / {{invAuditsService.totalCounts[storageArea.id]}}</span>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-10">
+      <div class="card animated fadeIn">
+        <div class="card-header bg-gradient-secondary text-white" id="storageAreaNameHeading" *ngIf="invAuditsService.selectedCountStorageArea">
+          <h5 class="float-left padding-top-5 no-bottom-margin"><i class="fas fa-cubes"></i><b> {{invAuditsService.selectedCountStorageArea.name}}</b></h5>
+        </div>
+        <div class="card-body" *ngIf="invAuditsService.selectedCountStorageArea">
+          <div class="row">
+            <div class="col-lg-12">
+              <inv-audit-countlist-info
+                [countType]="'Research'">
+              </inv-audit-countlist-info>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer clearfix">
+        <div type="button" id="backButtonBottom" title="Return to the list of Physical Inventories"
+             class="btn btn-primary float-left" (click)="goBack()"><i
+          class="fas fa-arrow-left"></i> Back
+        </div>
+        <div class="float-right">
+          <button class="btn btn-secondary left-margin-10" type="button" id="printResearchButton"
+                  title="Print the Research List" aria-label="Print the Research List" (click)="printResearchList()"><i
+            class="fas fa-print"></i> Research List
+          </button>
+          <button class="btn btn-primary left-margin-10" type="button" id="saveButton" title="Save Changes"
+                  (click)="saveChanges()" aria-label="Save changes"><i class="fas fa-save"></i> Save
+          </button>
+          <button class="btn btn-success left-margin-10" type="button" id="finalizeButton"
+                  title="Submit the Research List" (click)="submit()" [disabled]="!readyToSubmit()"
+                  aria-label="Submit research list button">
+            <i class="fas fa-check-circle" aria-hidden="true"></i> Submit
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

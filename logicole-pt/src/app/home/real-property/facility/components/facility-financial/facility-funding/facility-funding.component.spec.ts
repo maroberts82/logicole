@@ -1,0 +1,74 @@
+import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
+import {CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA} from '@angular/core';
+import {a11yTests, prettyPrintA11Y} from '@lc-a11y/*';
+import {LoggerService} from '@lc-logger-service';
+import {FacilityService} from '../../../../services/facility.service';
+import {PipesModule} from '../../../../../../pipes/pipes.module';
+import {FacilityFundingComponent} from './facility-funding.component';
+import {LcElementCheckerDirective} from '../../../../../../directives/lc-element-checker.directive';
+import {FormsModule} from '@angular/forms';
+import {DatePipe} from '@angular/common';
+import {ToastrModule} from 'ngx-toastr';
+import {ServicesModule} from '../../../../../../services/services.module';
+import {RealPropertyLookupService} from '../../../../services/real-property-lookup.service';
+import {RealPropertyLookupApiService} from '../../../../services/real-property-lookup-api.service';
+import {RealPropertyLookupApiServiceMock} from '../../../../services/real-property-lookup-api.service.mock';
+import {FacilityServiceMock} from '../../../../services/facility.service.mock';
+import {PermissionService} from '../../../../../../services/permission.service';
+import {PermissionServiceMock} from '../../../../../../services/permission.service.mock';
+import {RealPropertyLookupServiceMock} from '../../../../services/real-property-lookup.service.mock';
+
+describe('FacilityFundingComponent', () => {
+  let component: FacilityFundingComponent;
+  let fixture: ComponentFixture<FacilityFundingComponent>;
+  let loggerService: LoggerService;
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
+        PipesModule.forRoot(),
+        ToastrModule.forRoot(),
+        ServicesModule.forRoot()
+      ],
+      declarations: [
+        FacilityFundingComponent,
+        LcElementCheckerDirective
+      ],
+      providers: [
+        DatePipe,
+        {provide: PermissionService, useClass: PermissionServiceMock},
+        {provide: FacilityService, useClass: FacilityServiceMock},
+        {provide: RealPropertyLookupApiService, useClass: RealPropertyLookupApiServiceMock},
+        {provide: RealPropertyLookupService, useClass: RealPropertyLookupServiceMock}
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
+    });
+
+    loggerService = TestBed.inject(LoggerService);
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(FacilityFundingComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('Accessibility Tests', () => {
+    it('should have no a11y violations', waitForAsync(() => {
+      const options: any = {rules: {'label': {enabled: false}}};
+
+      a11yTests(fixture.nativeElement, options)
+        .then((results) => {
+          expect(results.violations.length).toBe(0, `${prettyPrintA11Y(results.violations)}`);
+        })
+        .catch((error) => {
+          loggerService.error(`${error}`);
+        });
+    }));
+  });
+});

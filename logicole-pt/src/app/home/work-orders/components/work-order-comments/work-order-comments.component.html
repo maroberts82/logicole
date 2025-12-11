@@ -1,0 +1,170 @@
+<lc-data-wrapper
+  [settings]="commentDataWrapperSettings"
+  [dataList]="workOrder.comments"
+  (dataDisplayUpdated)="onCommentsDisplayUpdated($event)"
+  (headerButtonClicked)="onNewComment()"
+  (refreshButtonClicked)="onRefreshComments()">
+  <div class="table-responsive" tabindex="0">
+    <table class="table table-sm table-striped mb-0" id="commentTable" aria-label="Comments">
+      <thead>
+      <tr>
+        <th scope="col" class="width-10">Step</th>
+        <th scope="col" class="width-10">Action</th>
+        <th scope="col">Comment</th>
+        <th scope="col" class="width-10">Follow Up Date</th>
+        <th scope="col" class="width-10">User</th>
+        <th scope="col" class="width-20">Created Date</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngIf="newComment">
+        <td colspan="2">
+          <lc-dropdown
+            inputId="workflowStep"
+            name="workflowStep"
+            label="Workflow Step"
+            loadingText="Loading ..."
+            bindLabel="text"
+            bindValue="value"
+            [placeHolder]="workflowStepPlaceholder"
+            [options]="workflowStepList"
+            [hideLabel]="true"
+            [loading]="loadingWorkflowStepList"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [(ngModel)]="selectedWorkflowStep"
+            [isRequired]="false"
+            [disabled]="workflowStepList.length == 0"
+            (valueChange)="onWorkflowStepValueChange(newComment, $event)">
+          </lc-dropdown>
+        </td>
+        <td colspan="1">
+          <div class="row no-gutters">
+            <div class="col">
+              <lc-text-area-input
+                inputId="commentText"
+                [(ngModel)]="newComment.text"
+                [hideLabel]="true"
+                placeholder="Add a comment"
+                [rows]="3">
+              </lc-text-area-input>
+            </div>
+          </div>
+        </td>
+        <td>
+          <lc-date-input inputId="newFollowUpDate" label="Follow Up Date"
+                         [hideLabel]="true" [(ngModel)]="newComment.followUpDate"
+                         [minDate]="minDate"></lc-date-input>
+        </td>
+        <td></td><td></td>
+        <td class="text-right">
+          <lc-button buttonId="saveButton"
+                     type="save"
+                     text="Add"
+                     title="Save Comment"
+                     ariaLabel="Save Comment"
+                     [isDisabled]="!newComment.text || newComment.text === ''"
+                     (click)="onAddComment()"></lc-button>
+          <lc-button buttonId="cancelButton"
+                     type="cancel"
+                     title="Cancel Comment"
+                     ariaLabel="Cancel Comment"
+                     (click)="onCancelNewComment()"></lc-button>
+        </td>
+      </tr>
+      <tr *ngFor="let comment of displayComments; index as i">
+        <ng-container *ngIf="!commentsInEdit.get(comment.id)">
+          <td>{{comment.step}}</td>
+          <td>{{comment.action}}</td>
+          <td>{{comment.text}}</td>
+          <td>
+            <ng-container *ngIf="comment.followUpDate">
+              {{comment.followUpDate | dmlesDate}}
+            </ng-container>
+          </td>
+          <td>{{comment.firstName}} {{comment.lastName}}</td>
+          <td>{{comment.created | dmlesDateTime}}</td>
+          <td class="text-right pr-2">
+            <div *ngIf="!comment.isMarkedForDelete && !showDeleteActions" class="btn-group center-block" role="group"
+                 aria-label="commentActions">
+              <ng-container>
+                <a *ngIf="isAllowedToUpdateCommentElement && !comment.isQualityComment"
+                   class="vertical-line-right pr-2 cursor-pointer" (click)="onEditComment(comment)"
+                   id="editComment{{i}}"
+                   title="Edit Comment" tabindex="0"
+                   aria-label="Click to edit this comment">
+                  <em class="fas fa-edit"></em>
+                </a>
+              </ng-container>
+              <a *ngIf="isAllowedToRemoveCommentElement && !comment.isQualityComment"
+                 class="pl-2 cursor-pointer" (click)="onRemoveComment(comment)"
+                 id="removeComment{{i}}"
+                 title="Delete Comment" tabindex="0"
+                 aria-label="Click to remove this comment">
+                <em class="fas fa-trash"></em>
+              </a>
+            </div>
+            <div *ngIf="comment.isMarkedForDelete" class="btn-group center-block" role="group"
+                 aria-label="confirmRemoveCommentActions">
+              <a class="float-right vertical-line-right pr-2 cursor-pointer" (click)="onCancelRemoveComment(comment)"
+                 id="{{'cancelRemoveCommentButton'+i}}"
+                 title="Cancel Delete" tabindex="0"
+                 aria-label="Click to cancel removing this comment">
+                <em class="fas fa-times"></em>
+              </a>
+              <a class="float-right pl-2 cursor-pointer" (click)="onConfirmRemoveComment(comment)"
+                 id="{{'confirmRemoveCommentButton'+i}}"
+                 title="Confirm Delete" tabindex="0"
+                 aria-label="Click to confirm removing this comment"
+                 *ngIf="isAllowedToRemoveCommentElement">
+                <em class="fas fa-check"></em>
+              </a>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container *ngIf="commentsInEdit.get(comment.id) as commentInEdit">
+          <td>{{comment.step}}</td>
+          <td>{{comment.action}}</td>
+          <td>
+            <div class="row no-gutters">
+              <div class="col">
+                <lc-text-area-input
+                  inputId="editCommentText"
+                  [(ngModel)]="commentInEdit.text"
+                  [hideLabel]="true"
+                  placeholder="Edit comment"
+                  [rows]="3">
+                </lc-text-area-input>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="row no-gutters">
+              <div class="col">
+                <lc-date-input inputId="followUpDate{{i}}" label="Follow Up Date"
+                               [hideLabel]="true" [(ngModel)]="commentInEdit.followUpDate"
+                               [minDate]="minDate"></lc-date-input>
+              </div>
+            </div>
+          </td>
+          <td>{{comment.firstName}} {{comment.lastName}}</td>
+          <td>{{comment.created | dmlesDateTime}}</td>
+          <td class="text-right">
+            <lc-button buttonId="saveButton{{i}}"
+                       type="save"
+                       aria-label="click to save comment"
+                       (click)="onSaveComment(commentInEdit)"></lc-button>
+            <lc-button buttonId="cancelButton{{i}}"
+                       type="cancel"
+                       aria-label="click to cancel the comment edit"
+                       (click)="onCancelEdit(commentInEdit)"></lc-button>
+          </td>
+        </ng-container>
+      </tr>
+      <tr *ngIf="!newComment && (!displayComments || displayComments.length === 0)">
+        <td [attr.colspan]="7" class="text-center">No records found</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>

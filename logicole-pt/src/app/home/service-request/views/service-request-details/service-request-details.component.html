@@ -1,0 +1,191 @@
+<div class="card">
+  <div class="card-header lc-card-header bg-gradient-secondary text-white">
+    <span class="h4 lc-card-header-text">
+      {{serviceRequest.workOrderNumber}}
+      -
+      {{serviceRequest.isRequestCancelPending ? 'Cancel Requested' : serviceRequest.workflowState?.currentStep.name}}
+    </span>
+    <lc-button buttonId="cloneButton"
+               type="new"
+               text="Clone"
+               title="Clone Service Request"
+               ariaLabel="Clone Service Request"
+               classes="ml-2"
+               [isDisabled]="isChildInEdit"
+               (buttonClicked)="onCloneServiceRequest()"></lc-button>
+  </div>
+  <div class="card-body">
+    <lc-service-request-details-content [serviceRequest]="serviceRequest"
+                                        [isEditDisabled]="isChildInEdit"
+                                        (editTriggered)="isChildInEdit=$event"
+                                        [isActionButtonsAvailable]="isEditEnabled"
+                                        (updateDetails)="onUpdateDetails($event)"></lc-service-request-details-content>
+    <div class="mt-2">
+      <lc-service-request-location-content [serviceRequest]="serviceRequest"
+                                           [isActionButtonsAvailable]="isEditEnabled"
+                                           [isEditDisabled]="isChildInEdit"
+                                           (editTriggered)="isChildInEdit=$event"
+                                           (updateLocation)="onUpdateLocation($event)"></lc-service-request-location-content>
+    </div>
+    <div class="card mt-2"
+         *ngIf="!!serviceRequest.reviewCompleteComment || !!serviceRequest.finalAcceptanceAcceptComment">
+      <div class="card-header">
+        <span class="h5">Close Out/Completion Comments</span>
+      </div>
+      <div class="card-body">
+        <lc-text-area-input inputId="reviewCompleteComment"
+                            [(ngModel)]="serviceRequest.reviewCompleteComment"
+                            name="reviewCompleteComment"
+                            label="Review Completed Comment"
+                            placeholder="Add a comment"
+                            [isReadOnly]="true"
+                            [rows]="3"
+                            *ngIf="!!serviceRequest.reviewCompleteComment">
+        </lc-text-area-input>
+        <lc-text-area-input inputId="finalAcceptanceAcceptComment"
+                            [(ngModel)]="serviceRequest.finalAcceptanceAcceptComment"
+                            name="finalAcceptanceAcceptComment"
+                            label="Close Out Comment"
+                            placeholder="Add a comment"
+                            [isReadOnly]="true"
+                            [rows]="3"
+                            *ngIf="!!serviceRequest.finalAcceptanceAcceptComment">
+        </lc-text-area-input>
+      </div>
+    </div>
+    <div class="card mt-2"
+         *ngIf="!!serviceRequest.requestCancelComment || !!serviceRequest.facilityManagerCancelComment">
+      <div class="card-header">
+        <span class="h5">Cancellation Comments</span>
+      </div>
+      <div class="card-body">
+        <lc-text-area-input inputId="requestCancelComment"
+                            [(ngModel)]="serviceRequest.requestCancelComment"
+                            name="requestCancelComment"
+                            label="Request Comment"
+                            placeholder="Add a comment"
+                            [isReadOnly]="true"
+                            [rows]="3"
+                            *ngIf="!!serviceRequest.requestCancelComment">
+        </lc-text-area-input>
+        <lc-text-area-input inputId="facilityManagerCancelComment"
+                            [(ngModel)]="serviceRequest.facilityManagerCancelComment"
+                            name="facilityManagerCancelComment"
+                            label="Facility Manager Comment"
+                            placeholder="Add a comment"
+                            [isReadOnly]="true"
+                            [rows]="3"
+                            *ngIf="!!serviceRequest.facilityManagerCancelComment">
+        </lc-text-area-input>
+      </div>
+    </div>
+    <div class="mt-2">
+      <div class="card">
+        <div class="card-header bg-gradient-secondary">
+          <ul class="nav nav-tabs card-header-tabs">
+            <li class="nav-item">
+              <a id="equipmentTab" class="nav-link"
+                 [class.active]="activeTab == EQUIPMENT_TAB" data-toggle="tab"
+                 href="#equipmentPane"
+                 aria-controls="equipmentPane"
+                 aria-label="Equipment tab"
+                 [attr.aria-expanded]="activeTab == EQUIPMENT_TAB"
+                 title="View Real Property Equipment"
+                 tabindex="0"
+                 (click)="activeTab=EQUIPMENT_TAB">Equipment</a>
+            </li>
+            <li class="nav-item">
+              <a id="attachmentsTab" class="nav-link"
+                 [class.active]="activeTab == ATTACHMENTS_TAB" data-toggle="tab"
+                 href="#attachmentsPane"
+                 aria-controls="attachmentsPane"
+                 aria-label="Attachments tab, Attachments are listed here."
+                 [attr.aria-expanded]="activeTab == ATTACHMENTS_TAB"
+                 title="View Attachments"
+                 tabindex="0"
+                 (click)="activeTab=ATTACHMENTS_TAB">Attachments</a>
+            </li>
+            <li class="nav-item" *ngIf="hasServiceRequestSurveyPermission">
+              <a id="surveyTab" class="nav-link"
+                 [class.active]="activeTab == SURVEY_TAB" data-toggle="tab"
+                 href="#surveyPane"
+                 aria-controls="surveyPane"
+                 aria-label="Survey tab"
+                 [attr.aria-expanded]="activeTab == SURVEY_TAB"
+                 title="View Survey"
+                 tabindex="0"
+                 (click)="activeTab=SURVEY_TAB">Survey</a>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body tab-content p-0">
+          <div id="equipmentPane" class="tab-pane"
+               [ngClass]="{'show active': activeTab == EQUIPMENT_TAB}"
+               aria-labelledby="equipmentTab">
+            <lc-service-request-equipment-content [serviceRequest]="serviceRequest"
+                                                  [isActionButtonsAvailable]="isEditEnabled"
+                                                  [isEditMode]="false"
+                                                  (updateLocation)="onUpdateLocation($event)"
+                                                  [isEditDisabled]="isChildInEdit"
+                                                  (editTriggered)="isChildInEdit=$event"
+                                                  (updateAssets)="onUpdateAssets($event)"></lc-service-request-equipment-content>
+          </div>
+          <div id="surveyPane" class="tab-pane" *ngIf="hasServiceRequestSurveyPermission"
+               [ngClass]="{'show active': activeTab == SURVEY_TAB}"
+               aria-labelledby="attachmentsTab">
+            <lc-service-request-survey [isEditDisabled]="isChildInEdit"
+                                       (editTriggered)="isChildInEdit=$event"></lc-service-request-survey>
+          </div>
+          <div id="attachmentsPane" class="tab-pane"
+               [ngClass]="{'show active': activeTab == ATTACHMENTS_TAB}"
+               aria-labelledby="attachmentsTab">
+            <lc-service-request-attachments-content [attachments]="serviceRequest.attachments"
+                                                    [isReadOnly]="!isEditEnabled"
+                                                    (saveAttachment)="saveAttachment($event)"
+                                                    (addAttachment)="addAttachment($event)"
+                                                    (removeAttachment)="removeAttachment($event)"></lc-service-request-attachments-content>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ng-container *ngIf="isCancelRequestPending">
+      <div class="card mt-2">
+        <div class="card-header lc-card-header">
+          <span class="h5 lc-card-header-text">Request Cancel Comment</span>
+          <div class="float-right">
+            <lc-button buttonId="saveCancelButton"
+                       type="save"
+                       ariaLabel="Save Cancel Comment"
+                       (buttonClicked)="onCancelRequest()"></lc-button>
+            <lc-button buttonId="cancelCancelButton"
+                       type="cancel"
+                       ariaLabel="Cancel Service Request Cancellation"
+                       (buttonClicked)="onCancelCancelRequest()"></lc-button>
+          </div>
+        </div>
+        <div class="card-body">
+          <form #cancelRequestForm id="cancelRequestForm" name="cancelRequestForm">
+            <lc-text-area-input inputId="commentText"
+                                [(ngModel)]="serviceRequest.newComment.text"
+                                name="reason"
+                                label="Comment"
+                                placeholder="Add a comment"
+                                [isRequired]="true"
+                                [rows]="3">
+            </lc-text-area-input>
+          </form>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+  <div class="card-footer">
+    <lc-button buttonId="backButton" type="back" (buttonClicked)="onBack()"></lc-button>
+    <div class="float-right" *ngIf="isEditEnabled">
+      <lc-button buttonId="cancelRequestButton" type="delete"
+                 text="Cancel Request"
+                 title="Cancel Service Request"
+                 ariaLabel="Cancel Service Request"
+                 (buttonClicked)="onStartCancelRequest()"></lc-button>
+    </div>
+  </div>
+</div>

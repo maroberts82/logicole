@@ -1,0 +1,79 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">RPS/RPIE Bulk Update Results page loaded</span>
+  <div class="card mt-2">
+    <div class="card-header bg-gradient-secondary lc-card-header text-white" id="spaceBulkUpdateResultsHeader">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="h5 pt-1 mb-0 mr-2 float-left">
+            RPS/RPIE Bulk Update - Results
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body" id="spaceBulkUpdateResultsSection" aria-labelledby="spaceBulkUpdateResultsSection">
+      <div *ngIf="!isLoadingResults else loading">
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="h5 pt-1 mb-0 mr-2 float-left">
+              Processed Updates: {{assetManagementBulkUpdateService.selectedAssets?.length}}
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="h5 pt-1 mb-0 mr-2 float-left">
+              Successful Updates: {{successfulUpdates.length}}
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="h5 pt-1 mb-0 mr-2 float-left">
+              Failed Updates: {{failedUpdates.length}}
+            </div>
+          </div>
+        </div>
+        <table class="table table-hover table-striped table-sm m-0"
+               *ngIf="hasFailedUpdates">
+          <thead>
+          <tr>
+            <th scope="col" style="width: 10%">Identifier</th>
+            <th scope="col" style="width: 10%">Nomenclature</th>
+            <th scope="col" style="width: 10%">Facility Name</th>
+            <th scope="col" style="width: 70%">Error Message</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let failedItem of failedUpdates; index as i">
+            <td>{{failedItem.identifier}}</td>
+            <td>{{failedItem.nomenclatureRef.nomenclatureText}}</td>
+            <td>{{failedItem.facilityRef.facilityNumber}}</td>
+            <td>
+              <div *ngFor="let errorMessage of failedItem.errorMessages">{{errorMessage}}</div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #loading>
+        <div class="row">
+          <div class="col-lg-6">
+            Loading...
+          </div>
+        </div>
+      </ng-template>
+    </div>
+    <div class="card-footer">
+      <lc-button
+        buttonId="goToEquipmentManagementButton"
+        type="other"
+        text="Go to Equipment Management"
+        ariaLabel="Go to Equipment Management"
+        title="Go to Equipment Management"
+        [titleAsTooltip]="true"
+        (buttonClicked)="goToEquipmentManagement()"
+        classes="float-right">
+      </lc-button>
+    </div>
+  </div>
+</ui-view>

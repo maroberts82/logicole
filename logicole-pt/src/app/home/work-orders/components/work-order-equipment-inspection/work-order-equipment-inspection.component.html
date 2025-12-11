@@ -1,0 +1,83 @@
+<lc-data-wrapper #equipmentInspectionDataWrapper
+                 [settings]="equipmentDataWrapperSettings"
+                 [dataList]="displayEquipmentList"
+                 (dataDisplayUpdated)="displayEquipmentList=$event"
+                 (allDataUpdated)="entireEquipmentList=$event"
+                 (headerButtonClicked)="onHeaderButtonClicked($event)">
+  <div class="table-responsive" tabindex="0">
+    <form id="equipmentInspectionForm" name="equipmentInspectionForm">
+      <table class="table table-sm table-striped mb-0" id="equipmentInspectionTable">
+        <thead>
+        <tr>
+          <th class="w-auto">Equipment Identifier</th>
+          <th class="w-auto">Inspection Status</th>
+          <th class="w-50">Comment</th>
+          <th class="w-auto">Status Change Date</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let equipment of displayEquipmentList; index as i; trackBy: trackByEquipmentId">
+          <ng-container *ngIf="!editingEquipmentInspectionList">
+            <td>{{equipment.equipmentIdentifier}}</td>
+            <td>{{equipment.equipmentInspectionStatus}}</td>
+            <td>{{equipment.comment}}</td>
+            <td>{{equipment['displayDate']}}</td>
+          </ng-container>
+          <ng-container *ngIf="editingEquipmentInspectionList">
+            <td>{{equipment.equipmentIdentifier}}</td>
+            <td>
+              <div class="d-flex">
+                <div class="toggle-group">
+                  <input class="mr-1" id="equipmentInspectionRadioPass{{i}}" type="radio"
+                         name="equipmentInspectionStatus{{i}}" [checked]="equipment.equipmentInspectionStatus==PASSED"
+                         (click)="onClickInspectionStatus(equipment, PASSED)">
+                  <label class="mr-2" for="equipmentInspectionRadioPass{{i}}">Passed</label>
+                  <input class="mr-1" id="equipmentInspectionRadioFail{{i}}" type="radio"
+                         name="equipmentInspectionStatus{{i}}" [checked]="equipment.equipmentInspectionStatus==FAILED"
+                         (click)="onClickInspectionStatus(equipment, FAILED)">
+                  <label class="mr-2" for="equipmentInspectionRadioFail{{i}}">Failed</label>
+                  <input class="mr-1" id="equipmentInspectionRadioNull{{i}}" type="radio"
+                         name="equipmentInspectionStatus{{i}}"
+                         [checked]="equipment.equipmentInspectionStatus==UNDETERMINED"
+                         (click)="onClickInspectionStatus(equipment, UNDETERMINED)">
+                  <label class="mr-2" for="equipmentInspectionRadioNull{{i}}">Undetermined</label>
+                </div>
+                <lc-apply-all-link applyAllLinkId="applyStatusLink{{i}}"
+                                   [ariaLabel]="'Apply status ' + equipment.equipmentInspectionStatus + ' to all equipment inspections'"
+                                   [originalValue]="equipment.originalEquipmentInspectionStatus"
+                                   [currentValue]="equipment.equipmentInspectionStatus"
+                                   [show]="equipment.manuallyClicked"
+                                   (applyClicked)="onApplyStatusToAll($event)"></lc-apply-all-link>
+              </div>
+            </td>
+            <td>
+              <div class="d-flex">
+                <lc-text-input inputId="equipmentInspectionComment{{i}}"
+                               name="equipmentInspectionComment{{i}}" [isRequired]="false"
+                               title="equipmentInspectionComment{{i}}"
+                               [(ngModel)]="equipment.comment"
+                               [hideLabel]="true"
+                               (ngModelChange)="equipment.manuallyEntered=true" class="flex-grow-1">
+                </lc-text-input>
+                <div class="ml-auto">
+                  <lc-apply-all-link applyAllLinkId="applyCommentLink{{i}}"
+                                     ariaLabel="Apply comment to all equipment inspections"
+                                     [originalValue]="equipment.originalComment"
+                                     [currentValue]="equipment.comment"
+                                     [show]="equipment.manuallyEntered"
+                                     (applyClicked)="onApplyCommentToAll($event)"
+                                     class="ml-2"></lc-apply-all-link>
+                </div>
+              </div>
+            </td>
+            <td>{{equipment['displayDate']}}</td>
+          </ng-container>
+        </tr>
+        <tr *ngIf="displayEquipmentList == null || displayEquipmentList.length == 0">
+          <td colspan="4" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </form>
+  </div>
+</lc-data-wrapper>

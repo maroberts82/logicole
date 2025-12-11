@@ -1,0 +1,89 @@
+<ui-view>
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <h4>Submit Inbound EDI Data</h4>
+        </div>
+        <div class="card-body">
+          <lc-text-input inputId="orderId"
+                              name="Logicole ID"
+                              label="Logicole ID"
+                              title="Logicole ID"
+                              ngDefaultControl
+                              [charLimit]="5000"
+                              [isReadOnly]="false"
+                              [isRequired]="true"
+                              [(ngModel)]="orderId">
+          </lc-text-input>
+        </div>
+        <div class="card-footer">
+          <lc-button buttonId="clearFieldsButton"
+                     type="cancel"
+                     (buttonClicked)="clearFields()"
+                     classes="float-left">
+          </lc-button>
+          <lc-button buttonId="submitDataButton"
+                     type="other"
+                     [text]="'Submit'"
+                     [icon]="'fa-plane'"
+                     (buttonClicked)="submitData()"
+                     classes="float-right">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <h4>Response</h4>
+        </div>
+        <div class="card-body">
+          <lc-text-area-input inputId="inResponseArea"
+                              name="Translation Response"
+                              label="Translation Response"
+                              title="Translation Response"
+                              ngDefaultControl
+                              [charLimit]="5000"
+                              [isReadOnly]="true"
+                              [isRequired]="false"
+                              [(ngModel)]="response"
+                              [rows]="30">
+          </lc-text-area-input>
+        </div>
+      </div>
+    </div>
+  </div>
+  <lc-data-wrapper #orderWrapper [settings]="orderWrapperSettings"
+                   (dataDisplayUpdated)="orderDataDisplayUpdated($event)"
+                   [isLoading]="isLoadingOrders"
+                   (refreshButtonClicked)="loadOrders()">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0 table-clickable"
+             tabindex="0">
+        <thead>
+        <tr>
+          <th tabindex="0" scope="col">Logicole ID</th>
+          <th tabindex="0" scope="col">Order Identifier</th>
+          <th tabindex="0" scope="col">Seller Name</th>
+          <th tabindex="0" scope="col">Created By</th>
+          <th tabindex="0" scope="col">Created Date</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let order of orders; trackBy: trackOrders; index as i"
+            (click)="orderSelected(order)">
+          <td tabindex="0">{{order.id}}</td>
+          <td tabindex="0">{{order.orderIdentifier}}</td>
+          <td tabindex="0">{{order.seller.sellerName}}</td>
+          <td tabindex="0">{{order.createdBy}}</td>
+          <td tabindex="0"><lc-utc-date-time [dateTimeValue]="order['createdDate']"></lc-utc-date-time></td>
+        </tr>
+        <tr *ngIf="orders === null || orders.length === 0">
+          <td tabindex="0" colspan="8" align="center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</ui-view>

@@ -1,0 +1,133 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Missing Fund page loaded</span>
+  <lc-left-side-panel id="AssemblageSearchLeftSidePanel" panelWidth="400px">
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <div class="mt-2" >
+        <lc-data-wrapper
+          #assemblageSearchWrapper
+          [isLoading]="loadingResults"
+          [settings]="assemblageSearchWrapperSettings"
+          [pagingSelections]="assemblageSearchPagingSelections"
+          (allDataUpdated)="allDataUpdated($event)"
+          (dataDisplayUpdated)="dataDisplayUpdated($event)"
+          (refreshButtonClicked)="executeSearch()">
+          <table id="assemblageSearchResultsTable" class="table table-striped table-sm m-0" *ngIf="!loadingResults"
+                 [attr.aria-label]="assemblageSearchWrapperSettings.title"
+                 [attr.aria-rowcount]="assemblageSearchWrapper.recordCount + 1">
+            <thead>
+            <tr>
+              <th scope="col">Assemblage</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Funding</th>
+              <th scope="col">Build Control Number</th>
+              <th scope="col">Stock Number</th>
+              <th scope="col">Description</th>
+              <th scope="col">Type</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Managed By</th>
+              <th scope="col" role="columnheader" *ngIf="canEdit">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr id="{{'section' + i}}"
+                *ngFor="let assemblage of assemblageDashboardService.displayFundSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+              <td>
+                <a id="{{'assemblageName' + i}}"
+                   href="javascript:void(0);"
+                   title="View Assemblage details"
+                   (click)="onAssemblageSummaryClick(assemblage)">
+                  {{assemblage.assemblage}}
+                </a>
+              </td>
+              <td>{{assemblage.customerNodeRef.name}}</td>
+              <td role="cell">
+                <div class="form-group" *ngIf="assemblage.isEditing">
+                  <lc-dropdown
+                    inputId="funding{{i}}"
+                    name="funding{{i}}"
+                    label="Funding"
+                    bindLabel="displayText"
+                    ngDefaultControl
+                    placeHolder="Select a Fund..."
+                    [hideLabel]="true"
+                    [options]="fundingOptions"
+                    [(ngModel)]="selectedFunding"
+                    [virtualScroll]="true"
+                    [multiple]="false"
+                    [closeOnSelect]="true"
+                    [searchUntilTermFound]="true"
+                    [loading]="loadingFunding"
+                    (valueChange)="setFundValuesOnSelect(i, $event)">
+                  </lc-dropdown>
+                </div>
+              </td>
+              <td>{{assemblage.buildControlNumber}}</td>
+              <td>{{assemblage.stockNumber}}</td>
+              <td>{{assemblage.description}}</td>
+              <td>{{assemblage.type}}</td>
+              <td>{{assemblage.scope}}</td>
+              <td>{{assemblage.managed}}</td>
+              <td role="cell" *ngIf="canEdit">
+                <lc-button *ngIf="!assemblage.isEditing"
+                           buttonId="editButton{{i}}"
+                           type="edit"
+                           title="Edit Fund"
+                           [isDisabled]="isEditing"
+                           [titleAsTooltip]="true"
+                           tooltipPlacement="top"
+                           classes="btn-sm float-center"
+                           text=""
+                           (buttonClicked)="edit(i)">
+                </lc-button>
+                <lc-button *ngIf="assemblage.isEditing"
+                           buttonId="saveButton{{i}}"
+                           type="save"
+                           title="Save"
+                           [titleAsTooltip]="true"
+                           tooltipPlacement="top"
+                           classes="btn-sm float-center"
+                           text=""
+                           (buttonClicked)="save(i, assemblage)">
+                </lc-button>
+                <lc-button *ngIf="assemblage.isEditing"
+                           buttonId="cancelButton{{i}}"
+                           type="cancel"
+                           title="cancel"
+                           [titleAsTooltip]="true"
+                           tooltipPlacement="top"
+                           classes="btn-sm float-center"
+                           text=""
+                           (buttonClicked)="cancel(i)">
+                </lc-button>
+              </td>
+            </tr>
+            <tr *ngIf="assemblageDashboardService.displayFundSearchSummaries?.length === 0">
+              <td class="text-center" colspan="10">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+      <div class="card-footer">
+        <lc-button
+          buttonId="onBackButton"
+          type="back"
+          ariaLabel="Back"
+          title="Back"
+          text="Back"
+          (click)="goBack()">
+        </lc-button>
+      </div>
+
+    </div>
+  </div>
+</ui-view>

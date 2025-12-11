@@ -1,0 +1,91 @@
+<ui-view>
+  <div class="card mt-2">
+  <div class="card-header text-white bg-gradient-secondary" id="zoneDetailsTabHeader">
+    <div class="row">
+      <div class="col-lg-6">
+        <h2 class="h5 pt-1 mb-0 mr-2 float-left">Zones</h2>
+        <lc-button buttonId="zonesAddButton"
+                   type="new"
+                   ariaLabel="New"
+                   *ngIf="editingZones && userHasNewZonePermission"
+                   classes="btn-sm float-left"
+                   (click)="zonesAddButton_onClick()"
+                   [titleAsTooltip]="false">
+        </lc-button>
+      </div>
+      <div class="col-lg-6">
+        <lc-button buttonId="zonesEditButton"
+                   type="edit"
+                   ariaLabel="Edit"
+                   [titleAsTooltip]="false"
+                   *ngIf="!facilityService.editingAnyFacilitySection && userHasEditZonePermission && this.facilityService.selectedFacility.isFacilityActive"
+                   (click)="zonesEditButton_onClick()"
+                   classes="btn-sm float-right">
+        </lc-button>
+        <lc-button buttonId="zonesCancelButton"
+                   type="cancel"
+                   ariaLabel="Cancel"
+                   [titleAsTooltip]="false"
+                   *ngIf="editingZones"
+                   (click)="zonesCancelButton_onClick()"
+                   classes="btn-sm float-right ml-2">
+        </lc-button>
+        <lc-button buttonId="zonesSaveButton"
+                   type="save"
+                   ariaLabel="Save"
+                   [titleAsTooltip]="false"
+                   *ngIf="editingZones"
+                   (click)="zonesSaveButton_onClick()"
+                   classes="btn-sm float-right">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body tab-content p-0" *ngIf="!editingZones" tabindex="0">
+    <div class="row">
+      <div class="col">
+        <table class="table table-striped table-sm m-0" *ngIf="currentZones !== undefined" aria-label="Zones">
+          <thead>
+          <tr>
+            <th scope="col"
+                class="p-1"
+                style="width: 30%">Zone Type
+            </th>
+            <th scope="col"
+                class="p-1"
+                style="width: 30%">Zone Name
+            </th>
+            <th scope="col"
+                class="p-1"
+                style="width: 30%">Zone Description
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let zone of currentZones; let index = index;">
+            <td class="p-1">{{zone.zoneTypeRef.name}}</td>
+            <td class="p-1">{{zone.name}}</td>
+            <td class="p-1">{{zone.description}}</td>
+          </tr>
+          <tr *ngIf="currentZones === null || currentZones.length === 0">
+            <td colspan="3" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="card-body tab-content p-0" *ngIf="editingZones">
+    <div class="row" *ngFor="let zone of this.zoneService.zonesEdit; let index = index;">
+      <div class="col">
+        <lc-facility-zones-edit-details
+          [zone]="zone"
+          [index]="index"
+          (viewModeChanged)="onViewModeChanged($event)">
+        </lc-facility-zones-edit-details>
+      </div>
+    </div>
+  </div>
+  </div>
+</ui-view>

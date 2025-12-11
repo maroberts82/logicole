@@ -1,0 +1,69 @@
+<div *ngIf="review && review.comments">
+  <a tabindex="" id="reviewCommentCollapseButton{{reviewId}}"
+     (click)="collapsed=!collapsed"
+     [attr.aria-expanded]="!collapsed"
+     [attr.aria-controls]="'reviewComments'+reviewId"
+     role="button"
+     *ngIf="!(review.comments.length==0 && !requestService.hasReviewPermission)">
+    <i class="fas" [ngClass]="collapsed?'fa-angle-right':'fa-angle-down'"></i> Comments
+  </a>
+  <span class="badge badge-secondary" *ngIf="review.comments.length>0"
+        title="{{review.comments.length}} comments for this section">{{review.comments.length}}</span>
+  <div id="reviewComments{{reviewId}}" [collapse]="collapsed">
+    <div *ngIf="requestService.hasReviewPermission && !requestService.workflowProcessing.isCompleted && requestService.isRequestAtUsersLevel()">
+      <lc-text-input-button [lcValue]=""
+                            placeholder="Add your comment here"
+                            [charLimit]="400"
+                            inputId="reviewCommentInput{{reviewId}}"
+                            (callback)="requestService.reviewSelected = review; requestService.addReviewComment($event)"
+                            [hideLabel]="true"
+                            buttonIcon="fa-plus-circle"
+                            buttonText="Add"
+                            buttonTooltip="Click to save the note"
+                            buttonPosition="right"
+                            label="Comment"></lc-text-input-button>
+    </div>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped mb-0">
+        <thead>
+        <tr>
+          <th scope="col" style="width:150px" class="p-1">Created</th>
+          <th scope="col" class="p-1">Comment</th>
+          <th scope="col" style="width:160px" class="p-1">User</th>
+          <th scope="col" style="width:120px" class="p-1" aria-hidden="true"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let comment of review.comments | orderBy:'-created'; let index=index"
+            id="reviewComment{{review.reviewDisplayName}}{{reviewId}}{{index}}">
+          <td class="p-1">
+            {{ comment.created | dmlesDateTime}}
+          </td>
+          <td class="p-1">
+            {{ comment.comment }}
+          </td>
+          <td class="p-1">
+            {{ comment.firstName }} {{ comment.lastName }}
+          </td>
+          <td class="p-1">
+            <lc-button type="new" classes="btn-light" text=""
+                       (buttonClicked)="requestService.addReviewCommentToOverall(comment.comment)"
+                       title="Add this comment to the comments of the Request" buttonId="addReviewToOverallButton{{reviewId}}{{index}}"
+                       *ngIf="requestService.hasReviewPermission && !requestService.workflowProcessing.isCompleted">
+            </lc-button>
+            <lc-button type="delete" classes="btn-light" text=""
+                       *ngIf="loginService.currentUser != null && loginService.currentUser.profile != null && comment.userId == loginService.currentUser.profile.id && !requestService.workflowProcessing.isCompleted"
+                       (buttonClicked)="requestService.removeReviewComment(comment, review)"
+                       buttonId="removeReviewCommentButton{{reviewId}}{{index}}"
+                       title="Remove this comment">
+            </lc-button>
+          </td>
+        </tr>
+        <tr *ngIf="review.comments.length == 0">
+          <td colspan="4" class="p-1">No Comments</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,103 @@
+<lc-expand-collapse
+  [id]="'projectImpactSection'"
+  [collapsed]="collapsed"
+  headerTitle='Impacts'>
+  <div header="projectImpactHeader">
+    <lc-button
+      *ngIf="canEditImpacts && !projectService.displayImpactDetails"
+      [isDisabled]="!isEditable"
+      (buttonClicked)="onAddNew()"
+      [titleAsTooltip]="true"
+      ariaLabel="New"
+      buttonId="impactAddButton"
+      classes="btn-sm float-left"
+      title="Add New Impact"
+      type="new">
+    </lc-button>
+    <div *ngIf="projectService.displayImpactDetails" class="float-right">
+      <lc-button
+        (buttonClicked)="onSave()"
+        *ngIf="canEditImpacts && editingImpacts"
+        [titleAsTooltip]="true"
+        buttonId="saveDetailsButton"
+        classes="btn-sm"
+        title="Save Impact"
+        type="save">
+      </lc-button>
+      <lc-button
+        (click)="onEdit()"
+        *ngIf="canEditImpacts && !editingImpacts"
+        [isDisabled]="!isEditable"
+        [titleAsTooltip]="true"
+        buttonId="editProjectImpactButton"
+        classes="btn-sm"
+        title="Edit Impact"
+        type="edit">
+      </lc-button>
+      <lc-button
+        (buttonClicked)="onCancel()"
+        [titleAsTooltip]="true"
+        buttonId="cancelEditDetailsButton"
+        classes="btn-sm"
+        title="Cancel Impact Edit/Details"
+        type="cancel">
+      </lc-button>
+    </div>
+  </div>
+  <div section class="card-body">
+    <div class="row">
+      <div class="col">
+        <lc-data-wrapper
+          #impactsTableWrapper
+          (allDataUpdated)="impactAllDataUpdated($event)"
+          (dataDisplayUpdated)="impactDataUpdated($event)"
+          (refreshButtonClicked)="refreshProjectImpacts()"
+          [dataList]="project.impactList"
+          [hidden]="projectService.displayImpactDetails"
+          [pagingSelections]="impactsPagingSelections"
+          [settings]="impactsTableWrapperSettings">
+          <div class="table-responsive" tabindex="0">
+            <lc-loading-icon *ngIf="loadingImpacts"></lc-loading-icon>
+            <table class="table table-striped table-sm m-0">
+              <thead>
+              <tr>
+                <th scope="col" class="w-20">Impact Reason</th>
+                <th scope="col" class="w-20">Impact Type</th>
+                <th scope="col" class="w-25">Start Date/Time</th>
+                <th scope="col" class="w-25">End Date/Time</th>
+                <th scope="col" class="w-10">Duration</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let impact of impactsOnPage; index as i">
+                <ng-container>
+                  <th scope="row" class="font-weight-normal">
+                    <a href="javascript:void(0)" title="view the impact"
+                       (click)="onEditImpact(impact)">
+                      {{impact.impactReason ? impact.impactReason : 'View Impact'}}
+                    </a>
+                  </th>
+                  <td>{{impact.impactType}}</td>
+                  <td>{{datePipe.transform(impact.impactStartDate, dateTimeFormat)}}</td>
+                  <td>{{datePipe.transform(impact.impactEndDate, dateTimeFormat)}}</td>
+                  <td>{{impact.durationText}}</td>
+                </ng-container>
+              </tr>
+              <tr *ngIf="project && impactsOnPage && impactsOnPage.length === 0">
+                <td colspan="5">No impacts found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+        <lc-project-impact
+          #projectImpact
+          (isEditingChanged)="setEditing($event)"
+          *ngIf="projectService.displayImpactDetails"
+          [isEditing]="editingImpacts"
+          [project]="project">
+        </lc-project-impact>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

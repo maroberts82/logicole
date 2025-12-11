@@ -1,0 +1,183 @@
+<ui-view>
+  <label class="sr-only">DMLSS Host Management page loaded</label>
+  <lc-button *ngIf="!newSelected" type="new" text="New DMLSS Host" title="Create a New DMLSS Host"
+             [titleAsTooltip]="false" tooltipPlacement="top" (buttonClicked)="newDmlssHost()">
+  </lc-button>
+  <lc-button *ngIf="!newSelected" type="refresh" text="Test MyBatis Connectivity"
+             title="Test MyBatis connectivity for all DMLSS Hosts"
+             buttonId="checkAllMyBatisDmlssConnectivity" [titleAsTooltip]="false" tooltipPlacement="top"
+             (buttonClicked)="checkAllMyBatisDmlssConnectivity()">
+  </lc-button>
+  <div class="row mb-2">
+    <div class="col-8">
+      <div class="card" *ngIf="newSelected">
+        <div class="card-header lc-card-header">
+          <h5 class="lc-card-header-text">New DMLSS Host</h5>
+          <div class="btn-group float-right p-1">
+            <lc-button type="cancel" text="Cancel" title="Cancel new DMLSS Host"
+                       [titleAsTooltip]="false" tooltipPlacement="top"
+                       (buttonClicked)="cancelNew()" classes="m1-1">
+            </lc-button>
+            <lc-button type="save" text="Create" title="Create new DMLSS Host"
+                       [titleAsTooltip]="false" tooltipPlacement="top"
+                       [isDisabled]="!dmlssHostManagementService.selectedDmlssHost.dodaac"
+                       (buttonClicked)="saveDmlssHost(dmlssHostManagementService.selectedDmlssHost)">
+            </lc-button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form form-row">
+            <div class="col-4 form-group">
+              <label for="newDodaacInput" class="no-bottom-margin">
+                <b>Select or Enter a Site DODAAC</b>
+              </label>
+              <input type="text" class="form-control" id="newDodaacInput" list="newDodaacList"
+                     [(ngModel)]="dmlssHostManagementService.selectedDmlssHost.dodaac">
+              <datalist id="newDodaacList">
+                <option *ngFor="let dodaac of newDodaacList; index as i" id="{{'newDodaacList' + i}}">{{dodaac}}
+                </option>
+              </datalist>
+            </div>
+            <div class="col-4 form-group">
+              <lc-text-input inputId="newHostname"
+                             label="Hostname"
+                             [(ngModel)]="dmlssHostManagementService.selectedDmlssHost.hostname"
+                             [isRequired]="false">
+              </lc-text-input>
+            </div>
+            <div class="col-4 form-group">
+              <lc-text-input inputId="newIp"
+                             label="IP"
+                             [(ngModel)]="dmlssHostManagementService.selectedDmlssHost.ip"
+                             [isRequired]="false">
+              </lc-text-input>
+            </div>
+            <div class="col-4 form-group">
+              <lc-switch switchId="newIsFacilitySyncEnabled" name="isFacilitySyncEnabled" [classes]="'bold'"
+                         [(ngModel)]="dmlssHostManagementService.selectedDmlssHost.isFacilitySyncEnabled" ngDefaultControl
+                         [label]="'RP Sync Enabled'">
+              </lc-switch>
+            </div>
+            <div class="col-4 form-group">
+              <lc-switch switchId="newIsRPFuncEnabled" name="isRPFuncEnabled" [classes]="'bold'"
+                         [(ngModel)]="dmlssHostManagementService.selectedDmlssHost.isRPFuncEnabled" ngDefaultControl
+                         [label]="'RP Functionality Enabled'">
+              </lc-switch>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <lc-data-wrapper #dmlssHostWrapper [settings]="wrapperSettings"
+                   (refreshButtonClicked)="loadDmlssHosts()"
+                   (dataDisplayUpdated)="dmlssHostsDataDisplayUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0 table-clickable">
+        <thead>
+        <tr>
+          <th scope="col" style="width:5%">DODAAC</th>
+          <th scope="col" style="width:10%">Hostname</th>
+          <th scope="col" style="width:10%">IP</th>
+          <th scope="col" style="width:10%">RP Sync Enabled</th>
+          <th scope="col" style="width:10%">RP Functionality Enabled</th>
+          <th scope="col" style="width:15%">MyBatis Status</th>
+          <th scope="col" style="width:10%">Last MyBatis Attempt</th>
+          <th scope="col" style="width:15%">Http Status</th>
+          <th scope="col" style="width:10%">Last Http Attempt</th>
+          <th class="text-right text-muted pr-2" scope="col" style="width:25%"><i> (Select row to edit)</i></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let dmlssHost of rowData; trackBy: trackDmlssHosts; index as i" id="{{'dmlss-host' + i}}"
+            (click)="goToRowDetails(dmlssHost)">
+          <td *ngIf="selectedId !== dmlssHost.id">{{dmlssHost.dodaac}}</td>
+          <td *ngIf="selectedId === dmlssHost.id">
+            <input [id]="dmlssHost.id + 'dodaac'" type="text" class="form-control mt-1"
+                   [(ngModel)]="dmlssHostManagementService.selectedDmlssHost.dodaac"/>
+          </td>
+          <td *ngIf="selectedId !== dmlssHost.id">{{dmlssHost.hostname}}</td>
+          <td *ngIf="selectedId === dmlssHost.id">
+            <input [id]="dmlssHost.id + 'hostname'" type="text" class="form-control mt-1"
+                   [(ngModel)]="dmlssHostManagementService.selectedDmlssHost.hostname"/>
+          </td>
+          <td *ngIf="selectedId !== dmlssHost.id">{{dmlssHost.ip}}</td>
+          <td *ngIf="selectedId === dmlssHost.id">
+            <input [id]="dmlssHost.id + 'ip'" type="text" class="form-control mt-1"
+                   [(ngModel)]="dmlssHostManagementService.selectedDmlssHost.ip"/>
+          </td>
+          <td *ngIf="selectedId !== dmlssHost.id">{{dmlssHost.isFacilitySyncEnabled}}</td>
+          <td *ngIf="selectedId === dmlssHost.id">
+            <lc-switch
+                    switchId="dmlssHost.id + 'isFacilitySyncEnabled'" name="dmlssHost.id + 'isFacilitySyncEnabled'" [isDisabled]="false"
+                    [stateDescription]="dmlssHostManagementService.selectedDmlssHost.isFacilitySyncEnabled?' true':' false'"
+                    [stateClasses]="dmlssHostManagementService.selectedDmlssHost.isFacilitySyncEnabled?'m1-1 text-danger bold':'m1-1 text-success bold'"
+                    [(ngModel)]="dmlssHostManagementService.selectedDmlssHost.isFacilitySyncEnabled" ngDefaultControl
+                    [label]="''">
+            </lc-switch>
+          </td>
+          <td *ngIf="selectedId !== dmlssHost.id">{{dmlssHost.isRPFuncEnabled}}</td>
+          <td *ngIf="selectedId === dmlssHost.id">
+            <lc-switch
+                    switchId="dmlssHost.id + 'isRPFuncEnabled'" name="dmlssHost.id + 'isRPFuncEnabled'" [isDisabled]="false"
+                    [stateDescription]="dmlssHostManagementService.selectedDmlssHost.isRPFuncEnabled?' true':' false'"
+                    [stateClasses]="dmlssHostManagementService.selectedDmlssHost.isRPFuncEnabled?'m1-1 text-danger bold':'m1-1 text-success bold'"
+                    [(ngModel)]="dmlssHostManagementService.selectedDmlssHost.isRPFuncEnabled" ngDefaultControl
+                    [label]="''">
+            </lc-switch>
+          </td>
+          <td *ngIf="selectedId !== dmlssHost.id"><i class="fas ml-2 mr-1"
+                                                     [ngClass]="isSuccess(dmlssHost.sqlConnectionStatus)"></i>{{dmlssHost.sqlConnectionStatus}}
+          </td>
+          <td *ngIf="selectedId === dmlssHost.id">
+            <textarea class="form-control mt-1"
+                      [rows]="(utilService.isNullOrEmpty(dmlssHost.sqlConnectionStatus) || dmlssHost.sqlConnectionStatus === 'Good') ? 1 : 5"
+                      readonly id="myBatisErrorMessage">{{dmlssHost.sqlErrorMessage}}
+            </textarea>
+          </td>
+          <td>{{dmlssHost.sqlLastConnectionAttempt | dmlesDateTime}}</td>
+          <td *ngIf="selectedId !== dmlssHost.id"><i class="fas ml-2 mr-1"
+                                                     [ngClass]="isSuccess(dmlssHost.httpConnectionStatus)"></i>{{dmlssHost.httpConnectionStatus}}
+          </td>
+          <td *ngIf="selectedId === dmlssHost.id">
+            <textarea class="form-control mt-1"
+                      [rows]="(utilService.isNullOrEmpty(dmlssHost.httpConnectionStatus) || dmlssHost.httpConnectionStatus === 'Good') ? 1 : 5"
+                      readonly id="httpErrorMessage">{{dmlssHost.httpErrorMessage}}
+            </textarea>
+          </td>
+          <td>{{dmlssHost.httpLastConnectionAttempt | dmlesDateTime}}</td>
+          <td>
+            <div class="btn-group float-right p-1" *ngIf="selectedId === dmlssHost.id">
+              <lc-button type="cancel" text="Cancel" title="Cancel changes"
+                         [titleAsTooltip]="false" tooltipPlacement="top"
+                         (buttonClicked)="cancelEdit()" classes="m1-1">
+              </lc-button>
+              <lc-button type="save" title="Save DMLSS Host"
+                         [titleAsTooltip]="false" tooltipPlacement="top"
+                         (buttonClicked)="saveDmlssHost(dmlssHostManagementService.selectedDmlssHost)">
+              </lc-button>
+              <lc-button type="delete" title="Delete DMLSS Host"
+                         [titleAsTooltip]="false" tooltipPlacement="top"
+                         (buttonClicked)="deleteDmlssHost(dmlssHostManagementService.selectedDmlssHost)">
+              </lc-button>
+              <lc-button type="refresh" title="Test MyBatis" text="Test MyBatis"
+                         [titleAsTooltip]="false" tooltipPlacement="top"
+                         [isDisabled]="disableTestButton(dmlssHostManagementService.selectedDmlssHost)"
+                         (buttonClicked)="checkMyBatisConnectivity(dmlssHostManagementService.selectedDmlssHost)">
+              </lc-button>
+              <lc-button type="refresh" title="Test HTTP" text="Test HTTP"
+                         [titleAsTooltip]="false" tooltipPlacement="top"
+                         [isDisabled]="disableTestButton(dmlssHostManagementService.selectedDmlssHost)"
+                         (buttonClicked)="checkHttpConnectivity(dmlssHostManagementService.selectedDmlssHost)">
+              </lc-button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="rowData === null || rowData.length === 0">
+          <td colspan="8" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</ui-view>

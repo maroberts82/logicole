@@ -1,0 +1,118 @@
+<ui-view>
+  <div class="row">
+    <div class="col">
+      <lc-readonly-label-value label="Incomplete"
+                               [value]="catalogStatistics?.incompleteCount"></lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Merging"
+                               [value]="catalogStatistics?.mergingCount"></lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Pending Approval"
+                               [value]="catalogStatistics?.pendingApprovalCount"></lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Approved"
+                               [value]="catalogStatistics?.approvedCount"></lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Published"
+                               [value]="catalogStatistics?.publishedCount"></lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Staging Records"
+                               [value]="catalogStatistics?.stagingRecordCount"></lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="In Use" [value]="catalogStatistics?.inUseCount"></lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Merged"
+                               [value]="catalogStatistics?.mergedRecordsCount"></lc-readonly-label-value>
+    </div>
+  </div>
+  <lc-abi-staging-search (searchCriteriaChanged)="onSearchCriteriaChanged($event)"
+                         (searchButtonClicked)="onSearchButtonClicked($event)"
+                         [showSearchButton]="true"></lc-abi-staging-search>
+  <div class="mt-2">
+    <div class="text-danger text-italic my-1" *ngIf="isResultSetTooLarge()">
+      <i class="fas fa-exclamation-triangle"></i> More than 1000 records were returned. Please refine your search.
+    </div>
+    <div class="row mb-2">
+      <div class="col-sm-3">
+        <div class="form-inline">
+          <label for="selectedRowActionList">Action:</label>
+          <select id="selectedRowActionList" class="form-control"
+                  [(ngModel)]="selectedRowAction">
+            <option *ngFor="let action of selectedRowActionList; index as index" id="viewStagingRecordsSelectedAction{{index}}"
+                    [value]="action.actionType">{{action.menuText}}</option>
+          </select>
+          <button type="button" [disabled]="!selectedRowAction || selectedRows.length === 0"
+                  (click)="runAction()"
+                  title="Click to perform the {{selectedRowAction}} action on the selected records."
+                  class="btn btn-success ml-1"
+                  id="goButton">Go
+          </button>
+        </div>
+      </div>
+      <div class="col pt-3">
+        <div class="form-inline float-right">
+          <lc-switch switchId="allowPublishedRecordEditingCheckbox" label="Allow Published Record Editing" class="mr-2"
+                     [(ngModel)]="abiStagingManagementService.allowPublishedRecordEditing"></lc-switch>
+          <lc-switch switchId="packagingEditModeCheckbox" label="Packaging Edit Mode"
+                     [(ngModel)]="abiStagingManagementService.packagingEditModeEnabled"></lc-switch>
+        </div>
+      </div>
+    </div>
+    <lc-data-wrapper #productsDataWrapper [settings]="productDataWrapperSettings"
+                     [isLoading]="loadingData"
+                     (headerButtonClicked)="headerButtonClicked($event)"
+                     (dataDisplayUpdated)="productListUpdated($event)"
+                     (allDataUpdated)="allDataUpdated($event)"
+                     (refreshButtonClicked)="refreshTable()">
+      <div class="table-responsive" tabindex="0">
+        <table #stagingTable class="table table-striped table-hover table-clickable">
+          <thead>
+          <tr>
+            <th scope="col">Enterprise Product Identifier</th>
+            <th scope="col">Manufacturer</th>
+            <th scope="col">Manufacturer Catalog Number</th>
+            <th scope="col">NDC</th>
+            <th scope="col">Common Model</th>
+            <th scope="col">Short Item Description</th>
+            <th scope="col">Long Item Description</th>
+            <th scope="col">Product Status</th>
+            <th scope="col">UNSPSC Code</th>
+            <th scope="col">Site Count</th>
+            <th scope="col">Equipment Count</th>
+            <th scope="col">Catalog Source</th>
+            <th scope="col">Record Status</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr #row *ngFor="let item of displayProducts; trackBy: trackByRecordId;" (click)="clickRow(row, item)"
+              (keyup.enter)="clickRow(row, item)" tabindex="0">
+            <td>{{item.enterpriseProductIdentifier}}</td>
+            <td>{{item.manufacturer}}</td>
+            <td>{{item.manufacturerCatalogNumber}}</td>
+            <td>{{item.ndc}}</td>
+            <td>{{item.commonModel}}</td>
+            <td>{{item.shortItemDescription}}</td>
+            <td>{{item.longItemDescription}}</td>
+            <td>{{item.productStatus}}</td>
+            <td>{{item.unspscCode}}</td>
+            <td>{{item.siteCount}}</td>
+            <td>{{item.equipmentCount}}</td>
+            <td>{{item.catalogSource}}</td>
+            <td>{{item.recordStatus}}</td>
+          </tr>
+          <tr *ngIf="displayProducts === null || displayProducts.length === 0">
+            <td colspan="13" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

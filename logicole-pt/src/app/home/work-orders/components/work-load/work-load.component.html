@@ -1,0 +1,327 @@
+<lc-right-side-panel [isOpen]="true">
+  <div class="card" style="z-index: 10000;">
+    <div class="card-header bg-gradient-secondary text-white lc-card-header" id="costsPanelHeader">
+      <span class="h5 lc-card-header-text pr-2">Summary</span>
+      <div class="float-right form-inline">
+        <lc-export-file class="ml-2"
+                        title="Export Work Load Summary table data as CSV"
+                        [jsonData]="exportDataList"
+                        [fileName]="workLoadDataWrapperSettings.exportSettings.fileName"
+                        [generateHeaders]="workLoadDataWrapperSettings.exportSettings.generateHeaders"
+                        [lcExportJsonColumns]="workLoadDataWrapperSettings.exportSettings.columns"
+                        [exportAsExcelCsv]="workLoadDataWrapperSettings.exportSettings.exportAsExcelCsv"
+                        [forOfficialUseOnlyHeader]="workLoadDataWrapperSettings.exportSettings.forOfficialUseOnlyHeader">
+        </lc-export-file>
+      </div>
+    </div>
+    <div class="card-body">
+      <table style="width: 100%">
+        <thead>
+        <tr>
+          <th>Projected</th>
+          <th class="text-right"># of WOs</th>
+          <th class="text-right">Labor Hours</th>
+          <th class="text-right">Cost</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let monthYear of monthYears">
+          <td>{{monthYear.startDate | date: 'MMMM yyyy'}}:</td>
+          <td class="text-right">{{monthYear.count}}</td>
+          <td class="text-right">{{(monthYear.laborHours ? monthYear.laborHours : 0) | number: '1.0-2'}}</td>
+          <td class="text-right">{{monthYear.cost | currency}}</td>
+        </tr>
+        <tr>
+          <td colspan="4">
+            <hr>
+          </td>
+        </tr>
+        <tr>
+          <td><b>Total:</b></td>
+          <td class="text-right"><b>{{totals.count}}</b></td>
+          <td class="text-right"><b>{{(totals.laborHours ? totals.laborHours : 0) | number: '1.0-2'}}</b></td>
+          <td class="text-right"><b>{{totals.cost | currency}}</b></td>
+        </tr>
+        </tbody>
+      </table>
+      <div class="btn-group-vertical btn-block mt-2" role="group" *ngIf="displayData && displayData.length > 0">
+        <button type="button" class="btn btn-primary" id="printRequestButton" (click)="onPrintSummary()"
+                title="Print the work load summary">
+          <i class="fas fa-print"></i> Print
+        </button>
+      </div>
+    </div>
+  </div>
+</lc-right-side-panel>
+<div [ngStyle]="sidePanelService.rightOuterStyle">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <form #workLoadSearchForm="ngForm" id="workLoadSearchForm" name="workLoadSearchForm">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-3" *ngIf="availableFilters?.dateRange">
+                  <lc-date-range-input *ngIf="!readOnlyFilters?.dateRange"
+                                       class="mr-2"
+                                       inputId="selectedDateRange"
+                                       name="selectedDateRange"
+                                       label="Scheduled Date"
+                                       placement="right"
+                                       placeholder="Scheduled Date"
+                                       [isRequired]="requiredFilters?.dateRange"
+                                       [isReadOnly]="readOnlyFilters?.dateRange"
+                                       [(ngModel)]="selectedDateRange"
+                                       (ngModelChange)="onSearchFilterChange()">
+                  </lc-date-range-input>
+                  <lc-readonly-label-value *ngIf="readOnlyFilters?.dateRange"
+                                           label="Scheduled Date"
+                                           value="{{selectedDateRange[0] | dmlesDate}} to {{selectedDateRange[1] | dmlesDate}}"></lc-readonly-label-value>
+                </div>
+                <div class="col-3" *ngIf="availableFilters?.installation">
+                  <lc-dropdown inputId="installationDropdown"
+                               name="installationDropdown"
+                               label="Installation"
+                               placeHolder="Select an Installation"
+                               bindLabel="name"
+                               [options]="installations"
+                               [isRequired]="requiredFilters?.installation"
+                               [isReadOnly]="readOnlyFilters?.installation"
+                               [(ngModel)]="selectedInstallation"
+                               [loading]="isInstallationsLoading"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"
+                               (valueChange)="onInstallationSelected()"></lc-dropdown>
+                </div>
+                <div class="col-3" *ngIf="availableFilters?.site">
+                  <lc-dropdown inputId="siteDropdown"
+                               name="siteDropdown"
+                               label="Site"
+                               placeHolder="Select a Site"
+                               bindLabel="displayName"
+                               [options]="sites"
+                               [isReadOnly]="readOnlyFilters?.site"
+                               [required]="requiredFilters?.site"
+                               [(ngModel)]="selectedSite"
+                               [loading]="isSitesLoading"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"
+                               (valueChange)="onSiteSelected()"></lc-dropdown>
+                </div>
+                <div class="col-3" *ngIf="availableFilters?.facility">
+                  <lc-dropdown inputId="facilityDropdown"
+                               name="facilityDropdown"
+                               label="Facility"
+                               placeHolder="Select a Facility"
+                               bindLabel="displayName"
+                               [options]="facilities"
+                               [isReadOnly]="readOnlyFilters?.facility"
+                               [required]="requiredFilters?.facility"
+                               [(ngModel)]="selectedFacility"
+                               [loading]="isFacilitiesLoading"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"
+                               (valueChange)="onSearchFilterChange()"></lc-dropdown>
+                </div>
+                <div class="col-3" *ngIf="availableFilters?.businessContact">
+                  <lc-dropdown inputId="contactDropdown"
+                               name="contactDropdown"
+                               label="Select a Business Name"
+                               placeHolder="Business Name"
+                               bindLabel="name"
+                               [options]="businessContactOptions"
+                               [isReadOnly]="readOnlyFilters?.businessContact"
+                               [required]="requiredFilters?.businessContact"
+                               [(ngModel)]="selectedBusinessContact"
+                               [loading]="isBusinessContactsLoading"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"
+                               (valueChange)="onSearchFilterChange()"></lc-dropdown>
+                </div>
+                <div class="col-3" *ngIf="availableFilters?.frequency">
+                  <lc-dropdown inputId="frequencyDropdown"
+                               name="frequencyDropdown"
+                               label="Select a Frequency"
+                               placeHolder="Select a Frequency"
+                               bindLabel="name"
+                               [options]="frequencyOptions"
+                               [isReadOnly]="readOnlyFilters?.frequency"
+                               [required]="requiredFilters?.frequency"
+                               [(ngModel)]="selectedFrequency"
+                               [loading]="isFrequencyRefsLoading"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"
+                               (valueChange)="onSearchFilterChange()"></lc-dropdown>
+                </div>
+                <div class="col-3" *ngIf="availableFilters?.frequency">
+                  <lc-dropdown inputId="scheduleIdentifierDropdown"
+                               name="scheduleIdentifierDropdown"
+                               label="Schedule Identifier"
+                               placeHolder="Select a Schedule Identifier"
+                               bindLabel="scheduleIdentifier"
+                               [options]="scheduleIdentifierOptions"
+                               [isReadOnly]="readOnlyFilters?.facility"
+                               [required]="requiredFilters?.frequency"
+                               [(ngModel)]="selectedScheduleIdentifier"
+                               [loading]="isScheduleIdentifierLoading"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"
+                               (valueChange)="onSearchFilterChange()"></lc-dropdown>
+                </div>
+                <div class="col-3" *ngIf="availableFilters?.frequency">
+                  <lc-dropdown inputId="procedureIdentifierDropdown"
+                               name="procedureIdentifierDropdown"
+                               label="Procedure Identifier"
+                               placeHolder="Select a Procedure Identifier"
+                               bindLabel="procedureIdentifier"
+                               [options]="procedureIdentifierOptions"
+                               [isReadOnly]="readOnlyFilters?.facility"
+                               [required]="requiredFilters?.frequency"
+                               [(ngModel)]="selectedProcedureIdentifier"
+                               [loading]="isProcedureIdentifierLoading"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"
+                               (valueChange)="onSearchFilterChange()"></lc-dropdown>
+                </div>
+              </div>
+              <div class="row mt-2">
+                <div class="col">
+                  <button id="searchButton" class="btn btn-primary" type="submit" role="button"
+                          aria-label="Search Button. Click to search for maintenance schedules using the criteria you entered."
+                          title="Search the work load summaries"
+                          (click)="onSearch()">
+                    <i class="fas fa-search"></i> Search
+                  </button>
+                  <button id="clearButton" class="btn ml-2" role="button"
+                          aria-label="Clears the search criteria"
+                          title="Clear the work load summaries"
+                          (click)="onClearSearchInput()">
+                    <i class="fas fa-times"></i> Clear
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2" [class.invisible]="!searchButtonClicked || isSearching">
+      <lc-data-wrapper #workLoadDataWrapper [settings]="workLoadDataWrapperSettings"
+                       [isLoading]="isSearching" [dataList]="displayData"
+                       (allDataUpdated)="updateFilteredSortedData($event)"
+                       (dataDisplayUpdated)="updateDisplayData($event)"
+                       (headerButtonClicked)="onHeaderButtonClicked($event)"
+                       (refreshButtonClicked)="onSearch()">
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-striped"
+                 role="table" [attr.aria-label]="workLoadDataWrapperSettings.title"
+                 [attr.aria-rowcount]="workLoadDataWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th *ngIf="isMultiSelectEnabled" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox checkBoxId="selectAll"
+                             title="click to select all or un-select all"
+                             [ariaLabel]="'Click to select all or un-select all'"
+                             #selectAll="ngModel"
+                             [(ngModel)]="isAllSelected"
+                             (change)="onSelectAllSwitchClick()">
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Schedule Type</th>
+              <th role="columnheader" scope="col">Procedure Identifier</th>
+              <th role="columnheader" scope="col">Equipment/Group Identifier</th>
+              <th role="columnheader" scope="col">Business Name</th>
+              <th role="columnheader" scope="col">Contact</th>
+              <th role="columnheader" scope="col">Shop</th>
+              <th role="columnheader" scope="col">Frequency</th>
+              <th role="columnheader" scope="col">Scheduled Date</th>
+              <th role="columnheader" scope="col">Est. Labor Hours</th>
+              <th role="columnheader" scope="col">Est. Cost</th>
+              <th role="columnheader" scope="col">Schedule Identifier</th>
+              <th role="columnheader" scope="col">Site</th>
+              <th role="columnheader" scope="col">Facility Name</th>
+              <th role="columnheader" scope="col">Nomenclature</th>
+              <th role="columnheader" scope="col">Defer</th>
+              <th role="columnheader" scope="col">Section Inspection</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <ng-container *ngFor="let record of displayData; index as index; trackBy: trackById">
+              <tr
+                role="row" id="procedure-row{{index}}">
+                <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center no-padding switch-column">
+                  <lc-checkbox checkBoxId="checkBox{{index}}"
+                               ariaLabel="{{'Select ' + record.maintenanceProcedureRef?.procedureIdentifier}}"
+                               [(ngModel)]="record['selected']">
+                  </lc-checkbox>
+                </td>
+                <td role="cell">{{record.maintenanceProcedureRef?.procedureType}}</td>
+                <td role="cell">{{record.maintenanceProcedureRef?.procedureIdentifier}}</td>
+                <td role="cell">
+                  <ng-container *ngIf="record.assetGroupRef && record.assetGroupRef.assetGroupName else assetsTemplate">
+                    {{record.assetGroupRef.assetGroupName}}
+                  </ng-container>
+                  <ng-template #assetsTemplate>
+                    <ng-container *ngFor="let asset of record.assetRefs; last as last">
+                      {{asset.identifier}}<br *ngIf="!last"/>
+                    </ng-container>
+                  </ng-template>
+                </td>
+                <td role="cell">{{record.scheduleBusinessContact?.businessContactRef?.name}}</td>
+                <td role="cell">{{record.contactDisplay}}</td>
+                <td role="cell">{{record.maintenanceProcedureRef?.skillRef?.name}}</td>
+                <td role="cell">{{record.maintenanceProcedureRef?.frequencyRef?.name}}</td>
+                <td role="cell">{{record.estimatedStartDate | dmlesDate}}</td>
+                <td role="cell">
+                  {{record.maintenanceProcedureRef?.estimatedLaborHours ?
+                  record.maintenanceProcedureRef.estimatedLaborHours : 0 | number: '1.0-2'}}
+                </td>
+                <td role="cell">{{record.estimatedCostDisplay}}</td>
+                <td role="cell">{{record.scheduleRef?.scheduleIdentifier}}</td>
+                <td role="cell">{{record.siteRef?.name}}</td>
+                <td role="cell">{{record.facilityRef?.name}}</td>
+                <td role="cell">{{record.nomenclatureDisplay}}</td>
+                <td role="cell">{{record.isDeferredDisplay}}</td>
+                <td role="cell">{{record.isSectionInspectionDisplay}}</td>
+              </tr>
+            </ng-container>
+            <tr
+              *ngIf="!displayData || displayData.length === 0">
+              <td [attr.colspan]="isMultiSelectEnabled ? 17 : 16" class="text-center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</div>
+
+<ng-template #serviceContactAndPersonnelPopover let-scheduleService="scheduleService">
+  <ng-container *ngIf="scheduleService.personnel else serviceContactTemplate">
+    <strong>Contact:</strong> {{scheduleService.personnel?.contact?.firstName}} {{scheduleService.personnel?.contact?.lastName}}
+    <br>
+    <strong>Labor
+      Rate:</strong> {{scheduleService.personnel?.laborRate || scheduleService.service?.defaultLaborRate | currency}}
+  </ng-container>
+  <ng-template #serviceContactTemplate>
+    <strong>Contact:</strong> {{scheduleService.contactName}}
+    <br>
+    <strong>Default Labor Rate:</strong> {{scheduleService.service?.defaultLaborRate | currency}}
+  </ng-template>
+</ng-template>

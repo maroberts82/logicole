@@ -1,0 +1,164 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Add Project page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <h5><i class="fas fa-tasks"></i> Add New Project</h5>
+    </div>
+    <div class="card-body">
+  <div class="row mb-2">
+    <div class="col">
+      <form #addProjectForm="ngForm" id="addProjectForm" name="addProjectForm">
+        <div class="row">
+          <div class="col">
+            <div class="card mt-2">
+              <div class="card-header bg-secondary text-white">
+                <h5>Project Information</h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-4">
+                    <div class="form-group">
+                      <lc-text-input
+                        classes="text-uppercase"
+                        inputId="projectId"
+                        label="Project ID"
+                        name="projectId"
+                        title="The ID of the new project. This is a required field."
+                        [charLimit]="10"
+                        [isRequired]="true"
+                        (change)="slepProject.projectId = slepProject.projectId.toUpperCase();"
+                        [(ngModel)]="slepProject.projectId" ngDefaultControl
+                        #projectId="ngModel">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="form-group">
+                      <lc-date-input
+                        inputId="startDate"
+                        label="Project Start Date"
+                        name="startDate"
+                        title="Enter the Start Date (yyyy-mm-dd) of the Project"
+                        [isRequired]="true"
+                        (ngModelChange)="setProjectStartDateAsString()"
+                        [(ngModel)]="selectedProjectStartDate" ngDefaultControl
+                        #startDate="ngModel">
+                      </lc-date-input>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-12">
+                    <div class="form-group">
+                      <lc-text-area-input
+                        inputId="comment"
+                        label="Comments"
+                        name="comment"
+                        title="Enter comments. Text limited to 200 characters."
+                        [charLimit]="200"
+                        [(ngModel)]="slepProject.comment" ngDefaultControl
+                        [isReadOnly]="false"
+                        [rows]="2"
+                        #comment="ngModel">
+                      </lc-text-area-input>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <div class="card mt-2">
+    <span class="sr-only">
+      The Lots Assigned to Project table shows all lots that are currently part of the project.
+      There are filters beneath each column header that can be used to reduce the rows in the table.
+    </span>
+
+    <lc-data-wrapper
+      #addProjectDataWrapperComponent
+      [isLoading]="isLoading"
+      [settings]="addProjectDataWrapperSettings"
+      (allDataUpdated)="allDataUpdated($event)"
+      (dataDisplayUpdated)="dataDisplayUpdated($event)"
+      (headerButtonClicked)="goToAddLotsToProject()">
+      <div class="table-responsive" tabindex="0">
+        <table role="table" class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="addProjectDataWrapperSettings.title"
+               [attr.aria-rowcount]="(addProjectDataWrapperComponent.recordCount ? addProjectDataWrapperComponent.recordCount + 1 : 0)">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">NSN</th>
+            <th role="columnheader" scope="col">Nomenclature</th>
+            <th role="columnheader" scope="col">Lot Number</th>
+            <th role="columnheader" scope="col">Manufacturer</th>
+            <th role="columnheader" scope="col">NDC</th>
+            <th role="columnheader" scope="col">Lot Status</th>
+            <th role="columnheader" scope="col">Original Expiration Date</th>
+            <th role="columnheader" scope="col">Current Expiration Date</th>
+            <th role="columnheader" scope="col">Action</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup" >
+          <tr role="row" id="{{'siteManagementRecord' + i}}" *ngFor="let record of projectManagementStateService.displayedNewLots; trackBy: trackById; index as i">
+            <td role="cell"><div class="sr-only">NSN</div>{{record.nsn | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Nomenclature</div>{{record.nomenclature | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Lot Number</div>{{record.lotNum | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Manufacturer</div>{{record.manufacturer | uppercase}}</td>
+            <td role="cell"><div class="sr-only">NDC</div>{{record.ndc}}</td>
+            <td role="cell"><div class="sr-only">Lot Status</div>{{record.status | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Original Expiration Date</div>{{record.origExpDate | dmlesDate}}</td>
+            <td role="cell"><div class="sr-only">Current Expiration Date</div>{{record.expDate | dmlesDate}}</td>
+            <td role="cell" class="text-nowrap">
+              <lc-button buttonId="saveDeleteButton{{i}}"
+                         type="delete"
+                         title="Delete Lot for {{record.nomenclature}}"
+                         classes="btn-sm float-center"
+                         text=""
+                         (buttonClicked)="removeLot(record)">
+              </lc-button>
+            </td>
+          </tr>
+          <tr *ngIf="!projectManagementStateService.displayedNewLots || projectManagementStateService.displayedNewLots.length === 0">
+            <td colspan="12" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+    </div>
+    <div class="card-footer">
+      <lc-button
+        buttonId="goBackFromAddProjectButton"
+        text="Back"
+        title="Go back to Project Management"
+        type="back"
+        classes="float-left"
+        (buttonClicked)="goToProjectManagement()">
+      </lc-button>
+      <lc-button
+        buttonId="submitRequest"
+        classes="btn-success float-right"
+        icon="fa-paper-plane"
+        text="Submit"
+        title="Submit the new project for approval"
+        type="other"
+        [isDisabled]="submitting || addProjectForm.invalid || projectManagementStateService.allNewLots.length < 1"
+        (buttonClicked)="submit()">
+      </lc-button>
+      <div class="float-right">
+        <div class="alert alert-info readyToBySubmitted bold border-info" role="alert"
+             *ngIf="addProjectForm.valid && projectManagementStateService.allNewLots.length > 0">
+          <span class="text-italic"><i class="fa fa-check-circle"></i> Ready to be submitted</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,166 @@
+<div class="row" *ngIf="showMecRef">
+  <div class="col-4">
+    <div class="mb-0">
+      <div class="mb-0 bold">
+        JSN
+      </div>
+      <div>
+        <a id="{{'milStd1691Identifier'}}"
+           *ngIf="hasViewSelected1691Permission"
+           href="javascript:void(0);"
+           title="View Military Standard 1691 details"
+           aria-label="View Military Standard 1691 details"
+           (click)="onView1691Details($event, requestService.request?.requestInformation?.equipment?.mecRef?.jsn)">
+          {{requestService.request?.requestInformation?.equipment?.mecRef?.jsn}}
+        </a>
+        <span *ngIf="!hasViewSelected1691Permission">
+          {{requestService.request?.requestInformation?.equipment?.mecRef?.jsn}}
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <lc-readonly-label-value label="Equipment Characteristics"
+                             [value]="requestService.request?.requestInformation?.equipment?.mecRef?.description"></lc-readonly-label-value>
+  </div>
+</div>
+<div class="row" *ngIf="!showMecRef && requestService.request?.requestInformation?.equipment?.characteristics">
+  <div class="col">
+    <lc-readonly-label-value label="Equipment Characteristics"
+                             [value]="requestService.request?.requestInformation?.equipment?.characteristics"></lc-readonly-label-value>
+  </div>
+</div>
+<div class="row">
+  <div class="col-sm-12" *ngIf="requestService.request.requestInformation.equipment.description">
+    <lc-readonly-label-value label="Requested Equipment Description"
+                             [value]="requestService.request.requestInformation.equipment.description"></lc-readonly-label-value>
+  </div>
+</div>
+<div class="row">
+  <div class="col-sm-4" *ngIf="requestService.request.requestInformation.equipment.catalogId">
+    <lc-readonly-label-value label="Item Id"
+                             [value]="requestService.request.requestInformation.equipment.catalogId"></lc-readonly-label-value>
+  </div>
+  <div class="col-sm-4" *ngIf="requestService.request.requestInformation.equipment.catalogId">
+    <lc-readonly-label-value label="Item Description"
+                             [value]="requestService.request.catalogItem.shortItemDesc | dmlesTitleCase"></lc-readonly-label-value>
+  </div>
+</div>
+<div class="row">
+  <div class="col-sm-4">
+    <lc-readonly-label-value label="Device Code"
+                             [value]="requestService.request.requestInformation.equipment.deviceCode"></lc-readonly-label-value>
+  </div>
+  <div class="col-sm-8">
+    <lc-readonly-label-value label="Nomenclature"
+                             [value]="requestService.request.requestInformation.equipment.nomenclature"></lc-readonly-label-value>
+  </div>
+</div>
+<div class="row">
+  <div class="col-sm-4">
+    <lc-readonly-label-value label="Manufacturer"
+                             [value]="requestService.request.requestInformation.equipment.manufacturer"></lc-readonly-label-value>
+  </div>
+  <div class="col-sm-4">
+    <lc-readonly-label-value label="Model"
+                             [value]="requestService.request.requestInformation.equipment.model"></lc-readonly-label-value>
+  </div>
+</div>
+<div class="row">
+  <div class="col-sm-4">
+    <lc-readonly-label-value label="Unit Cost"
+                             [value]="requestService.request.requestInformation.equipment.unitCost | currency"></lc-readonly-label-value>
+  </div>
+  <div class="col-sm-4">
+    <lc-readonly-label-value label="Quantity"
+                             [value]="requestService.request.requestInformation.quantityRequested"></lc-readonly-label-value>
+  </div>
+</div>
+<div class="row" *ngIf="requestService.request.requestInformation.equipmentRequirements.length<=0">
+  <div class="col-sm-12">
+    <lc-readonly-label-value label="Requirements" value="None"></lc-readonly-label-value>
+  </div>
+</div>
+<div class="row">
+  <div class="col-sm-12">
+    <lc-readonly-label-value label="Requires Use/Interface with Existing Systems"
+                             [value]="requestService.request.requestInformation.equipment.otherSystemRequired || 'None'"></lc-readonly-label-value>
+  </div>
+</div>
+<div class="row mt-2">
+  <div class="col">
+    <span class="h5" role="heading" aria-level="2">Equipment Requirements</span>
+    <div class="table-responsive" tabindex="0"
+         *ngIf="requestService.request.requestInformation.equipmentRequirements.length>0 else noRequirements">
+      <table class="table table-striped mb-0" id="equipmentReqsTable">
+        <thead>
+        <tr id="equipmentRequirementsTableHeader">
+          <th scope="col" style="width:20%">Category</th>
+          <th scope="col" style="width: 20%">Requirement</th>
+          <th scope="col">Specification</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let requirement of requestService.request.requestInformation.equipmentRequirements; let index=index"
+            id="requirement{{index}}">
+          <td>{{requirement.category}}</td>
+          <td>{{requirement.requirement}}</td>
+          <td>{{requirement.specification}}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noRequirements>
+      <p>None</p>
+    </ng-template>
+  </div>
+</div>
+<div class="row mt-2">
+  <div class="col">
+    <div class="h5 mb-0" role="heading" aria-level="2">Replacing</div>
+    <div class="table-responsive" tabindex="0"
+         *ngIf="requestService.request.requestInformation.replacedItems.length>0 else noReplacing">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped" id="replacedItems">
+          <thead>
+          <tr>
+            <th scope="col" style="width:150px">ECN</th>
+            <th scope="col">Nomenclature</th>
+            <th scope="col">Acquisition Date</th>
+            <th scope="col">Life Expectancy</th>
+            <th scope="col">Condition</th>
+            <th scope="col">Recommended Disposition</th>
+            <th scope="col">Comments</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let item of requestService.request.requestInformation.replacedItems; let index=index"
+              id="replacedItem{{index}}">
+            <td>
+             <span class="fas fa-warning text-danger" *ngIf="item.dupEcnEqpmtReqstId"
+                   popover="This equipment has already been replaced by Request: {{item.dupEcnEqpmtReqstId}}"
+                   triggers="mouseenter"
+                   placement="right"
+                   style="cursor: pointer">
+             </span>
+              <span class="sr-only" *ngIf="item.dupEcnEqpmtReqstId">
+                This equipment has already been replaced by Request: {{item.dupEcnEqpmtReqstId}}
+            </span>
+              {{item.ecn}}
+            </td>
+            <td>{{item.name}}</td>
+            <td>{{item.acquisitionDate | dmlesDate}}</td>
+            <td>{{item.lifeExpectancy}}</td>
+            <td>{{item.condition}}</td>
+            <td>{{item.disposal}}</td>
+            <td>{{item.comment}}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <ng-template #noReplacing>
+      <p>None</p>
+    </ng-template>
+  </div>
+</div>

@@ -1,0 +1,225 @@
+<lc-expand-collapse
+        [collapsed]="collapsed"
+        [id]="'locationItemsInLocationSection'"
+        headerTitle='Items in this Location'>
+  <div header="descriptionHeader">
+    <!--
+    <button type="button" class="btn btn-primary btn-sm left-margin-20" title="Edit this section"
+            [disabled]="confirmingDelete"
+            *ngIf="isLocationItemFormEnabled && !locationItemSectionEditable"
+            id="locationItemEditButton"
+            (click)="goToLocationItemEditMode()">
+      <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+    </button>
+    <button type="button" class="btn btn-primary btn-sm left-margin-20"
+            (click)="saveLocationItemSection()" [disabled]="confirmingDelete"
+            *ngIf="locationItemSectionEditable" id="locationItemSaveButton"
+            title="Save this section">
+      <i [ngClass]="!loadingLocationItems?'fas fa-save':'fas fa-spinner fa-spin'"></i> <b>Save</b>
+    </button>
+    <button type="button" title="Add an item to the list" class="btn btn-primary btn-sm left-margin-20"
+            onclick="this.blur()" [disabled]="confirmingDelete"
+            (click)="addLocationItem()" id="addLocationItemButton"
+            *ngIf="locationItemSectionEditable">
+      <i class="fas fa-plus"></i> <b>Add</b>
+    </button>
+    <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+            title="Cancel editing this section" (click)="cancelLocationItemEdit()"
+            [disabled]="confirmingDelete" *ngIf="locationItemSectionEditable"
+            id="locationItemCancelButton">
+      <i class="fas fa-times"></i> <b>Cancel</b>
+    </button>
+    --->
+  </div>
+  <div section>
+    <form #locationItemForm="ngForm">
+      <div *ngIf="!locationItemSectionEditable">
+        <div *ngFor="let locationItem of locationItems; let i = index">
+          <div class="card-body" id="{{'locationItemReadOnly'+i}}">
+            <div class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-sm">
+                    <button type="button" class="btn btn-link btn-link-text"
+                            (click)="goToDetailsGivenRow(locationItem)">
+                      {{locationItem.itemRef.enterpriseProductIdentifier}}
+                    </button>
+                  </div>
+                  <div class="col-sm">
+                     <lc-readonly-label-value [label]="'Item Description'" [value]="locationItem.itemRef.shortItemDescription">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm">
+                    <lc-readonly-label-value [label]="'Commodity Type'" [value]="locationItem.itemRef.commodityType">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm">
+                    <lc-readonly-label-value [label]="'Price'" [value]="locationItem.movingAverageCost ? locationItem.movingAverageCost : 0 | currency ">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm">
+                    <lc-readonly-label-value [label]="'Unit'" [value]="getUnit(locationItem.unitOfInventory)">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-md">
+                    <lc-readonly-label-value [label]="'System'" [value]="locationItem.inventorySystemRef.name">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class='col-sm'>
+                    <lc-switch
+                            switchId="isStandardCheckboxReadOnly{{i}}"
+                            name="isStandardCheckboxReadOnly"
+                            [(ngModel)]="locationItem.isStandardized"
+                            ngDefaultControl
+                            [isDisabled]="true"
+                            title="Is this item standardized?"
+                            aria-label="Is this item standardized?"
+                            [hideLabel]="false"
+                            [classes]="'bold'"
+                            [label]="'Standard'">
+                    </lc-switch>
+                  <!--<div class='checkbox col-sm-1 h6'>
+                    <lc-switch
+                            switchId="isCriticalCheckboxReadOnly{{i}}"
+                            name="isCriticalCheckboxReadOnly"
+                            [(ngModel)]="locationItem.isCriticalItem"
+                            ngDefaultControl
+                            [isDisabled]="true"
+                            title="Is this item critical?"
+                            aria-label="Is this item critical?"
+                            [hideLabel]="false"
+                            [classes]="'bold'"
+                            [label]="'Critical'">
+                    </lc-switch>
+                  </div>-->
+                    <lc-switch
+                            switchId="isDeletedCheckboxReadOnly{{i}}"
+                            name="isDeletedCheckboxReadOnly"
+                            [(ngModel)]="locationItem._isDeleted"
+                            ngDefaultControl
+                            [isDisabled]="true"
+                            title="Has this item been deleted?"
+                            aria-label="Has this item been deleted?"
+                            [hideLabel]="false"
+                            [classes]="'bold'"
+                            [label]="'Deleted'">
+                    </lc-switch>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="locationItemSectionEditable">
+        <div *ngFor="let locationItem of inventoryService.getInventoryRecordAtSelectedLocation();index as i">
+          <div class="card-body animated fadeInDown" id="{{'locationItem'+i}}">
+            <div class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-sm-2">
+                    <div class="form-group">
+                      <lc-text-input
+                              [lcValue]="locationItem.itemRef.enterpriseProductIdentifier"
+                              [inputId]="'itemId'+i"
+                              [label]="'Item ID'"
+                              [isRequired]="locationItemSectionEditable"
+                              (quantityChange)="verifyLocationItemForm()"
+                              [isReadOnly]="!locationItemSectionEditable"
+                              [title]="'The ID of this item'">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-2">
+                    <div class="form-group">
+                      <lc-text-input
+                              [lcValue]="locationItem.itemRef.shortItemDescription"
+                              [inputId]="'itemDescription'+i"
+                              [label]="'Item Description'"
+                              [isRequired]="locationItemSectionEditable"
+                              (callback)="locationItem.itemRef.shortItemDescription = $event"
+                              (quantityChange)="verifyLocationItemForm()"
+                              [isReadOnly]="!locationItemSectionEditable"
+                              [title]="'The description of this item'">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                 <!-- <div class="col-sm-2">
+                    <div class="form-group">
+                      <lc-text-input
+                              [lcValue]="locationItem.commodityType"
+                              [inputId]="'commodityType'+i"
+                              [label]="'Commodity Type'"
+                              [isRequired]="locationItemSectionEditable"
+                              (callback)="locationItem.commodityType = $event"
+                              (quantityChange)="verifyLocationItemForm()"
+                              [isReadOnly]="!locationItemSectionEditable"
+                              [title]="'The Commodity Type'">
+                      </lc-text-input>
+                    </div>
+                  </div>-->
+                  <div class="col-sm-1">
+                    <div class="form-group">
+                      <lc-text-input
+                              [lcValue]="locationItem.movingAverageCost ? locationItem.movingAverageCost : 0 | currency"
+                              [inputId]="'price'+i"
+                              [label]="'Price'"
+                              [isRequired]="locationItemSectionEditable"
+                              (quantityChange)="verifyLocationItemForm()"
+                              [isReadOnly]="!locationItemSectionEditable"
+                              [title]="'The unit of sale price of the item'">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-1">
+                    <div class="form-group">
+                      <lc-text-input
+                              [lcValue]="locationItem.unitOfInventory.name"
+                              [inputId]="'unitOfInventory'+i"
+                              [label]="'Unit'"
+                              [isRequired]="locationItemSectionEditable"
+                              (callback)="locationItem.unitOfInventory.name = $event"
+                              (quantityChange)="verifyLocationItemForm()"
+                              [isReadOnly]="!locationItemSectionEditable"
+                              [title]="'The unit of sale of the item'">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class='checkbox col-sm-1 h6'>
+                    <label for="{{'isStandardCheckbox'+i}}" title="Is this item standardized?">
+                      <input type='checkbox' id="{{'isStandardCheckbox'+i}}"
+                             [(ngModel)]="locationItem.isStandardized" name="{{'isStandardCheckbox'+i}}"> Standard
+                    </label>
+                  </div>
+                  <!--<div class='checkbox col-sm-1 h6'>
+                    <label for="{{'isCriticalCheckbox'+i}}" title="Is this item critical?">
+                      <input type='checkbox' id="{{'isCriticalCheckbox'+i}}"
+                             [(ngModel)]="locationItem.isCriticalItem" name="{{'isCriticalCheckbox'+i}}"> Critical
+                    </label>
+                  </div>-->
+                  <div class='checkbox col-sm-1 h6'>
+                    <label for="{{'isDeletedCheckbox'+i}}" title="Has this item been deleted?">
+                      <input type='checkbox' id="{{'isDeletedCheckbox'+i}}"
+                             [(ngModel)]="locationItem._isDeleted" name="{{'isDeletedCheckbox'+i}}"> Deleted
+                    </label>
+                  </div>
+                  <div class="col-sm-1">
+                    <lc-button classes="float-right"
+                               type="delete"
+                               text=""
+                               [isDisabled]="!locationItemSectionEditable && !confirmingDelete"
+                               (click)="removeLocationItem(locationItem)"
+                               [buttonId]="'locationItemRemoveButton'+i"
+                               [title]="'Remove this item from the list?'">
+
+                    </lc-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

@@ -1,0 +1,210 @@
+<div class="alert alert-danger mb-1" role="alert" *ngIf="isStandardEntryRequired && !workOrder.standards?.length">
+  <em class="fas fa-exclamation-circle"></em> A Standards entry is required
+</div>
+<lc-data-wrapper
+  [settings]="standardsDataWrapperSettings"
+  [dataList]="workOrder.standards"
+  (dataDisplayUpdated)="onStandardsDisplayUpdated($event)"
+  (headerButtonClicked)="onNewStandard()"
+  (refreshButtonClicked)="onRefreshStandards()">
+  <div class="table-responsive" tabindex="0">
+    <form id="standardForm" name="standardForm">
+      <table class="table table-sm table-striped mb-0" id="standardsTable" aria-label="Standards">
+        <thead>
+        <tr>
+          <th scope="col"><span class="text-danger" *ngIf="isStandardEntryRequired">*</span>Regulatory Compliance Code
+            Standard
+          </th>
+          <th scope="col"><span class="text-danger" *ngIf="isStandardEntryRequired">*</span>Regulatory Compliance
+            Subject
+          </th>
+          <th scope="col">Paragraph Number</th>
+          <th scope="col" class="width-15">Paragraph Text</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngIf="newStandard as standards">
+          <td>
+            <lc-dropdown inputId="regulatoryComplianceCode"
+                         name="regulatoryComplianceCode"
+                         [hideLabel]="true"
+                         placeHolder="Select a Regulatory Compliance Code Standard"
+                         loadingText="Loading ..."
+                         [options]="regulatoryComplianceCodeOptions"
+                         [multiple]="false"
+                         bindLabel="text"
+                         bindValue="value"
+                         [isRequired]="true"
+                         [(ngModel)]="standards.regulatoryComplianceCodeRef.id"
+                         (valueChange)="onStandardsCodeChange(standards, $event)">
+            </lc-dropdown>
+          </td>
+          <td>
+            <lc-dropdown inputId="regulatoryComplianceSubject"
+                         name="regulatoryComplianceSubject"
+                         [hideLabel]="true"
+                         placeHolder="Select a Regulatory Compliance Subject"
+                         loadingText="Loading ..."
+                         [options]="regulatoryComplianceSubjectOptions"
+                         [multiple]="false"
+                         bindLabel="text"
+                         bindValue="value"
+                         [isRequired]="true"
+                         (valueChange)="onStandardsSubjectChange(standards, $event)"
+                         [(ngModel)]="standards.regulatoryComplianceSubject">
+            </lc-dropdown>
+          </td>
+          <td>
+            <lc-text-input inputId="paragraphNumber"
+                           name="paragraphNumber"
+                           label="paragraphNumber"
+                           [isRequired]="false"
+                           [hideLabel]="true"
+                           [(ngModel)]="standards.paragraphNumber"
+                           [charLimit]="250">
+            </lc-text-input>
+          </td>
+          <td>
+            <lc-text-area-input inputId="paragraphText"
+                                name="paragraphText"
+                                [isRequired]="false"
+                                [hideLabel]="true"
+                                [rows]="1"
+                                [(ngModel)]="standards.paragraphText">
+            </lc-text-area-input>
+          </td>
+          <td class="text-right">
+            <lc-button buttonId="addButton"
+                       type="save" text="Add"
+                       title="click to add Standards"
+                       (click)="onAddStandard()"></lc-button>
+            <lc-button buttonId="cancelButton"
+                       type="cancel"
+                       title="click to cancel adding the Standards"
+                       (click)="onCancelNewStandard()"></lc-button>
+          </td>
+        </tr>
+        <tr *ngFor="let standard of displayStandards; index as i">
+          <ng-container *ngIf="standardsInEdit.has(standard.standardId)">
+            <td>
+              <lc-dropdown inputId="regulatoryComplianceCode{{i}}"
+                           name="regulatoryComplianceCode{{i}}"
+                           [hideLabel]="true"
+                           placeHolder="Select a Regulatory Compliance Code Standard"
+                           loadingText="Loading ..."
+                           [options]="regulatoryComplianceCodeOptions"
+                           [multiple]="false"
+                           bindLabel="text"
+                           bindValue="value"
+                           [isRequired]="true"
+                           [(ngModel)]="standard.regulatoryComplianceCodeRef.id"
+                           (valueChange)="onStandardsCodeChange(standard, $event);">
+              </lc-dropdown>
+            </td>
+            <td>
+              <lc-dropdown inputId="regulatoryComplianceSubject{{i}}"
+                           name="regulatoryComplianceSubject{{i}}"
+                           [hideLabel]="true"
+                           placeHolder="Select a Regulatory Compliance Subject"
+                           loadingText="Loading ..."
+                           [options]="regulatoryComplianceSubjectOptions"
+                           [multiple]="false"
+                           bindLabel="text"
+                           bindValue="value"
+                           [isRequired]="true"
+                           (valueChange)="onStandardsSubjectChange(standard, $event);"
+                           [(ngModel)]="standard.regulatoryComplianceSubject">
+              </lc-dropdown>
+            </td>
+            <td>
+              <lc-text-input inputId="paragraphNumber{{i}}"
+                             name="paragraphNumber{{i}}"
+                             label="Paragraph Number"
+                             [isRequired]="false"
+                             [hideLabel]="true"
+                             [(ngModel)]="standard.paragraphNumber"
+                             [charLimit]="250">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-area-input inputId="paragraphText{{i}}"
+                                  name="paragraphText{{i}}"
+                                  label="Paragraph Text"
+                                  [isRequired]="false"
+                                  [hideLabel]="true"
+                                  [rows]="1"
+                                  [(ngModel)]="standard.paragraphText">
+              </lc-text-area-input>
+            </td>
+            <td class="text-right">
+              <lc-button buttonId="saveButton{{i}}"
+                         type="save"
+                         aria-label="click to save Standards"
+                         (click)="onUpdateStandard(standard)"></lc-button>
+              <lc-button buttonId="cancelButton{{i}}"
+                         type="cancel"
+                         aria-label="click to remove the Standards"
+                         (click)="onCancelUpdate(standard)"></lc-button>
+            </td>
+          </ng-container>
+          <ng-container *ngIf="!standardsInEdit.has(standard.standardId)">
+            <td>
+              {{standard.regulatoryComplianceCodeRef.name}}
+            </td>
+            <td>
+              {{standard.regulatoryComplianceSubject}}
+            </td>
+            <td>
+              {{standard.paragraphNumber}}
+            </td>
+            <td>
+              {{standard.paragraphText}}
+            </td>
+            <td class="text-right pr-2">
+              <div *ngIf="!standard.isMarkedForDelete && !showDeleteActions">
+                <a *ngIf="isAllowedToUpdateStandardsElement && workOrdersService.isAllowedToEditWorkOrder && !isEditDisabled"
+                   class="vertical-line-right pr-2 cursor-pointer" (click)="onEditStandard(standard)"
+                   id="editStandard{{i}}"
+                   title="Edit Standards"
+                   aria-label="Click to edit the Standards">
+                  <em class="fas fa-edit"></em>
+                </a>
+                <a *ngIf="isAllowedToRemoveStandardsDetailsElement && workOrdersService.isAllowedToEditWorkOrder && !isEditDisabled"
+                   class="pl-2 cursor-pointer" (click)="onRemoveStandard(standard)"
+                   id="removeStandard{{i}}"
+                   title="Remove Standards"
+                   aria-label="Click to remove the Standards">
+                  <em class="fas fa-trash"></em>
+                </a>
+              </div>
+              <div *ngIf="standard.isMarkedForDelete" class="btn-group center-block" role="group"
+                   aria-label="nonCatalogPartActions">
+                <a class="float-right vertical-line-right pr-2 cursor-pointer" (click)="onCancelRemove(standard)"
+                   id="{{'cancelRemoveNonCatalogPart'+i}}"
+                   title="Cancel Delete"
+                   aria-label="Click to cancel removing the Standards">
+                  <em class="fas fa-times"></em>
+                </a>
+                <a class="float-right pl-2 cursor-pointer" (click)="onConfirmRemove(standard)"
+                   id="{{'confirmRemoveNonCatalogPart'+i}}"
+                   title="Confirm Delete"
+                   aria-label="Click to confirm removing the Standards"
+                   *ngIf="isAllowedToRemoveStandardsDetailsElement && workOrdersService.isAllowedToEditWorkOrder">
+                  <em class="fas fa-check"></em>
+                </a>
+              </div>
+            </td>
+          </ng-container>
+        </tr>
+        <tr
+          *ngIf="!newStandard && (!displayStandards || displayStandards.length === 0)">
+          <td [attr.colspan]="5" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </form>
+  </div>
+</lc-data-wrapper>
+
+
+

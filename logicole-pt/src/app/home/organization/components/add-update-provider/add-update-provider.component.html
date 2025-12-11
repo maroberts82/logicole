@@ -1,0 +1,142 @@
+<ui-view>
+  <form #addUpdateProviderForm="ngForm">
+    <div class="card">
+      <div class="card-header bg-gradient-secondary text-white">{{title}}</div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col">
+            <div class="form-group">
+              <lc-text-input
+                [(ngModel)]="provider.name"
+                [isRequired]="true"
+                inputId="providerNameInput"
+                label="Name"
+                name="providerNameInput"></lc-text-input>
+              <lc-dropdown
+                [options]="providerTypes"
+                inputId="providerTypeList"
+                label="Provider Type"
+                placeHolder="Choose Provider Type"
+                name="scopeSelector"
+                [bindLabel]="'value'"
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [searchUntilTermFound]="false"
+                [virtualScroll]="false"
+                [(ngModel)]="provider.type"></lc-dropdown>
+            </div>
+          </div>
+          <div class="col form-group">
+            <div class="card">
+              <div class="card-header">
+                Parameters
+              </div>
+              <div class="card-body">
+
+                <div class="row">
+                  <div class="col">
+                    <div class="form-group">
+                      <lc-text-input
+                        [(ngModel)]="nextParameter"
+                        [isRequired]="false"
+                        inputId="providerParameter"
+                        label="Add Parameter"
+                        name="parameterInput">
+                      </lc-text-input>
+                      <lc-button (buttonClicked)="addParameter()"
+                                 [text]="'Add Parameter'"
+                                 [title]="'Add Parameter'"
+                                 [type]="'add'"
+                                 buttonId="addParameterButton"
+                      ></lc-button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mt-2">
+                  <div class="col">
+                    <table class="table table-hover table-striped table-sm m-0">
+                      <tbody>
+                      <tr *ngFor="let parameter of provider.parameters; index as i">
+                        <td *ngIf="isEditingThisRow(parameter, i); else viewParameter" class="width-50 align-left">
+                          <lc-text-input
+                            [(ngModel)]="updateParameter"
+                            [hideLabel]="true"
+                            [isRequired]="true"
+                            classes="input-group input-group-sm mb-1 mr-2"
+                            inputId="editParameter{{i}}"
+                            label="Parameter"
+                            name="editParameter{{i}}"></lc-text-input>
+                        </td>
+                        <ng-template #viewParameter>
+                          <td class="align-middle">{{parameter}}</td>
+                        </ng-template>
+                        <td class="align-right">
+                          <span *ngIf="isEditingThisRow(parameter, i); else editButton" class="float-right">
+                            <lc-button (buttonClicked)="closeRowEdit()"
+                                       [isDisabled]="false"
+                                       buttonId="cancelButton{{i}}"
+                                       classes="btn-sm"
+                                       type="cancel"></lc-button>
+                            <lc-button (buttonClicked)="saveRowEdit()"
+                                       [isDisabled]="false"
+                                       buttonId="okButton{{i}}"
+                                       classes="btn-sm"
+                                       type="ok"></lc-button>
+                          </span>
+                          <ng-template #editButton>
+                           <span class="float-right">
+                             <lc-button (buttonClicked)="editRow(parameter, i)"
+                                        [isDisabled]="isEditingAnyRow()"
+                                        buttonId="editButton{{i}}"
+                                        classes="btn-sm"
+                                        type="edit"></lc-button>
+                             <lc-button (buttonClicked)="deleteParameter(parameter)"
+                                        [isDisabled]="isEditingAnyRow()"
+                                        buttonId="deleteParameterButton{{i}}"
+                                        classes="btn-sm"
+                                        type="delete"></lc-button>
+                           </span>
+                          </ng-template>
+                        </td>
+                      </tr>
+                      <tr *ngIf="provider.parameters && provider.parameters.length === 0">
+                        <td class="align-middle" colspan="3">No records found</td>
+                      </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+            <div class="form-group">
+              <lc-checkbox
+                checkBoxId="containerIdCheckbox"
+                name="containerIdCheckbox"
+                label="Use Containing Organization Id Value as Parameter"
+                [(ngModel)]="provider.addContainerIdAsParameter"
+              ></lc-checkbox>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <lc-button
+          (buttonClicked)="cancelAddEditProvider()"
+          [classes]="'float-left'"
+          [isDisabled]="false"
+          buttonId="cancelAddProviderButton"
+          type="cancel">
+        </lc-button>
+        <lc-button
+          (buttonClicked)="saveProvider()"
+          [classes]="'float-right'"
+          buttonId="saveProviderButton"
+          type="save">
+        </lc-button>
+      </div>
+    </div>
+  </form>
+</ui-view>

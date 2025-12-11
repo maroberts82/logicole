@@ -1,0 +1,260 @@
+<ui-view>
+  <label class="sr-only">Classification Requests</label>
+  <lc-button *ngIf="classificationRequestService.isRequestor"
+             buttonId="createNewRequestButton"
+             type="new"
+             text="Create a Request"
+             title="Click to create a new request"
+             tooltipPlacement="top"
+             [titleAsTooltip]="false"
+             (click)="createNewRequest()">
+  </lc-button>
+  <div class="float-right mb-2">
+    <div class="btn-group mr-2" role="group">
+      <button *ngIf="classificationRequestService.isRequestor"
+              id="filterSubmittedByMeButton"
+              type="button"
+              class="btn btn-outline-secondary"
+              popover="View requests saved or submitted by me"
+              aria-label="View requests saved or submitted by me"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover"
+              [class.active]="activeFilter == MY_REQUESTS"
+              (click)="onFilterClick(MY_REQUESTS)">
+        <i class="fas fa-user-circle"></i> My Requests
+      </button>
+      <button *ngIf="classificationRequestService.isRequestor"
+              id="filterMyActionButton"
+              type="button"
+              class="btn btn-outline-secondary"
+              popover="View requests requiring my action"
+              aria-label="View requests requiring my action"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover"
+              [class.active]="activeFilter == REQUESTS_ACTION"
+              (click)="onFilterClick(REQUESTS_ACTION)">
+        <i class="fas fa-user-circle"></i> My Action Required
+      </button>
+      <button *ngIf="classificationRequestService.isRequestor"
+              id="filterReviewHereButton"
+              type="button"
+              class="btn btn-outline-secondary"
+              popover="View requests being reviewed by my organization"
+              aria-label="View requests being reviewed by my organization"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover"
+              [class.active]="activeFilter == MY_ORG_REQUESTS"
+              (click)="onFilterClick(MY_ORG_REQUESTS)">
+        <i class="fas fa-map-marker"></i> My Organization's Requests
+      </button>
+      <button *ngIf="classificationRequestService.isRequestor"
+              id="filterAllButton"
+              type="button"
+              class="btn btn-outline-secondary"
+              popover="View all requests"
+              aria-label="View all requests"
+              placement="top"
+              aria-haspopup="true"
+              container="body"
+              triggers="hover"
+              [class.active]="activeFilter == ALL_REQUESTS"
+              (click)="onFilterClick(ALL_REQUESTS)">
+        <i class="fas fa-map-marker"></i> All Requests
+      </button>
+    </div>
+  </div>
+  <div class="mt-2">
+    <lc-data-wrapper #activeNomenclatureRequestsWrapper
+                     [settings]="activeNomenclatureRequestWrapperSettings"
+                     [isLoading]="isLoadingActiveNomenclatures"
+                     (refreshButtonClicked)="loadActiveNomenclatureRequests()"
+                     (dataDisplayUpdated)="displayActiveNomenclatureRequests=$event">
+      <table id="activeNomenclatureRequestsTable"
+             class="table table-striped"
+             role="table"
+             tabindex="0"
+             [attr.aria-label]="activeNomenclatureRequestWrapperSettings.title"
+             [attr.aria-rowcount]="activeNomenclatureRequestsWrapper.recordCount ? activeNomenclatureRequestsWrapper.recordCount + 1 : 0">
+        <thead role="rowgroup">
+        <tr role="row" tabindex="0" aria-label="Active Nomenclature Requests search results table header row">
+          <th role="columnheader" scope="col">Nomenclature Code</th>
+          <th role="columnheader" scope="col">Equipment Nomenclature</th>
+          <th role="columnheader" scope="col">Nomenclature Class</th>
+          <th role="columnheader" scope="col">Maintenance Required</th>
+          <th role="columnheader" scope="col">Managed By</th>
+          <th role="columnheader" scope="col">Requested By</th>
+          <th role="columnheader" scope="col">Requested Date</th>
+          <th role="columnheader" scope="col">Status</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr role="row" *ngFor="let request of displayActiveNomenclatureRequests; trackBy: trackByActiveNomenclatureId index as i" id="{{'nomenclatureReviewRecord' + i}}">
+          <td role="cell">
+            <a href="javascript:void(0);"
+               title="View Nomenclature details"
+               (click)="viewNomenclatureRequest(request)">
+              {{request.nomenclatureCode}}
+            </a>
+          </td>
+          <td role="cell" tabindex="0">{{request.nomenclatureText}}</td>
+          <td role="cell" tabindex="0">{{request.nomenclatureClassNameFormatted}}</td>
+          <td role="cell" tabindex="0">{{request.isMaintenanceRequired ? 'Yes' : 'No'}}</td>
+          <td role="cell" tabindex="0">{{request.managedByNodeRef?.name}}</td>
+          <td role="cell" tabindex="0">{{request.enteredBy ? request.enteredBy.fullName : ''}}</td>
+          <td role="cell" tabindex="0">{{request.enteredDateTime | dmlesDate}}</td>
+          <td role="cell" tabindex="0" [ngClass]="getStatusClass(request.status)"><b>{{request.status}}</b></td>
+        </tr>
+        <tr role="row" *ngIf="displayActiveNomenclatureRequests == null || displayActiveNomenclatureRequests.length === 0">
+          <td colspan="8"  style='text-align:center;'>No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </lc-data-wrapper>
+    <lc-data-wrapper #historicalNomenclatureRequestsWrapper
+                     [settings]="historicalNomenclatureRequestWrapperSettings"
+                     (refreshButtonClicked)="loadHistoricalNomenclatureRequests()"
+                     (dataDisplayUpdated)="displayHistoricalNomenclatureRequests=$event"
+                     class="d-block mt-3">
+      <lc-loading-icon *ngIf="isLoadingHistoricalNomenclatures"></lc-loading-icon>
+      <table id="historicalNomenclatureRequestsTable"
+             class="table table-striped"
+             role="table"
+             tabindex="0"
+             [attr.aria-label]="historicalNomenclatureRequestWrapperSettings.title"
+             [attr.aria-rowcount]="historicalNomenclatureRequestsWrapper.recordCount ? historicalNomenclatureRequestsWrapper.recordCount + 1 : 0"
+             *ngIf="!isLoadingHistoricalNomenclatures">
+        <thead>
+        <tr role="row" tabindex="0" aria-label="Historical Nomenclature Requests search results table header row">
+          <th role="columnheader" scope="col">Nomenclature Code</th>
+          <th role="columnheader" scope="col">Equipment Nomenclature</th>
+          <th role="columnheader" scope="col">Nomenclature Class</th>
+          <th role="columnheader" scope="col">Maintenance Required</th>
+          <th role="columnheader" scope="col">Managed By</th>
+          <th role="columnheader" scope="col">Requested By</th>
+          <th role="columnheader" scope="col">Reviewed By</th>
+          <th role="columnheader" scope="col">Reviewed Date</th>
+          <th role="columnheader" scope="col">Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let request of displayHistoricalNomenclatureRequests; trackBy: trackByHistoricalNomenclatureId index as i" id="{{'historicalNomenclatureRecord' + i}}">
+          <td role="cell">
+            <a href="javascript:void(0);"
+               title="View Nomenclature details"
+               (click)="viewNomenclatureRequest(request)">
+              {{request.nomenclatureCode}}
+            </a>
+          </td>
+          <td role="cell" tabindex="0">{{request.nomenclatureText}}</td>
+          <td role="cell" tabindex="0">{{request.nomenclatureClassNameFormatted}}</td>
+          <td role="cell" tabindex="0">{{request.isMaintenanceRequired ? 'Yes' : 'No'}}</td>
+          <td role="cell" tabindex="0">{{request.managedByNodeRef?.name}}</td>
+          <td role="cell" tabindex="0">{{request.enteredBy ? request.enteredBy.fullName : ''}}</td>
+          <td role="cell" tabindex="0">{{request.reviewedBy ? request.reviewedBy.fullName : ''}}</td>
+          <td role="cell" tabindex="0">{{request.reviewedDateTime | dmlesDate}}</td>
+          <td role="cell" tabindex="0" [ngClass]="getStatusClass(request.status)"> <b>{{request.status}}</b></td>
+        </tr>
+        <tr *ngIf="displayHistoricalNomenclatureRequests == null || displayHistoricalNomenclatureRequests.length === 0">
+          <td colspan="9" style='text-align:center;'>No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </lc-data-wrapper>
+    <lc-data-wrapper #activeManufacturerRequestsWrapper
+                     [settings]="activeManufacturerRequestWrapperSettings"
+                     [isLoading]="isLoadingActiveManufacturers"
+                     (refreshButtonClicked)="loadActiveManufacturerRequests()"
+                     (dataDisplayUpdated)="displayActiveManufacturerRequests=$event"
+                     class="d-block mt-3">
+      <lc-loading-icon *ngIf="isLoadingActiveManufacturers"></lc-loading-icon>
+      <table id="activeManufacturerRequestsTable"
+             class="table table-striped"
+             role="table"
+             tabindex="0"
+             [attr.aria-label]="activeManufacturerRequestWrapperSettings.title"
+             [attr.aria-rowcount]="activeManufacturerRequestsWrapper.recordCount ? activeManufacturerRequestsWrapper.recordCount + 1 : 0">
+        <thead>
+        <tr role="row" tabindex="0" aria-label="Active Manufacturer Requests search results table header row">
+          <th role="columnheader" scope="col">Manufacturer Name</th>
+          <th role="columnheader" scope="col">Manufacturer Code</th>
+          <th role="columnheader" scope="col">Managed By</th>
+          <th role="columnheader" scope="col">Requested By</th>
+          <th role="columnheader" scope="col">Requested Date</th>
+          <th role="columnheader" scope="col">Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr role="row" *ngFor="let request of displayActiveManufacturerRequests; trackBy: trackByActiveManufacturerId index as i">
+          <td role="cell">
+            <a href="javascript:void(0);"
+               title="View Manufacturer details"
+               (click)="viewManufacturerRequest(request)">
+              {{request.manufacturerName}}
+            </a>
+          </td>
+          <td role="cell" tabindex=0>{{request.manufacturerCode}}</td>
+          <td role="cell" tabindex=0>{{request.managedByNodeRef.name}}</td>
+          <td role="cell" tabindex=0>{{request.enteredBy ? request.enteredBy.fullName : ''}}</td>
+          <td role="cell" tabindex=0>{{request.enteredDateTime | dmlesDate}}</td>
+          <td role="cell" tabindex=0 [ngClass]="getStatusClass(request.status)"><b>{{request.status}}</b></td>
+        </tr>
+        <tr role="row" *ngIf="displayActiveManufacturerRequests == null || displayActiveManufacturerRequests.length === 0">
+          <td role="cell" colspan="6" style='text-align:center;'>No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </lc-data-wrapper>
+    <lc-data-wrapper #historicalManufacturerRequestsWrapper
+                     [settings]="historicalManufacturerRequestWrapperSettings"
+                     [isLoading]="isLoadingHistoricalManufacturers"
+                     (refreshButtonClicked)="loadHistoricalManufacturerRequests()"
+                     (dataDisplayUpdated)="displayHistoricalManufacturerRequests=$event"
+                     class="d-block mt-3">
+      <lc-loading-icon *ngIf="isLoadingHistoricalManufacturers"></lc-loading-icon>
+      <table id="historicalManufacturerRequestsTable"
+             class="table table-striped"
+             role="table"
+             tabindex="0"
+             [attr.aria-label]="historicalManufacturerRequestWrapperSettings.title"
+             [attr.aria-rowcount]="historicalManufacturerRequestsWrapper.recordCount ? historicalManufacturerRequestsWrapper.recordCount + 1 : 0">
+        <thead>
+        <tr role="row" tabindex="0">
+          <th role="columnheader" scope="col">Manufacturer Name</th>
+          <th role="columnheader" scope="col">Manufacturer Code</th>
+          <th role="columnheader" scope="col">Managed By</th>
+          <th role="columnheader" scope="col">Requested By</th>
+          <th role="columnheader" scope="col">Reviewed By</th>
+          <th role="columnheader" scope="col">Reviewed Date</th>
+          <th role="columnheader" scope="col">Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr role="row" *ngFor="let request of displayHistoricalManufacturerRequests; trackBy: trackByHistoricalManufacturerId index as i">
+          <td role="cell">
+            <a href="javascript:void(0);"
+               title="View Manufacturer details"
+               (click)="viewManufacturerRequest(request)">
+              {{request.manufacturerName}}
+            </a>
+          </td>
+          <td role="cell" tabindex=0>{{request.manufacturerCode}}</td>
+          <td role="cell" tabindex=0>{{request.managedByNodeRef.name}}</td>
+          <td role="cell" tabindex=0>{{request.enteredBy ? request.enteredBy.fullName : ''}}</td>
+          <td role="cell" tabindex=0>{{request.reviewedBy ? request.reviewedBy.fullName : ''}}</td>
+          <td role="cell" tabindex=0>{{request.reviewedDateTime | dmlesDate}}</td>
+          <td role="cell" tabindex=0 [ngClass]="getStatusClass(request.status)"><b>{{request.status}}</b></td>
+        </tr>
+        <tr role="row" *ngIf="displayHistoricalManufacturerRequests == null || displayHistoricalManufacturerRequests.length === 0">
+          <td role="cell" colspan="7" style='text-align:center;'>No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

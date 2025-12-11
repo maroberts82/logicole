@@ -1,0 +1,107 @@
+<div class="table-responsive" tabindex="0">
+  <table [id]="tableId" role="table" class="table table-striped m-0">
+    <thead role="rowgroup">
+    <tr role="row">
+      <th *ngIf="isMultiSelectEnabled" role="columnheader" scope="col" class="text-center no-padding switch-column">
+        <lc-checkbox checkBoxId="{{tableId}}SelectAll"
+                     title="Select all or un-select all"
+                     ariaLabel="Select all or un-select all"
+                     [(ngModel)]="isAllSelected"
+                     (change)="onSelectAllSwitchClick()">
+        </lc-checkbox>
+      </th>
+      <ng-container *ngFor="let column of dataFields">
+        <th scope="col" [title]="column.title || ''" role="columnheader" *ngIf="column.tableViewable !== false">
+          {{column.label}}
+        </th>
+      </ng-container>
+    </tr>
+    </thead>
+    <tbody role="rowgroup">
+    <tr id="{{tableId}}Record{{index}}" role="row"
+        *ngFor="let record of dataList; index as index; trackBy: trackByRecordIdentifier">
+      <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center pt-1 switch-column">
+        <lc-checkbox checkBoxId="{{tableId}}CheckBox{{index}}"
+                     [(ngModel)]="record['selected']">
+        </lc-checkbox>
+      </td>
+      <ng-container *ngFor="let column of dataFields">
+        <td role="cell" *ngIf="column.tableViewable !== false">
+          <ng-container *ngIf="column.clickCallback">
+            <a href="#" (click)="executeCallback($event, column.clickCallback, record)">
+              <ng-container
+                *ngTemplateOutlet="cellPickerTemplate; context: {column: column, record: record}"></ng-container>
+            </a>
+          </ng-container>
+          <ng-container *ngIf="!column.clickCallback">
+            <ng-container
+              *ngTemplateOutlet="cellPickerTemplate; context: {column: column, record: record}"></ng-container>
+          </ng-container>
+        </td>
+      </ng-container>
+    </tr>
+    <tr *ngIf="!dataList?.length">
+      <td class="text-center" [attr.colspan]="isMultiSelectEnabled ? dataFields.length + 1 : dataFields.length">
+        No records found
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-template #cellPickerTemplate let-column="column" let-record="record">
+  <ng-container [ngSwitch]="column.dataType">
+    <ng-container *ngSwitchCase="'date'">
+      <ng-container *ngTemplateOutlet="dateTemplate; context: {record: record, field: column.name}"></ng-container>
+    </ng-container>
+    <ng-container *ngSwitchCase="'dateTime'">
+      <ng-container *ngTemplateOutlet="dateTimeTemplate; context: {record: record, field: column.name}"></ng-container>
+    </ng-container>
+    <ng-container *ngSwitchCase="'money'">
+      <ng-container *ngTemplateOutlet="currencyTemplate; context: {record: record, field: column.name}"></ng-container>
+    </ng-container>
+    <ng-container *ngSwitchCase="'number'">
+      <ng-container *ngTemplateOutlet="numberTemplate; context: {record: record, field: column.name}"></ng-container>
+    </ng-container>
+    <ng-container *ngSwitchCase="'boolean'">
+      <ng-container
+        *ngTemplateOutlet="booleanTemplate; context: {record: record, field: column.name, booleanTrue: column.booleanTrue, booleanFalse: column.booleanFalse}"></ng-container>
+    </ng-container>
+    <ng-container *ngSwitchDefault>
+      <ng-container *ngTemplateOutlet="stringTemplate; context: {record: record, field: column.name}"></ng-container>
+    </ng-container>
+  </ng-container>
+</ng-template>
+
+<ng-template #dateTemplate let-record="record" let-field="field">
+  <lc-utc-date
+    [dateValue]="record | lcValueExtractor: field">{{record | lcValueExtractor: field | dmlesDate}}</lc-utc-date>
+</ng-template>
+
+<ng-template #dateTimeTemplate let-record="record" let-field="field">
+  <lc-utc-date-time
+    [dateTimeValue]="record | lcValueExtractor: field">{{record | lcValueExtractor: field | dmlesDateTime}}</lc-utc-date-time>
+</ng-template>
+
+<ng-template #currencyTemplate let-record="record" let-field="field">
+  {{record | lcValueExtractor: field | currency}}
+</ng-template>
+
+<ng-template #numberTemplate let-record="record" let-field="field">
+  {{record | lcValueExtractor: field | number}}
+</ng-template>
+
+<ng-template #booleanTemplate let-record="record" let-field="field" let-booleanTrue="booleanTrue"
+             let-booleanFalse="booleanFalse">
+  <ng-container *ngIf="!!booleanTrue && !!booleanFalse else trueFalseTemplate">
+    {{!!(record | lcValueExtractor: field) ? booleanTrue : booleanFalse}}
+  </ng-container>
+</ng-template>
+
+<ng-template #trueFalseTemplate let-record="record" let-field="field">
+  {{record | lcValueExtractor: field | dmlesTrueFalse}}
+</ng-template>
+
+<ng-template #stringTemplate let-record="record" let-field="field">
+  {{record | lcValueExtractor: field}}
+</ng-template>

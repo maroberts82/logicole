@@ -1,0 +1,236 @@
+<div id="packaging" class="card my-2">
+  <div class="card-header">
+    <span class="h4">Packaging</span>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-sm-4">
+        <lc-text-input inputId="enterpriseProductIdentifierPD"
+                       label="Enterprise Product Identifier"
+                       [(ngModel)]="abiRecordNavigationService.selectedRecord.enterpriseProductIdentifier">
+        </lc-text-input>
+      </div>
+      <div class="col-sm-4">
+        <lc-select-input inputId="enterpriseProductIdentifierTypePD"
+                         label="Enterprise Product Identifier Type"
+                         [(ngModel)]="abiRecordNavigationService.selectedRecord.enterpriseProductIdentifierType"
+                         [options]="abiDropDownListsService.enterpriseProductIdentifierTypeList"
+                         [excludeBlankOptionTag]="true">
+        </lc-select-input>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-4">
+        <lc-text-input inputId="packagingDescription"
+                       label="Product Packaging Description"
+                       [(ngModel)]="abiRecordNavigationService.selectedRecord.packagingDescription">
+        </lc-text-input>
+      </div>
+      <div class="col-sm-4">
+        <lc-number-input inputId="netContentQuantity"
+                         label="Net Content Quantity"
+                         [(ngModel)]="abiRecordNavigationService.selectedRecord.netContentQuantity"
+                         (quantityChange)="updateSuggestedPackageUnitDescrText()"
+                         [maximumValue]="999999999">
+        </lc-number-input>
+      </div>
+      <div class="col-sm-4">
+        <lc-select-input inputId="netContentText"
+                         label="Net Content Text"
+                         [(ngModel)]="abiRecordNavigationService.selectedRecord.netContentText"
+                         [options]="abiDropDownListsService.netContentTextList"
+                         (valueChange)="updateSuggestedPackageUnitDescrText()">
+        </lc-select-input>
+      </div>
+    </div>
+    <div class="card mt-2">
+      <div class="card-header lc-card-header bg-gradient-secondary text-white">
+        <span class="h4 lc-card-header-text">Packaging Information</span>
+        <div class="float-right">
+          <lc-switch switchId="detailedModeCheckbox"
+                     label="Show Detailed View"
+                     [(ngModel)]="showDetailedPackagingInfo"></lc-switch>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-danger" role="alert" *ngIf="showDeletePackagingConfirmation">
+          <p class="float-left">Are you sure you wish to delete the selected record?</p>
+          <div class="text-right">
+            <lc-button buttonId="confirmYesButton"
+                       type="yes"
+                       (buttonClicked)="onDeletePackagingConfirmClicked()">
+            </lc-button>
+            <lc-button buttonId="confirmNoButton"
+                       type="no"
+                       (buttonClicked)="onDeletePackagingCancelClicked()">
+            </lc-button>
+          </div>
+        </div>
+        <div class="row"
+             *ngFor="let packaging of abiRecordNavigationService.selectedRecord.packaging; let index=index; last as last" id="packagingDetailsSelectedRecord{{index}}">
+          <div class="col-12">
+            <lc-button type="delete"
+                       text=""
+                       classes="float-right btn-light"
+                       title="Click to delete packaging information"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="left"
+                       (buttonClicked)="onDeletePackagingButtonClicked(index)"
+                       buttonId="deletePackagingBtn{{ index }}">
+            </lc-button>
+            <div class="row">
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-barcode-entry-control becId="barcodesList"
+                                            becLabel="Barcodes"
+                                            [becDropdownMode]="false"
+                                            [becPackagingModel]="packaging">
+                  </lc-barcode-entry-control>
+                </div>
+                <div class="form-group">
+                  <lc-string-list *ngIf="showDetailedPackagingInfo"
+                                  slId="nsn"
+                                  slLabel="NSNs"
+                                  [slModel]="packaging.nsn"
+                                  [slDisabled]="false"
+                                  [slValueMaxLength]="13"
+                                  slPattern="[0-9]{13}"
+                                  slPatternMessage="Field must be 13 numeric characters"
+                                  slTooltip="NSN: 13 character numeric string">
+                  </lc-string-list>
+                </div>
+                <div class="form-group">
+                  <lc-string-list *ngIf="showDetailedPackagingInfo"
+                                  slId="otherPackageIdentifiers"
+                                  slLabel="Other Package Identifiers"
+                                  [slModel]="packaging.otherPackageIdentifiers"
+                                  [slDisabled]="false">
+                  </lc-string-list>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-text-input inputId="enterprisePackageIdentifier"
+                                 label="Enterprise Package Identifier"
+                                 [isReadOnly]="false"
+                                 [(ngModel)]="packaging.enterprisePackageIdentifier">
+                  </lc-text-input>
+                </div>
+                <div class="form-group">
+                  <lc-text-input inputId="gtin"
+                                 label="GTIN"
+                                 [isReadOnly]="false"
+                                 [(ngModel)]="packaging.gtin"
+                                 [charLimit]="14"
+                                 pattern="[0-9]{14}"
+                                 patternMessage="Field must be 14 numeric characters"
+                                 tooltip="GTIN: 14 character numeric string">
+                  </lc-text-input>
+                </div>
+                <div class="form-group">
+                  <lc-select-input *ngIf="showDetailedPackagingInfo"
+                                   inputId="gudidIdentifierType"
+                                   label="GUDID Identifier Type"
+                                   [(ngModel)]="packaging.gudidIdentifierType"
+                                   [options]="abiDropDownListsService.gudidIdentifierTypeList"
+                                   [isDisabled]="false">
+                  </lc-select-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-select-input inputId="packageUnitField2"
+                                   label="Package Unit"
+                                   [(ngModel)]="packaging.packageUnit"
+                                   [options]="packageUnitOptionValueList"
+                                   [optionsAsValueAndText]="true"
+                                   (valueChange)="updatePackageUnitText(packaging, $event)"
+                                   [excludeBlankOptionTag]="true"></lc-select-input>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <lc-text-input inputId="sellerPackageUnit"
+                                     label="Package Unit Code"
+                                     [isReadOnly]="true"
+                                     [(ngModel)]="packaging.packageUnit">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <lc-text-input inputId="sellerPackageUnitText"
+                                     label="Package Unit Text"
+                                     [isReadOnly]="true"
+                                     [(ngModel)]="packaging.packageUnitText">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="row">
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <lc-number-input inputId="sellerPackageQuantity"
+                                       label="Package Quantity"
+                                       [(ngModel)]="packaging.packageQuantity"
+                                       (quantityChange)="updateSuggestedPackageUnitDescrText()"
+                                       [maximumValue]="999999999">
+                      </lc-number-input>
+                    </div>
+                    <div class="form-group">
+                      <lc-number-input inputId="innerPackMultiple"
+                                       label="Inner Pack Multiple"
+                                       [(ngModel)]="packaging.innerPackMultiple"
+                                       (quantityChange)="updateSuggestedPackageUnitDescrText()"
+                                       [maximumValue]="999999999">
+                      </lc-number-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <lc-number-input inputId="doseOrUseCount"
+                                       label="Dose or Use Count"
+                                       [isReadOnly]="false"
+                                       [(ngModel)]="packaging.doseOrUseCount">
+                      </lc-number-input>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <lc-package-unit-description [packageUnitDescriptionId]="'packageUnitDescr' + index"
+                                               [packaging]="packaging"
+                                               [packagingList]="abiRecordNavigationService.selectedRecord.packaging"
+                                               [quantity]="abiRecordNavigationService.selectedRecord.netContentQuantity"
+                                               [text]="abiRecordNavigationService.selectedRecord.netContentText"></lc-package-unit-description>
+                </div>
+              </div>
+            </div>
+            <hr *ngIf="!last">
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-readonly-label-value label="Number of packaging entries"
+                                     class="float-left"
+                                     [value]="abiRecordNavigationService.selectedRecord.packaging.length"></lc-readonly-label-value>
+            <div class="float-right">
+              <lc-button buttonId="setPackageUnitDescriptionsButton"
+                         type="other"
+                         text="Set Package Unit Descriptions"
+                         (buttonClicked)="onSetPackageUnitDescriptionsClicked()">
+              </lc-button>
+              <lc-button buttonId="addNewPackagingRowButton"
+                         type="other"
+                         text="Add New Packaging Row"
+                         [isDisabled]="abiRecordNavigationService.selectedRecord.packaging.length >= 4"
+                         (buttonClicked)="onAddPackagingRowButtonClicked()">
+              </lc-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,167 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Funding Source Search page loaded</span>
+  <div class="row pb-1">
+    <div class="col">
+      <div class="card">
+        <div class="card-header pb-0 pt-1 pr-1">
+          <span class="h5 card-title with-button float-left">
+            <span class="h6" style="display: inline-block"><strong>Continuing Resolution</strong></span>
+            <span *ngIf="isFundingSourceContinuation
+                          && fundingSourceContinuation.endDate >= todayDate"
+                  class="badge badge-success ml-1">Active
+            </span>
+            <span *ngIf="isFundingSourceContinuation
+                        && fundingSourceContinuation.endDate < todayDate"
+                  class="badge badge-danger ml-1">Time Expired
+            </span>
+            <span *ngIf="!isFundingSourceContinuation"
+                  class="badge badge-secondary ml-1">Not Active
+            </span>
+          </span>
+          <div class="btn-group float-right pt-0">
+            <button *ngIf="!isFundingSourceContinuation" class="btn btn-primary pt-1 pb-1"
+                    (click)="addFundingSourceContinuation()"><i aria-hidden="true" class="fas fa-plus"></i> Add
+            </button>
+            <button *ngIf="isFundingSourceContinuation" class="btn btn-primary pt-1 pb-1"
+                    (click)="viewFundingSourceContinuation()"><i aria-hidden="true" class="fas fa-edit"></i> View
+            </button>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="isFundingSourceContinuation" class="alert alert-danger" role="alert">
+        <p class="mb-0">Authorization ID: <strong>
+          {{fundingSourceContinuation.authorizationId}}</strong>, ending on <strong>
+          {{fundingSourceContinuation.endDate | date:'mediumDate'}}</strong>
+        </p>
+        <p class="mb-0">Created <strong>
+          {{fundingSourceContinuation.createdDate | date:'medium'}}</strong> by <strong>
+          {{fundingSourceContinuation.createdBy}}</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="row pb-1">
+    <div class="col col-6">
+      <button *ngIf="allowCreate" id="addFundingSourceButton" type="button"
+              class="btn btn-primary pt-1 pb-1" (click)="addFundingSource()">
+        <i aria-hidden="true" class="fas fa-plus"></i> Add Funding Source
+      </button>
+    </div>
+    <div class="col col-6">
+      <div class="form-inline float-right">
+        <div class="btn-group ml-4">
+          <button class="btn btn-primary pt-1 pb-1 mr-1"
+                  [title]="'Expand All Funding Sources'" (click)="setCollapsedFlags(false)">
+            <i aria-hidden="true" class="fas fa-caret-down"></i> Expand All
+          </button>
+          <button class="btn btn-primary pt-1 pb-1"
+                  [title]="'Collapse All Funding Sources'" (click)="setCollapsedFlags(true)">
+            <i aria-hidden="true" class="fas fa-caret-right"></i> Collapse All
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <lc-data-wrapper #fundingSourcesWrapper [settings]="fundingSourcesWrapperSettings"
+                       [isLoading]="isLoadingData" [pagingSelections]="fundingSourcePagingSelections"
+                       [selectInputOptions]="fiscalYears" [buttonGroupData]="statusSelections"
+                       (dataDisplayUpdated)="fundingSourcesDataDisplayUpdated($event)"
+                       (selectedInputChanged)="onFiscalYearChange($event)"
+                       (buttonGroupSelectionsChanged)="onStatusFilterChange($event)"
+                       (refreshButtonClicked)="onRefreshClick()">
+        <div *ngIf="!isLoadingData">
+          <div *ngIf="fundingSourceList?.length == 0">
+            <p class="text-center">No results to show</p>
+          </div>
+          <div *ngFor="let cardRecord of fundingSourceList; index as i">
+            <div class="card" role="table">
+              <div class="card-body pt-1 pb-1">
+                <div class="row mb-0" role="row">
+                  <div class="col-4 pr-0" role="cell">
+                    <ul class="list-unstyled mb-0">
+                      <li><strong>
+                        <span [ngClass]="cardRecord.status==='Active' ? 'text-success':'text-danger'">
+                          {{cardRecord.status | dmlesTitleCase}}</span> {{cardRecord.subType}}
+                        <span *ngIf="FundingSourceSubType.MEMORANDUM === cardRecord.subType">
+                          - {{MemorandumReasonDescription.get(cardRecord.memorandumReason)}}
+                        </span>
+                          </strong> {{cardRecord.type | dmlesTitleCase}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-3 pr-0" role="cell">
+                    <ul class="list-unstyled mb-0">
+                      <li *ngIf="cardRecord.sloa"><strong>Fund Code</strong>: {{cardRecord.sloa.fundCode}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-5" role="cell">
+                    <div class="btn-group float-right pr-2">
+                      <button class="btn btn-link pt-0 pb-0"
+                              [title]="'Edit ' + cardRecord.status + ' ' + cardRecord.subType + ' '
+                                              + cardRecord.type + ' Funding Source with Target of ' + cardRecord.target"
+                              (click)="editFundingSource(cardRecord)"><i aria-hidden="true" class="fas fa-edit"></i> Edit
+                      </button>
+                      <button class="btn btn-link pt-0 pb-0"
+                              [title]="'View ' + cardRecord.status + ' ' + cardRecord.subType + ' '
+                                              + cardRecord.type + ' Funding Source with Target of ' + cardRecord.target"
+                              (click)="selectFundingSource(cardRecord)"><i aria-hidden="true" class="fas fa-file"></i> View
+                      </button>
+                    </div>
+                    <ul class="list-unstyled mb-0">
+                      <li><strong>Target</strong>: {{cardRecord.target | currency}}</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="row mb-0" role="row">
+                  <div class="col-12" role="cell">
+                    <a [attr.aria-expanded]="!collapsedDetailsFlag[i]" (click)="iconChange(i)">
+                      <lc-sloa-line-display *ngIf="cardRecord.sloa" [sloa] = "cardRecord.sloa"
+                                            [startFiscalYear] = "cardRecord.startFiscalYear"
+                                            [endFiscalYear] = "cardRecord.endFiscalYear"
+                                            [icon]="(collapsedDetailsFlag[i]) ? 'fa-caret-right':'fa-caret-down'">
+                      </lc-sloa-line-display>
+                      <div *ngIf="!cardRecord.sloa" class="alert alert-secondary p-0 mb-0" role="alert">
+                        <p class="pl-1 mb-0"><strong>Name</strong>: {{cardRecord.name}}</p>
+                        <p class="pl-1 mb-0"><strong>Description</strong>: {{cardRecord.description}}</p>
+                      </div>
+                    </a>
+                  </div>
+                </div>
+                <div id="{{'collapseviewDetails'+i}}" [ngClass]="(collapsedDetailsFlag[i]) ? 'collapse':'collapse.show'">
+                  <div class="row pt-1" role="row">
+                    <div class="col-4 pr-0" role="cell">
+                      <ul class="list-unstyled mb-0">
+                        <li *ngIf="cardRecord.sloa">
+                          <strong>Main Account Type</strong>: {{cardRecord.sloa.mainAccountType}}
+                        </li>
+                        <li><strong>Financial System</strong>: {{cardRecord.financialSystemRef.name}}</li>
+                        <li *ngIf="cardRecord.financialSystemRef.name==='MEMORANDUM'">
+                          <strong>Memorandum Reason</strong>:
+                        </li>
+                      </ul>
+                    </div>
+                    <div class="col-3 pr-0" role="cell">
+                      <ul class="list-unstyled mb-0">
+                        <li><strong>Start</strong>: {{cardRecord.beginDate | date:'mediumDate'}}</li>
+                        <li><strong>End</strong>: {{cardRecord.endDate | date:'mediumDate'}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-5" role="cell">
+                      <ul *ngIf="fundingSourceFinancialSystemConfigLabelValues && cardRecord && fundingSourceFinancialSystemConfigLabelValues[cardRecord.id]" class="list-unstyled mb-0">
+                        <li *ngFor="let field of fundingSourceFinancialSystemConfigLabelValues[cardRecord.id]">
+                          <strong>{{field.label}}</strong>: {{field.value}}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ui-view>

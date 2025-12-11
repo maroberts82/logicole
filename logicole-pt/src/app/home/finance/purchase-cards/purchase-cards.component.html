@@ -1,0 +1,87 @@
+<ui-view>
+    <lc-search-input
+      [newButtonElementCheck]="ElementConstants.FINANCE_PURCHASE_CARDS_NEW"
+      newButtonTitle="Click to add a New Purchase Card"
+      newButtonId="newPurchaseCardButton"
+      newButtonText="New"
+      inputId="purchaseCardSearchInput"
+      inputPlaceholder="Search for Purchase Card Name, User Name, Bank Name, etc."
+      [inputSearchText]="searchText"
+      (newCallback)="goToNewPurchaseCardView()"
+      (searchCallback)="executeSearch($event)"
+      (clearCallback)="clearSearchInput()"></lc-search-input>
+    <br />
+    <lc-data-wrapper
+        #purchaseCardsWrapper
+        [settings]="dataWrapperSettings"
+        [isLoading]="isLoading"
+        [dataList]="dataList"
+        (dataDisplayUpdated)="displayData=$event"
+        (refreshButtonClicked)="onRefreshClicked()">
+      <div class="table-responsive" tabindex="0">
+        <table role="table" class="table table-sm table-striped table-hover"
+               [attr.aria-label]="dataWrapperSettings.title"
+               [attr.aria-rowcount]="purchaseCardsWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Register</th>
+            <th role="columnheader" scope="col">Card Name</th>
+            <th role="columnheader" scope="col">User Name</th>
+            <th role="columnheader" scope="col">Bank Name</th>
+            <th role="columnheader" scope="col">Approving Official</th>
+            <th role="columnheader" scope="col">Order Limit</th>
+            <th role="columnheader" scope="col">Monthly Limit</th>
+            <th role="columnheader" scope="col">Available Balance</th>
+            <th role="columnheader" scope="col">Type</th>
+            <th role="columnheader" scope="col">Primary</th>
+            <th role="columnheader" scope="col">Active</th>
+            <th role="columnheader" scope="col">Expiration Date</th>
+            <th role="columnheader" scope="col">Step Name</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row" id="{{'purchaseCard' + i}}" *ngFor="let item of displayData; index as i; trackBy: trackById">
+            <td role="cell">
+              <a id="{{'purchaseReconciliation' + i}}"
+                 title="View purchase card reconciliation"
+                 (click)="onPurchaseCardReconciliationClick(item)">Register</a>
+            </td>
+            <td role="cell">
+              <a id="{{'purchaseCardNumber' + i}}" title="View purchase card details" (click)="onPurchaseCardClick(item.id)" aria-label="View requirement details">{{item?.name}}</a>
+            </td>
+            <td role="cell">{{item.userProfileRef.fullName}}</td>
+            <td role="cell">{{item.bankName}}</td>
+            <td role="cell">{{item.approvingOfficial?.fullName}}</td>
+            <td role="cell">{{item.orderLimit | currency}}</td>
+            <td role="cell">{{item.monthlyLimit | currency}}</td>
+            <td role="cell">{{item.availableBalance | currency}}</td>
+            <td role="cell">{{item.type}}</td>
+            <td role="cell">
+              <lc-checkbox *ngIf="item.isPrimary"
+                           checkBoxId="primaryCheckBox{{i}}"
+                           [disabled]="true"
+                           [ngModelOptions]="{standalone: true}"
+                           [ngModel]="item.isPrimary">
+              </lc-checkbox>
+            </td>
+            <td role="cell">
+              <lc-checkbox *ngIf="item.isActive"
+                           checkBoxId="activeCheckBox{{i}}"
+                           [disabled]="true"
+                           [ngModelOptions]="{standalone: true}"
+                           [ngModel]="item.isActive">
+              </lc-checkbox>
+            </td>
+            <td role="cell" [ngClass]="item.expirationDate < item.currentDate ? 'text-danger' : ''">
+              {{(item.expirationDate < item.currentDate) ? 'EXPIRED' : item.expirationDateFormatted}}
+            </td>
+            <td role="cell">{{item?.workflowState?.currentStep?.name}}</td>
+          </tr>
+          <tr role="row" *ngIf="displayData == null || displayData.length === 0">
+            <td colspan="12" class="text-left">No Purchase Cards found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+  </lc-data-wrapper>
+</ui-view>

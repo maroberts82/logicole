@@ -1,0 +1,153 @@
+<lc-button *ngIf="!editMasterTrainingRecord && isAllowedToCreate"
+           buttonId="newMasterTrainingButton"
+           type="new"
+           text="New Master Training"
+           [isDisabled]="isInEdit"
+           (buttonClicked)="onNewMasterTrainingRecord()"></lc-button>
+<ng-container *ngIf="editMasterTrainingRecord">
+  <div class="card mt-2">
+    <div class="card-header lc-card-header">
+      <span class="h4 lc-card-header-text">{{dataReferenceTitle}}</span>
+    </div>
+    <div class="card-body">
+      <form id="masterTrainingRecordForm" name="masterTrainingRecordForm"
+            #masterTrainingRecordForm="ngForm">
+        <div class="row">
+          <div class="col-3">
+            <lc-text-input inputId="courseNumber"
+                           name="courseNumber"
+                           label="Course Number"
+                           [isRequired]="true"
+                           [(ngModel)]="editMasterTrainingRecord.courseNumber"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="courseTitle"
+                           name="courseTitle"
+                           label="Course Title"
+                           [isRequired]="true"
+                           [(ngModel)]="editMasterTrainingRecord.courseTitle"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="conductedBy"
+                           name="conductedBy"
+                           label="Conducted By"
+                           [isRequired]="true"
+                           [(ngModel)]="editMasterTrainingRecord.conductedBy"></lc-text-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-text-input inputId="courseLength"
+                           name="courseLength"
+                           label="Course Length"
+                           [isRequired]="true"
+                           [(ngModel)]="editMasterTrainingRecord.courseLength"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="courseLengthType"
+                           name="courseLengthType"
+                           label="Course Length Type"
+                           [isRequired]="true"
+                           [(ngModel)]="editMasterTrainingRecord.courseLengthType"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="courseType"
+                           name="courseType"
+                           label="Course Type"
+                           [isRequired]="true"
+                           [(ngModel)]="editMasterTrainingRecord.courseType"></lc-text-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-text-input inputId="continuingEducationUnit"
+                           name="continuingEducationUnit"
+                           label="Continuing Education Unit"
+                           [isRequired]="true"
+                           [(ngModel)]="editMasterTrainingRecord.continuingEducationUnit"></lc-text-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-text-area-input inputId="courseDescription"
+                                name="courseDescription"
+                                label="Course Description"
+                                [isRequired]="true"
+                                [(ngModel)]="editMasterTrainingRecord.courseDescription"></lc-text-area-input>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="cancelNewMasterTrainingRecordButton"
+                 type="cancel"
+                 (buttonClicked)="onCancelEditMasterTrainingRecord()">
+      </lc-button>
+      <lc-button classes="float-right"
+                 buttonId="saveNewMasterTrainingRecordButton"
+                 type="save"
+                 (buttonClicked)="onSaveMasterTrainingRecord()">
+      </lc-button>
+    </div>
+  </div>
+</ng-container>
+
+<div class="mt-2">
+  <lc-data-wrapper #masterTrainingRecordDataWrapper
+                   [settings]="masterTrainingRecordDataWrapperSettings"
+                   [dataList]="displayedMasterTrainingRecords"
+                   (dataDisplayUpdated)="onDataDisplayUpdated($event)">
+    <div id="equipmentAndToolsTable" class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0"
+             [attr.aria-label]="masterTrainingRecordDataWrapperSettings.title"
+             [attr.aria-rowcount]="masterTrainingRecordDataWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th id="descriptionHeader" scope="col">Course Number</th>
+          <th id="courseTitleHeader" scope="col">Course Title</th>
+          <th id="conductedByHeader" scope="col">Conducted By</th>
+          <th id="courseLengthHeader" scope="col">Course Length</th>
+          <th id="courseLengthTypeHeader" scope="col">Course Length Type</th>
+          <th id="courseTypeHeader" scope="col">Course Type</th>
+          <th id="continuingEducationUnitHeader" scope="col">Continuing Education Unit</th>
+          <th id="actionsHeader" scope="col" [hidden]="true" aria-label="Master Training Record Actions">Master Training Record Action</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr
+          *ngFor="let masterTrainingRecord of displayedMasterTrainingRecords; index as i; trackBy: trackMasterTrainingRecord"
+          role="row">
+          <td role="cell">{{masterTrainingRecord.courseNumber}}</td>
+          <td role="cell">{{masterTrainingRecord.courseTitle}}</td>
+          <td role="cell">{{masterTrainingRecord.conductedBy}}</td>
+          <td role="cell">{{masterTrainingRecord.courseLength}}</td>
+          <td role="cell">{{masterTrainingRecord.courseLengthType}}</td>
+          <td role="cell">{{masterTrainingRecord.courseType}}</td>
+          <td role="cell">{{masterTrainingRecord.continuingEducationUnit}}</td>
+          <td role="cell">
+            <div class="float-right">
+              <lc-inline-edit-delete-buttons
+                buttonId="editMasterTrainingRecord{{i}}"
+                message="Master Training Record"
+                label="Master Training Record"
+                [isInlineForm]="false"
+                [isAllowedToEdit]="isAllowedToEdit && !isInEdit"
+                [isAllowedToDelete]="isAllowedToDelete && !isInEdit"
+                [record]="masterTrainingRecord"
+                (edit)="onEditMasterTrainingRecord(masterTrainingRecord)"
+                (save)="onSaveEdit()"
+                (remove)="onRemove()"
+                (cancelRemove)="onCancelRemove($event)"
+                (confirmRemove)="onConfirmRemove($event)">
+              </lc-inline-edit-delete-buttons>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="displayedMasterTrainingRecords && displayedMasterTrainingRecords.length === 0" role="row">
+          <td role="cell" tabindex="0" class="text-center" colspan="8">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>

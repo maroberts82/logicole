@@ -1,0 +1,48 @@
+<label [for]="inputId" class="bold no-bottom-margin" [class.sr-only]="hideLabel">
+  <span class="text-danger" *ngIf="isRequired && !isReadOnly">*</span> {{label}}
+</label>
+<div class="input-group">
+  <div class="input-group-prepend" *ngIf="buttonPosition === 'left'">
+    <button id="{{inputId}}LeftButton"
+            type="button"
+            [title]="buttonTooltip"
+            [ngClass]="buttonStyleClasses"
+            (click)="emitUpdate()"
+            [disabled]="(!lcValue || lcValue === '') || isReadOnly"
+            tabindex="0">
+      <i class="fas {{buttonIcon}}"></i> {{buttonText}}
+    </button>
+  </div>
+  <input type="text"
+         #textInput="ngModel"
+         class="form-control"
+         [id]='inputId'
+         [name]='inputId'
+         [readonly]="isReadOnly"
+         [(ngModel)]="lcValue"
+         [required]="isRequired && !isReadOnly"
+         [title]="title"
+         [maxlength]="charLimit"
+         [placeholder]="placeholder"
+         (change)="emitChange()"
+         (keyup)="emitOnKeyUp($event)"
+         aria-label="enter characters here" (focus)="hasFocus=true" (blur)="hasFocus=false"
+         tabindex="0">
+  <div class="input-group-append" *ngIf="buttonPosition === 'right'">
+    <button id="{{inputId}}RightButton"
+            type="button"
+            [title]="buttonTooltip"
+            [ngClass]="buttonStyleClasses"
+            (click)="emitUpdate()"
+            [disabled]="(!lcValue || lcValue === '') || isReadOnly"
+            tabindex="0">
+      <i class="fas {{buttonIcon}}"></i> {{buttonText}}
+    </button>
+  </div>
+</div>
+<small class="form-text text-muted" *ngIf="!isReadOnly && (charLimit>=20 && lcValue?.length >= (charLimit-20)) && hasFocus">
+  {{charLimit}} character limit. Characters left: {{charLimit-lcValue?.length}}
+</small>
+<div class="validation-error" tabindex="0" role="alert" *ngIf="textInput.invalid && (textInput.dirty || textInput.touched) && !isReadOnly">
+  Field is required
+</div>

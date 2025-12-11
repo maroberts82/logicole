@@ -1,0 +1,361 @@
+<div>
+  <div class="class-right col-lg-12">
+    <div *ngIf="addingNewInvItemLocation(); else addItemLocation"></div>
+  <ng-template #addItemLocation>
+    <form #addItemLocationForm="ngForm">
+    <div class="card padding-5 mb-2">
+      <div class="card-header">Add New Item Location</div>
+        <div class="card-body" id="addNewItemLocation">
+          <div class="row align-items-end">
+            <div class="col-6">
+              <div class="form-group">
+                <lc-dropdown
+                        bindLabel='name'
+                        inputId="location"
+                        name="Location"
+                        label="Location"
+                        placeHolder="Choose a Location"
+                        [hideLabel]="false"
+                        [closeOnSelect]="true"
+                        [isRequired]="true"
+                        [isReadOnly]="false"
+                        [disabled]="false"
+                        [multiple]="false"
+                        [addTag]="false"
+                        [options]="storageAreasLocationOptions"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        [(ngModel)]="editInvItemLoc.locationRef.hierarchy"
+                        (valueChange)="getSelectedStorageAreaLocation($event)">
+                </lc-dropdown>
+              </div>
+            </div>
+            <div class="col-2 pb-2">
+              <lc-button
+                      buttonId="createLocationButton"
+                      type="add"
+                      text="Create New Location"
+                      *ngIf="canCreateStorageLocation"
+                      (buttonClicked)="createLocation()">
+              </lc-button>
+            </div>
+          </div>
+          <div class="row" *ngIf="!this.inventoryService.canHidePlanningInfo">
+            <div class="col-3">
+              <div class="form-group">
+                <lc-number-input inputId="NewLevelInfo"
+                                 label="Level"
+                                 [hideLabel]="false"
+                                 [title]="'Enter level'"
+                                 [isRequired]="false"
+                                 name="level"
+                                 minimumValue="0"
+                                 maximumValue="10000000"
+                                 [(ngModel)]="editInvItemLoc.inventoryPlanning.currentLevel">
+                </lc-number-input>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="form-group">
+                <lc-number-input inputId="NewReorderInfo"
+                                 label="Reorder"
+                                 [title]="'Enter reorder'"
+                                 [isRequired]="false"
+                                 [isReadOnly]="false"
+                                 name="reorder"
+                                 minimumValue="0"
+                                 maximumValue="10000000"
+                                 [(ngModel)]="editInvItemLoc.inventoryPlanning.currentReorder">
+                </lc-number-input>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="form-group">
+                <lc-select-input inputId="NewLevelingType"
+                                 label="Level Type"
+                                 name="NewLevelingType"
+                                 [hideLabel]="false"
+                                 [(ngModel)]="editInvItemLoc.inventoryPlanning.currentLevelType"
+                                 [isRequired]="false"
+                                 [optionsAsValueAndText]="true"
+                                 [options]="levelingTypeCollection"></lc-select-input>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="form-group">
+                <lc-select-input inputId="NewLevelingMethod"
+                                 label="Leveling Method"
+                                 name="NewLevelingMethod"
+                                 [hideLabel]="false"
+                                 [(ngModel)]="editInvItemLoc.inventoryPlanning.levelingMethod"
+                                 [isRequired]="false"
+                                 [optionsAsValueAndText]="true"
+                                 [options]="levelingMethodCollection"></lc-select-input>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-6">
+              <div class="form-group">
+                <lc-select-input inputId="NewTransferDirection"
+                                 label="Transfer Direction"
+                                 name="NewTransferDirection"
+                                 [hideLabel]="false"
+                                 [(ngModel)]="editInvItemLoc.inventoryTransferDirection"
+                                 [isRequired]="false"
+                                 [optionsAsValueAndText]="true"
+                                 [options]="invTransferDirectionCollection"></lc-select-input>
+              </div>
+            </div>
+            <div class="col-2">
+              <div class="form-group">
+                <label style="font-weight: bold">Resale</label>
+                <div>
+                  <lc-checkbox checkBoxId="isResellableCheckBox"
+                               name="isResellableCheckBox"
+                               ariaLabel="Resale Checkbox"
+                               [title]="editInvItemLoc.isResaleLocation ? 'Selected Resale' : 'Un-selected Resale'"
+                               [disabled]="false"
+                               (change)="onCheckboxChangeForResell($event)"
+                               [ngModel]="editInvItemLoc.isResaleLocation">
+                  </lc-checkbox>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    <div class="card-footer">
+      <lc-button
+           [classes]="'float-left'"
+           buttonId="cancelSaveNewItemLocationButton"
+           type="cancel"
+           title="Cancel adding new Item Location"
+           ariaLabel="'Cancel adding new Item Location'"
+           [isDisabled]="false"
+           (buttonClicked)="cancelNewInvItemLocation()">
+         </lc-button>
+         <lc-button
+           [classes]="'float-right'"
+           buttonId="saveNewItemLocationButton"
+           type="save"
+           title="Save new Item Location"
+           ariaLabel="'Save new Item Location'"
+           [isDisabled]="addItemLocationForm.invalid || !canSaveButtonBeEnabled"
+           (buttonClicked)="saveNewInvItemLocation()">
+         </lc-button>
+    </div>
+    </div>
+    </form>
+  </ng-template>
+  </div>
+
+  <div section>
+    <div class="card">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-lg">
+            <lc-data-wrapper #itemLocationsDataWrapper
+                             [dataList]="this.inventoryService.selectedInventoryRecord.itemLocations"
+                             [settings]="wrapperSettings"
+                             (headerButtonClicked)="onHeaderButtonClicked($event)"
+                             (dataDisplayUpdated)="dataDisplayUpdated($event)">
+               <div class="table-responsive" tabindex="0">
+                 <table role="table" class="table table-hover table-striped table-sm m-0"
+                        [attr.aria-label]="wrapperSettings.title"
+                        [attr.aria-rowcount]="itemLocationsDataWrapper.recordCount ? itemLocationsDataWrapper.recordCount + 1 : 0">
+                   <thead role="rowgroup">
+                   <tr role="row">
+                     <th role="columnheader" scope="col">Location</th>
+                     <th role="columnheader" scope="col">Primary</th>
+                     <th role="columnheader" scope="col">Type</th>
+                     <th role="columnheader" scope="col" [hidden]="this.inventoryService.canHidePackingInfo">Package
+                     </th>
+                     <th role="columnheader" scope="col" class="text-right">On Hand</th>
+                    <th role="columnheader" scope="col" class="text-right" [hidden]="this.inventoryService.canHidePlanningInfo">Level</th>
+                    <th role="columnheader" scope="col" class="text-center" [hidden]="this.inventoryService.canHidePlanningInfo">Level Type</th>
+                    <th role="columnheader" scope="col" class="text-right" [hidden]="this.inventoryService.canHidePlanningInfo">Reorder</th>
+                    <th role="columnheader" scope="col" class="text-center">Resale</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr *ngFor="let invRecItemLocation of this.inventoryService.selectedInventoryRecord.itemLocations; index as i" role="row">
+                    <td *ngIf="isEditingThisRow(invRecItemLocation); else viewInvRecItemLocation" role="cell">
+                      <a class="bold text-primary"
+                         (click)="goToViewLocationDetails(invRecItemLocation)" (keyup.enter)="goToViewLocationDetails(invRecItemLocation)"
+                         tabindex="0">{{invRecItemLocation.locationRef?.hierarchy}}</a>
+                    </td>
+                    <td *ngIf="isEditingThisRow(invRecItemLocation)" role="cell">
+                      <lc-checkbox checkBoxId="primaryLocationCheckBox{{i}}"
+                                   name="primaryLocationCheckBox{{i}}"
+                                   ariaLabel="Primary Location Checkbox"
+                                   [disabled]="false"
+                                   [title]="invRecItemLocation.isPrimaryLocation ? 'Primary Location Selected' : 'Primary Location Un-selected'"
+                                   (change)="onCheckBoxChangeForPrimaryLocation($event)"
+                                   [(ngModel)]="invRecItemLocation.isPrimaryLocation">
+                      </lc-checkbox>
+                    </td>
+                    <td *ngIf="isEditingThisRow(invRecItemLocation)" role="cell">{{invRecItemLocation.locationRef?.locationTypeRef?.name}}</td>
+                    <td *ngIf="isEditingThisRow(invRecItemLocation)" [hidden]="this.inventoryService.canHidePackingInfo" role="cell">
+                      <lc-text-input inputId="Package Unit"
+                                     label="Package Unit"
+                                     name="Package Unit"
+                                     [hideLabel]="true"
+                                     [isReadOnly]="true"
+                                     [(ngModel)]="invRecItemLocation.unitOfInventory.packageBase.packageUnit"></lc-text-input>
+                      <lc-number-input inputId="Package Quantity"
+                                       label="Package Quantity"
+                                       [hideLabel]="true"
+                                       [isReadOnly]="true"
+                                       [title]="'Enter package quantity'"
+                                       name="Package Quantity"
+                                       minimumValue="0"
+                                       maximumValue="10000000"
+                                       [(ngModel)]="invRecItemLocation.unitOfInventory.packageBase.qty">
+                      </lc-number-input>
+                    </td>
+                    <td  *ngIf="isEditingThisRow(invRecItemLocation)" role="cell" class="text-right">{{invRecItemLocation.locationTotalOnHandBalance?.onHandQuantity ?
+                            invRecItemLocation.locationTotalOnHandBalance?.onHandQuantity : 0}}</td>
+                    <td *ngIf="isEditingThisRow(invRecItemLocation)" [hidden]="this.inventoryService.canHidePlanningInfo" role="cell">
+                      <lc-number-input inputId="level{{i}}"
+                                       label="Level"
+                                       [hideLabel]="true"
+                                       [title]="'Enter level'"
+                                       [isReadOnly]="false"
+                                       name="level{{i}}"
+                                       minimumValue="0"
+                                       maximumValue="10000000"
+                                       [(ngModel)]="invRecItemLocation.inventoryPlanning.currentLevel">
+                      </lc-number-input>
+                    </td>
+                    <td *ngIf="isEditingThisRow(invRecItemLocation)" [hidden]="this.inventoryService.canHidePlanningInfo" role="cell">
+                      <lc-select-input inputId="Edit Leveling Type"
+                                       label="Leveling Type"
+                                       name="Leveling Type{{i}}"
+                                       [hideLabel]="true"
+                                       [(ngModel)]="invRecItemLocation.inventoryPlanning.currentLevelType"
+                                       [isRequired]="false"
+                                       [optionsAsValueAndText]="true"
+                                       [options]="levelingTypeCollection"></lc-select-input>
+                    </td>
+                    <td *ngIf="isEditingThisRow(invRecItemLocation)" [hidden]="this.inventoryService.canHidePlanningInfo" role="cell">
+                      <lc-number-input inputId="reorder{{i}}"
+                                       label="Reorder"
+                                       [hideLabel]="true"
+                                       [title]="'Enter reorder'"
+                                       [isReadOnly]="false"
+                                       name="reorder{{i}}"
+                                       minimumValue="0"
+                                       maximumValue="10000000"
+                                       [(ngModel)]="invRecItemLocation.inventoryPlanning.currentReorder">
+                      </lc-number-input>
+                    </td>
+
+                    <td *ngIf="isEditingThisRow(invRecItemLocation)" class="text-center" role="cell">
+                      <lc-checkbox checkBoxId="isResellableCheckBox{{i}}"
+                                   name="isResellableCheckBox{{i}}"
+                                   ariaLabel="Resale Checkbox"
+                                   [disabled]="false"
+                                   [title]="invRecItemLocation.isResaleLocation ? 'Resale selected': 'Resale un-selected'"
+                                   (change)="onCheckboxChangeForResell($event)"
+                                   [ngModel]="invRecItemLocation.isResaleLocation">
+                      </lc-checkbox>
+                    </td>
+
+                    <ng-template #viewInvRecItemLocation>
+                      <td role="cell"> <a class="bold text-primary"
+                            (click)="goToViewLocationDetails(invRecItemLocation)" (keyup.enter)="goToViewLocationDetails(invRecItemLocation)"
+                             tabindex="0">{{invRecItemLocation.locationRef?.hierarchy}}</a>
+                      </td>
+                      <td class="read-only-data" role="cell">
+                        <lc-checkbox checkBoxId="primaryLocationCheckBox{{i}}"
+                                     name="primaryLocationCheckBox{{i}}"
+                                     ariaLabel="Primary Location Checkbox"
+                                     [disabled]="true"
+                                     [title]="invRecItemLocation.isPrimaryLocation ? 'Primary Location Selected' : 'Primary Location Un-selected'"
+                                     (change)="onCheckBoxChangeForPrimaryLocation($event)"
+                                     [(ngModel)]="invRecItemLocation.isPrimaryLocation">
+                        </lc-checkbox>
+                      </td>
+                      <td role="cell">{{invRecItemLocation.locationRef?.locationTypeRef?.name}}</td>
+                      <td role="cell" [hidden]="this.inventoryService.canHidePackingInfo">{{invRecItemLocation.unitOfInventory?.packageBase.packageUnit ?
+                          invRecItemLocation.unitOfInventory.packageBase.packageUnit : ''}} of
+                        {{invRecItemLocation.unitOfInventory?.packageBase.qty ?
+                              invRecItemLocation.unitOfInventory.packageBase.qty : 0}}
+                      </td>
+                      <td role="cell" class="text-right">{{invRecItemLocation.locationTotalOnHandBalance?.onHandQuantity ?
+                          invRecItemLocation.locationTotalOnHandBalance?.onHandQuantity : 0}}</td>
+                      <td role="cell" class="text-right" [hidden]="this.inventoryService.canHidePlanningInfo">
+                        {{invRecItemLocation?.inventoryPlanning?.currentLevel ?
+                          invRecItemLocation.inventoryPlanning?.currentLevel : 0}}</td>
+                      <td role="cell" class="text-center" [hidden]="this.inventoryService.canHidePlanningInfo">
+                        {{invRecItemLocation?.inventoryPlanning?.currentLevelType}}</td>
+                      <td role="cell" class="text-right" [hidden]="this.inventoryService.canHidePlanningInfo">
+                        {{invRecItemLocation?.inventoryPlanning?.currentReorder ?
+                          invRecItemLocation.inventoryPlanning.currentReorder : 0}}</td>
+                      <td role="cell" class="read-only-data text-center">
+                      <lc-checkbox checkBoxId="isResellableCheckBox{{i}}"
+                                   name="isResellableCheckBox{{i}}"
+                                   ariaLabel="Resale Checkbox"
+                                   [disabled]="true"
+                                   [title]="invRecItemLocation.isResaleLocation ? 'Resale selected': 'Resale un-selected'"
+                                   (change)="onCheckboxChangeForResell(invRecItemLocation.isResaleLocation)"
+                                   [ngModel]="invRecItemLocation.isResaleLocation">
+                      </lc-checkbox>
+                      </td>
+                    </ng-template>
+
+                    <td role="cell" class="align-center">
+                         <span *ngIf="isEditingThisRow(invRecItemLocation); else editButton" class="float-right">
+                           <lc-button buttonId="saveItemLocationButton{{i}}"
+                                      type="save"
+                                      title="Click to save the Item Location changes"
+                                      classes="btn-sm"
+                                      ariaLabel="'Save Item Location changes'"
+                                      (click)="saveClicked(invRecItemLocation)">
+                           </lc-button>
+                           <lc-button buttonId="cancelItemLocationButton{{i}}"
+                                      [isDisabled]="false"
+                                      type="cancel"
+                                      title="Click to cancel the Item Location changes"
+                                      ariaLabel="Cancel Item Location changes"
+                                      classes="btn-sm"
+                                      (click)="cancelClicked()">
+                           </lc-button>
+                         </span>
+                         <ng-template #editButton>
+                         <span *ngIf="!isInvItemLocationEditable" class="float-right">
+                           <lc-button buttonId="editItemLocationButton{{i}}"
+                                      [isDisabled]="isEditingAnyRow()"
+                                      type="edit"
+                                      classes="btn-sm float-left"
+                                      ariaLabel="Edit Item Location"
+                                      (click)="editClicked(invRecItemLocation)">
+                           </lc-button>
+                           <lc-button buttonId="deleteItemLocationButton{{i}}"
+                                      [isDisabled]="invRecItemLocation.locationTotalOnHandBalance?.onHandQuantity > 0 || isEditingAnyRow()"
+                                      type="delete"
+                                      title="Delete {{invRecItemLocation.locationRef?.name}}"
+                                      tooltipPlacement="top"
+                                      ariaLabel="Delete Item Location"
+                                      classes="btn-sm float-right"
+                                      (buttonClicked)="deleteLocation(invRecItemLocation, inventoryService.selectedInventoryRecord)">
+                            </lc-button>
+                         </span>
+                         </ng-template>
+                    </td>
+                  </tr>
+                  <tr role="row"
+                    *ngIf="this.inventoryService.selectedInventoryRecord.itemLocations === null ||
+                    this.inventoryService.selectedInventoryRecord.itemLocations.length === 0">
+                    <td role="cell" tabindex="0" align="center" colspan="10">No records found</td>
+                  </tr>
+                  </tbody>
+                </table>
+               </div>
+            </lc-data-wrapper>
+          </div>
+        </div>
+     </div>
+    </div>
+  </div>
+</div>

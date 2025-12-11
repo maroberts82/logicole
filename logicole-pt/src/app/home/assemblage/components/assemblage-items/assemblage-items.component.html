@@ -1,0 +1,154 @@
+<lc-data-wrapper
+  #assemblageItemsWrapper
+  [isLoading]="areResultsLoading"
+  [settings]="assemblageItemsWrapperSettings"
+  [pagingSelections]="assemblageItemsPagingSelections"
+  (allDataUpdated)="assemblageItemSearchAllDataUpdated($event)"
+  (dataDisplayUpdated)="assemblageItemSearchDataDisplayUpdated($event)">
+  <div class="table-responsive" tabindex="0">
+    <table role="table" class="table table-hover table-striped table-sm m-0"
+           *ngIf="!areResultsLoading"
+           [attr.aria-label]="assemblageItemsWrapperSettings.title"
+           [attr.aria-rowcount]="assemblageItemsWrapperComponent?.recordCount + 1">
+      <thead role="rowgroup">
+      <tr>
+        <th role="columnheader" scope="col">Customer Item Identifier</th>
+        <th role="columnheader" scope="col">Enterprise Product Identifier</th>
+        <th role="columnheader" scope="col">Description</th>
+      </tr>
+      </thead>
+      <tbody role="rowgroup" *ngIf="assemblageService.displayedAssemblageItemSearchSummaries">
+      <ng-container *ngFor="let assemblageItemRow of assemblageService.displayedAssemblageItemSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+        <tr role="row" id="{{'section' + i}}"
+          [style.background-color]="this.assemblageItem && this.assemblageItem.id && this.assemblageItem.id === assemblageItemRow.id? '#FFFACD':((i%2==0)?'#F5F5F5':'#FFFFFF')">
+        <td role="cell">
+          <a id="{{'assemblageItem' + i}}"
+             href="javascript:void(0);"
+             title="View Assemblage Item details"
+             (click)="rowSelected(assemblageItemRow)">
+            {{assemblageItemRow.catalogRef.catalogItemIdentifier}}
+          </a>
+        </td>
+        <td role="cell">
+          {{assemblageItemRow.itemRef.enterpriseProductIdentifier}}
+        </td>
+        <td role="cell">
+          {{assemblageItemRow.itemRef.shortItemDescription}}
+        </td>
+      </tr>
+      </ng-container>
+      <tr *ngIf="assemblageService.displayedAssemblageItemSearchSummaries?.length === 0">
+        <td class="text-center" colspan="5">
+          No records found
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>
+
+<div class="card mt-2" *ngIf="!isAllowance">
+  <div id="selectedItem" class="card-header text-white bg-gradient-secondary">
+    <span class="h5 float-left mt-1 mb-0 pr-2">
+      Selected Item
+    </span>
+    <div *ngIf="assemblageItem && !isNew && !isEditing">
+      <div class="float-right">
+      <lc-button *ngIf="allowEdit"
+                 buttonId="firstAssemblageItem" type="back" classes="btn-sm"
+                 text="First Item"
+                 title="First Assemblage Item"
+                 ariaLabel="First Assemblage Item"
+                 (click)="firstAssemblageItem()">
+      </lc-button>
+      <lc-button *ngIf="allowEdit"
+                 buttonId="previousAssemblageItem" type="back" classes="btn-sm"
+                 text="Previous Item"
+                 title="Previous Assemblage Item"
+                 ariaLabel="Previous Assemblage Item"
+                 (click)="previousAssemblageItem()">
+      </lc-button>
+      <lc-button *ngIf="allowEdit"
+                 buttonId="nextAssemblageItem" type="next" classes="btn-sm"
+                 text="Next Item"
+                 title="Next Assemblage Item"
+                 ariaLabel="Next Assemblage Item"
+                 (click)="nextAssemblageItem()">
+      </lc-button>
+      <lc-button *ngIf="allowEdit"
+                 buttonId="lastAssemblageItem" type="next" classes="btn-sm"
+                 text="Last Item"
+                 title="Last Assemblage Item"
+                 ariaLabel="Last Assemblage Item"
+                 (click)="lastAssemblageItem()">
+      </lc-button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body" *ngIf="!isAllowance && !isNew">
+    <div id="assemblageItemTabs" class="card-header bg-gradient-secondary">
+      <div class="row">
+        <div class="col-9">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-orientation="horizontal" tabindex="0" aria-label="Assemblage">
+            <li class="nav-item" role="presentation">
+              <a id="itemDetailsTab"
+                 class="nav-link"
+                 [ngClass]="(isItemDetailsTabActive) ? 'active':''"
+                 role="tab"
+                 aria-selected="true"
+                 aria-controls="itemDetailsPane"
+                 data-toggle="tab"
+                 href="#itemDetailsPane"
+                 (click)="switchTab('Item Details')">Item Details</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a id="relationshipTab"
+                 class="nav-link"
+                 [ngClass]="(isRelationshipTabActive) ? 'active':''"
+                 role="tab"
+                 aria-selected="false"
+                 aria-controls="relationshipPane"
+                 data-toggle="tab"
+                 href="#relationshipPane"
+                 (click)="switchTab('Relationships')">Relationships</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body tab-content p-0" *ngIf="!isAllowance && !isItemLoading">
+    <div id="itemDetailsPane"
+         class="tab-pane"
+         role="tabpanel"
+         aria-labelledby="itemDetailsPane"
+         [ngClass]="(isItemDetailsTabActive) ? 'show active':''">
+     <lc-assemblage-item
+       [isNew]="isNew"
+       [assemblage]="assemblage"
+       [assemblageItem]="assemblageItem"
+       [commingledCodeOptions]="commingledCodeOptions"
+       [criticalCodeOptions]="criticalCodeOptions"
+       [deferredCodeOptions]="deferredCodeOptions"
+       (editingItem)="setEditing($event)"
+     (updatedItem)="updateItem($event)">
+     </lc-assemblage-item>
+    </div>
+  </div>
+
+  <div class="card-body tab-content p-0" *ngIf="!isAllowance && !isItemLoading">
+    <div id="relationshipPane"
+         class="tab-pane"
+         role="tabpanel"
+         aria-labelledby="relationshipPane"
+         [ngClass]="(isRelationshipTabActive) ? 'show active':''">
+      <lc-assemblage-item-relationships
+        [assemblageItem]="assemblageItem"
+        (editingItem)="setEditing($event)">
+      </lc-assemblage-item-relationships>
+    </div>
+  </div>
+
+</div>

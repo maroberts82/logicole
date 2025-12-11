@@ -1,0 +1,465 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'sectionCurrentCondition'"
+  headerTitle='Current'>
+  <div header="sectionCurrentConditionHeader">
+    <lc-button
+      buttonId="roomCurrentConditionAddButton"
+      type="new"
+      ariaLabel="New"
+      classes="btn-sm float-left"
+      [titleAsTooltip]="true"
+      (click)="addSectionCurrentCondition()"
+      *ngIf="sectionService.editingConditionCurrent && sectionCurrentConditionEdit.length < sectionService.selectedSection.currentSectionConditionList.length+1">
+    </lc-button>
+    <div *lcElementChecker="updateElement">
+      <lc-button
+        buttonId="roomCurrentConditionEditButton"
+        type="edit"
+        ariaLabel="Edit"
+        [titleAsTooltip]="true"
+        [isDisabled]="!sectionService.selectedSection.isRecordActive || sectionService.editingAnyComponent || sectionService.editingCustomFields"
+        classes="btn-sm float-right"
+        (click)="editCurrentConditions()"
+        *ngIf="!sectionService.editingConditionCurrent">
+      </lc-button>
+      <lc-button
+        buttonId="roomCurrentConditionCancelButton"
+        type="cancel"
+        ariaLabel="Cancel"
+        [titleAsTooltip]="true"
+        classes="btn-sm ml-2 float-right"
+        (click)="cancelCurrentConditionEdit()"
+        *ngIf="sectionService.editingConditionCurrent">
+      </lc-button>
+      <lc-button
+        buttonId="roomCurrentConditionSaveButton"
+        type="save"
+        ariaLabel="Save"
+        [isDisabled]="false"
+        [titleAsTooltip]="true"
+        classes="btn-sm ml-2 float-right"
+        (click)="save()"
+        *ngIf="sectionService.editingConditionCurrent">
+      </lc-button>
+    </div>
+  </div>
+  <div section>
+    <div *ngIf="!sectionService.editingConditionCurrent">
+      <div *ngFor="let sectionCondition of sectionService.selectedSection.currentSectionConditionList;index as i">
+        <div class="card border-primary" id="{{'currentSectionCondition'+i}}" [ngClass]="i > 0 ? 'mt-3' : ''">
+          <div class="card-body">
+            <div class="row p-1">
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Source'"
+                                         [value]="sectionCondition.dataSource">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Condition Rating'"
+                                         [value]="sectionCondition.conditionTypeLabel">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Current Component Section Condition Index (CSCI)'"
+                                         [value]="sectionCondition.currentConditionIndex.toString()">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Inspector Name'"
+                                         [value]="sectionCondition.inspectorName">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Inspection Type'"
+                                         [value]="sectionCondition.inspectionType">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Used Sampling'"
+                                         [value]="sectionCondition.inspectionSampledInd | dmlesTrueFalse">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="row p-1">
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Inspection Source'"
+                                         [value]="sectionCondition.inspectionEvent">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Last Inspection Date'"
+                                         [value]="sectionCondition.inspectionDate | dmlesDate">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Last Component Section Condition Index (CSCI)'"
+                                         [value]="sectionCondition.initialConditionIndex.toString()">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Inspection Comments'"
+                                         [value]="sectionCondition.inspectionComments">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="row p-1" *ngIf="sectionCondition.distressDetails?.length > 0">
+              <div class="col-12">
+                <div class="h6 bold" role="heading" aria-level="2">Distress Surveys</div>
+                <table role="table" class="table table-striped table-sm m-0" aria-label="Distress Surveys">
+                  <thead role="rowgroup">
+                  <tr role="row" *ngIf="sectionCondition.distressDetails?.length > 0">
+                    <th role="columnheader" scope="col">Subcomponent Name</th>
+                    <th role="columnheader" scope="col">Subcomponent Quantity</th>
+                    <th role="columnheader" scope="col">Subcomponent Unit</th>
+                    <th role="columnheader" scope="col">Distress</th>
+                    <th role="columnheader" scope="col">Distress Severity</th>
+                    <th role="columnheader" scope="col">Distress Quantity</th>
+                    <th role="columnheader" scope="col">Density Percentage</th>
+                    <th role="columnheader" scope="col">Critical Indicator</th>
+                    <th role="columnheader" scope="col">Emergency Service Call Indicator</th>
+                    <th role="columnheader" scope="col">Emergency Service Call Number</th>
+                    <th role="columnheader" scope="col">Emergency Service Call Date</th>
+                  </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                  <tr role="row" *ngFor="let sectionConditionDistress of sectionCondition.distressDetails">
+                    <td role="cell">{{sectionConditionDistress.subcomponentName}}</td>
+                    <td role="cell">
+                      {{sectionConditionDistress.subcomponentQuantity}}
+                    </td>
+                    <td role="cell">{{sectionConditionDistress.subcomponentUomCode}}</td>
+                    <td role="cell">{{sectionConditionDistress.distressText}}</td>
+                    <td role="cell">{{sectionConditionDistress.distressSeverityText}}</td>
+                    <td role="cell">{{sectionConditionDistress.distressQuantity}}</td>
+                    <td role="cell">{{sectionConditionDistress.densityPercentText}}</td>
+                    <td role="cell">{{sectionConditionDistress.criticalIndicator | dmlesTrueFalse}}</td>
+                    <td role="cell">{{sectionConditionDistress.emergencyServiceCallInd | dmlesTrueFalse}}</td>
+                    <td role="cell">{{sectionConditionDistress.emergencyServiceCallNumber}}</td>
+                    <td role="cell">{{sectionConditionDistress.emergencyServiceCallDate | dmlesDate}}</td>
+                  </tr>
+                  <tr role="row" *ngIf="sectionCondition.distressDetails === null ||
+                       sectionCondition.distressDetails === undefined ||
+                       sectionCondition.distressDetails.length === 0">
+                    <td role="cell" colspan="10" class="text-center">No distress surveys found</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="sectionService.editingConditionCurrent">
+      <div *ngFor="let sectionCurrentCondition of sectionCurrentConditionEdit | orderBy:'-dataSource'; index as i">
+        <div class="card border-primary" id="{{'editCurrentSectionCondition'+i}}" [ngClass]="i > 0 ? 'mt-3' : ''">
+          <div class="card-body collapse" [ngClass]="(collapsed) ? '':'show'">
+            <div class="row p-1">
+              <div class="col-2">
+                <lc-text-input
+                  inputId="dataSource{{i}}"
+                  name="dataSource{{i}}"
+                  label="Source" [hideLabel]="false"
+                  [isRequired]="true"
+                  [(ngModel)]="sectionCurrentCondition.dataSource">
+                </lc-text-input>
+              </div>
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Condition Rating'"
+                                         [value]="sectionCurrentCondition.conditionTypeLabel">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-2">
+                <lc-number-input
+                  inputId="currentConditionIndex{{i}}"
+                  name="currentConditionIndex{{i}}"
+                  [isRequired]="true"
+                  [minimumValue]="minConditionIndexValue"
+                  [maximumValue]="maxConditionIndexValue"
+                  [label]="'Current Component Section Condition Index (CSCI)'" [hideLabel]="false"
+                  [(ngModel)]="sectionCurrentCondition.currentConditionIndex"
+                  (ngModelChange)="setConditionTypeGivenCurrentConditionIndex(i, sectionCurrentCondition.currentConditionIndex)">
+                </lc-number-input>
+              </div>
+              <div class="col-2">
+                <lc-text-input
+                  inputId="inspectorName{{i}}"
+                  name="inspectorName{{i}}"
+                  [label]="'Inspector Name'" [hideLabel]="false"
+                  [isRequired]="true"
+                  [(ngModel)]="sectionCurrentCondition.inspectorName">
+                </lc-text-input>
+              </div>
+              <div class="col-2">
+                <lc-dropdown
+                  bindLabel='text'
+                  inputId="inspectionType{{i}}"
+                  name="inspectionType{{i}}"
+                  [label]="'Inspection Type'" [hideLabel]="false"
+                  loadingText="Loading ..."
+                  placeHolder='Choose A Inspection Type'
+                  [closeOnSelect]="true"
+                  [isRequired]="true"
+                  [multiple]="false"
+                  [addTag]="false"
+                  [options]="sectionInspectionTypes"
+                  [searchUntilTermFound]="true"
+                  [virtualScroll]="true"
+                  [(ngModel)]="sectionCurrentCondition.inspectionType">
+                </lc-dropdown>
+              </div>
+              <div class="col-2">
+                <lc-dropdown
+                  bindLabel='text'
+                  inputId="inspectionSampledInd{{i}}"
+                  name="inspectionSampledInd{{i}}"
+                  [label]="'Used Sampling'" [hideLabel]="false"
+                  loadingText="Loading ..."
+                  placeHolder='Used Sampling?'
+                  [closeOnSelect]="true"
+                  [isRequired]="true"
+                  [multiple]="false"
+                  [addTag]="false"
+                  [options]="yesOrNo"
+                  [searchUntilTermFound]="true"
+                  [virtualScroll]="true"
+                  [(ngModel)]="sectionCurrentCondition.inspectionSampledInd">
+                </lc-dropdown>
+              </div>
+            </div>
+            <div class="row p-1">
+              <div class="col-2">
+                <lc-text-input
+                  inputId="inspectionEvent{{i}}"
+                  name="inspectionEvent{{i}}"
+                  [label]="'Inspection Source'" [hideLabel]="false"
+                  [isRequired]="true"
+                  [(ngModel)]="sectionCurrentCondition.inspectionEvent">
+                </lc-text-input>
+              </div>
+              <div class="col-2">
+                <lc-date-input
+                  inputId="inspectionDate{{i}}"
+                  name="inspectionDate{{i}}"
+                  [label]="'Last Inspection Date'" [hideLabel]="false"
+                  title="Enter the date (yyyy-mm-dd) when the Section condition was inspected."
+                  [isRequired]="true"
+                  (ngModelChange)="setInspectionDate(i, $event)"
+                  [maxDate]="maxDate"
+                  [(ngModel)]="sectionCurrentCondition.inspectionDate">
+                </lc-date-input>
+              </div>
+              <div class="col-2">
+                <lc-number-input
+                  inputId="initialConditionIndex{{i}}"
+                  name="initialConditionIndex{{i}}"
+                  [isRequired]="true"
+                  [minimumValue]="minConditionIndexValue"
+                  [maximumValue]="maxConditionIndexValue"
+                  [label]="'Last Component Section Condition Index (CSCI)'" [hideLabel]="false"
+                  [(ngModel)]="sectionCurrentCondition.initialConditionIndex">
+                </lc-number-input>
+              </div>
+              <div class="col-2">
+                <lc-text-input
+                  inputId="inspectionComments{{i}}"
+                  name="inspectionComments{{i}}"
+                  [label]="'Inspection Comments'" [hideLabel]="false"
+                  [isRequired]="false"
+                  [(ngModel)]="sectionCurrentCondition.inspectionComments">
+                </lc-text-input>
+              </div>
+              <div class="col-2">
+                <div *ngIf="!updatingSectionConditions">
+                <span class="text-italic text-success" style="font-size: 10px"
+                      *ngIf="sectionCurrentCondition.isNewRecord">
+                  NEW
+                </span>
+                  <span style="font-size: 10px"
+                        *ngIf="!sectionCurrentCondition.isNewRecord && sectionCurrentConditionEdit.length > 1">
+                  Will move to History
+                </span>
+                </div>
+              </div>
+              <div class="col-2">
+                <lc-delete-button-set
+                  [uniqueIdPrefix]="'sectionCurrentCondition'"
+                  [uniqueTextDescription]="'Section Current Condition'"
+                  [recordIndex]="i"
+                  [showMarkedForDeleteAndUndoButton]="sectionCurrentCondition.isMarkedForDelete"
+                  (undoCallback)="sectionCurrentCondition.isMarkedForDelete = false"
+                  [showDeleteButton]="!sectionCurrentCondition.isMarkedForDelete && !sectionCurrentCondition.isNewRecord"
+                  (deleteCallback)="sectionCurrentCondition.isMarkedForDelete = true"
+                  [showRemoveButton]="!sectionCurrentCondition.isMarkedForDelete && sectionCurrentCondition.isNewRecord"
+                  (removeCallback)="removeSectionCurrentCondition(i)">
+                </lc-delete-button-set>
+              </div>
+            </div>
+            <div class="row p-1">
+              <div class="col">
+                <div class="h6 bold" role="heading" aria-level="2">Distress Surveys</div>
+                <lc-button
+                  buttonId="distressDetailAddButton"
+                  type="new"
+                  ariaLabel="New"
+                  classes="btn-sm float-left"
+                  [titleAsTooltip]="true"
+                  (click)="addSectionDistressDetail(i)"
+                  *ngIf="sectionCurrentCondition.inspectionType === 'Distress Survey'">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+          <div *ngFor="let distressDetail of sectionCurrentConditionEdit[i].distressDetails; index as j">
+            <div class="card border-primary mr-3 ml-3 mb-3" id="{{'distressDetail'+j}}">
+              <div class="card-body collapse" [ngClass]="(collapsed) ? '':'show'">
+                <div class="row p-1">
+                  <div class="col-2">
+                    <lc-text-input
+                      inputId="subcomponentName{{j}}"
+                      name="subcomponentName{{j}}"
+                      [label]="'Subcomponent Name'" [hideLabel]="false"
+                      [isRequired]="false"
+                      [(ngModel)]="distressDetail.subcomponentName">
+                    </lc-text-input>
+                  </div>
+                  <div class="col-2">
+                    <lc-number-input
+                      inputId="subcomponentQuantity{{j}}"
+                      name="subcomponentQuantity{{j}}"
+                      [isRequired]="false"
+                      [minimumValue]="minConditionIndexValue"
+                      [maximumValue]="maxConditionIndexValue"
+                      [label]="'Subcomponent Quantity'" [hideLabel]="false"
+                      [(ngModel)]="distressDetail.subcomponentQuantity">
+                    </lc-number-input>
+                  </div>
+                  <div class="col-2">
+                    <lc-text-input
+                      inputId="subcomponentUomCode{{j}}"
+                      name="subcomponentUomCode{{j}}"
+                      [label]="'Subcomponent Unit'" [hideLabel]="false"
+                      [isRequired]="false"
+                      [(ngModel)]="distressDetail.subcomponentUomCode">
+                    </lc-text-input>
+                  </div>
+                  <div class="col-2">
+                    <lc-text-input
+                      inputId="distressText{{j}}"
+                      name="distressText{{j}}"
+                      [label]="'Distress'" [hideLabel]="false"
+                      [isRequired]="false"
+                      [(ngModel)]="distressDetail.distressText">
+                    </lc-text-input>
+                  </div>
+                  <div class="col-2">
+                    <lc-text-input
+                      inputId="distressSeverityText{{j}}"
+                      name="distressSeverityText{{j}}"
+                      [label]="'Distress Severity'" [hideLabel]="false"
+                      [isRequired]="false"
+                      [(ngModel)]="distressDetail.distressSeverityText">
+                    </lc-text-input>
+                  </div>
+                  <div class="col-2">
+                    <lc-number-input
+                      inputId="distressQuantity{{j}}"
+                      name="distressQuantity{{j}}"
+                      [isRequired]="false"
+                      [minimumValue]="minConditionIndexValue"
+                      [maximumValue]="maxConditionIndexValue"
+                      [label]="'Distress Quantity'" [hideLabel]="false"
+                      [(ngModel)]="distressDetail.distressQuantity">
+                    </lc-number-input>
+                  </div>
+                </div>
+                <div class="row p-1">
+                  <div class="col-2">
+                    <lc-text-input
+                      inputId="densityPercentText{{j}}"
+                      name="densityPercentText{{j}}"
+                      [label]="'Density Percentage'" [hideLabel]="false"
+                      [isRequired]="false"
+                      [(ngModel)]="distressDetail.densityPercentText">
+                    </lc-text-input>
+                  </div>
+                  <div class="col-2">
+                    <lc-dropdown
+                      bindLabel='text'
+                      inputId="criticalIndicator{{i}}"
+                      name="criticalIndicator{{i}}"
+                      [label]="'Critical Indicator'" [hideLabel]="false"
+                      loadingText="Loading ..."
+                      placeHolder='Critical?'
+                      [closeOnSelect]="true"
+                      [isRequired]="false"
+                      [multiple]="false"
+                      [addTag]="false"
+                      [options]="yesOrNo"
+                      [searchUntilTermFound]="true"
+                      [virtualScroll]="true"
+                      [(ngModel)]="distressDetail.criticalIndicator">
+                    </lc-dropdown>
+                  </div>
+                  <div class="col-2">
+                    <lc-dropdown
+                      bindLabel='text'
+                      inputId="emergencyServiceCallInd{{i}}"
+                      name="emergencyServiceCallInd{{i}}"
+                      [label]="'Emergency Service Call Indicator'" [hideLabel]="false"
+                      loadingText="Loading ..."
+                      placeHolder='Emergency Service Call?'
+                      [closeOnSelect]="true"
+                      [isRequired]="false"
+                      [multiple]="false"
+                      [addTag]="false"
+                      [options]="yesOrNo"
+                      [searchUntilTermFound]="true"
+                      [virtualScroll]="true"
+                      [(ngModel)]="distressDetail.emergencyServiceCallInd">
+                    </lc-dropdown>
+                  </div>
+                  <div class="col-2">
+                    <lc-text-input
+                      inputId="emergencyServiceCallNumber{{j}}"
+                      name="emergencyServiceCallNumber{{j}}"
+                      [label]="'Emergency Service Call Number'" [hideLabel]="false"
+                      [isRequired]="false"
+                      [(ngModel)]="distressDetail.emergencyServiceCallNumber">
+                    </lc-text-input>
+                  </div>
+                  <div class="col-2">
+                    <lc-date-input
+                      inputId="emergencyServiceCallDate{{j}}"
+                      name="emergencyServiceCallDate{{j}}"
+                      [label]="'Emergency Service Call Date'" [hideLabel]="false"
+                      title="Enter the date (yyyy-mm-dd) when the Emergency Service Call was made."
+                      [isRequired]="false"
+                      (ngModelChange)="setEmergencyServiceCallDate(i, j, $event)"
+                      [maxDate]="maxDate"
+                      [(ngModel)]="distressDetail.emergencyServiceCallDate">
+                    </lc-date-input>
+                  </div>
+                  <div class="col-2">
+                    <lc-delete-button-set
+                      [uniqueIdPrefix]="'distressDetail'"
+                      [uniqueTextDescription]="'Distress Survey'"
+                      [recordIndex]="j"
+                      [showMarkedForDeleteAndUndoButton]="distressDetail.isMarkedForDelete"
+                      (undoCallback)="distressDetail.isMarkedForDelete = false"
+                      [showDeleteButton]="!distressDetail.isMarkedForDelete && !distressDetail.isNewRecord"
+                      (deleteCallback)="distressDetail.isMarkedForDelete = true"
+                      [showRemoveButton]="!distressDetail.isMarkedForDelete && distressDetail.isNewRecord"
+                      (removeCallback)="removeDistressDetail(i, j)">
+                    </lc-delete-button-set>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

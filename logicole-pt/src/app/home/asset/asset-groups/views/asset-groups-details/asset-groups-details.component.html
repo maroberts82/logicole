@@ -1,0 +1,424 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Equipment Groups Details page loaded</span>
+  <div class="card">
+    <div class="card-header text-white bg-gradient-secondary">
+      <span class="h4 float-left mt-1 mb-0" role="heading" aria-level="2" tabindex="0">
+        {{assetGroupService.selectedAssetGroup.assetGroupName || '&nbsp;'}}
+      </span>
+      <div class="float-right" *lcElementChecker="editGroupElement">
+        <lc-button *ngIf="!isEditingAssetGroup && !assetGroupService.assetGroupNew && !isMultiSelectEnabled && !isAssetAdding"
+                   buttonId="editAssetGroup"
+                   type="edit"
+                   classes="btn-sm"
+                   title="Edit Equipment Group Information"
+                   ariaLabel="Edit Equipment Group Information"
+                   (click)="onEditAssetGroup()">
+        </lc-button>
+        <lc-button *ngIf="isEditingAssetGroup"
+                   buttonId="saveAssetGroup"
+                   type="save"
+                   classes="btn-sm"
+                   title="Save Equipment Group Information"
+                   ariaLabel="Save Equipment Group Information"
+                   (click)="onSaveAssetGroup()">
+        </lc-button>
+        <lc-button *ngIf="isEditingAssetGroup"
+                   buttonId="cancelAssetGroup"
+                   type="cancel"
+                   classes="btn-sm"
+                   title="Cancel Equipment Group Information"
+                   ariaLabel="Cancel Equipment Group Information"
+                   (click)="onCancelEdit()">
+        </lc-button>
+      </div>
+      <pagination [boundaryLinks]="true"
+                  [totalItems]="assetManagementBulkUpdateService.selectedEquipmentGroups.length"
+                  [maxSize]="5"
+                  [rotate]="true"
+                  (pageChanged)="onPageChanged($event.page-1)"
+                  [itemsPerPage]="1"
+                  previousText="&lsaquo;" nextText="&rsaquo;" firstText="&laquo;" lastText="&raquo;"
+                  class="float-right mb-0 mr-5"
+                  *ngIf="isPaginationVisible()"
+                  [(ngModel)]="currentPage">
+      </pagination>
+    </div>
+    <div class="card-body">
+      <div class="mb-2" *ngIf="!isEditingAssetGroup && !assetGroupService.assetGroupNew">
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value label="Installation"
+                                     [value]="assetGroupService.selectedAssetGroup.installationRef?.code + ' - ' + assetGroupService.selectedAssetGroup.installationRef?.name">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Site"
+                                     [value]="assetGroupService.selectedAssetGroup.installationSiteRef?.rpsuid + ' - '
+                                      + assetGroupService.selectedAssetGroup.installationSiteRef?.name">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Facility"
+                                     [value]="assetGroupService.selectedAssetGroup.facilityRef?.facilityNumber + ' - '
+                                      + assetGroupService.selectedAssetGroup.facilityRef?.name">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value label="Group Name"
+                                     [value]="assetGroupService.selectedAssetGroup.assetGroupName">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Nomenclature"
+                                     [value]="assetGroupService.selectedAssetGroup.nomenclatureRef?.nomenclatureCode + ' - '
+                                      + assetGroupService.selectedAssetGroup.nomenclatureRef?.nomenclatureText">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value label="Risk Factor"
+                                     [value]="assetGroupService.selectedAssetGroup.riskFactor">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Quality Assurance Inspection Method"
+                                     [value]="assetGroupService.selectedAssetGroup.qaInspectionMethod">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Quality Control Inspection Method"
+                                     [value]="assetGroupService.selectedAssetGroup.qcInspectionMethod">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+      </div>
+      <div class="mb-2" *ngIf="isEditingAssetGroup || assetGroupService.assetGroupNew">
+        <form #editAssetGroupForm="ngForm" id="editAssetGroupForm" name="editAssetGroupForm">
+          <div class="row">
+            <ng-container *ngIf="!assetGroupService.assetGroupNew else newAssetGroupLocation">
+              <div class="col-3">
+                <lc-readonly-label-value label="Installation"
+                                         [value]="assetGroupService.selectedAssetGroup.installationRef?.code + ' - ' + assetGroupService.selectedAssetGroup.installationRef?.name">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-3">
+                <lc-readonly-label-value label="Site"
+                                         [value]="assetGroupService.selectedAssetGroup.installationSiteRef?.rpsuid + ' - '
+                                      + assetGroupService.selectedAssetGroup.installationSiteRef?.name">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-3">
+                <lc-readonly-label-value label="Facility"
+                                         [value]="assetGroupService.selectedAssetGroup.facilityRef?.facilityNumber + ' - '
+                                      + assetGroupService.selectedAssetGroup.facilityRef?.name">
+                </lc-readonly-label-value>
+              </div>
+            </ng-container>
+            <ng-template #newAssetGroupLocation>
+              <div class="form-group col-3">
+                <lc-dropdown
+                  inputId="installation"
+                  name="installation"
+                  label="Installation"
+                  placeHolder="Select an Installation"
+                  loadingText="Loading ..."
+                  bindLabel="text"
+                  bindValue="value"
+                  [options]="installationOptions"
+                  [loading]="loadingInstallations"
+                  [multiple]="false"
+                  [closeOnSelect]="true"
+                  [isRequired]="true"
+                  [(ngModel)]="assetGroupService.selectedAssetGroup.installationRef.id"
+                  (valueChange)="onInstallationRefChange($event)">
+                </lc-dropdown>
+              </div>
+              <div class="form-group col-3">
+                <lc-dropdown
+                  inputId="site"
+                  name="site"
+                  label="Site"
+                  placeHolder="Select a Site"
+                  loadingText="Loading ..."
+                  bindLabel="uidName"
+                  [options]="siteRefOptions"
+                  [loading]="loadingSites"
+                  [multiple]="false"
+                  [closeOnSelect]="true"
+                  [isRequired]="true"
+                  [disabled]="isSiteDisabled"
+                  [(ngModel)]="assetGroupService.selectedAssetGroup.installationSiteRef"
+                  (valueChange)="onSiteRefChange($event)">
+                </lc-dropdown>
+              </div>
+              <div class="form-group col-3">
+                <lc-dropdown
+                  inputId="facility"
+                  name="facility"
+                  label="Facility"
+                  placeHolder="Select a Facility"
+                  loadingText="Loading ..."
+                  bindLabel="text"
+                  bindValue="value"
+                  [options]="facilityOptions"
+                  [loading]="loadingFacilities"
+                  [multiple]="false"
+                  [closeOnSelect]="true"
+                  [isRequired]="true"
+                  [disabled]="isFacilityDisabled"
+                  [(ngModel)]="assetGroupService.selectedAssetGroup.facilityRef.id"
+                  (valueChange)="onFacilityRefChange($event)">
+                </lc-dropdown>
+              </div>
+            </ng-template>
+          </div>
+          <div class="row">
+            <div class="form-group col-3">
+              <lc-text-input inputId="assetGroupName"
+                             label="Equipment Group Name"
+                             name="assetGroupName"
+                             [(ngModel)]="assetGroupService.selectedAssetGroup.assetGroupName"
+                             [isRequired]="true">
+              </lc-text-input>
+            </div>
+            <div class="form-group col-3">
+              <lc-dropdown
+                inputId="nomenclature"
+                name="nomenclature"
+                label="Nomenclature"
+                placeHolder="Select a Nomenclature"
+                loadingText="Loading ..."
+                bindLabel="text"
+                bindValue="value"
+                [options]="assetService.nomenclatureOptions"
+                [loading]="assetService.loadingNomenclatures"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [(ngModel)]="assetGroupService.selectedAssetGroup.nomenclatureRef.id"
+                (valueChange)="onNomenclatureRefChange($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="row">
+            <div class="form-group col-3">
+              <lc-dropdown
+                inputId="riskFactor"
+                name="riskFactor"
+                label="Risk Factor"
+                placeHolder="Select a Risk Factor"
+                loadingText="Loading ..."
+                bindLabel="text"
+                bindValue="value"
+                [options]="riskFactorOptions"
+                [loading]="isLoadingRiskFactors"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [(ngModel)]="assetGroupService.selectedAssetGroup.riskFactor">
+              </lc-dropdown>
+            </div>
+            <div class="form-group col-3">
+              <lc-dropdown
+                inputId="qaInspectionMethod"
+                name="qaInspectionMethod"
+                label="Quality Assurance Inspection Method"
+                placeHolder="Select a Quality Assurance Inspection Method"
+                loadingText="Loading ..."
+                bindLabel="text"
+                bindValue="value"
+                [options]="assetService.qaQcInspectionMethodOptions"
+                [loading]="assetService.loadingQaQcInspectionMethods"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="assetGroupService.selectedAssetGroup.qaInspectionMethod">
+              </lc-dropdown>
+            </div>
+            <div class="form-group col-3">
+              <lc-dropdown
+                inputId="qcInspectionMethod"
+                name="qcInspectionMethod"
+                label="Quality Control Inspection Method"
+                placeHolder="Select a Quality Control Inspection Method"
+                loadingText="Loading ..."
+                bindLabel="text"
+                bindValue="value"
+                [options]="assetService.qaQcInspectionMethodOptions"
+                [loading]="assetService.loadingQaQcInspectionMethods"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="assetGroupService.selectedAssetGroup.qcInspectionMethod">
+              </lc-dropdown>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="card" style="z-index:99">
+        <div class="card-header bg-gradient-secondary" id="assetGroupDetailsTabHeader">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-orientation="horizontal" tabindex="0"
+              aria-label="Equipment Group Details tabs. Tabs include Equipment Records and Maintenance Schedules">
+            <li class="nav-item" role="presentation">
+              <a id="assetsTab" class="nav-link active" role="tab" aria-selected="true" aria-controls="assetsPane"
+                 data-toggle="tab" href="#assetsPane">Assets</a>
+            </li>
+            <li class="nav-item" role="presentation" *ngIf="!assetGroupService.assetGroupNew">
+              <a id="schedulesTab" class="nav-link" role="tab" aria-selected="false" aria-controls="schedulesPane"
+                 data-toggle="tab" href="#schedulesPane">Maintenance Schedules</a>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body tab-content p-0">
+          <div id="assetsPane" class="tab-pane show active" role="tabpanel" aria-labelledby="assetsTab">
+            <lc-data-wrapper *ngIf="!isAssetAdding && !assetGroupService.assetGroupNew"
+                             #assetRecordsWrapper
+                             [settings]="assetRecordsWrapperSettings"
+                             (headerButtonClicked)="onHeaderButtonClick($event)"
+                             (refreshButtonClicked)="loadAssetRecords()"
+                             (allDataUpdated)="assetRecordAllDataUpdated($event)"
+                             (dataDisplayUpdated)="assetRecordDisplayDataUpdated($event)">
+              <lc-loading-icon *ngIf="loadingAssetRecords"></lc-loading-icon>
+              <table role="table" class="table table-hover table-striped table-sm m-0" *ngIf="!loadingAssetRecords" aria-label="Remove Assets">
+                <thead role="rowgroup">
+                <tr role="row">
+                  <th *ngIf="isMultiSelectEnabled" role="columnheader" scope="col"
+                      class="text-center no-padding switch-column">
+                    <lc-checkbox checkBoxId="selectAllCheckbox"
+                                 ariaLabel="Click to select all or unselect all"
+                                 title="Click to select all or unselect all"
+                                 (change)="onSelectAllSwitchClick()"
+                                 [(ngModel)]="isAllSelected">
+                    </lc-checkbox>
+                  </th>
+                  <th role="columnheader" scope="col">Identifier</th>
+                  <th role="columnheader" scope="col">Risk Factor</th>
+                  <th role="columnheader" scope="col">Nomenclature</th>
+                  <th role="columnheader" scope="col">Organization</th>
+                  <th role="columnheader" scope="col">Facility Name</th>
+                  <th role="columnheader" scope="col">Room Name</th>
+                  <th role="columnheader" scope="col">Other Location</th>
+                  <th role="columnheader" scope="col">Record Status</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <tr role="row" *ngFor="let equipment of assetRecordsDisplayed; trackBy: trackAssetRecords; index as i"
+                    id="{{'assetRecord' + i}}">
+                  <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+                    <lc-checkbox checkBoxId="checkBox{{i}}"
+                                 ariaLabel="{{'Remove ' + equipment.identifier}}"
+                                 [(ngModel)]="equipment['selected']">
+                    </lc-checkbox>
+                  </td>
+                  <td role="cell">
+                    <a href="javascript:void(0);"
+                       title="View Equipment equipment details"
+                       (click)="onClickEquipment(equipment)">
+                      {{equipment.identifier}}
+                    </a>
+                  </td>
+                  <td role="cell">{{equipment.additionalInformation?.riskFactor}}</td>
+                  <td role="cell">{{equipment.nomenclatureRef?.nomenclatureText}}</td>
+                  <td role="cell">{{equipment.managedByNodeRef?.name}}</td>
+                  <td role="cell">{{equipment.locationInformation.facilityRef?.name}}</td>
+                  <td role="cell">{{equipment.locationInformation?.spaceRef?.identifier?
+                    equipment.locationInformation?.spaceRef?.identifier + ' - ' + equipment.locationInformation?.spaceRef?.localName : ''}}
+                  </td>
+                  <td role="cell">{{equipment.locationInformation?.otherLocation}}</td>
+                  <td role="cell" [ngClass]="equipment.isActive?'text-success':'text-danger'">
+                    <strong>{{equipment.isActive ? 'Active' : 'Inactive'}}</strong>
+                  </td>
+                </tr>
+                <tr *ngIf="assetRecordsDisplayed === null || assetRecordsDisplayed.length === 0">
+                  <td class="text-center" attr.colspan="{{isMultiSelectEnabled ? 9 : 8}}">No records found</td>
+                </tr>
+                </tbody>
+              </table>
+            </lc-data-wrapper>
+            <lc-data-wrapper *ngIf="isAssetAdding || assetGroupService.assetGroupNew"
+                             #assetRecordsNoGroupWrapper
+                             [settings]="assetRecordsNoGroupWrapperSettings"
+                             (headerButtonClicked)="onHeaderButtonNoGroupClick($event)"
+                             (refreshButtonClicked)="loadAssetRecordsWithNoGroup()"
+                             (allDataUpdated)="assetRecordNoGroupAllDataUpdated($event)"
+                             (dataDisplayUpdated)="assetRecordNoGroupDisplayDataUpdated($event)">
+              <lc-loading-icon *ngIf="loadingAssetRecords"></lc-loading-icon>
+              <table role="table" class="table table-hover table-striped table-sm m-0" *ngIf="!loadingAssetRecords" aria-label="Add Assets">
+                <thead role="rowgroup">
+                <tr role="row">
+                  <th *ngIf="isMultiSelectNoGroupEnabled" role="columnheader" scope="col"
+                      class="text-center no-padding switch-column">
+                    <lc-checkbox checkBoxId="selectAllNoGroupCheckbox"
+                                 ariaLabel="Click to select all or unselect all"
+                                 title="Click to select all or unselect all"
+                                 (change)="onSelectAllNoGroupSwitchClick()"
+                                 [(ngModel)]="isAllSelected">
+                    </lc-checkbox>
+                  </th>
+                  <th role="columnheader" scope="col">Identifier</th>
+                  <th role="columnheader" scope="col">Risk Factor</th>
+                  <th role="columnheader" scope="col">Nomenclature</th>
+                  <th role="columnheader" scope="col">Organization</th>
+                  <th role="columnheader" scope="col">Facility Name</th>
+                  <th role="columnheader" scope="col">Room Name</th>
+                  <th role="columnheader" scope="col">Other Location</th>
+                  <th role="columnheader" scope="col">Record Status</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <tr role="row" *ngFor="let equipment of assetRecordsDisplayedNoGroup; trackBy: trackAssetRecords; index as i"
+                    id="{{'assetRecordsNoGroup' + i}}">
+                  <td *ngIf="isMultiSelectNoGroupEnabled" role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+                    <lc-checkbox checkBoxId="checkBox{{i}}"
+                                 ariaLabel="{{'Add ' + equipment.identifier}}"
+                                 [(ngModel)]="equipment['selected']">
+                    </lc-checkbox>
+                  </td>
+                  <td role="cell">{{equipment.identifier}}</td>
+                  <td role="cell">{{equipment.additionalInformation?.riskFactor}}</td>
+                  <td role="cell">{{equipment.nomenclatureRef?.nomenclatureText}}</td>
+                  <td role="cell">{{equipment.managedByNodeRef?.name}}</td>
+                  <td role="cell">{{equipment.locationInformation?.facilityRef?.name}}</td>
+                  <td role="cell">{{equipment.locationInformation?.spaceRef?.identifier?
+                    equipment.locationInformation?.spaceRef?.identifier + ' - ' + equipment.locationInformation?.spaceRef?.localName : ''}}
+                  </td>
+                  <td role="cell">{{equipment.locationInformation?.otherLocation}}</td>
+                  <td role="cell" [ngClass]="equipment.isActive?'text-success':'text-danger'">
+                    <strong>{{equipment.isActive ? 'Active' : 'Inactive'}}</strong>
+                  </td>
+                </tr>
+                <tr *ngIf="assetRecordsDisplayedNoGroup === null || assetRecordsDisplayedNoGroup.length === 0">
+                  <td class="text-center" attr.colspan="{{isMultiSelectNoGroupEnabled ? 8 : 7}}">No records found</td>
+                </tr>
+                </tbody>
+              </table>
+            </lc-data-wrapper>
+          </div>
+          <div id="schedulesPane" class="tab-pane" role="tabpanel" aria-labelledby="schedulesTab"
+               *ngIf="!assetGroupService.assetGroupNew">
+            <lc-maintenance-schedule [assetGroup]="assetGroupService.selectedAssetGroup"
+                                     [assets]="assetRecordsAll"></lc-maintenance-schedule>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton" type="back" ariaLabel="Back" (buttonClicked)="onGoBack()"></lc-button>
+      <lc-button *ngIf="assetGroupService.assetGroupNew"
+                 buttonId="saveNewAssetGroupButton"
+                 type="save"
+                 ariaLabel="Save"
+                 classes="float-right"
+                 (click)="onSaveAssetGroup()">
+      </lc-button>
+    </div>
+  </div>
+  <lc-message-box messageBoxId="deleteEquipmentGroupMessageBox"
+                  #deleteEquipmentGroupMessageBox
+                  [title]="'Confirmation'"
+                  [message]="deleteEquipmentGroupMessageBoxText"
+                  [configuration]="deleteEquipmentGroupMessageBoxConfig"
+                  (buttonClicked)="onRemoveEquipmentGroup($event)">
+  </lc-message-box>
+</ui-view>

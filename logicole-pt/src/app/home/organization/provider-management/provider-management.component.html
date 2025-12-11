@@ -1,0 +1,59 @@
+<ui-view>
+  <div>
+    <div>
+      <lc-button [buttonId]="'addingLookupButton'" type="new"
+                 text="New Provider"
+                 title="Add New Service Provider"
+                 classes="mb-2" (buttonClicked)="addNewProvider()"></lc-button>
+    </div>
+    <lc-data-wrapper #providerDataWrapper
+                     [settings]="wrapperSettings"
+                     [isLoading]="isLoading"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="providerWrapperComponent.recordCount + 1">
+          <caption></caption>
+          <thead>
+          <tr>
+            <th class="col align-middle">Name</th>
+            <th class="col align-middle">Provider Type</th>
+            <th class="col align-middle">Parameters</th>
+          </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let provider of providers; index as i; trackBy: trackProviders">
+              <td><a id="{{'provider' + i}}"
+                     href="javascript:void(0);"
+                     title="Edit provider"
+                     (click)="goToEditProvider(provider)">
+                {{provider.name}}
+              </a></td>
+              <td>{{provider.type}}</td>
+              <td>
+                <ul *ngFor="let parameter of provider.parameters; index as j">
+                  <li>{{parameter}}</li>
+                </ul>
+              </td>
+              <td>
+                <lc-button (buttonClicked)="deleteProvider(provider)"
+                           [titleAsTooltip]="true"
+                           buttonId="deleteProviderButton{{i}}"
+                           classes="btn-sm"
+                           text=""
+                           title="Delete {{provider.name}} Provider"
+                           tooltipPlacement="top"
+                           type="delete"></lc-button>
+              </td>
+            </tr>
+            <tr *ngIf="providers && providers.length === 0">
+              <td class="align-middle" colspan="3">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>
+

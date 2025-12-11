@@ -1,0 +1,101 @@
+  <div class="card-body">
+    <ng-container *ngIf="!isEditing">
+      <div class="row">
+        <div class="col-6">
+          <lc-readonly-label-value label="Impact Reason" [value]="impact?.impactReason"></lc-readonly-label-value>
+        </div>
+        <div class="col-6">
+          <lc-readonly-label-value label="Impact Type" [value]="impact?.impactType"></lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-4">
+          <lc-readonly-label-value
+            label="Impact Start Date/Time"
+            [value]="datePipe.transform(impact?.impactStartDate, dateTimeFormat)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-4">
+          <lc-readonly-label-value
+            label="Impact End Date/Time"
+            [value]="datePipe.transform(impact?.impactEndDate, dateTimeFormat)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-4">
+          <lc-readonly-label-value
+            label="Impact Duration"
+            [value]="impact?.durationText">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </ng-container>
+    <form #impactEditDetailsForm="ngForm" name="impactEditDetailsForm">
+      <ng-container *ngIf="isEditing">
+        <div class="row">
+          <div class="col-6">
+            <lc-dropdown
+              [(ngModel)]="impact.impactReason"
+              [addTag]="true"
+              [closeOnSelect]="true"
+              [inputId]="'impactReasonAdd'"
+              [isRequired]="true"
+              [label]="'Impact Reason'"
+              [multiple]="false"
+              [options]="impactReasonList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              name="impactReason">
+            </lc-dropdown>
+          </div>
+          <div class="col-6">
+            <lc-dropdown
+              [(ngModel)]="impact.impactType"
+              [addTag]="true"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [multiple]="false"
+              [options]="impactTypeList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              [inputId]="'impactTypeAdd'"
+              [label]="'Impact Type'"
+              name="impactType">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="row mt-2">
+          <div class="col-4">
+            <lc-datetime-input
+              [(ngModel)]="impact.impactStartDate"
+              [inputId]="'impactStartDateEdit'"
+              [isRequired]="true"
+              [label]="'Impact Start Date/Time'"
+              [maxDate]="impact.impactEndDate"
+              [showMeridian]="false"
+              (ngModelChange)="updateDuration()"
+              name="impactStartDateEdit">
+            </lc-datetime-input>
+          </div>
+          <div class="col-4">
+            <lc-datetime-input
+              [(ngModel)]="impact.impactEndDate"
+              [minDate]="impact.impactStartDate"
+              [showMeridian]="false"
+              [inputId]="'impactEndDateEdit'"
+              [label]="'Impact End Date/Time'"
+              (ngModelChange)="updateDuration()"
+              name="impactEndDateEdit">
+            </lc-datetime-input>
+            <div *ngIf="impact.durationMilliseconds < 0"
+                 class="validation-error ng-star-inserted">{{dateCompareErrorMessage}}</div>
+          </div>
+          <div class="col-4">
+            <lc-readonly-label-value
+              label="Impact Duration"
+              [value]="impact.durationText">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+      </ng-container>
+    </form>
+  </div>

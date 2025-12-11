@@ -1,0 +1,97 @@
+import {Buyer} from '@lc-buyer-models';
+import {BuyerRef} from '../../models/buyer-ref.model';
+import {Seller} from '@lc-seller-models';
+import {SellerRef} from '../../../fulfillment/models/seller-ref.model';
+import {SellerTypeOrderConfiguration} from '../../../fulfillment/models/seller-type-order-configuration.model';
+import {Note} from '@lc-app-models';
+import {OrderItem} from './order-item.model';
+import {SellerLocation} from '../../../fulfillment/models/seller-location.model';
+import {CommodityCodeRef} from "../../../catalog/models/commodity-code-ref.model";
+import { AuthorizedNode } from 'app/home/finance/models/authorized-node.model';
+import { FundingNodeRef } from 'app/home/finance/models/funding-node-ref.model';
+
+export class OrderDTO{
+  public id: string;
+  public orderIdentifier: string;
+  public buyer: Buyer;
+  public buyerRef: BuyerRef;
+  public callNumber: string;
+  public contractNumber: string;
+  public vendorReferenceNumber: string;
+  public contractExpirationDate: Date;
+  public createdBy: any;
+  public createdDate: Date;
+  public datePlaced: Date;
+  public dateReceived: Date;
+  public dateCancelled: Date;
+  public delayedDeliveryDate: Date;
+  public deliveryMethod: any;
+  public fiscalYear: string;
+  public fundingNodeRef: any;
+  public isNonSubmitOrder: boolean;
+  public isEmergencyOrder: boolean;
+  public isCreditOrder: boolean;
+  public isHoldingOrder: boolean;
+  public orderItems: Array<OrderItem>;
+  public seller: Seller;
+  public sellerRef: SellerRef;
+  public sellerTypeOrderConfiguration: SellerTypeOrderConfiguration;
+  public shippingAddress: any = {};
+  public shippingAddressList: Array<any>;
+  public primeVendorDelayedDelivery: any;
+  public notes: Array<Note> = [];
+  public shippingHandling: number;
+  public exceptions: Array<string>;
+  public purchaseCards: any[];
+  public purchaseCardRef: any;
+  public shippingCommodityCodeRef: CommodityCodeRef;
+  public shippingFundingNodeRef: FundingNodeRef;
+  public buyerSellerLocation: SellerLocation;
+  public organizationSellerAccountNumber: string;
+  public userSellerAccountNumber: string;
+
+  // PT Only
+  public totalCost: number;
+  public totalItems: number;
+  public orderStatus: string;
+
+  constructor(obj?: OrderDTO) {
+    this.id = obj && obj.id;
+    this.orderIdentifier = obj && obj.orderIdentifier;
+    this.buyer = obj && obj.buyer;
+    this.buyerRef = obj && obj.buyerRef;
+    this.callNumber = obj && obj.callNumber;
+    this.contractNumber = obj && obj.contractNumber;
+    this.vendorReferenceNumber = obj && obj.vendorReferenceNumber;
+    this.contractExpirationDate = obj && obj.contractExpirationDate;
+    this.createdBy = obj && obj.createdBy;
+    this.createdDate = obj && obj.createdDate;
+    this.datePlaced = obj && obj.datePlaced;
+    this.dateReceived = obj && obj.dateReceived;
+    this.dateCancelled = obj && obj.dateCancelled;
+    this.delayedDeliveryDate = obj && obj.delayedDeliveryDate;
+    this.deliveryMethod = obj && obj.deliveryMethod;
+    this.fiscalYear = obj && obj.fiscalYear;
+    this.fundingNodeRef = obj && obj.fundingNodeRef;
+    this.isNonSubmitOrder = obj && obj.isNonSubmitOrder || false;
+    this.isEmergencyOrder = obj && obj.isEmergencyOrder || false;
+    this.isCreditOrder = obj && obj.isCreditOrder || false;
+    this.isHoldingOrder = obj && obj.isHoldingOrder || false;
+    this.orderItems = obj && obj.orderItems || [];
+    this.seller = obj && obj.seller;
+    this.sellerRef = obj && obj.sellerRef;
+    this.sellerTypeOrderConfiguration = obj && obj.sellerTypeOrderConfiguration || new SellerTypeOrderConfiguration();
+    this.shippingAddress = obj && obj.shippingAddress;
+    this.shippingAddressList = obj && obj.shippingAddressList || [];
+    this.notes = obj && obj.notes || [];
+    this.shippingHandling = obj && obj.shippingHandling || 0;
+    this.exceptions = obj && obj.exceptions || [];
+    this.purchaseCards = obj && obj.purchaseCards || [];
+    this.purchaseCardRef = obj && obj.purchaseCardRef;
+    this.shippingCommodityCodeRef = obj && obj.shippingCommodityCodeRef || new CommodityCodeRef();
+    this.shippingFundingNodeRef = obj && obj.shippingFundingNodeRef || new FundingNodeRef();
+    this.buyerSellerLocation = obj && obj.buyerSellerLocation;
+    this.organizationSellerAccountNumber = obj && obj.organizationSellerAccountNumber;
+    this.userSellerAccountNumber = obj && obj.userSellerAccountNumber;
+  }
+}

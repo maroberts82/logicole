@@ -1,0 +1,287 @@
+<div class="card mb-2">
+  <div class="card-header">
+    <h2 class="card-title">Financial</h2>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col">
+        <lc-readonly-label-value label="Document Number" title="Document Number" [value]="financeBusinessEvent.financeItem?.documentNumber"></lc-readonly-label-value>
+        <lc-readonly-label-value label="Line Number" title="Line Number" [value]="financeBusinessEvent.financeItem?.lineNumber?.toString()"></lc-readonly-label-value>
+        <lc-readonly-label-value label="Description" title="Description" [value]="financeBusinessEvent.description"></lc-readonly-label-value>
+      </div>
+      <div class="col">
+        <lc-readonly-label-value label="Project Contract Type" title="Project Contract Type" [value]="financeBusinessEvent.projectContractType"></lc-readonly-label-value>
+        <lc-readonly-label-value label="Project Number" title="Project Number" [value]="financeBusinessEvent.projectNumber"></lc-readonly-label-value>
+        <lc-readonly-label-value label="Contract Number" title="Contract Number" [value]="financeBusinessEvent.contractNumber"></lc-readonly-label-value>
+      </div>
+      <div class="col">
+        <lc-readonly-label-value label="Fund Code" title="Fund Code" [value]="financeBusinessEvent.fundCode"></lc-readonly-label-value>
+        <lc-readonly-label-value label="Prior Target" title="Prior Target" [value]="financeBusinessEvent.beforeTarget | currency"></lc-readonly-label-value>
+        <lc-readonly-label-value label="Current Target" title="Current Target" [value]="financeBusinessEvent.afterTarget | currency"></lc-readonly-label-value>
+      </div>
+      <div class="col">
+        <lc-readonly-label-value label="Quantity" title="Quantity" [value]="financeBusinessEvent.quantity?.toString()"></lc-readonly-label-value>
+        <lc-readonly-label-value label="Price" title="Price" [value]="financeBusinessEvent.amount | currency"></lc-readonly-label-value>
+        <lc-readonly-label-value label="Total" title="Total" [value]="financeBusinessEvent.total | currency"></lc-readonly-label-value>
+      </div>
+    </div>
+
+    <div class="card mb-2" *ngIf="financeBusinessEvent?.financeItem?.commodityCodeRef">
+      <div class="card-header">
+        <h3 class="card-title">Commodity Type</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value label="Commodity Name" title="Commodity Name" [value]="financeBusinessEvent.financeItem?.commodityCodeRef?.name"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Commodity Code" title="Commodity Code" [value]="financeBusinessEvent.financeItem?.commodityCodeRef?.code"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Commodity Type" title="Commodity Type" [value]="financeBusinessEvent.financeItem?.commodityCodeRef?.commodityType || financeBusinessEvent.financeItem?.commodityCodeRef?.type"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Commodity Class" title="Commodity Class" [value]="financeBusinessEvent.financeItem?.commodityCodeRef?.commodityClassName"></lc-readonly-label-value>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-2" *ngIf="financeBusinessEvent?.projectCenterRef">
+      <div class="card-header">
+        <h3 class="card-title">Project Center</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value label="Name" title="Project Center Name" [value]="financeBusinessEvent.projectCenterRef?.name"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Description" title="Project Center Description" [value]="financeBusinessEvent.projectCenterRef?.description"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Fiscal Year" title="Fiscal Year" [value]="financeBusinessEvent.projectCenterRef?.fiscalYear"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Target" title="Target" [value]="financeBusinessEvent.projectCenterRef?.target | currency"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-data-wrapper #projectCenterFundingSourceWrapper
+                             [settings]="projectCenterFundingSourceWrapperSettings"
+                             [isLoading]="isLoading"
+                             [useBuiltInTable]="true"
+                             [dataList]="projectCenterFundingSourceAllRecords"
+                             (dataDisplayUpdated)="projectCenterFundingSourceDisplayedRecords=$event">
+            </lc-data-wrapper>
+          </div>
+        </div>
+
+        <div class="card mt-2 mb-2" *ngIf="projectCenterSloaSelected">
+          <div class="card-header">
+            <div class="row align-items-center">
+              <div class="col">
+                <h4 class="card-title" title="Standard Line of Accounting">SLOA</h4>
+              </div>
+              <div class="col">
+                <lc-button id="closeSelectedProjectCenterSloa" class="float-right" title="Close Selected SLOA" text="" [type]="'close'" (click)="onCloseSelectedProjectCenterSloa()"></lc-button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col">
+                <lc-readonly-label-value label="Business Event Type" title="Business Event Type" [value]="projectCenterSloaSelected.businessEventType"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Activity" title="Activity" [value]="projectCenterSloaSelected.activity"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Agency Accounting Id" title="Agency Accounting Id" [value]="projectCenterSloaSelected.agencyAccountingId"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Agency Disbursing Id" title="Agency Disbursing Id" [value]="projectCenterSloaSelected.agencyDisbursingId"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Availability Type" title="Availability Type" [value]="projectCenterSloaSelected.availabilityType"></lc-readonly-label-value>
+              </div>
+              <div class="col">
+                <lc-readonly-label-value label="Budget Activity" title="Budget Activity" [value]="projectCenterSloaSelected.budgetActivity"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Budget Allotment Line Item Id" title="Budget Allotment Line Item Id" [value]="projectCenterSloaSelected.budgetAllotmentLineItemId"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Budget Line Item Id" title="Budget Line Item Id" [value]="projectCenterSloaSelected.budgetLineItemId"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Budget Sub Activity" title="Budget Sub Activity" [value]="projectCenterSloaSelected.budgetSubActivity"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Fund Code" title="Fund Code" [value]="projectCenterSloaSelected.fundCode"></lc-readonly-label-value>
+              </div>
+              <div class="col">
+                <lc-readonly-label-value label="Cost Center" title="Cost Center" [value]="projectCenterSloaSelected.costCenter"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Cost Element"title="Cost Element" [value]="projectCenterSloaSelected.costElement"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Department Regular" title="Department Regular" [value]="projectCenterSloaSelected.departmentRegular"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Department Transfer" title="Department Transfer" [value]="projectCenterSloaSelected.departmentTransfer"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Ending Period Year" title="Ending Period Year" [value]="projectCenterSloaSelected.endingPeriodYear"></lc-readonly-label-value>
+              </div>
+              <div class="col">
+                <lc-readonly-label-value label="Functional Area" title="Functional Area" [value]="projectCenterSloaSelected.functionalArea"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Funding Center" title="Funding Center" [value]="projectCenterSloaSelected.fundingCenter"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Main Account Code" title="Main Account Code" [value]="projectCenterSloaSelected.mainAccountCode"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Main Account Type" title="Main Account Type" [value]="projectCenterSloaSelected.mainAccountType"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Program Year" title="Program Year" [value]="projectCenterSloaSelected.programYear"></lc-readonly-label-value>
+              </div>
+              <div class="col">
+                <lc-readonly-label-value label="Project Identifier" title="Project Identifier" [value]="projectCenterSloaSelected.projectIdentifier"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Reimbursable" title="Reimbursable" [value]="projectCenterSloaSelected.reimbursable"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Starting Period Year" title="Starting Period Year" [value]="projectCenterSloaSelected.startingPeriodYear"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Sub Allocation Holder" title="Sub Allocation Holder" [value]="projectCenterSloaSelected.subAllocationHolder"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Sub Class" title="Sub Class" [value]="projectCenterSloaSelected.subClass"></lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-2" *ngIf="financeBusinessEvent?.expenseCenterRef">
+      <div class="card-header">
+        <h3 class="card-title">Expense Center</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value label="Name" title="Project Center Name" [value]="financeBusinessEvent.expenseCenterRef?.name"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Description" title="Project Center Description" [value]="financeBusinessEvent.expenseCenterRef?.description"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Fiscal Year" title="Fiscal Year" [value]="financeBusinessEvent.expenseCenterRef?.fiscalYear"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Target" title="Target" [value]="'$' + financeBusinessEvent.expenseCenterRef?.target"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-data-wrapper #expenseCenterFundingSourceWrapper
+                             [settings]="expenseCenterFundingSourceWrapperSettings"
+                             [isLoading]="isLoading"
+                             [useBuiltInTable]="true"
+                             [dataList]="expenseCenterAllFundingSourceRecords"
+                             (dataDisplayUpdated)="expenseCenterFundingSourceDisplayedRecords=$event">
+            </lc-data-wrapper>
+          </div>
+        </div>
+        <div class="card mt-2 mb-2" *ngIf="expenseCenterSloaSelected">
+          <div class="card-header">
+            <div class="row align-items-center">
+              <div class="col">
+                <h4 class="card-title" title="Standard Line of Accounting">SLOA</h4>
+              </div>
+              <div class="col">
+                <lc-button id="closeSelectedExpenseCenterSloa" class="float-right" title="Close Selected SLOA" text="" [type]="'close'" (click)="onCloseSelectedExpenseCenterSloa()"></lc-button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col">
+                <lc-readonly-label-value label="Business Event Type" title="Business Event Type" [value]="expenseCenterSloaSelected.businessEventType"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Activity" title="Activity" [value]="expenseCenterSloaSelected.activity"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Agency Accounting Id" title="Agency Accounting Id" [value]="expenseCenterSloaSelected.agencyAccountingId"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Agency Disbursing Id" title="Agency Disbursing Id" [value]="expenseCenterSloaSelected.agencyDisbursingId"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Availability Type" title="Availability Type" [value]="expenseCenterSloaSelected.availabilityType"></lc-readonly-label-value>
+              </div>
+              <div class="col">
+                <lc-readonly-label-value label="Budget Activity" title="Budget Activity" [value]="expenseCenterSloaSelected.budgetActivity"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Budget Allotment Line Item Id" title="Budget Allotment Line Item Id" [value]="expenseCenterSloaSelected.budgetAllotmentLineItemId"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Budget Line Item Id" title="Budget Line Item Id" [value]="expenseCenterSloaSelected.budgetLineItemId"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Budget Sub Activity" title="Budget Sub Activity" [value]="expenseCenterSloaSelected.budgetSubActivity"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Fund Code" title="Fund Code" [value]="expenseCenterSloaSelected.fundCode"></lc-readonly-label-value>
+              </div>
+              <div class="col">
+                <lc-readonly-label-value label="Cost Center" title="Cost Center" [value]="expenseCenterSloaSelected.costCenter"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Cost Element"title="Cost Element" [value]="expenseCenterSloaSelected.costElement"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Department Regular" title="Department Regular" [value]="expenseCenterSloaSelected.departmentRegular"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Department Transfer" title="Department Transfer" [value]="expenseCenterSloaSelected.departmentTransfer"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Ending Period Year" title="Ending Period Year" [value]="expenseCenterSloaSelected.endingPeriodYear"></lc-readonly-label-value>
+              </div>
+              <div class="col">
+                <lc-readonly-label-value label="Functional Area" title="Functional Area" [value]="expenseCenterSloaSelected.functionalArea"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Funding Center" title="Funding Center" [value]="expenseCenterSloaSelected.fundingCenter"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Main Account Code" title="Main Account Code" [value]="expenseCenterSloaSelected.mainAccountCode"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Main Account Type" title="Main Account Type" [value]="expenseCenterSloaSelected.mainAccountType"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Program Year" title="Program Year" [value]="expenseCenterSloaSelected.programYear"></lc-readonly-label-value>
+              </div>
+              <div class="col">
+                <lc-readonly-label-value label="Project Identifier" title="Project Identifier" [value]="expenseCenterSloaSelected.projectIdentifier"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Reimbursable" title="Reimbursable" [value]="expenseCenterSloaSelected.reimbursable"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Starting Period Year" title="Starting Period Year" [value]="expenseCenterSloaSelected.startingPeriodYear"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Sub Allocation Holder" title="Sub Allocation Holder" [value]="expenseCenterSloaSelected.subAllocationHolder"></lc-readonly-label-value>
+                <lc-readonly-label-value label="Sub Class" title="Sub Class" [value]="expenseCenterSloaSelected.subClass"></lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card mb-2" *ngIf="financeBusinessEvent?.balanceUpdates">
+      <div class="card-header">
+        <h3 class="card-title">Balances</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col">
+            <lc-readonly-label-value label="Balance Updated" title="Balance Updated" [value]="balanceUpdatesDisplay"></lc-readonly-label-value>
+            <lc-readonly-label-value label="Commitments" title="Commitments" [value]="financeBusinessEvent.balanceUpdates?.commitments| currency"></lc-readonly-label-value>
+            <lc-readonly-label-value label="Obligations" title="Obligations" [value]="financeBusinessEvent.balanceUpdates?.obligations| currency"></lc-readonly-label-value>
+            <lc-readonly-label-value label="Credits" title="Credits" [value]="financeBusinessEvent.balanceUpdates?.credits| currency"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value label="N Sales" title="N Sales" [value]="financeBusinessEvent.balanceUpdates?.nSales| currency"></lc-readonly-label-value>
+            <lc-readonly-label-value label="R Sales" title="R Sales" [value]="financeBusinessEvent.balanceUpdates?.rSales| currency"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value label="Expenses" title="Expenses" [value]="financeBusinessEvent.balanceUpdates?.expenses| currency"></lc-readonly-label-value>
+            <lc-readonly-label-value label="Surcharges" title="Surcharges" [value]="financeBusinessEvent.balanceUpdates?.surcharges| currency"></lc-readonly-label-value>
+            <lc-readonly-label-value label="Non Contract Commitments" title="Non Contract Commitments" [value]="financeBusinessEvent.balanceUpdates?.nonContractCommitments| currency"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value label="Available Balance" title="Available Balance" [value]="financeBusinessEvent.balanceUpdates?.availableBalance| currency"></lc-readonly-label-value>
+            <lc-readonly-label-value label="Available Balance" title="Available Balance" [value]="financeBusinessEvent.balanceUpdates?.availableBalance| currency"></lc-readonly-label-value>
+            <lc-readonly-label-value label="Total" title="Total" [value]="financeBusinessEvent.balanceUpdates?.total| currency"></lc-readonly-label-value>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-2" *ngIf="financeBusinessEvent.decision">
+      <div class="card-header">
+        <h3 class="card-title">Financial Decisions</h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-3">
+            <label id="actionsLabel" for="actionsData"><strong>Actions</strong></label>
+            <ul id="actionsData" class="list-group" style="max-height: 40em; overflow: auto; overflow-x: hidden;">
+              <ng-container *ngIf="financeBusinessEvent.decision?.actions?.length > 0">
+                <li class="list-group-item" *ngFor="let action of financeBusinessEvent.decision?.actions">
+                  {{action}}
+                </li>
+              </ng-container>
+              <li class="list-group-item" *ngIf="financeBusinessEvent.decision == null || financeBusinessEvent.decision?.actions == null || financeBusinessEvent.decision?.actions?.length == 0">
+                No actions taken
+              </li>
+            </ul>
+          </div>
+          <div class="col-3">
+            <label id="lineNumberLabel" for="lineNumberData"><strong>Line Number</strong></label>
+            <ul id="lineNumberData" class="list-group" style="max-height: 40em; overflow: auto; overflow-x: hidden;">
+              <ng-container *ngIf="financeBusinessEvent.decision?.lineNumber?.length > 0">
+                <li class="list-group-item" *ngFor="let lineNumber of financeBusinessEvent.decision?.lineNumber">
+                  {{lineNumber}}
+                </li>
+              </ng-container>
+              <li class="list-group-item" *ngIf="financeBusinessEvent.decision == null || financeBusinessEvent.decision?.lineNumber == null || financeBusinessEvent.decision?.lineNumber?.length == 0">
+                No Line Numbers
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

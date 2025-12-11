@@ -1,0 +1,116 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'roomAdditionalHeader'"
+  headerTitle='Additional'>
+  <div header="descriptionHeader">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editAdditionalInfo"
+      title="Edit Additional Information"
+      ariaLabel="Edit"
+      [isDisabled]="!spaceService.selectedRoom.isRecordActive || spaceService.editingAnyRoomComponent"
+      (click)="editRoomAdditionalInfo()"
+      *ngIf="canUpdate && !newRoom && !editingAdditional ">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelAdditionalUpdate"
+      title="Cancel Edit Additional Information"
+      ariaLabel="Cancel"
+      (click)="cancelEditRoomAdditionalInfo()"
+      *ngIf="!newRoom && editingAdditional">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveAdditionalInfo"
+      title="Save Additional Information"
+      ariaLabel="Save"
+      (click)="save()"
+      *ngIf="!newRoom && editingAdditional">
+    </lc-button>
+  </div>
+  <div section>
+    <div *ngIf="!newRoom && !editingAdditional">
+      <div class="row p-1">
+        <div class="col-10">
+          <div>
+            <dl class="mb-0">
+              <dt>Tags</dt>
+              <dd></dd>
+            </dl>
+            <ul class="list-group">
+              <ng-container *ngIf="spaceService.selectedRoom?.tagRefList?.length > 0">
+                <li class="list-group-item" *ngFor="let tag of spaceService.selectedRoom.tagRefList | orderByCaseInsensitive:'name'">
+                  {{tag.name}}
+                </li>
+              </ng-container>
+              <li class="list-group-item"
+                  *ngIf="spaceService.selectedRoom?.tagRefList == null || spaceService.selectedRoom?.tagRefList?.length == 0">
+                No tags found
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            [label]="'Vacant'"
+            [value]="spaceService.selectedRoom.isVacant ? 'Yes' : 'No'">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-10">
+          <lc-readonly-label-value
+            style="white-space: pre-wrap"
+            [label]="'Signage Name'"
+            [value]="spaceService.selectedRoom.signageName">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newRoom || editingAdditional">
+      <form #editRoomAdditionalForm="ngForm" id="editRoomAdditionalForm" name="editRoomAdditionalForm">
+        <div class="row p-1">
+          <div class="col-10 form-group">
+            <lc-dropdown
+              inputId="editTagList"
+              label="Tags"
+              placeHolder='Select a Tag'
+              loadingText="Loading ..."
+              name="editTagList"
+              bindLabel='name'
+              [options]="spaceTags"
+              [loading]="loadingTags"
+              [virtualScroll]="true"
+              [multiple]="true"
+              [closeOnSelect]="false"
+              [searchUntilTermFound]="true"
+              [addTag]="true"
+              [(ngModel)]="roomAdditionalEdit.tagRefList">
+            </lc-dropdown>
+          </div>
+          <div class="col-2">
+            <lc-switch
+              switchId="roomVacant" name="roomVacant"
+              [(ngModel)]="roomAdditionalEdit.isVacant"
+              [label]="'Vacant'">
+            </lc-switch>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-10 form-group">
+            <lc-text-area-input inputId="editSignageName"
+                                name="editSignageName"
+                                title="Enter Signage Name. Text limited to 200 characters."
+                                [charLimit]="300"
+                                label="Signage Name"
+                                [hideLabel]="false"
+                                [rows]="3"
+                                [(ngModel)]="roomAdditionalEdit.signageName">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

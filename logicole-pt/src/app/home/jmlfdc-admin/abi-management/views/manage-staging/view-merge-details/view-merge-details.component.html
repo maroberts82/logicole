@@ -1,0 +1,488 @@
+<div *ngIf="joinStagingRecordsState">
+  <p *ngIf="showHasCriticalItemInfo" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+    One or more of the selected records have a critical item category attribute.
+  </p>
+  <table class="table table-sm table-bordered">
+    <thead>
+      <tr>
+        <th scope="col" style="width: 5%">Record ID</th>
+        <th scope="col" style="width: 10%">Enterprise Product Identifier</th>
+        <th scope="col" style="width: 15%">MMC Product Identifiers</th>
+        <th scope="col" style="width: 15%">Manufacturer</th>
+        <th scope="col" style="width: 5%">Manufacturer Catalog Number</th>
+        <th scope="col" style="width: 10%">NDC</th>
+        <th scope="col" style="width: 10%">Common Model</th>
+        <th scope="col" style="width: 10%">Short Item Description</th>
+        <th scope="col" style="width: 10%">Product Status</th>
+        <th scope="col" style="width: 5%">Site Count</th>
+        <th scope="col" style="width: 5%">Equipment Count</th>
+        <th scope="col" style="width: 5%">Catalog Source</th>
+        <th scope="col" style="width: 5%">Record Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let associatedRecord of joinStagingRecordsState.joinCandidates">
+        <td style="text-align: center" class="bg-info">{{ associatedRecord.recordIdentifier }}</td>
+        <td>{{ associatedRecord.enterpriseProductIdentifier }}</td>
+        <td>
+          <ul>
+            <li *ngFor="let row of associatedRecord.mmcProductIdentifiers">{{ row }}</li>
+          </ul>
+        </td>
+        <td>{{ associatedRecord.manufacturer }}</td>
+        <td>{{ associatedRecord.manufacturerCatalogNumber }}</td>
+        <td>{{ associatedRecord.ndc }}</td>
+        <td>{{ associatedRecord.commonModel }}</td>
+        <td>{{ associatedRecord.shortItemDescription }}</td>
+        <td>{{ associatedRecord.productStatus }}</td>
+        <td>
+          <div style="text-align: center"><span class="badge badge-dark">{{ associatedRecord.siteCount }}</span>
+          </div>
+        </td>
+        <td>
+          <div style="text-align: center"><span class="badge badge-dark">{{ associatedRecord.equipmentCount }}</span>
+          </div>
+        </td>
+        <td>{{ associatedRecord.catalogSource }}</td>
+        <td>{{ associatedRecord.recordStatus }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <lc-button buttonId="backToSearchResultsButton" type="back" (buttonClicked)="onBackToSearchResultsClicked()">
+  </lc-button>
+
+  <div id="basicProductInfo" class="card mt-2">
+    <div class="card-header">
+      <span class="h4 cursor-pointer" (click)="basicProductInfoCollapsed=!basicProductInfoCollapsed"
+        (keyup.enter)="basicProductInfoCollapsed=!basicProductInfoCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="basicProductInfoCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Basic Product
+        Information
+      </span>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!basicProductInfoCollapsed" [collapse]="basicProductInfoCollapsed">
+      <lc-join-static-label-value slvLabel="Enterprise Product Identifier"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="enterpriseProductIdentifier">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Enterprise Product Identifier Type"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="enterpriseProductIdentifierType">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Manufacturer" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="manufacturer">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Manufacturer Catalog Number"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="manufacturerCatalogNumber">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="NDC" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="ndc">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-list sllLabel="Secondary Product Identifiers"
+        [sllDestinationModel]="joinStagingRecordsState.masterRecord"
+        [printFunction]="boundPrintSecondaryProductIdentifier"
+        [sllSourceModelList]="joinStagingRecordsState.joinCandidates" sllPropertyName="secondaryProductIdentifiers">
+      </lc-join-static-label-list>
+      <hr />
+      <lc-join-static-label-value slvLabel="Configurable Item"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="configurableItem">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Customizable Item"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="customizableItem">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Implant" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="implant">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Commodity Type" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="commodityType">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Product Status" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="productStatus">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Product Group" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="productGroup">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Product Substitute Group"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="productSubstituteGroup">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-list sllLabel="Product Images" [sllDestinationModel]="joinStagingRecordsState.masterRecord"
+        [printFunction]="boundPrintString" [sllSourceModelList]="joinStagingRecordsState.joinCandidates"
+        sllPropertyName="productImages">
+      </lc-join-static-label-list>
+      <hr />
+      <lc-join-static-label-value slvLabel="Product URL" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="productUrl">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-list sllLabel="Product Documentation"
+        [sllDestinationModel]="joinStagingRecordsState.masterRecord" [printFunction]="boundPrintProductDocumentation"
+        [sllSourceModelList]="joinStagingRecordsState.joinCandidates" sllPropertyName="productDocumentation">
+      </lc-join-static-label-list>
+      <hr />
+      <lc-join-static-label-value slvLabel="Storage Type" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="storageType">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Common Model" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="commonModel">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Clinical Description"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="clinicalDescription">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Short Item Description"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="shortItemDescription">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Long Item Description"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="longItemDescription">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Full Description"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="fullDescription">
+      </lc-join-static-label-value>
+    </div>
+  </div>
+
+  <div id="descriptiveAttributes" class="card mt-2">
+    <div class="card-header">
+      <span class="h4 cursor-pointer" (click)="descriptiveAttributesCollapsed=!descriptiveAttributesCollapsed"
+        (keyup.enter)="descriptiveAttributesCollapsed=!descriptiveAttributesCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="descriptiveAttributesCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Descriptive
+        Attributes
+      </span>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!descriptiveAttributesCollapsed"
+      [collapse]="descriptiveAttributesCollapsed">
+      <lc-join-static-label-value slvLabel="Product Noun" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="productNoun">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Product Type" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="productType">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-list sllLabel="Product Composition"
+        [sllDestinationModel]="joinStagingRecordsState.masterRecord" [printFunction]="boundPrintString"
+        [sllSourceModelList]="joinStagingRecordsState.joinCandidates" sllPropertyName="productComposition">
+      </lc-join-static-label-list>
+      <hr />
+      <lc-join-static-label-list sllLabel="Trademark Brandnames"
+        [sllDestinationModel]="joinStagingRecordsState.masterRecord" [printFunction]="boundPrintString"
+        [sllSourceModelList]="joinStagingRecordsState.joinCandidates" sllPropertyName="trademarkBrandnames">
+      </lc-join-static-label-list>
+      <hr />
+      <lc-join-static-label-value slvLabel="Age" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="age">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Gender" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="gender">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Size/Shape" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="sizeShape">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Color" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="color">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Flavor" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="flavor">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Fragrance" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="fragrance">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Sterile/Nonsterile"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="sterileNonsterile">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Hazard Code" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="hazardCode">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Latex Code" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="latexCode">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Disposable/Reusable"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="disposableReusable">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Diameter" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="diameter">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Volume" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="volume">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Weight" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="weight">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Length/Width/Height"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="lengthWidthHeight">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Length/Width/Height 2"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="lengthWidthHeight2">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-list sllLabel="Product Properties"
+        [sllDestinationModel]="joinStagingRecordsState.masterRecord" [printFunction]="boundPrintString"
+        [sllSourceModelList]="joinStagingRecordsState.joinCandidates" sllPropertyName="productProperties">
+      </lc-join-static-label-list>
+      <hr />
+      <lc-join-static-label-list sllLabel="Locations" [sllDestinationModel]="joinStagingRecordsState.masterRecord"
+        [printFunction]="boundPrintString" [sllSourceModelList]="joinStagingRecordsState.joinCandidates"
+        sllPropertyName="locations">
+      </lc-join-static-label-list>
+      <hr />
+      <lc-join-static-label-list sllLabel="Miscellaneous" [sllDestinationModel]="joinStagingRecordsState.masterRecord"
+        [printFunction]="boundPrintString" [sllSourceModelList]="joinStagingRecordsState.joinCandidates"
+        sllPropertyName="miscellaneous">
+      </lc-join-static-label-list>
+    </div>
+  </div>
+
+  <div id="packaging" class="card mt-2">
+    <div class="card-header">
+      <span class="h4 cursor-pointer" (click)="packagingCollapsed=!packagingCollapsed"
+        (keyup.enter)="packagingCollapsed=!packagingCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="packagingCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Packaging
+      </span>
+    </div>
+    <div class="panel-body" [attr.aria-expanded]="!packagingCollapsed" [collapse]="packagingCollapsed">
+      <lc-join-static-packaging-list [spDestinationModel]="joinStagingRecordsState.masterRecord"
+        [spSourceModelList]="joinStagingRecordsState.joinCandidates">
+      </lc-join-static-packaging-list>
+    </div>
+  </div>
+
+  <div id="relatedTaxonomies" class="card mt-2">
+    <div class="card-header">
+      <span class="h4 cursor-pointer" (click)="relatedTaxonomiesCollapsed=!relatedTaxonomiesCollapsed"
+        (keyup.enter)="relatedTaxonomiesCollapsed=!relatedTaxonomiesCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="relatedTaxonomiesCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Related Taxonomies
+      </span>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!relatedTaxonomiesCollapsed" [collapse]="relatedTaxonomiesCollapsed">
+      <lc-join-static-object soLabel="UNSPSC Information" [soDestinationModel]="joinStagingRecordsState.masterRecord"
+        [soSourceModelList]="joinStagingRecordsState.joinCandidates" [soLabelPropertyObjectArray]="unspscObjectArray">
+      </lc-join-static-object>
+      <hr />
+      <lc-join-static-object soLabel="HCPCS Information" [soDestinationModel]="joinStagingRecordsState.masterRecord"
+        [soSourceModelList]="joinStagingRecordsState.joinCandidates" [soLabelPropertyObjectArray]="hcpcsObjectArray">
+      </lc-join-static-object>
+      <hr />
+      <lc-join-static-object soLabel="Device Information" [soDestinationModel]="joinStagingRecordsState.masterRecord"
+        [soSourceModelList]="joinStagingRecordsState.joinCandidates"
+        [soLabelPropertyObjectArray]="deviceInfoObjectArray">
+      </lc-join-static-object>
+      <hr />
+      <lc-join-critical-item-label-value slvLabel="Critical Item Category"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates">
+      </lc-join-critical-item-label-value>
+    </div>
+  </div>
+
+  <div id="pharmaceuticalProductInformation" class="card mt-2">
+    <div class="card-header">
+      <span class="h4 cursor-pointer"
+        (click)="pharmaceuticalProductInformationCollapsed=!pharmaceuticalProductInformationCollapsed"
+        (keyup.enter)="pharmaceuticalProductInformationCollapsed=!pharmaceuticalProductInformationCollapsed"
+        tabindex="0">
+        <i class="fas" [ngClass]="pharmaceuticalProductInformationCollapsed ? 'fa-caret-right':'fa-caret-down'"></i>
+        Pharmaceutical Product Information
+      </span>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!pharmaceuticalProductInformationCollapsed"
+      [collapse]="pharmaceuticalProductInformationCollapsed">
+      <lc-join-static-label-value slvLabel="Brand Generic" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="brandGeneric">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="DEA Code" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="deaCode">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Dosage Form" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="dosageForm">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Drug Category" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="drugCategory">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Drug Strength" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="drugStrength">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Drug Unit" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="drugUnit">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Generic ID" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="genericId">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Generic Name" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="genericName">
+      </lc-join-static-label-value>
+    </div>
+  </div>
+
+  <div id="dataSourceCrossReferences" class="card mt-2">
+    <div class="card-header">
+      <span class="h4 cursor-pointer" (click)="dataSourceCrossReferencesCollapsed=!dataSourceCrossReferencesCollapsed"
+        (keyup.enter)="dataSourceCrossReferencesCollapsed=!dataSourceCrossReferencesCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="dataSourceCrossReferencesCollapsed ? 'fa-caret-right':'fa-caret-down'"></i>
+        Data Source Cross References
+      </span>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!dataSourceCrossReferencesCollapsed"
+      [collapse]="dataSourceCrossReferencesCollapsed">
+      <lc-join-static-label-value slvLabel="GHX Product Identifier"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="ghxProductIdentifier">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-list sllLabel="MMC Product Identifiers"
+        [sllDestinationModel]="joinStagingRecordsState.masterRecord" [printFunction]="boundPrintString"
+        [sllSourceModelList]="joinStagingRecordsState.joinCandidates" sllPropertyName="mmcProductIdentifiers">
+      </lc-join-static-label-list>
+      <hr />
+      <lc-join-static-label-value slvLabel="ScriptPro Manufacturer"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="scriptproManufacturer">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="ECRI Standardized Manufacturer"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="ecriStandardizedManufacturer">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="ECRI Standardized Catalog Number"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="ecriStandardizedCatalogNumber">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="ECRI Standardized Product"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="ecriStandardizedProduct">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="ECRI Device Code"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="ecriDeviceCode">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="GHX Manufacturer"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="ghxManufacturer">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-list sllLabel="Other Manufacturer Names"
+        [sllDestinationModel]="joinStagingRecordsState.masterRecord" [printFunction]="boundPrintString"
+        [sllSourceModelList]="joinStagingRecordsState.joinCandidates" sllPropertyName="otherManufacturerNames">
+      </lc-join-static-label-list>
+      <hr />
+      <lc-join-static-label-value slvLabel="MMC Preferred Product Identifier"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="mmcPreferredProductIdentifier">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="SP Drug Code" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="spDrugCode">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Site Count" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="siteCount">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Equipment Count"
+        [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="equipmentCount">
+      </lc-join-static-label-value>
+    </div>
+  </div>
+
+  <div id="approvalInfo" class="card mt-2">
+    <div class="card-header">
+      <span class="h4 cursor-pointer" (click)="approvalInformationCollapsed=!approvalInformationCollapsed"
+        (keyup.enter)="approvalInformationCollapsed=!approvalInformationCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="approvalInformationCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Approval
+        Information
+      </span>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!approvalInformationCollapsed"
+      [collapse]="approvalInformationCollapsed">
+      <lc-join-static-label-value slvLabel="Record Status" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="recordStatus">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Published Date" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="publishedDate">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Updated Date" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="updatedDate">
+      </lc-join-static-label-value>
+      <hr />
+      <lc-join-static-label-value slvLabel="Approved By" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="approvedBy">
+      </lc-join-static-label-value>
+    </div>
+  </div>
+
+  <div id="changeLog" class="card mt-2">
+    <div class="card-header">
+      <span class="h4 cursor-pointer" (click)="changeLogCollapsed=!changeLogCollapsed"
+        (keyup.enter)="changeLogCollapsed=!changeLogCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="changeLogCollapsed ? 'fa-caret-right':'fa-caret-down'"></i>
+        Change Log
+      </span>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!changeLogCollapsed" [collapse]="changeLogCollapsed">
+      <lc-join-static-label-value slvLabel="Approval Note" [slvDestinationModel]="joinStagingRecordsState.masterRecord"
+        [slvSourceModelList]="joinStagingRecordsState.joinCandidates" slvPropertyName="approvalNote">
+      </lc-join-static-label-value>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-sm-4">
+      <lc-readonly-label-value label="Catalog Source" [value]="joinStagingRecordsState.masterRecord.catalogSource">
+      </lc-readonly-label-value>
+    </div>
+  </div>
+
+</div>

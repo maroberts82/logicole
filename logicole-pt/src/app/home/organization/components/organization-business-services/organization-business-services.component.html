@@ -1,0 +1,56 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="lc-card-header-text bold" id="businessServiceDefinitionsHeader">Business Services</span>
+    <div class="form-inline float-right" *ngIf="editBusinessServices">
+      <input id="serviceFilter" class="form-control mr-2 card-filter" placeholder="Filter services"
+             [(ngModel)]="serviceFilter" aria-label="Filter services">
+      <div class="btn-group" role="group" aria-label="Services options">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="onShowSelected()"
+                [class.active]="!isShowAllServices" role="button">Selected
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="showAll()"
+                [class.active]="isShowAllServices" role="button">All
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="readonlyServicesCardBody" class="card-body" *ngIf="!isNewOrganization && !editBusinessServices">
+    <div *ngIf="organization.serviceProviderRefs.length > 0; else noneAssigned1">
+      <div class="row">
+        <div class="col-8">
+          <ul role="list" class="list-group">
+            <li class="list-group-item" *ngFor="let businessService of organization.serviceProviderRefs; index as i" id="{{'serviceProviderRefsA' + i}}"
+                role="listitem">{{ businessService.name }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <ng-template #noneAssigned1>
+      <div class="row">
+        <div class="col-8">
+          <ul role="list" class="list-group">
+            <li class="list-group-item">None Assigned</li>
+          </ul>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+  <div id="editableServicesCardBody" class="card-body" *ngIf="isNewOrganization || editBusinessServices">
+    <div class="row">
+      <div class="col-8">
+        <ul role="list" class="list-group list-group-horizontal-sm">
+          <li class="list-group-item" *ngFor="let serviceWrapper of displayedData | filter:serviceFilter; trackBy: trackByServiceId; let index=index"
+              role="listitem">
+            <lc-switch switchId=serviceSwitch{{index}} [(ngModel)]="serviceWrapper.selected"
+                       [label]="serviceWrapper.name"
+                       (valueChange)="onValueChange(serviceWrapper.selected = $event, serviceWrapper)">
+            </lc-switch>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <p *ngIf="noServices">No Business Services Found</p>
+  </div>
+</div>
+
+

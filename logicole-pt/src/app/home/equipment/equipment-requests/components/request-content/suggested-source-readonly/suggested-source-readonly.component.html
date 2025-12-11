@@ -1,0 +1,103 @@
+<div *ngIf="requestService.request.requestInformation.suggestedSources.length<=0">
+  <p>None</p>
+</div>
+<div class="card"
+     *ngFor="let source of requestService.request.requestInformation.suggestedSources | orderBy:'-primarySource'; let index=index">
+  <div class="card-header lc-card-header">
+    <div class="row">
+      <span class="lc-card-header-text col-xl-6 col-lg-6 col-md-12 col-sm-12">
+          <span class="fa-stack" style="font-size: 1.2em" title="Primary Source" *ngIf="source.primarySource">
+              <i class="fas fa-circle fa-stack-2x" aria-hidden="true"></i>
+              <i class="fas fa-star fa-stack-1x fa-inverse" aria-hidden="true"></i>
+          </span>
+        <span class="sr-only" *ngIf="source.primarySource">Primary Source</span>
+        {{source.sourceName}}
+      </span>
+      <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12">
+        <lc-readonly-label-value label="Credit Card Accepted"
+                                 [value]="source.creditCard | dmlesTrueFalse"></lc-readonly-label-value>
+      </div>
+    </div>
+  </div>
+  <div class="card-body"
+       *ngIf="source.pocFirstName || source.pocLastName || source.pocEmail || source.pocPhone1 || source.justificationLetter || source.estimatedTransportationCost > 0">
+    <div class="row">
+      <div class="col-sm-4" *ngIf="source.pocFirstName || source.pocLastName || source.pocEmail || source.pocPhone1">
+        <ul class="list-unstyled list-inline">
+          <li><b>Point of Contact</b></li>
+          <li>{{source.pocFirstName}} {{source.pocLastName}}</li>
+          <li>{{source.pocEmail}}</li>
+          <li>{{source.pocPhone1}}</li>
+        </ul>
+      </div>
+      <!--<div class="col-sm-4">-->
+        <!--<lc-readonly-label-value label="Credit Card Accepted"-->
+                                 <!--[value]="source.creditCard | dmlesTrueFalse"></lc-readonly-label-value>-->
+      <!--</div>-->
+      <div class="col-sm-4" *ngIf="source.justificationLetter">
+        <lc-single-attachment [uniqueElementIndex]="index"
+                              label="Justification Letter"
+                              [isReadOnly]="true"
+                              [attachment]="source.justificationLetter"
+                              [uploadApi]="'equipmentRequest/uploadFile'"></lc-single-attachment>
+      </div>
+      <div class="col-sm-4" ng-if="source.estimatedTransportationCost > 0">
+        <ul class="list-unstyled list-inline">
+          <li><b>Estimated Transportation Costs</b></li>
+          <li>{{source.estimatedTransportationCost | currency}}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row" *ngIf="source.contract || source.contractExpDate">
+      <div class="col-sm-4" *ngIf="source.contract">
+        <lc-readonly-label-value label="Contract Number"
+                                 [value]="source.contract"></lc-readonly-label-value>
+      </div>
+      <div class="col-sm-4" *ngIf="source.contractExpDate">
+        <lc-readonly-label-value label="Contract Expiration Date"
+                                 [value]="source.contractExpDate | dmlesDate"></lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row"
+         *ngIf="source.supplierCatalogNumber || source.supplierCatalogReference || source.supplierCatalogDate">
+      <div class="col-sm-4" *ngIf="source.supplierCatalogNumber">
+        <lc-readonly-label-value label="Supplier Catalog Number"
+                                 [value]="source.supplierCatalogNumber"></lc-readonly-label-value>
+      </div>
+      <div class="col-sm-4" *ngIf="source.supplierCatalogReference">
+        <lc-readonly-label-value label="Reference"
+                                 [value]="source.supplierCatalogReference"></lc-readonly-label-value>
+      </div>
+      <div class="col-sm-4" *ngIf="source.supplierCatalogDate">
+        <lc-readonly-label-value label="Catalog Date"
+                                 [value]="source.supplierCatalogDate | dmlesDate"></lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row" *ngIf="source.supplierAddress1 || source.supplierAddress2 || source.pocPhone2 || source.url ||
+                                        source.supplierCity || source.supplierState || source.supplierCountry || source.supplierZip">
+      <div class="col-sm-4" *ngIf="source.supplierAddress1 || source.supplierAddress2 ||
+                                        source.supplierCity || source.supplierState || source.supplierCountry || source.supplierZip">
+        <ul class="list-unstyled">
+          <li><strong>Address</strong></li>
+          <li>
+            <ul class="list-unstyled">
+              <li>{{source.supplierAddress1}}</li>
+              <li>{{source.supplierAddress2}}</li>
+              <li><span *ngIf="source.supplierCity">{{source.supplierCity + ','}} </span>{{source.supplierState}}
+                {{source.supplierCountry}} {{source.supplierZip}}
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <div class="col-sm-4" *ngIf="source.pocPhone2">
+        <lc-readonly-label-value label="Alternate Phone"
+                                 [value]="source.pocPhone2"></lc-readonly-label-value>
+      </div>
+      <div class="col-sm-4" *ngIf="source.url">
+        <lc-readonly-label-value label="Website"
+                                 [value]="source.url"></lc-readonly-label-value>
+      </div>
+    </div>
+  </div>
+</div>

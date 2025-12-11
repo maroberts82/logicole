@@ -1,0 +1,402 @@
+<label class="sr-only" aria-live="polite">Assemblage Allowance Search page loaded</label>
+<lc-left-side-panel id="AllowanceSearchLeftSidePanel" panelWidth="400px">
+  <lc-search-filters
+    [facets]="searchFacets"
+    (searchFiltersUpdated)="searchFacetsUpdated()"
+    [showSearchWithinResults]="false">
+  </lc-search-filters>
+</lc-left-side-panel>
+<div [ngStyle]="sidePanelService.leftOuterStyle">
+  <div class="card-body">
+    <lc-search-input
+      inputId="assemblageItemSearchInput"
+      inputPlaceholder="Enter search text for Item"
+      [inputSearchText]="searchInput"
+      (searchCallback)="getItems($event)"
+      (clearCallback)="clearSearchInput()">
+    </lc-search-input>
+  </div>
+  <div *ngIf="searchButtonClicked" class="card-body">
+    <lc-assemblage-items
+        [isAllowance]="true"
+        [searchInput]="searchInput"
+        [itemsPerPage]="itemsPerPage"
+        (selectedItem)="getAssemblages($event)">
+    </lc-assemblage-items>
+  </div>
+  <div class="add-space"></div>
+  <div *ngIf="searchButtonClicked && showAssemblages" class="card-body">
+    <div class="card-header bg-gradient-secondary" id="assemblageAllowance">
+      <div class="row">
+        <div class="col-9">
+          <ul class="nav nav-tabs card-header-tabs"
+              role="tablist"
+              aria-orientation="horizontal"
+              tabindex="0"
+              aria-label="Assemblage Allowances">
+            <li class="nav-item" role="presentation">
+              <a id="onAssemblageTab"
+                 class="nav-link"
+                 [ngClass]="(isOnAssemblageTabActive) ? 'active':''"
+                 role="tab"
+                 aria-selected="true"
+                 aria-controls="onAssemblagePane"
+                 data-toggle="tab"
+                 href="#onAssemblagePane"
+                 (click)="switchTab('OnAssemblage');scrollToTop()">Assemblages Containing Item</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a id="notOnAssemblageTab"
+                 class="nav-link"
+                 [ngClass]="(isNotOnAssemblageTabActive) ? 'active':''"
+                 role="tab"
+                 aria-selected="false"
+                 aria-controls="notOnAssemblagePane"
+                 data-toggle="tab"
+                 href="#notOnAssemblagePane"
+                 (click)="switchTab('NotOnAssemblage');scrollToTop()">Assemblages Not Containing Item</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="searchButtonClicked && showAssemblages" class="card-body tab-content p-0">
+    <div id="onAssemblagePane"
+         class="tab-pane"
+         role="tabpanel"
+         aria-labelledby="onAssemblageTab"
+         [ngClass]="(isOnAssemblageTabActive) ? 'show active':''">
+      <lc-data-wrapper #onAssemblageSearchWrapper
+                       [isLoading]="onAssemblageLoading"
+                       [settings]="onAssemblageWrapperSettings"
+                       [pagingSelections]="pagingSelections"
+                       (allDataUpdated)="allDataUpdatedOnAssemblage($event)"
+                       (dataDisplayUpdated)="dataDisplayUpdatedOnAssemblage($event)">
+        <table id="onAssemblageSearchResults"
+               role="table"
+               class="table table-striped table-sm m-0"
+               *ngIf="!onAssemblageLoading"
+               [attr.aria-label]="onAssemblageWrapperSettings.title"
+               [attr.aria-rowcount]="onAssemblageSearchWrapper.recordCount + 1">
+          <thead role="rowgroup">
+            <tr>
+              <th role="columnheader" scope="col">Assemblage</th>
+              <th role="columnheader" scope="col">Associated Organization</th>
+              <th role="columnheader" scope="col">Assemblage Description</th>
+              <th role="columnheader" scope="col">Build Control Number</th>
+              <th role="columnheader" scope="col">Customer Item Identifier</th>
+              <th role="columnheader" scope="col">Item Description</th>
+              <th role="columnheader" scope="col">Allowance Quantity</th>
+              <th role="columnheader" scope="col">Critical Code</th>
+              <th role="columnheader" scope="col">Critical Quantity</th>
+              <th role="columnheader" scope="col">Deferred Code</th>
+              <th role="columnheader" scope="col">Deferred Quantity</th>
+              <th role="columnheader" scope="col">Commingled Code</th>
+              <th role="columnheader" scope="col">Commingled Quantity</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row" id="onAssemblageItem{{i}}" *ngFor="let assemblageItem of assemblageAllowanceService.displaySearchSummariesOnAssemblage; index as i">
+              <td role="cell">{{assemblageItem.assemblageRef.assemblage}}</td>
+              <td role="cell">{{assemblageItem.assemblageRef.displayAssociatedOrganization}}</td>
+              <td role="cell">{{assemblageItem.assemblageRef.description}}</td>
+              <td role="cell">{{assemblageItem.assemblageRef.buildControlNumber}}</td>
+              <td role="cell">{{assemblageItem.catalogRef.catalogItemIdentifier}}</td>
+              <td role="cell">{{assemblageItem.itemRef.shortItemDescription}}</td>
+              <td role="cell">
+                <lc-number-input inputId="onNewAllowQuantity{{i}}"
+                                 label="Allow Quantity"
+                                 title="Allow Quantity"
+                                 ngDefaultControl
+                                 onBlur="updatePreviousAllowanceQuantity(i, $event)"
+                                 [isReadOnly]="false"
+                                 [hideLabel]="true"
+                                 [minimumValue]="0"
+                                 [maximumValue]="maxQuantityValue"
+                                 [(ngModel)]="assemblageItem.minimumQuantityAllowance"
+                                 (ngModelChange)="onAssemblageSetDirtyRow(i)">
+                </lc-number-input>
+              </td>
+              <td role="cell">
+                <lc-select-input inputId="onCriticalCode{{i}}"
+                                 label="Critical Code"
+                                 title="Critical Code"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [options]="criticalCodeOptions"
+                                 [optionsAsValueAndText]="true"
+                                 [excludeBlankOptionTag]="false"
+                                 [(ngModel)]="assemblageItem.criticalRef.criticalCode"
+                                 (valueChange)="setCriticalIndicator(i, true)"
+                                 (ngModelChange)="onAssemblageSetDirtyRow(i)">
+                </lc-select-input>
+              </td>
+              <td role="cell">
+                <lc-number-input inputId="onCriticalQuantity{{i}}"
+                                 label="Critical Quantity"
+                                 title="Critical Quantity"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [minimumValue]="minQuantityValue"
+                                 [maximumValue]="maxQuantityValue"
+                                 [(ngModel)]="assemblageItem.criticalQuantity"
+                                 (ngModelChange)="onAssemblageSetDirtyRow(i)">
+                </lc-number-input>
+              </td>
+              <td role="cell">
+                <lc-select-input inputId="onDeferredCode{{i}}"
+                                 label="Deferred Code"
+                                 title="Deferred Code"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [options]="deferredCodeOptions"
+                                 [optionsAsValueAndText]="true"
+                                 [excludeBlankOptionTag]="false"
+                                 [(ngModel)]="assemblageItem.deferredRef.deferredCode"
+                                 (valueChange)="setDeferredIndicator(i, true)"
+                                 (ngModelChange)="onAssemblageSetDirtyRow(i)">
+                </lc-select-input>
+              </td>
+              <td role="cell">
+                <lc-number-input inputId="onDeferredQuantity{{i}}"
+                                 label="Deferred Quantity"
+                                 title="Deferred Quantity"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [minimumValue]="minQuantityValue"
+                                 [(ngModel)]="assemblageItem.deferredQuantity"
+                                 (ngModelChange)="onAssemblageSetDirtyRow(i)">
+                </lc-number-input>
+              </td>
+              <td role="cell">
+                <lc-select-input inputId="onCommingledCode{{i}}"
+                                 label="Commingled Code"
+                                 title="Commingled Code"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [options]="commingledCodeOptions"
+                                 [optionsAsValueAndText]="true"
+                                 [excludeBlankOptionTag]="false"
+                                 [(ngModel)]="assemblageItem.commingledRef.commingledCode"
+                                 (valueChange)="setCommingledIndicator(i, true)"
+                                 (ngModelChange)="onAssemblageSetDirtyRow(i)">
+                </lc-select-input>
+              </td>
+              <td role="cell">
+                <lc-number-input inputId="onCommingledQuantity{{i}}"
+                                 label="Commingled Quantity"
+                                 title="Commingled Quantity"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [minimumValue]="minQuantityValue"
+                                 [maximumValue]="maxQuantityValue"
+                                 [(ngModel)]="assemblageItem.commingledQuantity"
+                                 (ngModelChange)="onAssemblageSetDirtyRow(i)">
+                </lc-number-input>
+              </td>
+            </tr>
+            <tr *ngIf="assemblageAllowanceService.displaySearchSummariesOnAssemblage?.length === 0">
+              <td class="text-center" colspan="14">
+                No records found
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </lc-data-wrapper>
+      <div class="card-footer">
+        <lc-button buttonId="onBackButton"
+                   type="back"
+                   ariaLabel="Back"
+                   title="Back"
+                   text="Back"
+                   (click)="goBack()">
+        </lc-button>
+        <lc-button buttonId="onApplyChangesButton"
+                   type="save"
+                   ariaLabel="Apply Changes"
+                   title="Apply Changes"
+                   text="Apply Changes"
+                   classes="float-right"
+                   [isDisabled]="onAssemblageDirtyRows.length == 0"
+                   (click)="applyChanges()">
+        </lc-button>
+      </div>
+    </div>
+    <div id="notOnAssemblagePane"
+         class="tab-pane"
+         [ngClass]="(isNotOnAssemblageTabActive) ? 'show active':''"
+         role="tabpanel"
+         aria-labelledby="notOnAssemblageTab">
+      <lc-data-wrapper #notOnAssemblageSearchWrapper
+                       [isLoading]="notOnAssemblageLoading"
+                       [settings]="notOnAssemblageWrapperSettings"
+                       [pagingSelections]="pagingSelections"
+                       (allDataUpdated)="allDataUpdatedNotOnAssemblage($event)"
+                       (dataDisplayUpdated)="dataDisplayUpdatedNotOnAssemblage($event)">
+        <table id="notOnAssemblageSearchResults"
+               role="table"
+               class="table table-striped table-sm m-0"
+               *ngIf="!notOnAssemblageLoading"
+               [attr.aria-label]="notOnAssemblageWrapperSettings.title"
+               [attr.aria-rowcount]="notOnAssemblageSearchWrapper.recordCount + 1">
+          <thead role="rowgroup">
+            <tr>
+              <th role="columnheader" scope="col">Assemblage</th>
+              <th role="columnheader" scope="col">Associated Organization</th>
+              <th role="columnheader" scope="col">Assemblage Description</th>
+              <th role="columnheader" scope="col">Build Control Number</th>
+              <th role="columnheader" scope="col">Customer Item Identifier</th>
+              <th role="columnheader" scope="col">Item Description</th>
+              <th role="columnheader" scope="col">Allowance Quantity</th>
+              <th role="columnheader" scope="col">Critical Code</th>
+              <th role="columnheader" scope="col">Critical Quantity</th>
+              <th role="columnheader" scope="col">Deferred Code</th>
+              <th role="columnheader" scope="col">Deferred Quantity</th>
+              <th role="columnheader" scope="col">Commingled Code</th>
+              <th role="columnheader" scope="col">Commingled Quantity</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row" id="notOnAssemblageItem{{j}}" *ngFor="let assemblageItem of assemblageAllowanceService.displaySearchSummariesNotOnAssemblage; index as j">
+              <td role="cell">{{assemblageItem.assemblageRef.assemblage}}</td>
+              <td role="cell">{{assemblageItem.assemblageRef.displayAssociatedOrganization}}</td>
+              <td role="cell">{{assemblageItem.assemblageRef.description}}</td>
+              <td role="cell">{{assemblageItem.assemblageRef.buildControlNumber}}</td>
+              <td role="cell">{{assemblageItem.catalogRef.catalogItemIdentifier}}</td>
+              <td role="cell">{{assemblageItem.itemRef.shortItemDescription}}</td>
+              <td role="cell">
+                <lc-number-input inputId="notOnNewAllowQuantity{{j}}"
+                                 label="Allow Quantity"
+                                 title="Allow Quantity"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [minimumValue]="0"
+                                 [maximumValue]="maxQuantityValue"
+                                 [(ngModel)]="assemblageItem.minimumQuantityAllowance"
+                                 (ngModelChange)="notOnAssemblageSetDirtyRow(j)">
+                </lc-number-input>
+              </td>
+              <td role="cell">
+                <lc-select-input inputId="notOnCriticalCode{{j}}"
+                                 name="notOnCriticalCode{{j}}"
+                                 label="Critical Code"
+                                 title="Critical Code"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [options]="criticalCodeOptions"
+                                 [optionsAsValueAndText]="true"
+                                 [excludeBlankOptionTag]="false"
+                                 [(ngModel)]="assemblageItem.criticalRef.criticalCode"
+                                 (valueChange)="setCriticalIndicator(j, false)"
+                                 (ngModelChange)="notOnAssemblageSetDirtyRow(j)">
+                </lc-select-input>
+              </td>
+              <td role="cell">
+                <lc-number-input inputId="notOnCriticalQuantity{{j}}"
+                                 name="notOnCriticalQuantity{{j}}"
+                                 label="Critical Quantity"
+                                 title="Critical Quantity"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [minimumValue]="minQuantityValue"
+                                 [maximumValue]="maxQuantityValue"
+                                 [(ngModel)]="assemblageItem.criticalQuantity"
+                                 (ngModelChange)="notOnAssemblageSetDirtyRow(j)">
+                </lc-number-input>
+              </td>
+              <td role="cell">
+                <lc-select-input inputId="notOnDeferredCode{{j}}"
+                                 name="notOnDeferredCode{{j}}"
+                                 label="Deferred Code"
+                                 title="Deferred Code"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [options]="deferredCodeOptions"
+                                 [optionsAsValueAndText]="true"
+                                 [excludeBlankOptionTag]="false"
+                                 [(ngModel)]="assemblageItem.deferredRef.deferredCode"
+                                 (valueChange)="setDeferredIndicator(j, false)"
+                                 (ngModelChange)="notOnAssemblageSetDirtyRow(j)">
+                </lc-select-input>
+              </td>
+              <td role="cell">
+                <lc-number-input inputId="notOnDeferredQuantity{{j}}"
+                                 name="notOnDeferredQuantity{{j}}"
+                                 label="Deferred Quantity"
+                                 title="Deferred Quantity"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [minimumValue]="minQuantityValue"
+                                 [maximumValue]="maxQuantityValue"
+                                 [(ngModel)]="assemblageItem.deferredQuantity"
+                                 (ngModelChange)="notOnAssemblageSetDirtyRow(j)">
+                </lc-number-input>
+              </td>
+              <td role="cell">
+                <lc-select-input inputId="notOnCommingledCode{{j}}"
+                                 name="notOnCommingledCode{{j}}"
+                                 label="Commingled Code"
+                                 title="Commingled Code"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [options]="commingledCodeOptions"
+                                 [optionsAsValueAndText]="true"
+                                 [excludeBlankOptionTag]="false"
+                                 [(ngModel)]="assemblageItem.commingledRef.commingledCode"
+                                 (valueChange)="setCommingledIndicator(j, false)"
+                                 (ngModelChange)="notOnAssemblageSetDirtyRow(j)">
+                </lc-select-input>
+              </td>
+              <td role="cell">
+                <lc-number-input inputId="noOnCommingledQuantity{{j}}"
+                                 name="noOnCommingledQuantity{{j}}"
+                                 label="Commingled Quantity"
+                                 title="Commingled Quantity"
+                                 ngDefaultControl
+                                 [hideLabel]="true"
+                                 [minimumValue]="minQuantityValue"
+                                 [maximumValue]="maxQuantityValue"
+                                 [(ngModel)]="assemblageItem.commingledQuantity"
+                                 (ngModelChange)="notOnAssemblageSetDirtyRow(j)">
+                </lc-number-input>
+              </td>
+            </tr>
+            <tr *ngIf="assemblageAllowanceService.displaySearchSummariesNotOnAssemblage?.length === 0">
+              <td class="text-center" colspan="14">
+                No records found
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </lc-data-wrapper>
+      <div class="card-footer">
+        <lc-button buttonId="notOnBackButton"
+                   type="back"
+                   ariaLabel="Back"
+                   title="Back"
+                   text="Back"
+                   (click)="goBack()">
+        </lc-button>
+        <lc-button buttonId="notOnAddItemsButton"
+                   type="save"
+                   ariaLabel="Apply Changes"
+                   title="Apply Changes"
+                   text="Apply Changes"
+                   classes="float-right"
+                   [isDisabled]="notOnAssemblageDirtyRows.length == 0"
+                   (click)="applyChanges()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer" *ngIf="!showAssemblages">
+    <lc-button buttonId="backButton"
+               type="back"
+               ariaLabel="Back"
+               title="Back"
+               text="Back"
+               (click)="goBack()">
+    </lc-button>
+  </div>
+</div>

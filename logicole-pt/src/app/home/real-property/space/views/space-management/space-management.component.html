@@ -1,0 +1,160 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Rooms and Spaces page loaded</span>
+  <lc-left-side-panel id="spaceManagementLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary m-0" id="searchOptionsHeading">
+        <span class="h6" role="heading" aria-level="2">
+          <button class="btn btn-link text-white p-0 m-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <span class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></span>
+            Search Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <lc-status-filter
+            filterName="Room Status"
+            configuredFieldName="status">
+          </lc-status-filter>
+          <div class="mt-3">
+            <lc-space-size-filter></lc-space-size-filter>
+          </div>
+          <div class="mt-3">
+            <lc-space-vacant-filter></lc-space-vacant-filter>
+          </div>
+          <div class="mt-3">
+            <lc-space-audit-filter></lc-space-audit-filter>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button id="resetButton" type="button" class="btn btn-secondary" role="button"
+                  aria-label="Reset Button. Click to reset search options."
+                  (click)="resetSearchOptions()" title="Reset search options">
+            <em class="fas fa-undo"></em> Reset
+          </button>
+          <div class="float-right">
+            <button id="searchOptionsButton" type="button" class="btn btn-primary" role="button"
+                    aria-label="Search Button. Click to submit your search."
+                    (click)="onClickSearch(searchText)" title="Submit your search">
+              <em class="fas fa-search"></em> Search
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <lc-search-input
+        newButtonElementCheck="real-property-space-create"
+        newButtonTitle="Click to create a new Room"
+        newButtonId="createNewRoomButton"
+        newButtonText="New"
+        inputId="spaceSearchInput"
+        inputPlaceholder="Enter search text for Name, Room Number, Current Type, Site Name, Facility Number or Facility Name"
+        [inputSearchText]="searchText"
+        (newCallback)="goToNewRoomView()"
+        (searchCallback)="onClickSearch($event)"
+        (clearCallback)="clearSearchInput()"
+      ></lc-search-input>
+      <div class="mt-2 ml-0" *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><em class="fas fa-info-circle"></em> {{maxRecordInfoMessage}}</p>
+        <lc-data-wrapper
+            #roomsWrapper
+            [settings]="roomsWrapperSettings"
+            [pagingSelections]="roomsPagingSelections"
+            [isLoading]="spaceService.areRoomsLoading"
+            [dataList]="spaceService.displayedRoomSummaries"
+            (allDataUpdated)="roomsAllDataUpdated($event)"
+            (dataDisplayUpdated)="roomsDataDisplayUpdated($event)"
+            (headerButtonClicked)="headerButtonClicked($event)"
+            (refreshButtonClicked)="onClickSearch(searchText)"
+        >
+          <div id="roomsTable" class="table-responsive" tabindex="0">
+            <table class="table table-striped table-sm m-0"
+                   [attr.aria-label]="roomsWrapperSettings.title"
+                   [attr.aria-rowcount]="roomsWrapper.recordCount + 1">
+              <thead role="rowgroup">
+              <tr>
+                <th *ngIf="isAdvancedOptionsEnabled" scope="col" class="text-center no-padding switch-column">
+                  <lc-checkbox
+                    checkBoxId="selectAllCheckbox"
+                    ariaLabel="Click to select all or un-select all"
+                    title="Click to select all or un-select all"
+                    (change)="toggleAllCheckboxes(isAllSelected)"
+                    [(ngModel)]="isAllSelected"
+                  >
+                  </lc-checkbox>
+                </th>
+                <th role="columnheader" scope="col">Room Number</th>
+                <th role="columnheader" scope="col">Site Name</th>
+                <th role="columnheader" scope="col">Facility Name</th>
+                <th role="columnheader" scope="col">Facility Number</th>
+                <th role="columnheader" scope="col">Floor Number</th>
+                <th role="columnheader" scope="col">Zone</th>
+                <th role="columnheader" scope="col">Name</th>
+                <th role="columnheader" scope="col">Current Type</th>
+                <th role="columnheader" scope="col">Local Number</th>
+                <th role="columnheader" scope="col">Size (Primary)</th>
+                <th role="columnheader" scope="col">Service (Primary)</th>
+                <th role="columnheader" scope="col">Defense Medical Information System ID - Name</th>
+                <th role="columnheader" scope="col">Record Status</th>
+              </tr>
+              </thead>
+              <tbody role="rowgroup">
+              <tr id="{{'room' + i}}"
+                  *ngFor="let roomSummary of spaceService.displayedRoomSummaries; trackBy: trackActiveRoomSummary; index as i">
+                <td *ngIf="isAdvancedOptionsEnabled" role="cell">
+                  <lc-checkbox
+                    checkBoxId="roomCheckbox{{i}}"
+                    ariaLabel="{{roomSummary.siteName + ' ' + roomSummary.facilityName + ' Room ' + roomSummary.roomNumber}}"
+                    [(ngModel)]="roomSummary.selected"
+                  >
+                  </lc-checkbox>
+                </td>
+                <th scope="row" class="font-weight-normal">
+                  <a id="{{'roomNumber' + i}}"
+                     href="javascript:void(0);"
+                     title="View space details"
+                     (click)="spaceService.displaySingleRoom(roomSummary)">
+                    {{roomSummary.roomNumber}}
+                  </a>
+                </th>
+                <td role="cell">{{roomSummary.siteName}}</td>
+                <td role="cell">{{roomSummary.facilityName}}</td>
+                <td role="cell">{{roomSummary.facilityNumber}}</td>
+                <td role="cell">{{roomSummary.floorNumber}}</td>
+                <td role="cell">{{roomSummary.zoneRefName}}</td>
+                <td role="cell">{{roomSummary.roomName}}</td>
+                <td role="cell">{{roomSummary.roomType}}</td>
+                <td role="cell">{{roomSummary.localRoomNumber}}</td>
+                <td role="cell">{{roomSummary.primaryRoomSize | number:'1.0-6':'en_US'}}</td>
+                <td role="cell">{{roomSummary.primaryOrganizationName}}</td>
+                <td role="cell">{{roomSummary.dmisName}}</td>
+                <td role="cell" [ngClass]="roomSummary.isRoomActive?'text-success':'text-danger'">
+                  <strong>{{roomSummary.isRoomActiveFormatted}}</strong>
+                </td>
+              </tr>
+              <tr
+                *ngIf="spaceService.displayedRoomSummaries === null || spaceService.displayedRoomSummaries.length === 0">
+                <td *ngIf="!isAdvancedOptionsEnabled" colspan="13" class="text-center">No records found</td>
+                <td *ngIf="isAdvancedOptionsEnabled" colspan="14" class="text-center">No records found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+
+    </div>
+  </div>
+</ui-view>

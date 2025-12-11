@@ -1,0 +1,582 @@
+<ui-view *ngIf="requirement">
+  <lc-right-side-panel *ngIf="isPackage" id="requirementsPackageRightSidePanel" [isOpen]="true" panelWidth="400px">
+    <lc-requirements-cumulative-estimate [packageTotals]="packageTotals"></lc-requirements-cumulative-estimate>
+  </lc-right-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="isPackage ? sidePanelService.rightOuterStyle : {}">
+      <lc-requirements-message-box-controls
+        [requirement]="requirement">
+      </lc-requirements-message-box-controls>
+      <div class="row"
+           *ngIf="workflowItem?.workflowState && workflowItem.workflowState?.currentStep">
+        <div class="col">
+          <lc-workflow-steps
+            [workflowItem]="workflowItem"
+            [workflowApiService]="requirementsService.requirementsApiService"
+            workflowItemName="Requirement Workflow">
+          </lc-workflow-steps>
+        </div>
+      </div>
+      <div class="card" id="requirementsDetailsHeader">
+        <div id="detailsCardHeader" class="card-header text-white bg-gradient-secondary">
+          <span class="h4 float-left mt-1 mb-0" tabindex="0" role="heading" aria-level="2">
+            <em class="fas fa-box-open mr-1" role="img" title="This is a package" aria-label="This is a package" *ngIf="requirement?.isPackageInd"></em>
+            {{requirement.requirementNumber}} -
+            {{requirement.title ? requirement.title : 'Requirement Details'}}
+          </span>
+          <div *lcElementChecker="createRequirementElement">
+            <lc-button
+              buttonId="cloneRequirementButton"
+              type="new"
+              text="Clone"
+              title="Create a new requirement like the currently displayed requirement.  The New requirement number will need to be entered."
+              classes="btn-sm ml-3 float-left"
+              [hidden]="requirementsService.editingAnyComponent  || requirementsService.readonlySelectedRequirement"
+              [isDisabled]="!requirement.isRecordActive"
+              (buttonClicked)="onCloneRequirement()"
+              *ngIf="displayAddLikeButton">
+            </lc-button>
+          </div>
+          <div *lcElementChecker="convertToProjectElement">
+            <lc-button
+              buttonId="createProjectButton"
+              type="new"
+              text="Convert to Project"
+              title="Convert the requirement or package to a project."
+              classes="btn-sm ml-2 float-left"
+              [hidden]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement"
+              [isDisabled]="!requirement.isRecordActive"
+              (buttonClicked)="createProjectFromRequirement()"
+              *ngIf="displayCreateProjectButton">
+            </lc-button>
+          </div>
+          <div *lcElementChecker="convertToWorkOrderElement">
+            <lc-button
+              buttonId="createWorkOrderButton"
+              type="new"
+              text="Convert to Work Order"
+              title="Convert the requirement or package to a work order."
+              classes="btn-sm ml-2 float-left"
+              [hidden]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement"
+              [isDisabled]="!requirement.isRecordActive"
+              (buttonClicked)="createWorkOrderFromRequirement()"
+              *ngIf="displayCreateWorkOrderButton">
+            </lc-button>
+          </div>
+          <div *lcElementChecker="updateRequirementHeaderElement">
+            <lc-button
+              buttonId="requirementHeaderEdit"
+              type="edit"
+              title="Edit"
+              classes="btn-sm float-right"
+              [isDisabled]="loadingLocationHierarchy || requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable"
+              (buttonClicked)="editRequirement()"
+              *ngIf="!editingHeader">
+            </lc-button>
+            <lc-button
+              buttonId="requirementHeaderCancelEdit"
+              type="cancel"
+              title="Cancel"
+              classes="btn-sm float-right ml-2"
+              (buttonClicked)="cancelRequirementEdit()"
+              *ngIf="editingHeader">
+            </lc-button>
+            <lc-button
+              buttonId="requirementHeaderSave"
+              type="save"
+              title="Save"
+              classes="btn-sm float-right"
+              [isDisabled]="loadingLocationHierarchy"
+              (buttonClicked)="onConfirmSaveRequirement()"
+              *ngIf="editingHeader">
+            </lc-button>
+          </div>
+          <lc-pagination2
+            (pageChanged)="onPageChanged($event.page-1)"
+            *ngIf="requirementsService.requirementSelections.length > 1"
+            [boundaryLinks]="true"
+            [hidden]="requirementsService.editingAnyComponent"
+            [itemsPerPage]="1"
+            [maxSize]="5"
+            [rotate]="true" [totalItems]="requirementsService.requirementSelections.length"
+            class="float-right mb-0 mr-5"
+            contextLabel="Selected Requirements"
+            firstText="&laquo;"
+            lastText="&raquo;"
+            nextText="&rsaquo;"
+            previousText="&lsaquo;">
+          </lc-pagination2>
+        </div>
+        <div class="card-body" *ngIf="!editingHeader">
+          <ng-container>
+            <form #requirementHeaderForm="ngForm" id="requirementHeaderForm" name="requirementHeaderForm">
+
+              <div class="row">
+                <div *ngIf="requirement?.isPackageInd" class="col-9">
+                  <ng-container *ngIf="locationHierarchy$ | async ">
+                    <div *ngFor="let locationHierarchy of locationHierarchies; index as i" [ngClass]="{'mt-2' : i > 0}">
+                      <lc-loading-icon [hideLoadingMsg]=true
+                                       *ngIf="locationHierarchy.loadingLocationHierarchy"></lc-loading-icon>
+                      <a class="mr-2" tabindex="0"
+                         (click)="locationHierarchyService.goToInstallationDetails()">{{locationHierarchy.installation.name}}</a>
+                      <span class="mr-2">/</span>
+                      <a class="mr-2" tabindex="0" (click)="locationHierarchyService.goToSiteDetails()">{{locationHierarchy.site.name}}</a>
+                      <span class="mr-2">/</span>
+                      <a class="mr-2" tabindex="0"
+                         (click)="locationHierarchyService.goToFacilityDetails(locationHierarchy.facility)">{{(locationHierarchy.facility.facilityNumber) ? locationHierarchy.facility.facilityNumber + ' - ' : ''}}{{locationHierarchy.facility?.name}}</a>
+                      <span class="mr-2">/</span>
+                      <span class="mr-2">{{requirement.requirementNumber}}</span>
+                      <span class="mr-2" *ngIf="requirement.dmlssRequirementNumber">/</span>
+                      <span class="mr-2" *ngIf="requirement.dmlssRequirementNumber">{{requirement.dmlssRequirementNumber}}</span>
+                      <span class="mr-2" *ngIf="requirement.dmlssRequirementNumber">/</span>
+                      <span class="">{{requirement.title}}</span>
+                    </div>
+                  </ng-container>
+                </div>
+
+                <div *ngIf="!requirement?.isPackageInd" class="col-9">
+                  <lc-loading-icon [hideLoadingMsg]=true
+                                   *ngIf="loadingLocationHierarchy"></lc-loading-icon>
+                  <a class="mr-2" tabindex="0"
+                     (click)="locationHierarchyService.goToInstallationDetails()">{{installationSiteService.currentInstallation?.name}}
+                  </a>
+                  <span class="mr-2">/</span>
+                  <a class="mr-2" tabindex="0"
+                     (click)="locationHierarchyService.goToSiteDetails()">
+                    {{(installationSiteService.currentSite?.rpsuid) ? installationSiteService.currentSite.rpsuid + ' - ' : ''}}{{installationSiteService.currentSite?.name}}</a>
+                  <span *ngIf="!requirement?.isPackageInd">
+                    <span class="mr-2">/</span>
+                    <a class="mr-2" tabindex="0" (click)="locationHierarchyService.goToFacilityDetails(facilityService.selectedFacility)"
+                       *ngIf="facilityService.selectedFacility">
+                        {{(facilityService.selectedFacility?.facilityNumber) ? facilityService.selectedFacility.facilityNumber + ' - ' : ''}}{{facilityService.selectedFacility.name}}
+                    </a>
+                    <span class="mr-2" *ngIf="!facilityService.selectedFacility">
+                      {{requirement.interimFacilityNumber}}
+                    </span>
+                  </span>
+                  <span class="mr-2">/</span>
+                  <em class="fas fa-box-open mr-1" role="img" title="This is a package" aria-label="This is a package" *ngIf="requirement?.isPackageInd"></em>
+                  <strong>{{requirement.requirementNumber}} - {{requirement.title}}</strong>
+                  <span *ngIf="!requirement?.isPackageInd">
+                    <span class="ml-2 mr-2">/</span>
+                    <span *ngIf="facilityService.selectedFacility"><b>{{facilitySummary.facilityType}}</b></span>
+                    <span
+                      *ngIf="!facilityService.selectedFacility"><b>{{requirement.facilityTypeRef?.name}}</b></span>
+                    <span class="mr-2" *ngIf="requirement.dmlssRequirementNumber"> / </span>
+                    <span class="mr-2" *ngIf="requirement.dmlssRequirementNumber"><b>{{requirement.dmlssRequirementNumber}}</b></span>
+                    <span class="mr-2" *ngIf="requirement.dmlssRequirementNumber">/</span>
+                    <strong *ngIf="facilityService.selectedFacility">{{facilitySummary.primaryUnitOfMeasureValue}} {{facilitySummary.primaryUnitOfMeasurEuomCode}}</strong>
+                  </span>
+                </div>
+
+                <div class="col-3">
+                  <div class="row">
+                    <div class="col-12" *ngIf="canEditActive && !requirementsService.editingAnyComponent">
+                      <lc-switch
+                        (click)="onValidateActiveChange()"
+                        (valueChange)="onActiveChange($event)"
+                        [(ngModel)]="isRecordActive"
+                        [classes]="'bold float-right'"
+                        [isDisabled]="!canEditActive"
+                        [label]="'Record Status'"
+                        [skipTabEmit]="true"
+                        [stateClasses]="requirement.isRecordActive ? 'm1-1 text-success bold' : 'm1-1 text-danger bold'"
+                        [stateDescription]="requirement.isRecordActive ? ' - Active' : ' - Inactive'"
+                        name="requirementActive"
+                        switchId="requirementActive">
+                      </lc-switch>
+                    </div>
+                    <div class="col-12" *ngIf="!canEditActive || requirementsService.editingAnyComponent">
+                      <div class="float-right">
+                        <strong>Record Status </strong>
+                        <strong
+                          [ngClass]="requirement.isRecordActive ? 'text-success' : 'text-danger'">
+                          {{requirement.isRecordActive ? '- Active' : '- Inactive'}}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row mt-2" *ngIf="packageRequirement.requirementNumber">
+                    <div class="col-12">
+                      <div class="float-right">
+                        <em class="fas fa-box-open mr-1" role="img" title="This is a package" aria-label="This is a package"></em>
+                        <a tabindex="0" (click)="goToPackageDetails()">
+                          {{packageRequirement.requirementNumber}}
+                          - {{packageRequirement.title}}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row mt-2"
+                       *ngIf="canViewProject && requirement.projectRef?.projectNumber">
+                    <div class="col-12">
+                      <div class="float-right">
+                        <label for="associatedProject" class="bold no-bottom-margin mr-1">Project: </label>
+                        <a id="associatedProject" tabindex="0"
+                           (click)="goToProjectDetails()">{{requirement.projectRef.projectNumber}}
+                          - {{requirement.projectRef.title}}</a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row mt-2"
+                       *ngIf="canViewWorkOrder && requirement.workOrderRef?.id">
+                    <div class="col-12">
+                      <div class="float-right">
+                        <label for="associatedWorkOrder" class="bold no-bottom-margin mr-1">Work Order: </label>
+                        <a id="associatedWorkOrder" tabindex="0"
+                           (click)="goToWorkOrderDetails()">{{requirement.workOrderRef.workOrderNumber}}</a>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </form>
+          </ng-container>
+        </div>
+        <div class="card-body" *ngIf="editingHeader">
+          <lc-requirements-header
+              #requirementHeaderDetails
+              [isEditingHeader]="editingHeader"
+              [requirement]="toEditRequirement"
+              [isPackage]="isPackage"
+              [facilitySummary]="facilitySummary"
+              [locationHierarchyContainer]="locationHierarchyContainer"
+              [allowEdit]="allowHeaderEdit">
+          </lc-requirements-header>
+        </div>
+      </div>
+      <div class="card animated fadeIn position-sticky" style="z-index:99">
+        <div id="requirementDetailsTabHeader" class="card-header bg-gradient-secondary">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-orientation="horizontal" tabindex="0"
+              aria-label="Requirement Details tabs.  Tabs include Details, Estimate, and Analysis, Notes and Attachments">
+            <li class="nav-item" role="presentation">
+              <a [id]="RequirementsTabs.detailsTab.id" class="nav-link"
+                 [ngClass]="tabId === RequirementsTabs.detailsTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="true" aria-controls="detailsPane"
+                 data-toggle="tab" href="#detailsPane" (click)="onTabClicked(RequirementsTabs.detailsTab)">{{RequirementsTabs.detailsTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="RequirementsTabs.equipmentTab.id" class="nav-link"
+                 [ngClass]="tabId === RequirementsTabs.equipmentTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="equipmentPane"
+                 data-toggle="tab" href="#equipmentPane" (click)="onTabClicked(RequirementsTabs.equipmentTab)">{{RequirementsTabs.equipmentTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="RequirementsTabs.spaceTab.id" class="nav-link"
+                 [ngClass]="tabId === RequirementsTabs.spaceTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="spacePane"
+                 data-toggle="tab" href="#spacePane" (click)="onTabClicked(RequirementsTabs.spaceTab)">{{RequirementsTabs.spaceTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="RequirementsTabs.analysisTab.id" class="nav-link"
+                 [ngClass]="tabId === RequirementsTabs.analysisTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="analysisPane"
+                 data-toggle="tab" href="#analysisPane" (click)="onTabClicked(RequirementsTabs.analysisTab)">{{RequirementsTabs.analysisTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="RequirementsTabs.estimateTab.id" class="nav-link"
+                 [ngClass]="tabId === RequirementsTabs.estimateTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="estimatePane"
+                 data-toggle="tab" href="#estimatePane" (click)="onTabClicked(RequirementsTabs.estimateTab)">{{RequirementsTabs.estimateTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation" *ngIf="requirement.showFunding">
+              <a [id]="RequirementsTabs.fundingTab.id" class="nav-link"
+                 [ngClass]="tabId === RequirementsTabs.fundingTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="fundingPane"
+                 data-toggle="tab" href="#fundingPane" (click)="onTabClicked(RequirementsTabs.fundingTab)">{{RequirementsTabs.fundingTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="RequirementsTabs.journalsTab.id" class="nav-link"
+                 [ngClass]="tabId === RequirementsTabs.journalsTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="journalsPane"
+                 data-toggle="tab" href="#journalsPane" (click)="onTabClicked(RequirementsTabs.journalsTab)">{{RequirementsTabs.journalsTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="RequirementsTabs.attachmentsTab.id" class="nav-link"
+                 [ngClass]="tabId === RequirementsTabs.attachmentsTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="attachmentsPane"
+                 data-toggle="tab" href="#attachmentsPane" (click)="onTabClicked(RequirementsTabs.attachmentsTab)">{{RequirementsTabs.attachmentsTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation" *ngIf="requirement?.isPackageInd">
+              <a [id]="RequirementsTabs.associatedRequirementsTab.id" class="nav-link"
+                 [ngClass]="tabId === RequirementsTabs.associatedRequirementsTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="associatedRequirementsPane"
+                 data-toggle="tab" href="#associatedRequirementsPane" (click)="onTabClicked(RequirementsTabs.associatedRequirementsTab)">{{RequirementsTabs.associatedRequirementsTab.tabName}}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a [id]="RequirementsTabs.workflowTab.id" class="nav-link"
+                 [ngClass]="tabId === RequirementsTabs.workflowTab.id ? 'nav-link active' : 'nav-link'"
+                 role="tab" aria-selected="false" aria-controls="workflowPane"
+                 data-toggle="tab" href="#workflowPane" (click)="onTabClicked(RequirementsTabs.workflowTab)">{{RequirementsTabs.workflowTab.tabName}}</a>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body tab-content p-0">
+          <div id="detailsPane" tabindex="0"
+               [ngClass]="tabId === RequirementsTabs.detailsTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="RequirementsTabs.detailsTab.id">
+            <lc-requirement-additional-details #requirementAdditionalDetailsComponent
+                                               [requirement]="requirement"
+                                               [isEditable]="isEditable"
+                                               (saveRequirementClassificationClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementClassification')"
+                                               (saveRequirementDescriptionClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementDescription')"
+                                               (saveRequirementJustificationClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementJustification')"
+                                               (saveRequirementProgramClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementProgram')"
+                                               (saveRequirementRequestClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementRequest')"
+                                               (saveRequirementAreaClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementArea')"
+                                               (saveRequirementAuditClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementAudit')"
+                                               (saveRequirementAdditionalClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementAdditional')"
+                                               (saveRequirementCustomFieldValuesClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementCustomFieldValues')"
+                                               (additionalChanges)="onAdditionalChanges($event)">
+            </lc-requirement-additional-details>
+          </div>
+          <div id="equipmentPane" tabindex="0"
+               [ngClass]="tabId === RequirementsTabs.equipmentTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="RequirementsTabs.equipmentTab.id">
+            <lc-requirement-equipment #requirementEquipmentComponent
+                                      [isEditable]="isEditable"
+                                      [hasInterimFacilityNumber]="hasInterimFacilityNumber"
+                                      [requirement]="requirement"
+                                      (saveRequirementEquipmentClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementEquipment')"
+                                      (equipmentChanges)="onEquipmentChanges($event)">
+            </lc-requirement-equipment>
+            <lc-requirement-sections #requirementSectionsComponent
+                                     [isEditable]="isEditable"
+                                     [hasInterimFacilityNumber]="hasInterimFacilityNumber"
+                                     [requirement]="requirement"
+                                     (saveSectionsClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveSections')"
+                                     (sectionChanges)="onSectionChanges($event)">
+            </lc-requirement-sections>
+          </div>
+          <div id="spacePane" tabindex="0"
+               [ngClass]="tabId === RequirementsTabs.spaceTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="RequirementsTabs.spaceTab.id">
+            <lc-requirement-space #requirementSpaceComponent
+                                  [isEditable]="isEditable"
+                                  [hasInterimFacilityNumber]="hasInterimFacilityNumber"
+                                  [requirement]="requirement"
+                                  (saveRoomsClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRooms')"
+                                  (saveZonesClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveZones')"
+                                  (spaceChanges)="onSpaceChanges($event)">
+            </lc-requirement-space>
+          </div>
+          <div id="analysisPane" tabindex="0"
+               [ngClass]="tabId === RequirementsTabs.analysisTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="RequirementsTabs.analysisTab.id">
+            <lc-requirement-analysis #requirementAnalysisComponent
+                                     [requirement]="requirement"
+                                     [isEditable]="isEditable"
+                                     (saveImpactNotProvidedClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveImpactNotProvided')"
+                                     (saveCurrentSituationClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveCurrentSituation')"
+                                     (saveEconomicAnalysisClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveEconomicAnalysis')"
+                                     (saveRequirementExplanationClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveRequirementExplanation')"
+                                     (saveHazmatInfoClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveHazmatInfo')"
+                                     (saveProjectExplanationClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveProjectExplanation')"
+                                     (savePhasingSummaryClicked)="promptForConfirmUpdateThatAffectsWorkOrder('savePhasingSummary')"
+                                     (saveOtherProposedProjectsClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveOtherProposedProjects')"
+                                     (analysisChanges)="onAnalysisChanges($event)">
+            </lc-requirement-analysis>
+          </div>
+          <div id="estimatePane" tabindex="0"
+               [ngClass]="tabId === RequirementsTabs.estimateTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="RequirementsTabs.estimateTab.id">
+            <lc-requirement-estimate #requirementEstimateComponent
+                                     [requirement]="requirement"
+                                     [isEditable]="isEditable"
+                                     (saveEstimateDetailsClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveEstimateDetails')"
+                                     (saveValidationClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveValidation')"
+                                     (saveOverheadCostClicked)="promptForConfirmUpdateThatAffectsWorkOrder('saveOverheadCost')"
+                                     (estimateChanges)="onEstimateChanges($event)">
+            </lc-requirement-estimate>
+          </div>
+          <div id="fundingPane" tabindex="0"
+               [ngClass]="tabId === RequirementsTabs.fundingTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="RequirementsTabs.fundingTab.id">
+            <lc-requirement-funding #requirementFundingComponent
+                                    [requirement]="requirement"
+                                    [isEditable]="isEditable"
+                                    (fundingChanges)="onFundingChanges($event)">
+            </lc-requirement-funding>
+          </div>
+          <div id="journalsPane" tabindex="0"
+               [ngClass]="tabId === RequirementsTabs.journalsTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="RequirementsTabs.journalsTab.id">
+            <lc-requirement-journals [requirement]="requirement"></lc-requirement-journals>
+          </div>
+          <div id="attachmentsPane" tabindex="0"
+               [ngClass]="tabId === RequirementsTabs.attachmentsTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="RequirementsTabs.attachmentsTab.id">
+            <lc-requirement-attachments [requirement]="requirement"
+                                        [isEditable]="isEditable">
+            </lc-requirement-attachments>
+          </div>
+          <div id="associatedRequirementsPane" tabindex="0"
+               [ngClass]="tabId === RequirementsTabs.associatedRequirementsTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="RequirementsTabs.associatedRequirementsTab.id"
+               *ngIf="requirement?.isPackageInd">
+            <lc-requirement-package
+              [requirement]="requirement"
+              [isEditable]="isEditable"
+              (savedRequirementPackage)="onSavedRequirementRefs($event)"
+              (packageChanges)="onPackageChanges($event)">
+            </lc-requirement-package>
+          </div>
+          <div id="workflowPane" tabindex="0"
+               [ngClass]="tabId === RequirementsTabs.workflowTab.id ? 'tab-pane show active' : 'tab-pane'"
+               role="tabpanel" [attr.aria-labelledby]="RequirementsTabs.workflowTab.id">
+            <lc-requirement-workflow #requirementWorkflowComponent [requirement]="requirement"
+                                     [workflowStepHistories]="requirement?.getWorkflowState()?.workflowStepHistories"
+                                     [isEditable]="isEditable"
+                                     [hasInterimFacilityNumber]="hasInterimFacilityNumber"
+                                     (submitReviewClicked)="openSubmitReview($event)"
+                                     (workflowChanges)="onWorkflowChanges($event)">
+            </lc-requirement-workflow>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            buttonId="backButton"
+            type="back"
+            title="Back"
+            (buttonClicked)="goBack()">
+          </lc-button>
+          <div class="float-right">
+            <ng-container *lcElementChecker="generateFormElement">
+              <lc-button
+                buttonId="generate1391Button"
+                classes="btn-primary"
+                icon="fas fa-file-pdf"
+                text="Generate Forms"
+                title="Click to generate Forms"
+                type="other"
+                (buttonClicked)="onGenerateForms()"
+                [isDisabled]="disabledGenerateFormsButton">
+              </lc-button>
+            </ng-container>
+            <ng-container *lcElementChecker="packageDeleteElement">
+              <lc-button
+                *ngIf="requirement?.isPackageInd"
+                buttonId="deletePackageButton"
+                classes="float-right"
+                text="Delete Package"
+                title="Delete this Package"
+                type="delete"
+                (buttonClicked)="onOpenConfirmPackageDeleteBox()">
+              </lc-button>
+            </ng-container>
+            <ng-container *lcElementChecker="requirementDeleteElement">
+              <lc-button
+                *ngIf="!requirement?.isPackageInd && isEditable"
+                buttonId="deleteRequirementButton"
+                classes="float-right"
+                text="Delete Requirement"
+                title="Delete this Requirement"
+                type="delete"
+                (buttonClicked)="onOpenConfirmRequirementDeleteBox()">
+              </lc-button>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>
+<lc-message-box #submitReviewMessageBox messageBoxId="submitReviewMessageBox"
+                [configuration]="submitReviewMessageBoxConfig"
+                title="Submit Review"
+                (buttonClicked)="submitReviewMessageBoxButtonClicked($event)">
+  <form #reviewConfirmForm="ngForm" name="reviewConfirmForm">
+    <div class="form-group">
+      <label for="review" class="bold no-bottom-margin">
+        <span class="text-danger">*</span>
+        Review
+      </label>
+      <select class="form-control" id="review" name="review"
+              [(ngModel)]="reviewSelectedOption" [ngModelOptions]="{standalone: true}"
+              required>
+        <option [value]="reviewOption"
+                *ngFor="let reviewOption of reviewOptions">{{reviewOption}}</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <lc-text-area-input [(ngModel)]="reviewSubmitComment"
+                          label="Comment" [ngModelOptions]="{standalone: true}"
+                          inputId="reviewStatusComment"
+                          [isRequired]="true"
+                          title="Comments or Concerns"
+                          #reviewStatusComment="ngModel">
+      </lc-text-area-input>
+    </div>
+  </form>
+</lc-message-box>
+<lc-message-box2 messageBoxId="updateAffectsWorkOrderConfirmationMsgBox{{requirement?.id}}"
+                 #updateAffectsWorkOrderConfirmationMsgBox
+                 title="Confirmation"
+                 [configuration]="promptForConfirmUpdateThatAffectsWorkOrderMsgBoxConfig"
+                 (buttonClicked)="confirmUpdateThatAffectsWorkOrder($event)">
+  <span>Reminder: Requirement data is NOT automatically carried over to the associated Work Order. Work Order data must be manually entered into the associated Work Order</span>
+</lc-message-box2>
+<lc-message-box2 messageBoxId="confirmRequirementDeleteBox{{requirement?.id}}"
+                 #confirmRequirementDeleteBox
+                 title="Confirm Requirement Deletion"
+                 [configuration]="confirmRequirementDeleteBoxConfig"
+                 (buttonClicked)="onConfirmRequirementDeleteBox($event)">
+  <span>This requirement will be deleted. Select "Yes" to continue, "No" to cancel.</span>
+</lc-message-box2>
+
+<lc-message-box2
+  #confirmActiveChangeYesNoBox
+  (buttonClicked)="onConfirmActiveChange($event, confirmActiveChangeYesNoBox)"
+  [configuration]="confirmActiveChangeYesNoBoxConfig"
+  messageBoxId="cancelConfirmMsgBox"
+  title="Set {{(requirement && requirement.isRecordActive) ? 'Inactive' : 'Active'}} Warning">
+
+  <span *ngIf="requirement?.isPackageInd">This Package and all associated Requirements will be set to </span>
+  <span *ngIf="!requirement?.isPackageInd">This Requirement will be set to </span>
+  <span class="text-{{(requirement && requirement.isRecordActive) ? 'danger' : 'success'}} bold">
+    {{(requirement && requirement.isRecordActive) ? 'Inactive' : 'Active'}}
+  </span>.<br/>
+  Select <strong>Yes</strong> to continue.<br/>
+</lc-message-box2>
+
+<lc-message-box2
+  messageBoxId="requirementDeleteDeniedBox{{requirement?.id}}"
+  #requirementDeleteDeniedBox
+  title="Unable to Delete Requirement"
+  [configuration]="requirementDeleteDeniedBoxConfig"
+  (buttonClicked)="onRequirementDeleteDeniedBox()">
+
+  <span>A requirement can not be deleted if it has already moved in the workflow state or has been assigned to a project, work order or a package.</span><br/><br/>
+  <span *ngIf="noDeleteWorkflow && workflowItem">
+    This requirement is currently in the <span class="text-danger bold">{{workflowItem.workflowState?.currentStep?.name}} (position:
+    {{workflowItem.workflowState?.currentStep?.workflowStepDefinition?.position}})</span> workflow state.<br/><br/>
+  </span>
+  <div *ngIf="noDeletePackage || noDeleteProject || noDeleteWorkOrder">
+    <span>This requirement has been assigned to the following records:</span><br/><br/>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-bordered table-striped">
+        <thead>
+        <tr>
+          <th scope="col">Record Type</th>
+          <th scope="col">Record Details</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngIf="noDeletePackage && workflowItem">
+          <td><strong>Package</strong></td>
+          <td>{{workflowItem.requirementNumber}} - {{workflowItem.title}}</td>
+        </tr>
+        <tr *ngIf="noDeleteProject">
+          <td><strong>Project</strong></td><td>{{requirement.projectRef.projectNumber}} - {{requirement.projectRef.title}}</td>
+        </tr>
+        <tr *ngIf="noDeleteWorkOrder">
+          <td><strong>Work Order</strong></td><td>{{requirement.workOrderRef.workOrderNumber}}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-message-box2>

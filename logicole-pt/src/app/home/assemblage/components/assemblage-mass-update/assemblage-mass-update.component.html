@@ -1,0 +1,684 @@
+<lc-left-side-panel id="AssemblageSearchLeftSidePanel" panelWidth="400px">
+  <lc-search-filters
+    [facets]="searchFacets"
+    (searchFiltersUpdated)="searchFacetsUpdated()"
+    [showSearchWithinResults]="false">
+  </lc-search-filters>
+</lc-left-side-panel>
+<div [ngStyle]="sidePanelService.leftOuterStyle">
+  <form #massUpdateSearchForm="ngForm" id="massUpdateSearchForm" name="massUpdateSearchForm">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-2 form-group">
+        <lc-loading-icon *ngIf="loadingCustomer"></lc-loading-icon>
+        <div class="form-group" *ngIf="!loadingCustomer">
+          <lc-select-input inputId="customerSelect"
+                           name="customerSelect"
+                           label="Customer"
+                           title="Select a Customer"
+                           ngDefaultControl
+                           [isRequired]="true"
+                           [(ngModel)]="selectedCustomer"
+                           [options]="customerOptions"
+                           [excludeBlankOptionTag]="true"
+                           [optionsAsValueAndText]="true"
+                           (valueChange)="onCustomerSelection()">
+          </lc-select-input>
+        </div>
+      </div>
+    </div>
+  </div>
+  </form>
+  <div class="card-body">
+    <lc-search-input
+      inputId="assemblageSearchInput"
+      inputPlaceholder="Enter search text for Assemblage"
+      [inputSearchText]="searchInput"
+      (searchCallback)="executeSearch($event)"
+      (clearCallback)="clearSearchInput()">
+    </lc-search-input>
+  </div>
+  <div *ngIf="searchButtonClicked" class="card-body">
+    <lc-data-wrapper
+      #assemblageSearchWrapper
+      [isLoading]="areResultsLoading"
+      [settings]="assemblageSearchWrapperSettings"
+      [pagingSelections]="assemblageSearchPagingSelections"
+      (allDataUpdated)="assemblageSearchAllDataUpdated($event)"
+      (dataDisplayUpdated)="assemblageSearchDataDisplayUpdated($event)"
+      (refreshButtonClicked)="executeSearch()">
+      <table id="assemblageSearchResultsTable" role="table" class="table table-striped table-sm m-0"
+             *ngIf="!areResultsLoading"
+             [attr.aria-label]="assemblageSearchWrapperSettings.title"
+             [attr.aria-rowcount]="assemblageSearchWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr>
+          <th role="columnheader" scope="col" class="text-center no-padding switch-column">
+            <lc-checkbox checkBoxId="selectAllCheckbox"
+                         ariaLabel="Click to select all or un-select all"
+                         title="Click to select all or un-select all"
+                         (change)="onSelectAllSwitchClick()"
+                         [(ngModel)]="isAllSelected">
+            </lc-checkbox>
+          </th>
+          <th role="columnheader" scope="col">Assemblage</th>
+          <th role="columnheader" scope="col">Associated Organization</th>
+          <th role="columnheader" scope="col">Build Control Number</th>
+          <th role="columnheader" scope="col">Stock Number</th>
+          <th role="columnheader" scope="col">Description</th>
+          <th role="columnheader" scope="col">Type</th>
+          <th role="columnheader" scope="col">Owner</th>
+          <th role="columnheader" scope="col">Managed By</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr #row role="row" id="{{'section' + i}}"
+            *ngFor="let assemblage of assemblageService.displayMassUpdateAssemblageSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+          <td role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+            <lc-checkbox checkBoxId="checkBox{{i}}"
+                         ariaLabel="Select Assemblage Instance"
+                         [(ngModel)]="assemblage.selected">
+            </lc-checkbox>
+          </td>
+          <td role="cell">
+            {{assemblage.assemblage}}
+          </td>
+          <td role="cell">
+            {{assemblage.displayAssociatedOrganization}}
+          </td>
+          <td role="cell">
+            {{assemblage.buildControlNumber}}
+          <td role="cell">
+            {{assemblage.stockNumber}}
+          <td role="cell">
+            {{assemblage.description}}
+          </td>
+          <td role="cell">
+            {{assemblage.type}}
+          </td>
+          <td role="cell">
+            {{assemblage.scope}}
+          </td>
+          <td role="cell">
+            {{assemblage.managed}}
+          </td>
+        </tr>
+        <tr *ngIf="assemblageService.displayMassUpdateAssemblageSearchSummaries?.length === 0">
+          <td class="text-center" colspan="9">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </lc-data-wrapper>
+  </div>
+  <div *ngIf="searchButtonClicked" class="card-body">
+    <div class="row">
+      <div class="col-12 form-group">
+          <div class="form-check form-check-inline">
+            <lc-button buttonId="viewSuppliesInventory"
+                       type="search"
+                       text="View Supply Inventory"
+                       ariaLabel="View Supply Inventory"
+                       (click)="searchSuppliesInventory()">
+            </lc-button>
+          </div>
+          <div class="form-check form-check-inline">
+            <lc-button buttonId="viewEquipmentInventory"
+                       type="search"
+                       text="View Equipment Inventory"
+                       ariaLabel="View Equipment Inventory"
+                       (click)="searchEquipmentInventory()">
+            </lc-button>
+          </div>
+      </div>
+    </div>
+    <div class="card-header lc-card-header" role="heading" aria-level="2" *ngIf="inventoryButtonClicked">
+      <span class="h5 float-left mt-1 mb-0">Mass Update</span>
+      <div class="float-right">
+        <div>
+          <lc-button
+            buttonId="applyChangesButton"
+            type="ok"
+            classes="btn-md"
+            title="Edit Assemblage Item Details"
+            ariaLabel="Edit Assemblage Item Details"
+            text="Apply Changes"
+            (click)="applyChanges()">
+          </lc-button>
+          <lc-button
+            buttonId="saveMassUpdateButton"
+            type="save"
+            classes="btn-md"
+            title="Edit Assemblage Item Details"
+            ariaLabel="Edit Assemblage Item Details"
+            text="Save Changes"
+            (click)="saveChanges()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body" *ngIf="isSupply && inventoryButtonClicked">
+      <div class="row">
+        <div class="form-group col-3">
+          <lc-loading-icon *ngIf="loadingStorageAreaLocations"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingStorageAreaLocations">
+            <lc-dropdown inputId="storageAreaLocationsSelect"
+                         name="storageAreaLocationsSelect"
+                         label="Location"
+                         bindLabel="displayText"
+                         ngDefaultControl
+                         [isRequired]="false"
+                         [hideLabel]="false"
+                         [options]="inventoryStorageLocationRef"
+                         [(ngModel)]="massLocationRef"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="form-group col-3">
+          <lc-text-input inputId="lotNumber"
+                         label="Lot Number"
+                         name="lotNumber"
+                         [hideLabel]="false"
+                         [(ngModel)]="massLotNumber"></lc-text-input>
+        </div>
+        <div class="form-group col-3">
+          <lc-text-input inputId="manufacturerName"
+                         label="Manufacturer Name"
+                         name="manufacturerName"
+                         [hideLabel]="false"
+                         [(ngModel)]="massManufacturerName"></lc-text-input>
+        </div>
+        <div class="form-group col-3">
+          <lc-date-input inputId="manufacturerDate"
+                         name="manufacturerDate"
+                         label="Manufacturer Date"
+                         ngDefaultControl
+                         [(ngModel)]="massManufacturerDate"
+                         [lcValue]="massManufacturerDate"
+                         [maxDate]="today"
+                         [placeholder]="''"
+                         [isRequired]="false"
+                         [hideLabel]="false">
+          </lc-date-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-3">
+          <lc-loading-icon *ngIf="loadingStratificationRefs"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingStratificationRefs">
+            <lc-dropdown inputId="stratificationSelect"
+                         name="stratificationSelect"
+                         label="Stratification"
+                         bindLabel="displayText"
+                         ngDefaultControl
+                         [isRequired]="false"
+                         [hideLabel]="false"
+                         [options]="stratificationRef"
+                         [(ngModel)]="massStratificationRef"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="form-group col-3">
+          <lc-text-input inputId="authorityForExtension"
+                         label="Authority For Extension"
+                         name="authorityForExtension"
+                         [hideLabel]="false"
+                         [(ngModel)]="massAuthorityForExtension"></lc-text-input>
+        </div>
+        <div class="form-group col-3">
+          <lc-date-input inputId="expirationDate"
+                         name="expirationDate"
+                         label="Expiration Date"
+                         ngDefaultControl
+                         [(ngModel)]="massExpirationDate"
+                         [lcValue]="massExpirationDate"
+                         [placeholder]="''"
+                         [isRequired]="false"
+                         [hideLabel]="false">
+          </lc-date-input>
+        </div>
+        <div class="form-group col-3">
+          <lc-date-input inputId="revisedExpirationDate"
+                         name="revisedExpirationDate"
+                         label="Revised Expiration Date"
+                         ngDefaultControl
+                         [(ngModel)]="massRevisedExpirationDate"
+                         [lcValue]="massRevisedExpirationDate"
+                         [placeholder]="''"
+                         [isRequired]="false"
+                         [hideLabel]="false">
+          </lc-date-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-3">
+          <lc-text-input inputId="emergencyUse"
+                         label="Emergency Use"
+                         name="emergencyUse"
+                         [hideLabel]="false"
+                         [(ngModel)]="massEmergencyUseAuthorization"></lc-text-input>
+        </div>
+      </div>
+        <lc-data-wrapper
+          #inventorySearchWrapper
+          [isLoading]="areInventoryResultsLoading"
+          [settings]="inventorySearchWrapperSettings"
+          [pagingSelections]="inventorySearchPagingSelections"
+          (allDataUpdated)="inventorySearchAllDataUpdated($event)"
+          (dataDisplayUpdated)="inventorySearchDataDisplayUpdated($event)">
+          <table id="inventoryEquipmentSearchResultsTable" role="table" class="table table-striped table-sm m-0"
+                 *ngIf="!areResultsLoading"
+                 [attr.aria-label]="inventorySearchWrapperSettings.title"
+                 [attr.aria-rowcount]="inventorySearchWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr>
+              <th role="columnheader" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox checkBoxId="selectAllInventoryCheckbox"
+                             ariaLabel="Click to select all or un-select all"
+                             title="Click to select all or un-select all"
+                             name="selectAllInventoryCheckbox"
+                             (change)="onSelectAllInventorySwitchClick()"
+                             [(ngModel)]="isAllInventorySelected">
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Assemblage</th>
+              <th role="columnheader" scope="col">Customer Item Identifier</th>
+              <th role="columnheader" scope="col">Short Item Description</th>
+              <th role="columnheader" scope="col">Allow Quantity</th>
+              <th role="columnheader" scope="col">On Hand Quantity</th>
+              <th role="columnheader" scope="col"><span class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Location</th>
+              <th role="columnheader" scope="col"><span class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Stratification</th>
+              <th role="columnheader" scope="col"><span class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Lot Number</th>
+              <th role="columnheader" scope="col"><span class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Manufacturer Name</th>
+              <th role="columnheader" scope="col">Manufacturer Date</th>
+              <th role="columnheader" scope="col"><span class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Expiration Date</th>
+              <th role="columnheader" scope="col">Revised Expiration Date</th>
+              <th role="columnheader" scope="col">Authority For Extension</th>
+              <th role="columnheader" scope="col">Emergency Use</th>
+              <th role="columnheader" scope="col" class="text-center">Incomplete
+                <lc-checkbox checkBoxId="selectAllIncompleteFlags"
+                             ariaLabel="Click to select all or un-select all"
+                             title="Click to select all or un-select all"
+                             name="selectAllIncompleteFlags"
+                             (change)="onSelectAllIncompleteFlagClick()"
+                             [(ngModel)]="isAllIncompleteFlags">
+                </lc-checkbox>
+
+              </th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+              <ng-container
+                *ngFor="let itemLocation of displaySupplyLocationRecords; trackBy: trackActiveSectionSummaryLocationRecord; index as locationIndex">
+                <tr #row role="row" id="{{'inventorySection' + locationIndex}}">
+                  <td role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+                    <lc-checkbox checkBoxId="inventoryCheckBox{{locationIndex}}"
+                                 name="inventoryCheckBox{{locationIndex}}"
+                                 ariaLabel="Select Location Record"
+                                 [(ngModel)]="itemLocation.selected">
+                    </lc-checkbox>
+                  </td>
+                  <td role="cell">
+                        {{itemLocation.assemblageInventoryRecord.assemblageRef.assemblage}}
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.assemblageInventoryRecord.catalogRef.catalogItemIdentifier}}
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.assemblageInventoryRecord.itemRef.shortItemDescription}}
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.assemblageInventoryRecord.assemblageItemRef.minimumQuantityAllowance}}
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.itemStorage[0].onHandQty}}
+                  </td>
+                  <td role="cell">
+                    <lc-loading-icon *ngIf="loadingStorageAreaLocations"></lc-loading-icon>
+                    <div class="form-group" *ngIf="!loadingStorageAreaLocations">
+                      <lc-dropdown inputId="storageAreaLocationsSelect{{locationIndex}}"
+                                   name="storageAreaLocationsSelect{{locationIndex}}"
+                                   label="Location"
+                                   bindLabel="displayText"
+                                   ngDefaultControl
+                                   [isRequired]="true"
+                                   [hideLabel]="true"
+                                   [options]="inventoryStorageLocationRef"
+                                   [(ngModel)]="itemLocation.locationRef"
+                                   [virtualScroll]="true"
+                                   [multiple]="false"
+                                   [closeOnSelect]="true"
+                                   [searchUntilTermFound]="true">
+                      </lc-dropdown>
+                    </div>
+                  </td>
+                  <td role="cell">
+                    <lc-loading-icon *ngIf="loadingStratificationRefs"></lc-loading-icon>
+                    <div class="form-group" *ngIf="!loadingStratificationRefs">
+                      <lc-dropdown inputId="stratificationRefSelect{{locationIndex}}"
+                                   name="stratificationRefSelect{{locationIndex}}"
+                                   label="Stratification"
+                                   bindLabel="displayText"
+                                   ngDefaultControl
+                                   [hideLabel]="true"
+                                   [options]="stratificationRef"
+                                   [(ngModel)]="itemLocation.itemStorage[0].stratificationRef"
+                                   [virtualScroll]="true"
+                                   [multiple]="false"
+                                   [closeOnSelect]="true"
+                                   [searchUntilTermFound]="true">
+                      </lc-dropdown>
+                    </div>
+                  </td>
+                  <td role="cell">
+                    <lc-text-input inputId="lotNumber{{locationIndex}}"
+                                   label="Lot Number{{locationIndex}}"
+                                   name="lotNumber{{locationIndex}}"
+                                   [hideLabel]="true"
+                                   [(ngModel)]="itemLocation.itemStorage[0].lotNumber"></lc-text-input>
+                  </td>
+                  <td role="cell">
+                    <lc-text-input inputId="manufacturerName{{locationIndex}}"
+                                   label="Manufacturer Name{{locationIndex}}"
+                                   name="manufacturerName{{locationIndex}}"
+                                   [hideLabel]="true"
+                                   [(ngModel)]="itemLocation.itemStorage[0].manufacturerName"></lc-text-input>
+                  </td>
+                  <td role="cell">
+                    <lc-date-input inputId="manufacturerDate{{locationIndex}}"
+                                   name="manufacturerDate{{locationIndex}}"
+                                   label="Manufacturer Date"
+                                   ngDefaultControl
+                                   [(ngModel)]="itemLocation.itemStorage[0].manufacturerDate"
+                                   [lcValue]="itemLocation.itemStorage[0].manufacturerDate"
+                                   [maxDate]="today"
+                                   [placeholder]="''"
+                                   [isRequired]="false"
+                                   [hideLabel]="true">
+                    </lc-date-input>
+                  </td>
+                  <td role="cell">
+                    <lc-date-input inputId="expirationDate{{locationIndex}}"
+                                   name="expirationDate{{locationIndex}}"
+                                   label="Expiration Date"
+                                   ngDefaultControl
+                                   [(ngModel)]="itemLocation.itemStorage[0].expirationDate"
+                                   [lcValue]="itemLocation.itemStorage[0].expirationDate"
+                                   [placeholder]="''"
+                                   [isRequired]="false"
+                                   [hideLabel]="true">
+                    </lc-date-input>
+                  </td>
+                  <td role="cell">
+                    <lc-date-input inputId="revisedExpirationDate{{locationIndex}}"
+                                   name="revisedExpirationDate{{locationIndex}}"
+                                   label="Revised Expiration Date"
+                                   ngDefaultControl
+                                   [(ngModel)]="itemLocation.itemStorage[0].revisedExpirationDate"
+                                   [lcValue]="itemLocation.itemStorage[0].revisedExpirationDate"
+                                   [placeholder]="''"
+                                   [isRequired]="false"
+                                   [hideLabel]="true">
+                    </lc-date-input>
+                  </td>
+                  <td role="cell">
+                    <lc-text-input inputId="equipmentAuthorityForExtension{{locationIndex}}"
+                                   label="Authority For Extension{{locationIndex}}"
+                                   name="authorityForExtension{{locationIndex}}"
+                                   [hideLabel]="true"
+                                   [(ngModel)]="itemLocation.itemStorage[0].authorityForExtension"></lc-text-input>
+                  </td>
+                  <td role="cell">
+                    <lc-text-input inputId="emergencyUse{{locationIndex}}"
+                                   label="Emergency Use{{locationIndex}}"
+                                   name="emergencyUse{{locationIndex}}"
+                                   [hideLabel]="true"
+                                   [(ngModel)]="itemLocation.itemStorage[0].emergencyUseAuthorization"></lc-text-input>
+                  </td>
+                  <td role="cell" class="text-center">
+                    <lc-checkbox
+                      ariaLabel="incompleteFlag"
+                      checkBoxId="incompleteFlag{{locationIndex}}"
+                      name="incompleteFlag{{locationIndex}}"
+                      title="Enter the Incomplete Flag"
+                      [(ngModel)]="itemLocation.itemStorage[0].incompleteFlag">
+                    </lc-checkbox>
+                  </td>
+                </tr>
+            </ng-container>
+            <tr *ngIf="displaySupplyLocationRecords?.length === 0">
+              <td class="text-center" colspan="16">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+    </div>
+
+    <div *ngIf="!isSupply && inventoryButtonClicked">
+      <div class="row">
+        <div class="form-group col-3">
+          <lc-loading-icon *ngIf="loadingStorageAreaLocations"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingStorageAreaLocations">
+            <lc-dropdown inputId="storageAreaLocationsSelect"
+                         name="storageAreaLocationsSelect"
+                         label="Location"
+                         bindLabel="displayText"
+                         ngDefaultControl
+                         [isRequired]="false"
+                         [hideLabel]="false"
+                         [options]="inventoryStorageLocationRef"
+                         [(ngModel)]="massLocationRef"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="form-group col-3">
+          <lc-text-input inputId="maintenanceActivity"
+                         label="Maintenance Activity"
+                         name="maintenanceActivity"
+                         [hideLabel]="false"
+                         [(ngModel)]="massMaintenanceActivity"></lc-text-input>
+        </div>
+        <div class="form-group col-3">
+          <lc-text-input inputId="manufacturerName"
+                         label="Manufacturer Name"
+                         name="manufacturerName"
+                         [hideLabel]="false"
+                         [(ngModel)]="massManufacturerName"></lc-text-input>
+        </div>
+        <div class="form-group col-3">
+          <lc-text-input inputId="modelNumber"
+                         label="Model Number"
+                         name="authorityForExtension"
+                         [hideLabel]="false"
+                         [(ngModel)]="massModelNumber"></lc-text-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-3">
+          <lc-text-input inputId="serialNumber"
+                         label="Serial Number"
+                         name="serialNumber"
+                         [hideLabel]="false"
+                         [(ngModel)]="massSerialNumber"></lc-text-input>
+        </div>
+      </div>
+      <lc-data-wrapper
+        #inventoryEquipmentSearchWrapper
+        [isLoading]="areInventoryResultsLoading"
+        [settings]="inventorySearchEquipmentWrapperSettings"
+        [pagingSelections]="inventorySearchPagingSelections"
+        (allDataUpdated)="inventorySearchAllDataUpdated($event)"
+        (dataDisplayUpdated)="inventorySearchDataDisplayUpdated($event)">
+          <table id="inventorySearchResultsTable" role="table" class="table table-striped table-sm m-0"
+                 *ngIf="!areResultsLoading"
+                 [attr.aria-label]="inventorySearchEquipmentWrapperSettings.title"
+                 [attr.aria-rowcount]="inventoryEquipmentSearchWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr>
+              <th role="columnheader" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox checkBoxId="selectAllEquipmentInventoryCheckbox"
+                             ariaLabel="Click to select all or un-select all"
+                             title="Click to select all or un-select all"
+                             name="selectAllInventoryCheckbox"
+                             (change)="onSelectAllInventorySwitchClick()"
+                             [(ngModel)]="isAllInventorySelected">
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Assemblage</th>
+              <th role="columnheader" scope="col">Customer Item Identifier</th>
+              <th role="columnheader" scope="col">Short Item Description</th>
+              <th role="columnheader" scope="col">Allow Quantity</th>
+              <th role="columnheader" scope="col">On Hand Quantity</th>
+              <th role="columnheader" scope="col"><span class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Location</th>
+              <th role="columnheader" scope="col">Stratification</th>
+              <th role="columnheader" scope="col">Maintenance Activity</th>
+              <th role="columnheader" scope="col">Equipment Control Number</th>
+              <th role="columnheader" scope="col"><span class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Manufacturer Name</th>
+              <th role="columnheader" scope="col">Model Number</th>
+              <th role="columnheader" scope="col"><span class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Serial Number</th>
+              <th role="columnheader" scope="col">Acquisition Date</th>
+              <th role="columnheader" scope="col" class = "text-center">Incomplete Flag
+                <lc-checkbox checkBoxId="selectAllEquipmentIncompleteFlags"
+                             ariaLabel="Click to select all or un-select all"
+                             title="Click to select all or un-select all"
+                             name="selectAllEquipmentIncompleteFlags"
+                             (change)="onSelectAllIncompleteFlagClick()"
+                             [(ngModel)]="isAllIncompleteFlags">
+                </lc-checkbox>
+              </th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+              <ng-container
+                *ngFor="let itemLocation of displayEquipmentLocationRecords; trackBy: trackActiveSectionSummaryLocationRecord; index as locationIndex">
+                <tr #row role="row" id="{{'inventoryEquipmentSection' + locationIndex}}">
+                  <td role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+                    <lc-checkbox checkBoxId="inventoryEquipmentCheckBox{{locationIndex}}"
+                                 name="inventoryEquipmentCheckBox{{locationIndex}}"
+                                 ariaLabel="Select Location Record"
+                                 [(ngModel)]="itemLocation.selected">
+                    </lc-checkbox>
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.assemblageInventoryRecord.assemblageRef.assemblage}}
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.assemblageInventoryRecord.catalogRef.catalogItemIdentifier}}
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.assemblageInventoryRecord.itemRef.shortItemDescription}}
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.assemblageInventoryRecord.assemblageItemRef.minimumQuantityAllowance}}
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.itemStorage[0].onHandQty}}
+                  </td>
+                  <td role="cell">
+                    <lc-loading-icon *ngIf="loadingStorageAreaLocations"></lc-loading-icon>
+                    <div class="form-group" *ngIf="!loadingStorageAreaLocations">
+                      <lc-dropdown inputId="equipmentStorageAreaLocationsSelect{{locationIndex}}"
+                                   name="storageAreaLocationsSelect{{locationIndex}}"
+                                   label="Location"
+                                   bindLabel="displayText"
+                                   ngDefaultControl
+                                   [isRequired]="true"
+                                   [hideLabel]="true"
+                                   [options]="inventoryStorageLocationRef"
+                                   [(ngModel)]="itemLocation.locationRef"
+                                   [virtualScroll]="true"
+                                   [multiple]="false"
+                                   [closeOnSelect]="true"
+                                   [searchUntilTermFound]="true">
+                      </lc-dropdown>
+                    </div>
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.itemStorage[0].stratificationRef? itemLocation.itemStorage[0].stratificationRef.name: ''}}
+                  </td>
+                  <td role="cell">
+                    <lc-text-input inputId="equipmentMaintenanceActivity{{locationIndex}}"
+                                   label="Maintenance Activity{{locationIndex}}"
+                                   name="maintenanceActivity{{locationIndex}}"
+                                   [hideLabel]="true"
+                                   [(ngModel)]="itemLocation.itemStorage[0].maintenanceActivity"></lc-text-input>
+                  </td>
+                  <td role="cell">
+                    {{itemLocation.itemStorage[0].equipmentControlNumber}}
+                  </td>
+                  <td role="cell">
+                    <lc-text-input inputId="equipmentManufacturerName{{locationIndex}}"
+                                   label="Manufacturer Name"
+                                   name="manufacturerName{{locationIndex}}"
+                                   [hideLabel]="true"
+                                   [(ngModel)]="itemLocation.itemStorage[0].manufacturerName"></lc-text-input>
+                  </td>
+                  <td role="cell">
+                    <lc-text-input inputId="modelNumber{{locationIndex}}"
+                                   label="Model Number"
+                                   name="modelNumber{{locationIndex}}"
+                                   [hideLabel]="true"
+                                   [(ngModel)]="itemLocation.itemStorage[0].modelNumber"></lc-text-input>
+                  </td>
+                  <td role="cell">
+                    <lc-text-input inputId="serialNumber{{locationIndex}}"
+                                   label="Serial Number"
+                                   name="serialNumber{{locationIndex}}"
+                                   [hideLabel]="true"
+                                   [(ngModel)]="itemLocation.itemStorage[0].serialNumber"></lc-text-input>
+                  </td>
+                  <td role="cell">
+                    <lc-date-input inputId="acquisitionDate{{locationIndex}}"
+                                   name="acquisitionDate{{locationIndex}}"
+                                   label="Acquisition Date"
+                                   ngDefaultControl
+                                   [(ngModel)]="itemLocation.itemStorage[0].acquisitionDate"
+                                   [lcValue]="itemLocation.itemStorage[0].acquisitionDate"
+                                   [placeholder]="''"
+                                   [isRequired]="false"
+                                   [hideLabel]="true"
+                                   [isReadOnly]="true">
+                    </lc-date-input>
+                  </td>
+                  <td role="cell" class="text-center">
+                    <lc-checkbox
+                      ariaLabel="incompleteFlag"
+                      checkBoxId="equipmentIcompleteFlag{{locationIndex}}"
+                      name="incompleteFlag{{locationIndex}}"
+                      title="Enter the Incomplete Flag"
+                      [(ngModel)]="itemLocation.itemStorage[0].incompleteFlag">
+                    </lc-checkbox>
+                  </td>
+                </tr>
+              </ng-container>
+            <tr *ngIf="displayEquipmentLocationRecords?.length === 0">
+              <td class="text-center" colspan="15">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</div>
+
+<lc-message-box messageBoxId="incompleteFlagWarningMessageBox" #incompleteFlagWarningMessageBox [title]="'Warning: Assemblage Item Location Incomplete Checkbox'"
+                [message]="getIncompleteFlagWarningMessages()"
+                [configuration]="incompleteFlagWarningMessageBoxConfig"></lc-message-box>

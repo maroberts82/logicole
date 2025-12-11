@@ -1,0 +1,5 @@
+export enum FacilityMigrationContent{
+  FACILITY_DATA = 'FACILITY_DATA',
+  FACILITY_ATTACHMENTS = 'FACILITY_ATTACHMENTS',
+  BOTH = 'BOTH'
+}

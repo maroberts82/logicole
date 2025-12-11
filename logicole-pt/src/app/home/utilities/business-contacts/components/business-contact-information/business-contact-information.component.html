@@ -1,0 +1,152 @@
+<div class="card">
+    <div class="card-header lc-card-header" id="contactIdentificationHeader">
+        <div class="row">
+            <div class="col-2" role="heading" aria-level="5" >
+                <span class="h5 lc-card-header-text" tabindex="0">Identification</span>
+            </div>
+            <div class="col">
+                <div class="float-right" *lcElementChecker="editElement">
+                    <lc-button *ngIf="businessContactsService.editAllowed && businessContactsService.editAllowed && !businessContactsService.editingIdentification && businessContactsService?.currentBusinessContact?.isActive"
+                               buttonId="editContactIdentificationButton" type="edit"
+                               title="Edit Identification Information"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="top"
+                               classes="btn-sm"
+                               [isDisabled]="businessContactsService.editingAccess || businessContactsService.editingContact || businessContactsService.editingAddress ||
+                                             businessContactsService.editingServices || !businessContactsService.editAllowed || !businessContactsService.canEditActiveFlag"
+                               (buttonClicked)="editIdentificationInformation()"></lc-button>
+                    <lc-button *ngIf="businessContactsService.editingIdentification"
+                               buttonId="saveContactIdentificationButton" type="save"
+                               classes="btn-sm"
+                               title="Save Identification Information"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="top"
+                               (buttonClicked)="saveIdentification()">
+                    </lc-button>
+                    <lc-button *ngIf="businessContactsService.editingIdentification"
+                               buttonId="cancelContactIdentificationEditButton" type="cancel"
+                               classes="btn-sm"
+                               title="Cancel"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="top"
+                               [isDisabled]="false"
+                               (buttonClicked)="cancelIdentificationEdit()">
+                    </lc-button>
+                </div>
+
+                <div class="float-right mt-1 mr-2 mb-1 ml-1">
+                  <div *ngIf="!canUpdateStatus || businessContactsService.editingAccess || businessContactsService.editingIdentification || businessContactsService.editingAddress ||
+                                   businessContactsService.editingContact || businessContactsService.editingServices">
+                     <label class="bold mb-0"
+                           [title]="businessContactsService.contactEdit.isActive?'- Active':'- Inactive'">
+                      {{'Record Status'}}<span
+                      [ngClass]="businessContactsService.contactEdit.isActive?'ml-1 text-success bold':'ml-1 text-danger bold'">{{businessContactsService.contactEdit.isActive ? '- Active' : '- Inactive'}}</span>
+                    </label>
+                  </div>
+                  <div *ngIf="canUpdateStatus && !businessContactsService.editingAccess && !businessContactsService.editingIdentification && !businessContactsService.editingAddress &&
+                                   !businessContactsService.editingServices && !businessContactsService.editingContact">
+                    <lc-switch switchId="businessContactActiveEdit" name="businessContactActiveEdit" [classes]="'bold'"
+                               [stateDescription]="businessContactsService.contactEdit.isActive?'- Active':'- Inactive'"
+                               [stateClasses]="businessContactsService.contactEdit.isActive?'ml-1 text-success bold':'ml-1 text-danger bold'"
+                               [(ngModel)]="businessContactsService.contactEdit.isActive" ngDefaultControl
+                               [label]="'Record Status'"
+                               (click)="businessContactsService.changeBusinessContactActiveStatus()">
+                    </lc-switch>
+                  </div>
+              </div>
+            </div>
+        </div>
+    </div>
+    <div id="contactIdentificationSection"
+         class="card-body" tabindex="0"
+         *ngIf="!businessContactsService?.loadingBusinessContact">
+      <div
+        *ngIf="businessContactsService.editingIdentification ? businessContactsService.contactEdit : businessContactsService.currentBusinessContact as businessContact">
+            <form #editIdentificationForm="ngForm" id="editIdentificationForm" name="editIdentificationForm">
+              <div class="row">
+                <div class="col-lg-3 col-md-6">
+                  <lc-text-input *ngIf="businessContactsService.editingIdentification"
+                                 inputId="editBusinessContactName" name="editBusinessContactName" [isRequired]="true"
+                                 label="Business Name"
+                                 [charLimit]="100" [(ngModel)]="businessContact.name" #editBusinessContactName="ngModel"
+                  ></lc-text-input>
+                  <lc-readonly-label-value *ngIf="!businessContactsService.editingIdentification"
+                                           label="Business Name"
+                                           [value]="businessContact?.name">
+                  </lc-readonly-label-value>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                  <lc-dropdown *ngIf="businessContactsService.editingIdentification"
+                               placeHolder="Select a Type"
+                               name="selectedTypeList"
+                               id="selectedTypeList"
+                               bindLabel='text'
+                               inputId="Type"
+                               label="Type"
+                               [isRequired]="true"
+                               [options]="contactTypesOptions"
+                               [preSelectedValue]=""
+                               [virtualScroll]="false"
+                               [multiple]="true"
+                               [closeOnSelect]="false"
+                               [searchUntilTermFound]="true"
+                               [loading]="loadingContactTypes"
+                               [(ngModel)]="businessContactsService.selectedTypeOptions"
+                               (valueChange)="onContactTypeChange()"
+                  ></lc-dropdown>
+                  <div class="mb-0" *ngIf="!businessContactsService.editingIdentification && businessContact?.types">
+                    <div class="font-weight-bold">Type</div>
+                    <div class="mt-2">
+                      <div *ngFor="let type of businessContact?.types">{{type}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                  <lc-readonly-label-value label="Managed By" [value]="managedBy"></lc-readonly-label-value>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-lg-3 col-md-6">
+                  <lc-switch
+                    *ngIf="businessContactsService.canUpdateQualityAssuranceOrganization && businessContactsService.editingIdentification"
+                    switchId="businessContactQualityAssuranceOrganization" name="businessContactQualityAssuranceOrganization"
+                    [(ngModel)]="businessContact.isQualityAssuranceOrganization"
+                    label="Quality Assurance Organization"
+                    (valueChange)="onQualityAssuranceOrganizationChange()">
+                  </lc-switch>
+                  <lc-readonly-label-value
+                    *ngIf="!businessContactsService.canUpdateQualityAssuranceOrganization || !businessContactsService.editingIdentification"
+                    label="Quality Assurance Organization"
+                    [value]="businessContact?.isQualityAssuranceOrganization ? 'Yes' : 'No'"></lc-readonly-label-value>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                  <lc-number-input
+                    *ngIf="businessContactsService.canUpdateQualityControl && businessContactsService.editingIdentification"
+                    inputId="businessContactQualityControlPercent" name="businessContactQualityControlPercent"
+                    label="Quality Control Sampling %"
+                    [minimumValue]="0" [maximumValue]="100"
+                    [(ngModel)]="businessContact.qualityControlPercent">
+                  </lc-number-input>
+                  <lc-readonly-label-value
+                    *ngIf="!businessContactsService.canUpdateQualityControl || !businessContactsService.editingIdentification"
+                    label="Quality Control Sampling %"
+                    [value]="!utilService.isNullOrUndefined(businessContact?.qualityControlPercent)  ? businessContact.qualityControlPercent.toString() : 'None'"></lc-readonly-label-value>
+                </div>
+                <div class="col-lg-3 col-md-6" *ngIf="!businessContact?.isQualityAssuranceOrganization">
+                  <lc-number-input
+                    *ngIf="businessContactsService.canUpdateQualityAssurancePercent && businessContactsService.editingIdentification"
+                    inputId="businessContactQualityAssurancePercent" name="businessContactQualityAssurancePercent"
+                    label="Quality Assurance Sampling %"
+                    [minimumValue]="0" [maximumValue]="100"
+                    [charLimit]="100" [(ngModel)]="businessContact.qualityAssurancePercent">
+                  </lc-number-input>
+                  <lc-readonly-label-value
+                    *ngIf="!businessContactsService.canUpdateQualityAssurancePercent || !businessContactsService.editingIdentification"
+                    label="Quality Assurance Sampling %"
+                    [value]="businessContact?.qualityAssurancePercent ? businessContact.qualityAssurancePercent.toString() : 'None'"></lc-readonly-label-value>
+                </div>
+              </div>
+            </form>
+        </div>
+    </div>
+</div>

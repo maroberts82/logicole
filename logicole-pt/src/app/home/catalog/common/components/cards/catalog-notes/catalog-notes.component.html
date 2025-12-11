@@ -1,0 +1,82 @@
+<div section>
+    <div *ngIf="!isAddNote && hasAddNotePrivileges">
+    <lc-button type="new" ariaLabel="New Note"
+               text="New Note"
+               classes="mb-2"
+               buttonId="showAddCatalogNoteButton"
+               [titleAsTooltip]="true"
+               (click)="showAddCatalogNote()">
+    </lc-button>
+    </div>
+  <div *ngIf="isAddNote || isEditNote">
+    <lc-add-edit-catalog-note
+      [selectedNote]="selectedNote"
+      [pageDisplayMode]="pageDisplayMode"
+      [associatedRecordId]="associatedRecordId"
+      (cancelButtonClicked)="onCancelButtonClicked()"
+      >
+    </lc-add-edit-catalog-note>
+  </div>
+    <lc-data-wrapper #catalogNotesWrapper
+                     [isLoading]="isLoading"
+                     [settings]="wrapperSettings"
+                     (refreshButtonClicked)="onRefreshClick()"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+    <div id="catalogNotesDiv" class="table-responsive">
+      <table id="catalogNotesTable" class="table table-bordered table-striped table-sm m-0" role="table"
+             aria-label="Catalog Notes Table">
+        <thead class="bg-gradient-secondary text-white">
+        <tr role="row">
+          <th role="columnheader" scope="col" class="text-center" style="width:2%">Edit</th>
+          <th role="columnheader" scope="col" class="text-center" style="width:2%">Delete</th>
+          <th role="columnheader" scope="col" style="width:10%">Last Changed Date</th>
+          <th role="columnheader" scope="col" style="width:15%">Last Changed By</th>
+          <th role="columnheader" scope="col" style="width:71%">Note Text</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr role="row" *ngFor="let catalogNotesRow of catalogNotes; index as i" id="catalogNote{{i}}" tabIndex="0">
+          <td class="text-center">
+            <button class="btn btn-link btn-sm"
+                    title="Click to edit packaging information"
+                    (click)="onEditButtonClicked(catalogNotesRow)"
+                    [disabled]="!hasEditNotePrivileges"
+                    id="editCatalogNoteBtn{{i}}">
+              <i class="fas fa-pencil-alt"></i>
+            </button>
+          </td>
+          <td class="text-center">
+            <button class="btn btn-link btn-sm"
+                    title="Click to delete packaging information"
+                    (click)="onDeleteButtonClicked(catalogNotesRow)"
+                    [disabled]="!hasDeleteNotePrivileges"
+                    id="deleteCatalogNoteBtn{{i}}">
+              <i class="fas fa-times-circle"></i>
+            </button>
+          </td>
+          <td>{{catalogNotesRow.dateModified | dmlesDateTime}}</td>
+          <td>{{catalogNotesRow.firstAndLastName}}</td>
+          <td>{{catalogNotesRow.noteText}}</td>
+        </tr>
+        <tr *ngIf="catalogNotes && catalogNotes.length === 0">
+          <td tabindex="0" class="text-center" colspan="8">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+
+      <div class="alert alert-danger mt-2" role="alert" *ngIf="isDeleteDialog">
+        <p class="float-left">Are you sure you wish to delete the selected record?</p>
+        <div class="text-right">
+          <lc-button buttonId="confirmYesButton"
+                     type="yes"
+                     (buttonClicked)="onDeleteConfirmClicked(recordToDelete)">
+          </lc-button>
+          <lc-button buttonId="confirmNoButton"
+                     type="no"
+                     (buttonClicked)="onDeleteCancelClicked()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+    </lc-data-wrapper>
+  </div>

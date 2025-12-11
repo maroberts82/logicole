@@ -1,0 +1,302 @@
+<lc-expand-collapse
+  [id]="'facilityClassification'"
+  [collapsed]="collapsed"
+  headerTitle='Classification'>
+
+  <div header="facilityClassificationHeader" *ngIf="canEdit">
+    <lc-button type="edit" classes="btn-sm float-right"
+               buttonId="editClassificationInfo"
+               title="Edit Classification Information"
+               ariaLabel="Edit"
+               [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+               (buttonClicked)="editFacilityClassificationInfo()"
+               *ngIf="!newFacility && !editingClassification"></lc-button>
+
+    <lc-button type="cancel" classes="btn-sm float-right ml-2"
+               buttonId="cancelClassificationUpdate"
+               title="Cancel Edit Classification Information"
+               ariaLabel="Cancel"
+               (buttonClicked)="cancelEditFacilityClassificationInfo()"
+               *ngIf="!newFacility && editingClassification"></lc-button>
+
+    <lc-button type="save" classes="btn-sm float-right"
+               [isDisabled]="loadingFacilityTypeRefs || loadingRpaTypeRefs || facilityService.loadingCategoryCodes"
+               buttonId="saveClassificationInfo"
+               title="Save Classification Information"
+               ariaLabel="Save"
+               (buttonClicked)="save()"
+               *ngIf="!newFacility && editingClassification"></lc-button>
+  </div>
+  <div section class="card-body" id="facilityClassificationSection" tabindex="0">
+    <div *ngIf="!newFacility && !editingClassification">
+      <div class="row p-1">
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Facility Type'"
+                                   [value]="(facilityService.selectedFacility.facilityTypeRef) ? facilityService.selectedFacility.facilityTypeRef.name : ''">
+          </lc-readonly-label-value>
+        </div>
+
+        <div class="col-sm-3">
+          <lc-readonly-label-value [label]="'Asset Type'"
+                                   [value]="(facilityService.selectedFacility.rpaTypeRef) ? facilityService.selectedFacility.rpaTypeRef.title : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-sm-3"
+             *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+          <em class="float-right cursor-pointer">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                aria-label="Authoritative Data"
+                container="body"
+                [popover]="popTemplateRpimClassification"
+                tabindex="0"
+                triggers="hover focus">
+            Authoritative Data <span class="fas fa-info-circle"
+                                  [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></span>
+          </span>
+          </em>
+        </div>
+      </div>
+
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Service/Agency'"
+                                   [value]="(facilityService.selectedFacility.categoryCodeId && facilityService.selectedFacility.retrievedCategoryCode) ?
+                                    facilityService.selectedFacility.retrievedCategoryCode.serviceAgencyName : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Category Code'"
+                                   [value]="(facilityService.selectedFacility.categoryCodeId && facilityService.selectedFacility.retrievedCategoryCode) ?
+                                    utilService.formatValueDashValue(facilityService.selectedFacility.retrievedCategoryCode.code,
+                                    facilityService.selectedFacility.retrievedCategoryCode.name) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Facility Analysis Category (FAC)'"
+                                   [value]="(facilityService.selectedFacility.categoryCodeId && facilityService.selectedFacility.retrievedCategoryCode) ?
+                                    utilService.formatValueDashValue(facilityService.selectedFacility.retrievedCategoryCode.facCodeRef.code,
+                                    facilityService.selectedFacility.retrievedCategoryCode.facCodeRef.name) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Asset Category'"
+                                   [value]="facilityCategoryName">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+          <div class="col-2">
+            <lc-readonly-label-value [label]="'Service/Agency (Design)'"
+                                     [value]="(facilityService.selectedFacility.rpaDesignCategoryId && facilityService.selectedFacility.retrievedRpaDesignCategoryCode) ?
+                                      facilityService.selectedFacility.retrievedRpaDesignCategoryCode.serviceAgencyName : ''">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-2">
+            <lc-readonly-label-value [label]="'Category Code (Design)'"
+                                     [value]="(facilityService.selectedFacility.rpaDesignCategoryId && facilityService.selectedFacility.retrievedRpaDesignCategoryCode) ?
+                                      utilService.formatValueDashValue(facilityService.selectedFacility.retrievedRpaDesignCategoryCode.code,
+                                      facilityService.selectedFacility.retrievedRpaDesignCategoryCode.name) : ''">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-2">
+            <lc-readonly-label-value [label]="'Facility Analysis Category (Design)'"
+                                     [value]="(facilityService.selectedFacility.rpaDesignCategoryId && facilityService.selectedFacility.retrievedRpaDesignCategoryCode) ?
+                                      utilService.formatValueDashValue(facilityService.selectedFacility.retrievedRpaDesignCategoryCode.facCodeRef.code,
+                                      facilityService.selectedFacility.retrievedRpaDesignCategoryCode.facCodeRef.name) : ''">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-2">
+            <lc-readonly-label-value [label]="'Asset Category (Design)'"
+                                     [value]="designFacilityCategoryName">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+    </div>
+
+    <div *ngIf="newFacility || editingClassification">
+      <form id="editFacilityClassificationForm"
+            name="editFacilityClassificationForm">
+
+        <div class="row p-1">
+
+          <div class="col-2 form-group">
+            <div class="form-group">
+              <lc-dropdown inputId="editFacilityType"
+                           name="editFacilityType"
+                           label="Facility Type"
+                           bindLabel="name"
+                           loadingText="Loading..."
+                           [loading]="loadingFacilityTypeRefs"
+                           [isRequired]="true"
+                           [options]="facilityTypeRefs"
+                           [(ngModel)]="facilityClassificationEdit.facilityTypeRef"
+                           (valueChange)="facilityTypeChanged()"></lc-dropdown>
+            </div>
+          </div>
+          <div class="col-2 form-group">
+            <lc-loading-icon *ngIf="loadingRpaTypeRefs"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingRpaTypeRefs">
+              <lc-rpim-data-copy
+                [popoverText]="facilityService.rpimAsset?.rpaTypeCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editingClassification && isDifferenceWithRpimRPAType(facilityClassificationEdit.rpaTypeRef?.code) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaTypeCode)"
+                (click)="setRPATypeByCode(facilityService.rpimAsset?.rpaTypeCode)"
+              >
+              </lc-rpim-data-copy>
+              <lc-dropdown inputId="editRpaType"
+                           name="editRpaType"
+                           label="Asset Type"
+                           bindLabel="displayText"
+                           [options]="rpaTypeRefs"
+                           [(ngModel)]="facilityClassificationEdit.rpaTypeRef"
+                           (valueChange)="rpaTypeChanged()"></lc-dropdown>
+            </div>
+          </div>
+          <div class="col-1 offset-5"
+               *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+            <em class="float-right cursor-pointer">
+              <span popoverTitle="Authoritative Data"
+                    placement="left"
+                    aria-label="Authoritative Data"
+                    container="body"
+                    [popover]="popTemplateRpimClassification"
+                    tabindex="0"
+                    triggers="hover focus">
+                Authoritative Data <span class="fas fa-info-circle"
+                                         [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></span>
+              </span>
+            </em>
+          </div>
+        </div>
+
+        <div class="row p-1">
+            <div class="col-12">
+            <div class="card">
+              <div class="card-body" id="categoryCodeSection">
+
+                <div class="row">
+                  <div class="col-3 col-md-3 form-group">
+                    <lc-dropdown inputId="serviceAgencyName"
+                                 name="serviceAgencyName"
+                                 label="Service/Agency"
+                                 bindLabel="name"
+                                 bindValue="code"
+                                 [isRequired]="true"
+                                 [options]="facilityService.serviceAgencies"
+                                 [(ngModel)]="selectedServiceAgency"
+                                 (valueChange)="serviceAgencyCodeChange()"></lc-dropdown>
+                  </div>
+                  <div class="col-3 col-md-3 form-group" *ngIf="utilService.isNullOrEmpty(selectedServiceAgency)">
+                    <span class="text-danger">*</span><strong>Category Code</strong>
+                  </div>
+                  <div class="col-3 col-md-3 form-group" *ngIf="!utilService.isNullOrEmpty(selectedServiceAgency)">
+                    <lc-loading-icon *ngIf="facilityService.loadingCategoryCodes"></lc-loading-icon>
+                    <div class="form-group" *ngIf="!facilityService.loadingCategoryCodes">
+                      <lc-rpim-data-copy
+                        [popoverText]="facilityService.rpimAsset?.rpaPredominantCurrentUseCatCode"
+                        [element]="'real-property-rpim-data-view'"
+                        *ngIf="editingClassification && isDifferenceWithRpimCategoryCode(selectedCategoryCode.code) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaPredominantCurrentUseCatCode)"
+                        (click)="setCategoryByCode(facilityService.rpimAsset?.rpaPredominantCurrentUseCatCode)"
+                      >
+                      </lc-rpim-data-copy>
+                      <lc-dropdown inputId="editCategoryCode"
+                                   name="selectedCatCode"
+                                   label="Category Code"
+                                   bindLabel="displayText"
+                                   [isRequired]="true"
+                                   [options]="categoryCodes"
+                                   [(ngModel)]="selectedCategoryCode"
+                                   (valueChange)="categoryCodeChanged()"></lc-dropdown>
+                      <div class="validation-error"
+                           *ngIf="existingCategoryCodeChanged">
+                        Category Code change results in Measurements being reset.
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-3 col-md-3">
+                    <lc-readonly-label-value [label]="'Facility Analysis Category (FAC)'"
+                                             [value]="(selectedCategoryCode && selectedCategoryCode.facCodeRef.name) ?
+                                       (selectedCategoryCode.facCodeRef.code + ' - '+ selectedCategoryCode.facCodeRef.name) : ''">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-3 col-md-3">
+                    <lc-readonly-label-value [label]="'Asset Category'"
+                                             [value]="facilityCategoryName">
+                    </lc-readonly-label-value>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row p-1">
+            <div class="col-12">
+            <div class="card">
+              <div class="card-body" id="designCategoryCodeSection">
+                <div class="row">
+                  <div class="col-sm-3 col-md-3 form-group">
+                    <lc-dropdown inputId="designServiceAgencyName"
+                                 name="designServiceAgencyName"
+                                 label="Service/Agency (Design)"
+                                 bindLabel="name"
+                                 bindValue="code"
+                                 [options]="facilityService.serviceAgencies"
+                                 [(ngModel)]="selectedDesignServiceAgency"
+                                 (valueChange)="designServiceAgencyCodeChange()"></lc-dropdown>
+                  </div>
+                  <div class="col-sm-3 col-md-3 form-group" *ngIf="utilService.isNullOrEmpty(selectedDesignServiceAgency)">
+                    <strong>Category Code (Design)</strong>
+                  </div>
+                  <div class="col-sm-3 col-md-3 form-group" *ngIf="!utilService.isNullOrEmpty(selectedDesignServiceAgency)">
+                    <div class="form-group">
+                      <lc-dropdown inputId="editDesignCategoryCode"
+                                   name="editDesignCategoryCode"
+                                   label="Category Code (Design)"
+                                   bindLabel="displayText"
+                                   loadingText="Loading..."
+                                   [loading]="facilityService.loadingCategoryCodes"
+                                   [options]="designCategoryCodes"
+                                   [(ngModel)]="selectedDesignCategoryCode"
+                                   (valueChange)="designCategoryCodeChanged()"></lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-sm-3 col-md-3 ">
+                    <lc-readonly-label-value [label]="'Facility Analysis Category (Design)'"
+                                             [value]="(selectedDesignCategoryCode && selectedDesignCategoryCode.facCodeRef.name) ?
+                                       (selectedDesignCategoryCode.facCodeRef.code + ' - '+ selectedDesignCategoryCode.facCodeRef.name) : ''">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm-3 col-md-3 ">
+                    <lc-readonly-label-value [label]="'Asset Category(Design)'"
+                                             [value]="designFacilityCategoryName">
+                    </lc-readonly-label-value>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<ng-template #popTemplateRpimClassification let-message="message">
+  <div *ngIf="facilityService.rpimAsset?.realPropertyUniqueIdentifier" aria-live="polite">
+    <em>data was last imported: {{facilityService.rpimAsset?._metadata?.modifiedDate | dmlesDate}}</em>
+    <hr class="mt-sm-1 mb-sm-1">
+    <strong
+      [ngClass]="{'bg-warning':isDifferenceWithRpimRPAType(facilityService.selectedFacility.rpaTypeRef?.code)}">Asset
+      Type:</strong> {{facilityService.rpimAsset?.rpaTypeCode}}<br>
+    <strong
+      [ngClass]="{'bg-warning':isDifferenceWithRpimCategoryCode(facilityService.selectedFacility.retrievedCategoryCode?.code)}">Category
+      Code:</strong> {{facilityService.rpimAsset?.rpaPredominantCurrentUseCatCode}}<br>
+    <strong
+      [ngClass]="{'bg-warning':isDifferenceWithRpimFACCode(facilityService.selectedFacility.retrievedCategoryCode?.facCodeRef?.code)}">Facility
+      Analysis Category
+      (FAC):</strong> {{facilityService.rpimAsset?.rpaPredominantCurrentUseFacCode}}<br>
+  </div>
+</ng-template>

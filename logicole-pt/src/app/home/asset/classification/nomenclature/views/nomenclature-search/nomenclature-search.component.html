@@ -1,0 +1,149 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Nomenclature Search page loaded</span>
+  <lc-left-side-panel id="nomenclatureLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <h5 class="mb-0">
+          <button class="btn btn-link text-white btn-sm p-0"
+                  data-toggle="collapse"
+                  data-target="#collapseSearchOptions"
+                  aria-expanded="true"
+                  aria-controls="collapseSearchOptions"
+                  aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <i class="fas" [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></i>
+            Search Options
+          </button>
+        </h5>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col">
+              <lc-status-filter
+                filterName="Nomenclature Status"
+                configuredFieldName="active"
+                (statusChange)="executeSearch(assetClassificationService.nomenclatureSearchInput.searchText)">
+              </lc-status-filter>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-yes-no-filter #isMaintenanceRequiredFilter
+                                filterId="isMaintenanceRequired"
+                                filterName="Maintenance Required"
+                                configuredFieldName="maintenanceRequired"
+                                (statusChange)="executeSearch(assetClassificationService.nomenclatureSearchInput.searchText)">
+              </lc-yes-no-filter>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-date-range-filter filterId="lastRevisionDateFilter"
+                                    configuredFieldName="lastRevisionDate"
+                                    filterName="Revised By Date"
+                                    (statusChange)="onLastRevisionDateRangeChange($event)">
+              </lc-date-range-filter>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <lc-search-input
+        [newButtonElementCheck]="createElement"
+        newButtonTitle="Click to create a new Nomenclature"
+        newButtonId="newNomenclatureButton"
+        newButtonText="New"
+        inputId="nomenclatureSearchInput"
+        inputPlaceholder="Enter a nomenclature item to begin your search"
+        [inputSearchText]="assetClassificationService.nomenclatureSearchInput.searchText"
+        (newCallback)="createNewNomenclature()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <p #recordWarning *ngIf="showMaxRecordInfoMessage()" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+        {{maxRecordInfoMessage}}</p>
+      <div [class.mt-2]="!showMaxRecordInfoMessage()" [class.invisible]="!searchButtonClicked || recordsLoading">
+        <lc-data-wrapper #nomenclatureSearchResultsWrapper
+                         [dataList]="assetClassificationService.allNomenclatureSearchRecords"
+                         [isLoading]="isSearchLoading"
+                         [pagingSelections]="nomenclatureSearchResultsPagingSelections"
+                         [settings]="nomenclatureSearchResultsWrapperSettings"
+                         (dataDisplayUpdated)="assetClassificationService.displayedNomenclatureSearchResults=$event"
+                         (headerButtonClicked)="onHeaderButtonClick($event)"
+                         (refreshButtonClicked)="executeSearch(assetClassificationService.nomenclatureSearchInput.searchText)">
+          <table #nomenclatureTable
+                 id="nomenclatureTable"
+                 class="table table-striped"
+                 role="table"
+                 tabindex="0"
+                 [attr.aria-label]="nomenclatureSearchResultsWrapperSettings.title"
+                 [attr.aria-rowcount]="nomenclatureSearchResultsWrapper.recordCount + 1">
+            <thead role="rowgroup">
+              <tr role="row" tabindex="0" aria-label="Nomenclature search results table header row">
+                <th *ngIf="isMultiSelectEnabled" role="columnheader" scope="col" class="text-center no-padding switch-column">
+                  <lc-checkbox checkBoxId="selectAllCheckbox"
+                               ariaLabel="Click to select all or un-select all"
+                               title="Click to select all or un-select all"
+                               (change)="onSelectAllSwitchClick()"
+                               [(ngModel)]="isAllSelected">
+                  </lc-checkbox>
+                </th>
+                <th role="columnheader" scope="col" tabindex="0">Nomenclature Code</th>
+                <th role="columnheader" scope="col" tabindex="0">Equipment Nomenclature</th>
+                <th role="columnheader" scope="col" tabindex="0">Nomenclature Class</th>
+                <th role="columnheader" scope="col" tabindex="0">Modality</th>
+                <th role="columnheader" scope="col" tabindex="0">Managed By</th>
+                <th role="columnheader" scope="col" tabindex="0">Revised By Date</th>
+                <th role="columnheader" scope="col" tabindex="0">Revised By</th>
+                <th role="columnheader" scope="col" tabindex="0">Active</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              <tr role="row" *ngFor="let record of assetClassificationService.displayedNomenclatureSearchResults; trackBy: trackByRecordId index as i" id="{{'nomenclatureRecord' + i}}">
+                <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+                  <lc-checkbox checkBoxId="checkBox{{i}}"
+                               #checkBox="ngModel"
+                               ariaLabel="Click to select this row"
+                               [(ngModel)]="record.selected"
+                               (change)="assetManagementBulkUpdateService.onSelectedNomenclatureChange(record.selected, record)">
+                  </lc-checkbox>
+                </td>
+                <td role="cell">
+                  <a href="javascript:void(0);"
+                     title="View Nomenclature details"
+                     (click)="viewRecord(record)">
+                    {{record.nomenclatureCode}}
+                  </a>
+                </td>
+                <td role="cell" tabindex="0">{{record.nomenclatureText}}</td>
+                <td role="cell" tabindex="0">{{record.nomenclatureClassNameFormatted}}</td>
+                <td role="cell" tabindex="0">{{record.modalityRef?.name}}</td>
+                <td role="cell" tabindex="0">{{record.managedByNodeRef?.name}}</td>
+                <td role="cell" tabindex="0">{{record.updatedDateTime | dmlesDate}}</td>
+                <td role="cell" tabindex="0">{{record.updatedBy}}</td>
+                <td role="cell" [ngClass]="record.isActive?'text-success':'text-danger'">
+                  <b>{{record.isActive | lcActiveInactive}}</b>
+                </td>
+              </tr>
+              <tr role="row" *ngIf="assetClassificationService.displayedNomenclatureSearchResults === null || assetClassificationService.displayedNomenclatureSearchResults.length === 0">
+                <td class="text-center" attr.colspan="{{isMultiSelectEnabled ? 9 : 8}}">
+                  No records found
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,287 @@
+<lc-expand-collapse
+  [id]="'receiptDiscrepancy' + index"
+    headerTitle='Discrepancy' tabindex="0">
+  <div header="receiptDiscrepancyHeader">
+    <div class="d-flex justify-content-end">
+      <lc-button type="save" classes="btn-sm float-right"
+                 [isDisabled]="false"
+                 buttonId="saveDiscrepancy"
+                 title="Save Discrepancy Information"
+                 ariaLabel="Save"
+                 (buttonClicked)="save()"
+                 *ngIf="discrepancy?.isNewRecord"></lc-button>
+      <lc-button type="cancel" classes="btn-sm float-right"
+                 buttonId="cancelDiscrepancy"
+                 title="Cancel creation of new Discrepancy"
+                 ariaLabel="Cancel"
+                 (buttonClicked)="cancelSaveDiscrepancy()"
+                 *ngIf="discrepancy?.isNewRecord"></lc-button>
+    </div>
+  </div>
+  <!-- EDIT MODE -->
+   <div section class="card-body" *ngIf="discrepancy.isNewRecord && !isCancelClicked">
+    <form #discrepancyForm="ngForm" id="discrepancyForm" name="discrepancyForm">
+      <div>
+        <div class="row p-1">
+        <div class="col-8">
+          <div class="row border-bottom mb-3 mr-2 pb-2">
+              <div class="col-2" tabindex="0">
+                <lc-readonly-label-value [label]="'Due In Quantity'"
+                                         [value]="discrepancy?.dueInQuantity ? discrepancy?.dueInQuantity : receiptDetailService?.selectedReceipt?.dueIn?.quantity ? receiptDetailService?.selectedReceipt?.dueIn?.quantity : ''">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-10">
+                <div class="row">
+                  <div class="col-3">
+                    <div class="form-group">
+                      <lc-number-input
+                        name="billedQuantity"
+                        inputId="billedQuantity"
+                        label="Receipt Document Quantity"
+                        title="Receipt Document Quantity"
+                        [minimumValue]="0"
+                        [maximumValue]="10000000"
+                        [isRequired]="true"
+                        [(ngModel)]="discrepancy.billedQuantity">
+                      </lc-number-input>
+                    </div>
+                  </div>
+                  <div class="col-3">
+                    <lc-number-input  inputId="shippedQuantityId"
+                                      label="Shipped Quantity"
+                                      [hideLabel]="false"
+                                      [title]="' Shipped Quantity'"
+                                      name="ShippedQuantity"
+                                      [isRequired]="true"
+                                      [isReadOnly]="false"
+                                      minimumValue="0"
+                                      maximumValue="10000000"
+                                      [(ngModel)]="discrepancy.shippedQuantity">
+                    </lc-number-input>
+                  </div>
+                  <div class="col-3">
+                    <lc-number-input
+                      name="discrepancyQuantity"
+                      inputId="discrepancyQuantityId"
+                      label="Discrepancy Quantity"
+                      title="Discrepancy Quantity"
+                      [minimumValue]="0"
+                      [maximumValue]="10000000"
+                      [isRequired]="true"
+                      [(ngModel)]="discrepancy.discrepancyQuantity">
+                    </lc-number-input>
+                  </div>
+                </div>
+              </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-2">
+              <div class="form-group">
+                <label class="bold no-bottom-margin">At Fault</label>
+              </div>
+              <div role="radiogroup">
+                <div class="form-check form-check-inline">
+                  <input type="radio" id="atFaultShipper" name="atFault"  aria-label="At fault shipper"
+                         class="form-check-input"
+                         title="Originator of the discrepancy"
+                         [value]="'Shipper'"
+                         [required]="true"
+                         [checked]="discrepancy.atFault == undefined || discrepancy.atFault === AT_FAULT_SHIPPER"
+                         (click)="discrepancy.atFault=AT_FAULT_SHIPPER">
+                  <label class="form-check-label" for="atFaultShipper">{{AT_FAULT_SHIPPER}}</label>
+                </div>
+                <br/>
+                <div class="form-check form-check-inline">
+                  <input type="radio" id="atFaultCarrier" name="atFault"  aria-label="At fault carrier"
+                         class="form-check-input"
+                         [value]="'Carrier'"
+                         [required]="true"
+                         [checked]="discrepancy.atFault === AT_FAULT_CARRIER"
+                         (click)="discrepancy.atFault=AT_FAULT_CARRIER">
+                  <label class="form-check-label" for="atFaultCarrier">{{AT_FAULT_CARRIER}}</label>
+                </div>
+              </div>
+            </div>
+            <div class="col-3">
+              <lc-select-input inputId="discrepancyCode"
+                               label="Discrepancy Code"
+                               name="discrepancyCodeSel"
+                               title="The type of discrepancy"
+                               [hideLabel]="false"
+                               [(ngModel)]="discrepancy.discrepancyCode"
+                               [isRequired]="true"
+                               [optionsAsValueAndText]="false"
+                               [options]="receiptService.discrepancyCodes">
+              </lc-select-input>
+            </div>
+            <div class="col-3">
+              <lc-select-input inputId="discrepancyActionCode"
+                               label="Action Code"
+                               name="actionCodeSel"
+                               title="Action to be taken"
+                               [hideLabel]="false"
+                               [(ngModel)]="discrepancy.actionCode"
+                               [isRequired]="true"
+                               [optionsAsValueAndText]="false"
+                               [options]="receiptService.discrepancyActionCodes">
+              </lc-select-input>
+            </div>
+            <div class="col-4">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-2">
+              <label class="bold">Only Report of Discrepancy</label>
+              <lc-switch name="rodOnly"
+                         [switchId]="'rodOnlyid'"
+                         [ngModelOptions]="{standalone: true}"
+                         [label]="'ROD Only'"
+                         [skipTabEmit]="true"
+                         [(ngModel)]="discrepancy.isRodOnly">
+              </lc-switch>
+            </div>
+            <div class="col-3">
+              <lc-text-input inputId="invoiceNumberId"
+                             name="editInvoiceNumber"
+                             [isRequired]="false"
+                             label="Invoice / Packing Slip Number"
+                             [placeholder]=""
+                             [lcValue]="discrepancy?.invoiceNumber"
+                             [(ngModel)]="discrepancy.invoiceNumber">
+              </lc-text-input>
+            </div>
+            <div class="col-3">
+              <lc-date-input inputId="invoiceDateId"
+                             name="invoiceDateId"
+                             label="Invoice / Packing Slip Date"
+                             ngDefaultControl
+                             [(ngModel)]="discrepancy.invoiceDate"
+                             [lcValue]="discrepancy?.invoiceDate | dmlesDate"
+                             [placeholder]="''"
+                             [isRequired]="false"
+                             [isReadOnly]="false">
+              </lc-date-input>
+            </div>
+            <div class="col-4"></div>
+          </div>
+          <div class="row mb-1">
+            <div class="col-12">
+              <lc-text-area-input
+                inputId="reasonsActionsTaken"
+                label="Reasons / Actions taken"
+                title="Reasoning of the discrepancy action being taken"
+                [rows]="6"
+                [charLimit]="255"
+                [isRequired]="true"
+                [(ngModel)]="discrepancy.reason">
+              </lc-text-area-input>
+            </div>
+          </div>
+        </div>
+        <div class="col-4 justify-content-center border-left">
+          <lc-discrepancy-distributions [distributions]="discrepancy.distributionDetail" [isEditMode]="isEditingDiscrepancyInfo"></lc-discrepancy-distributions>
+        </div>
+      </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- VIEW ONLY MODE -->
+  <div section class="card-body" *ngIf="!discrepancy.isNewRecord" tabindex="0">
+    <div>
+      <div class="row p-1">
+        <div class="col-8 pb-0 mb-0">
+          <div class="alert alert-secondary">
+            <div class="row mb-0">
+
+              <div class="col-2">
+                <lc-readonly-label-value [label]="'Due In Quantity'"
+                                         [value]="discrepancy.dueInQuantity ? discrepancy.dueInQuantity : ''">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-3">
+                <lc-readonly-label-value [label]="'Receipt Document Quantity'"
+                                         [value]="discrepancy.billedQuantity ? discrepancy.billedQuantity : 'No entry'">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-3">
+                <lc-readonly-label-value [label]="'Shipped Quantity'"
+                                         [value]="discrepancy.shippedQuantity ? discrepancy.shippedQuantity : 'No entry'">
+                </lc-readonly-label-value>
+              </div>
+              <div class="col-4">
+                <lc-readonly-label-value [label]="'Discrepancy Quantity'"
+                                         [value]="discrepancy.discrepancyQuantity ? discrepancy.discrepancyQuantity : 'No entry'">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+
+          </div>
+          <div class="row mb-0">
+            <div class="col-2">
+              <lc-readonly-label-value [label]="'At Fault'"
+                                       [value]="discrepancy.atFault ? discrepancy.atFault : 'Shipper'">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-3">
+              <lc-readonly-label-value [label]="'Discrepancy Code'"
+                                       [value]="discrepancy.discrepancyCode ? discrepancy.discrepancyCode : 'No entry' ">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-3">
+              <lc-readonly-label-value [label]="'Action Code'"
+                                       [value]="discrepancy.actionCode ? discrepancy.actionCode : 'No entry'">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-4">
+            </div>
+          </div>
+          <div class="row mb-0">
+            <div class="col-2">
+              <lc-readonly-label-value [label]="'Only Report of Discrepancy?'"
+                                       [value]="discrepancy.isRodOnly ? 'Yes' : 'No, Submit the transaction'">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-3">
+              <lc-readonly-label-value [label]="'Invoice / Packing Slip Number'"
+                                       [value]="discrepancy.invoiceNumber ? discrepancy.invoiceNumber : ''">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-3">
+              <lc-readonly-label-value [label]="'Invoice / Packing Slip Date'"
+                                       [value]="!discrepancy.invoiceDate ? '' : discrepancy.invoiceDate | dmlesDate">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-4"></div>
+          </div>
+
+          <div class="row mb-0">
+            <div class="col-12">
+              <lc-readonly-label-value [label]="'Reasons / Actions taken'"
+                                       [value]="discrepancy.reason ? discrepancy.reason : 'No entry'">
+              </lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="row mb-0">
+          <!--<div class="row m-0 p-0">
+            <div class="col-3 m-0 p-0">
+              <div class="row m-0 p-0">-->
+                  <div class="col-6">
+                    <div class="border-dark">
+                      <lc-readonly-label-value [label]="'Created Date'"
+                                               [value]="discrepancy.createdDate | dmlesDateTime">
+                      </lc-readonly-label-value>
+                    </div>
+                  </div>
+              <!--  </div>
+            </div>-->
+          <!--</div>-->
+          </div>
+        </div>
+        <div class="col-4 justify-content-center border-left">
+          <lc-discrepancy-distributions [distributions]="discrepancy.distributionDetail" [isEditMode]="isEditingDiscrepancyInfo"></lc-discrepancy-distributions>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

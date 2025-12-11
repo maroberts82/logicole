@@ -1,0 +1,104 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Transaction History page loaded</span>
+  <lc-left-side-panel id="thLeftSidePanel" panelWidth="400px">
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="onFacetUpdate()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <form #thSearchForm="ngForm" id="thSearchForm" name="thSearchForm">
+      <div class="form-group ml-2">
+        <div class="row">
+          <div class="col-2">
+            <lc-dropdown name="typeSelector"
+                         inputId="typeSelector"
+                         placeHolder='Select Archive or Active Transactions'
+                         title="Transaction Type (required field)"
+                         label="Transaction Type"
+                         [closeOnSelect]="true"
+                         [multiple]="false"
+                         [isRequired]="true"
+                         [(ngModel)]="selectedType"
+                         [options]="types"
+                         (valueChange)="typeChanged($event)"
+            >
+            </lc-dropdown>
+          </div>
+          <div class="col-3">
+            <lc-dropdown name="areaSelector"
+                         inputId="areaSelector"
+                         title="Area (required field)"
+                         label="Area"
+                         placeHolder='Select an Area'
+                         [closeOnSelect]="true"
+                         bindLabel="area"
+                         bindValue="area"
+                         [multiple]="false"
+                         [isRequired]="true"
+                         [(ngModel)]="selectedArea"
+                         [options]="areas"
+                         (valueChange)="areaChanged($event)"
+            >
+            </lc-dropdown>
+          </div>
+          <div *ngIf="selectedType=='Archive'" class="col-3">
+            <lc-dropdown name="archiveOrganizations"
+                         title="Archive Organizations (required field)"
+                         label="Archive Organizations"
+                         inputId="archiveOrganizations"
+                         placeHolder='Select an Organization'
+                         [closeOnSelect]="true"
+                         bindLabel="displayName"
+                         [multiple]="false"
+                         [isRequired]="true"
+                         [virtualScroll]="true"
+                         [(ngModel)]="selectedOrg"
+                         [options]="organizationList"
+            >
+            </lc-dropdown>
+          </div>
+          <div class="col-2">
+            <lc-date-input inputId="startDate"
+                           name="startDate"
+                           label="Start Date"
+                           [(ngModel)]="startDate"
+                           [dateFormat]="constantDateFormat"
+                           [dateFormatAsAriaLabel]="true"
+                           [isReadOnly]="false"
+                           [isRequired]="true">
+            </lc-date-input>
+          </div>
+          <div class="col-2">
+            <lc-date-input inputId="endDate"
+                           name="endDate"
+                           label="End Date"
+                           [(ngModel)]="endDate"
+                           [dateFormat]="constantDateFormat"
+                           [dateFormatAsAriaLabel]="true"
+                           [isReadOnly]="false"
+                           [isRequired]="true">
+            </lc-date-input>
+          </div>
+      </div>
+        <div class="row">
+        <div class="col mt-2">
+          <lc-search-input
+            inputId="archiveTransactionHistorySearchInput"
+            [inputPlaceholder]="searchPlaceholder"
+            [searchableFields]="searchableFields"
+            (searchCallback)="executeSearch()"
+            (clearCallback)="clearSearchInput()">
+          </lc-search-input>
+        </div>
+      </div>
+      </div>
+    </form>
+    <div class="pl-2">
+        <lc-materiel-management-archive-data #material [isLoading]="isLoading" (refreshEmitter)="refreshData()"></lc-materiel-management-archive-data>
+        <lc-live-transaction-history #liveTransactions [area]="selectedArea?.area" (refreshEmitter)="refreshData()"></lc-live-transaction-history>
+        <lc-equipment-archive-data #equipment [isLoading]="isLoading" [selectedOrg]="selectedOrg" (refreshEmitter)="refreshData()"></lc-equipment-archive-data>
+    </div>
+  </div>
+</ui-view>

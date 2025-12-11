@@ -1,0 +1,42 @@
+<div class="card"
+     *ngIf="workflowService.workflowState && !workflowService.isCurrentLastStep() && workflowService.currentStep">
+  <div class="card-header" *ngIf="!selectedAction">
+    <div class="dropdown d-inline-block">
+      <button class="btn btn-primary dropdown-toggle" [disabled]="isDisabled"
+              type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        Workflow
+      </button>
+      <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+        <ng-container
+          *ngFor="let action of workflowService.currentStep?.stepActions">
+          <li>
+            <a *ngIf="action.isAllowed"
+               (click)="onSelectAction(action);"
+               class="dropdown-item" href="javascript:void(0)">
+              <span *ngIf="action.icon" class="{{action.icon}}"></span> {{action.name}}</a>
+          </li>
+        </ng-container>
+      </ul>
+    </div>
+  </div>
+  <ng-container *ngIf="selectedAction">
+    <div class="card-header lc-card-header">
+      <span class="lc-card-header-text h5">
+         <i *ngIf="selectedAction.icon"
+            [class]="selectedAction.icon"></i> {{selectedAction.name}}
+      </span>
+      <div class="float-right">
+        <lc-button buttonId="saveButton"
+                   type="save"
+                   (click)="onAction(selectedAction)"></lc-button>
+        <lc-button buttonId="cancelButton"
+                   type="cancel"
+                   aria-label="click to cancel the comment edit"
+                   (click)="onCancelAction()"></lc-button>
+      </div>
+    </div>
+    <div class="card-body" *ngIf="selectedAction">
+      <ng-content></ng-content>
+    </div>
+  </ng-container>
+</div>

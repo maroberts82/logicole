@@ -1,0 +1,109 @@
+<ng-container *ngIf="serviceRequest as serviceRequest">
+  <div class="card">
+    <div class="card-header lc-card-header">
+      <span class="h5 lc-card-header-text">Location</span>
+      <div class="float-right" *ngIf="isActionButtonsAvailable">
+        <lc-button buttonId="editLocationButton"
+                   type="edit"
+                   title="Edit Service Request Location"
+                   [isDisabled]="isEditDisabled"
+                   (buttonClicked)="onEditLocation()"
+                   *ngIf="!isEditMode"></lc-button>
+        <lc-button buttonId="saveLocationButton"
+                   type="save"
+                   title="Save Service Request Location"
+                   (buttonClicked)="onSaveLocation()"
+                   *ngIf="isEditMode"></lc-button>
+        <lc-button buttonId="cancelEditLocationButton"
+                   type="cancel"
+                   title="Cancel Service Request Location Edit"
+                   (buttonClicked)="onCancelEditLocation()"
+                   *ngIf="isEditMode"></lc-button>
+      </div>
+    </div>
+    <div class="card-body">
+      <form #serviceRequestLocationForm="ngForm" id="serviceRequestLocationForm" name="serviceRequestLocationForm">
+        <div class="form-row">
+          <div class="col-3">
+            <lc-readonly-label-value label="Site"
+                                     [value]="serviceRequest.siteRef['displayName']"
+                                     *ngIf="!isEditMode"></lc-readonly-label-value>
+            <div class="form-group" *ngIf="isEditMode">
+              <lc-dropdown inputId="site"
+                           name="site"
+                           label="Site"
+                           bindLabel="displayName"
+                           loadingText="Loading ..."
+                           placeHolder="Select a Site"
+                           [options]="siteOptions"
+                           [isRequired]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [(ngModel)]="serviceRequest.siteRef"
+                           (valueChange)="onSiteSelected($event)"></lc-dropdown>
+            </div>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Facility"
+                                     [value]="serviceRequest.facilityRef['displayName']"
+                                     *ngIf="!isEditMode"></lc-readonly-label-value>
+            <div class="form-group" *ngIf="isEditMode">
+              <lc-dropdown inputId="facility"
+                           name="facility"
+                           label="Facility"
+                           bindLabel="displayName"
+                           placeHolder="Select a Facility"
+                           loadingText="Loading ..."
+                           [options]="facilityOptions"
+                           [isRequired]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [loading]="isLoadingFacilities"
+                           [(ngModel)]="serviceRequest.facilityRef"
+                           (valueChange)="onFacilitySelected($event)"
+                           [isReadOnly]="!serviceRequest.siteRef"></lc-dropdown>
+            </div>
+          </div>
+          <div class="col-3">
+            <dl class="mb-0" *ngIf="!isEditMode">
+              <dt class="mb-0">Rooms</dt>
+              <dd *ngFor="let name of serviceRequest.spaceRefs">{{name['displayName']}}</dd>
+              <dd *ngIf="!serviceRequest.spaceRefs || !serviceRequest.spaceRefs.length">None Assigned</dd>
+            </dl>
+            <div class="form-group" *ngIf="isEditMode">
+              <lc-dropdown inputId="room"
+                           name="room"
+                           label="** Rooms"
+                           bindLabel="displayName"
+                           placeHolder="Select a Room"
+                           loadingText="Loading..."
+                           [options]="roomOptions"
+                           [multiple]="true"
+                           [virtualScroll]="true"
+                           [closeOnSelect]="true"
+                           [loading]="isLoadingRooms"
+                           [(ngModel)]="serviceRequest.spaceRefs"
+                           (valueChange)="onRoomSelected($event)"
+                           [isReadOnly]="!serviceRequest.facilityRef"></lc-dropdown>
+            </div>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value label="Other Location"
+                                     [value]="serviceRequest.otherLocation"
+                                     *ngIf="!isEditMode"></lc-readonly-label-value>
+            <lc-text-input inputId="otherLocation" name="otherLocation" label="** Other Location"
+                           [(ngModel)]="serviceRequest.otherLocation"
+                           *ngIf="isEditMode"></lc-text-input>
+          </div>
+        </div>
+        <div class="form-row" *ngIf="isEditMode">
+          <div class="col-3 offset-9">
+            <div class="alert alert-info mb-0" role="alert">
+              ** Either <b>Room</b> or <b>Other Location</b> is required.
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</ng-container>

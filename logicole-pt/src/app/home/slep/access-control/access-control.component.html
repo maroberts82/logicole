@@ -1,0 +1,310 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Access Control page loaded</span>
+
+  <div *ngIf="isSlepAccessGranted">
+    <div class="row mb-2">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header" style="border-bottom: none">
+            <div class="btn-toolbar justify-content-between" role="toolbar">
+              <div class="btn-group btn-group-sm mb-1 mr-2" role="group">
+                <lc-button *ngIf="hasEditPermission"
+                  buttonId="saveChangesButton"
+                  text="Save"
+                  title="Save changes to user permissions."
+                  tooltipPlacement="top"
+                  type="save"
+                  [isDisabled]="selectedUser == null || equals(originalPermissions, selectedPermissions) || saving"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="saveChanges()">
+                </lc-button>
+                <lc-button *ngIf="hasEditPermission"
+                  buttonId="resetChangesButton"
+                  icon="fa-history"
+                  text="Reset"
+                  title="Reverts user permission fields back to the last saved values. New users will reset to default values."
+                  tooltipPlacement="top"
+                  type="other"
+                  [isDisabled]="selectedUser == null || equals(originalPermissions, selectedPermissions)"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="resetChanges()">
+                </lc-button>
+                <lc-button
+                  buttonId="exportUsersButton"
+                  icon="fa-cloud-download-alt"
+                  text="Export Available Users"
+                  title="Export user data to your computer in CSV format."
+                  tooltipPlacement="top"
+                  type="other"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="exportUsers()">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <div class="card mt-2">
+          <div class="card-header bg-secondary text-white">Access Control - Users & Permissions</div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-5">
+                <div class="form-group" title="Select a User to set or manage permissions for">
+                  <label for="user" class="font-weight-bold">
+                    <span class="text-danger">*</span> Please select a User to update Permissions:
+                  </label>
+                  <div class="input-group">
+                    <div class="row col-9">
+                      <div class="col-3">
+                        <label class="font-weight-bold">Display: </label>
+                      </div>
+                      <div class="col-3">
+                        <div class="radio" title="Display all users">
+                          <label>
+                            <input type="radio" value="All" [(ngModel)]="userRadioFilter"> All
+                          </label>
+                        </div>
+                      </div>
+                      <div class="col-3">
+                        <div class="radio" title="Display users that need permissions set">
+                          <label>
+                            <input type="radio" value="New" [(ngModel)]="userRadioFilter"> New
+                          </label>
+                        </div>
+                      </div>
+                      <div class="col-3">
+                        <div class="radio" title="Display users that have had permissions set">
+                          <label>
+                            <input type="radio" value="Existing" [(ngModel)]="userRadioFilter"> Existing
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="input-group input-group-sm mb-1 mr-2">
+                    <div class="input-group-prepend">
+                      <i class="input-group-text input-group-fa fas fa-filter"></i>
+                    </div>
+                    <input
+                      aria-label="User Search"
+                      class="form-control"
+                      placeholder="User Search"
+                      type="search"
+                      [(ngModel)]="userTxtFilter">
+                  </div>
+                  <select
+                    class="col-12"
+                    id="user"
+                    name="user"
+                    size="25"
+                    [(ngModel)]="selectedUser"
+                    (change)="userSelected()">
+                    <option *ngFor="let userVal of userList | userFilterPipe:userTxtFilter:userRadioFilter; index as i"
+                            [ngValue]="userVal" id="{{'user' + i}}"
+                            title="{{userVal.firstName + ' ' + userVal.lastName + '\n \n Phone: ' + userVal.phone + '\n Email: ' + userVal.email + '\n Access Reason: ' + userVal.reason + '\n Last Login: ' + (userVal.lastLogin + '').slice(0, 25) + '\n Created On: ' + (userVal.created + '').slice(0, 25) + '\n Created By: ' + userVal.creator + (userVal.updated ? ('\n Updated On: ' + (userVal.updated + '').slice(0, 25) + '\n Updated' + userVal.updater) : '')}}">
+                      {{userVal.slepRole + (userVal.service ? (' (' + userVal.service + ')') : '') + ' - ' +
+                      userVal.lastName + ', ' + userVal.firstName}}
+                    </option>
+                  </select>
+                </div>
+
+                <div *ngIf="selectedUser">
+                  <div class="font-weight-bold">Selected User's Role Description:</div>
+                  <div>{{roleConstants[selectedUser.slepRole].description}}</div>
+                </div>
+              </div>
+
+              <div *ngIf="selectedUser" class="col-7">
+                <h4 class="ng-scope">
+                  <span><i class="fas fa-user-circle"></i> Set Permissions for the Selected User:</span>
+                </h4>
+                <div class="panel panel-default" style="padding: 8px;">
+                  <form class="ng-pristine ng-valid">
+                    <div class="form-group row">
+                      <label class="col-3 font-weight-bold">Selected User:</label>
+                      <div class="col-9">
+                        <span class="form-control-static">{{selectedUser.firstName + ' ' + selectedUser.lastName + ' - ' + selectedUser.slepRole}}</span>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-3 font-weight-bold">Phone:</label>
+                      <div class="col-9">
+                        <span class="form-control-static">{{selectedUser.phone}}</span>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-3 font-weight-bold">Email:</label>
+                      <div class="col-9">
+                        <span class="form-control-static">{{selectedUser.email}}</span>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-3 font-weight-bold">Access Reason:</label>
+                      <div class="col-9">
+                        <span class="form-control-static">{{selectedUser.reason}}</span>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-3 font-weight-bold">Last Login:</label>
+                      <div class="col-9">
+                        <span class="form-control-static">{{selectedUser.lastLogin}}</span>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-3 font-weight-bold">Created:</label>
+                      <div class="col-9">
+                        <span
+                          class="form-control-static">{{selectedUser.created + ' By: ' + selectedUser.creator}}</span>
+                      </div>
+                    </div>
+                    <div class="form-group row"
+                         *ngIf="selectedUser.updated">
+                      <label class="col-3 font-weight-bold">Updated:</label>
+                      <div class="col-9">
+                        <span class="form-control-static">{{selectedUser.updated + selectedUser.updater}}</span>
+                      </div>
+                    </div>
+
+                    <div [hidden]="!roleConstants[selectedUser.slepRole].isServiceSelectable">
+                      <hr/>
+                      <div class="form-group row"
+                           [title]="hasEditPermission ? 'Select a Service or Agency to assign to the user.'
+                           : 'Service or Agency assigned to the user.'">
+                        <label class="col-3 font-weight-bold" *ngIf="hasEditPermission">
+                          <span class="text-danger">*</span> Select a Service / Agency:
+                        </label>
+                        <label class="col-3 font-weight-bold" *ngIf="!hasEditPermission">
+                          Service / Agency:
+                        </label>
+                        <div class="col-9">
+                          <div class="input-group input-group-sm mb-1 mr-2">
+                            <div class="input-group-prepend">
+                              <i class="input-group-text input-group-fa fas fa-filter"></i>
+                            </div>
+                            <input
+                              aria-label="Enter a Service / Agency"
+                              class="form-control"
+                              name="serviceAgencyFilter"
+                              placeholder="Enter a Service / Agency"
+                              type="search"
+                              [(ngModel)]="serviceAgencyFilterValue">
+                          </div>
+                          <select
+                            class="form-control"
+                            name="serviceAgency"
+                            required
+                            size="7"
+                            title="Select a Service/Agency.  When selecting multiple, use SHIFT+left click to select a consecutive block of values.  Use CTRL+left click to select non-consecutive values from the list."
+                            [(ngModel)]="selectedPermissions.service"
+                            (change)="selectedPermissions.dodaacIds = []; initDodaacList()">
+                            <option
+                              *ngFor="let serviceAgency of serviceAgencyList | serviceFilterPipe:serviceAgencyFilterValue; index as i"
+                              [ngValue]="serviceAgency"
+                              [title]="serviceAgency" id="{{'service-agency' + i}}">
+                              {{serviceAgency}}
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div [hidden]="!roleConstants[selectedUser.slepRole].isDodaacSelectable">
+                      <hr/>
+                      <div class="form-group row"
+                           [title]="hasEditPermission ? 'Select DoDAAC(s) to assign to the user. When selecting multiple values, use [SHIFT]+[Left-Click] to select a consecutive block of values. Use [CTRL]+[Left-Click] to select non-consecutive values from the list.'
+                           : 'DoDAAC(s) assigned to the user'">
+                        <label class="col-3 font-weight-bold" *ngIf="hasEditPermission">
+                          <span class="text-danger">*</span> Select DoDAAC(s):
+                        </label>
+                        <label class="col-3 font-weight-bold" *ngIf="!hasEditPermission">
+                          DoDAAC(s):
+                        </label>
+                        <div class="col-9">
+                          <div>
+                            <div class="input-group input-group-sm mb-1 mr-2">
+                              <div class="input-group-prepend">
+                                <i class="input-group-text input-group-fa fas fa-filter"></i>
+                              </div>
+                              <input
+                                aria-label="Enter a DoDAAC"
+                                class="form-control"
+                                name="dodaacFilter"
+                                placeholder="Enter a DoDAAC"
+                                type="search"
+                                [(ngModel)]="dodaacFilterValue">
+                            </div>
+                            <select
+                              class="form-control"
+                              name="dodaac"
+                              required
+                              size="7"
+                              title="Select a DoDAAC.  When selecting multiple, use SHIFT+left click to select a consecutive block of values.  Use CTRL+left click to select non-consecutive values from the list."
+                              [(ngModel)]="selectedPermissions.dodaacIds"
+                              [multiple]="roleConstants[selectedUser.slepRole].isDodaacMultiSelectable">
+                              <option *ngFor="let dodaacOption of dodaacList | dodaacFilterPipe:dodaacFilterValue; index as i"
+                                      id="{{'dodaac-option' + i}}"
+                                      [ngValue]="dodaacOption.dodaacId"
+                                      [title]="dodaacOption.dodaacId + ' - ' + dodaacOption.dodaacName">
+                                {{dodaacOption.dodaacId}} - {{dodaacOption.dodaacName}}
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <hr/>
+                    <div class="row">
+                      <label class="col-3 font-weight-bold">Comments:</label>
+                      <div class="form-group col-9">
+                        <lc-text-area-input
+                          inputId="comment"
+                          name="comment"
+                          title="Enter comments. Text limited to 200 characters."
+                          [charLimit]="200"
+                          [hideLabel]="true"
+                          [rows]="2"
+                          [(ngModel)]="selectedPermissions.comment"
+                          #comment="ngModel">
+                        </lc-text-area-input>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isSlepAccessGranted === false">
+    <div class="row mb-2">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header" style="border-bottom: none">
+            <div class="btn-toolbar justify-content-between" role="toolbar">
+              <div class="btn-group btn-group-sm mr-2 mb-1" role="group">
+                <lc-button
+                  buttonId="noSlepAccessGrantedBackButton"
+                  text="Go back to previous page"
+                  tooltipPlacement="top"
+                  type="back"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="goBack()">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    Your SLEP user profile has not been assigned.
+  </div>
+</ui-view>

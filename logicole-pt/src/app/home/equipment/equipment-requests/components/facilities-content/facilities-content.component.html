@@ -1,0 +1,203 @@
+<div class="card">
+  <div class="card-header">
+    <lc-button buttonId="saveFacilitiesButton" type="save" title="Save this request"
+               [titleAsTooltip]="true" tooltipPlacement="top" classes="float-left mr-2"
+               (buttonClicked)="saveFacilities()">
+    </lc-button>
+    <lc-review-submit-buttons [reviewName]="reviewName"
+                              (holdReviewClicked)="holdReview()"
+                              (submitReviewClicked)="submitReview(facForm.valid && requestService.isFacilitiesCompleted)"></lc-review-submit-buttons>
+    <lc-button type="refresh"
+               *ngIf="requestService.workflowProcessing && !requestService.workflowProcessing.isCompleted"
+               buttonId="facilitiesRefreshRequest" classes="float-left"
+               [isDisabled]="requestService.refreshing"
+               [titleAsTooltip]="true" tooltipPlacement="top"
+               title="Refresh the request" (buttonClicked)="requestService.refreshNer()">
+    </lc-button>
+    <lc-review-status-result-label [reviewName]="reviewName"></lc-review-status-result-label>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="facilitiesSectionName" [isAttachmentSectionAccumulative]="true"
+                                    [hasPermission]="requestService.hasFacilitiesPermission"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <lc-review-comments [review]="requestService.reviewSelected"
+                      reviewId="facilitiesReviewComments"
+                      *ngIf="requestService.workflowProcessing != null && requestService.workflowProcessing.currentLevelId == 0"></lc-review-comments>
+  <form name="facForm" #facForm="ngForm">
+    <div class="table-responsive" tabindex="0">
+      <table class="table">
+        <thead>
+        <tr>
+          <th scope="col">Utility</th>
+          <th scope="col">Specifications</th>
+          <th scope="col" class="text-center" title="Is this a requirement of the equipment?">
+            <span class="text-danger" *ngIf="requestService.workflowProcessing">*</span>
+            Required
+          </th>
+          <th scope="col" class="text-center" title="Is it currently available for the equipment?">Available</th>
+          <th scope="col" class="text-center">
+            Comments
+            <i class="fas fa-exclamation-circle" popover="Comments are required if 'Required' is set to 'Yes'"
+               triggers="hover" placement="top" container="body" aria-haspopup="true"></i>
+            <span class="sr-only">Comments are required if 'Required' is set to 'Yes'</span>
+          </th>
+          <th scope="col" class="text-center" title="Attachments specific to each utility">Attachments</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let utility of requestService.request.facilityInformation.utilities; let index=index">
+          <td>
+            <label class="control-label">{{utility.name}}</label>
+          </td>
+          <td>{{utility.specifications}}</td>
+          <td class="text-center">
+            <label class="sr-only">Is {{utility.name}} required</label>
+            <div role="radiogroup">
+              <div class="form-check form-check-inline">
+                <input type="radio"
+                       id="utilityInputRequired{{index}}"
+                       class="form-check-input"
+                       title="{{utility.name}} Required"
+                       name="utilityRequired{{index}}"
+                       [checked]="utility.required"
+                       (click)="utility.required=true; utility.na = false; requestService.verifyFacilitiesComplete()"
+                       [required]="!utility.na && requestService.workflowProcessing">
+                <label class="form-check-label cursor-pointer" for="utilityInputRequired{{index}}">
+                  Yes
+                </label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input type="radio"
+                       class="form-check-input"
+                       id="utilityNA{{index}}"
+                       name="utilityRequired{{index}}"
+                       title="{{utility.name}} Not Required"
+                       [checked]="utility.na"
+                       (click)="utility.na = true; utility.required = false; requestService.verifyFacilitiesComplete()"
+                       [required]="!utility.required && requestService.workflowProcessing">
+                <label class="form-check-label cursor-pointer" for="utilityNA{{index}}">
+                  No
+                </label>
+              </div>
+            </div>
+          </td>
+          <td class="text-center">
+            <label class="sr-only">{{utility.name}} available</label>
+            <div role="radiogroup">
+              <div class="form-check form-check-inline">
+                <input type="radio"
+                       class="form-check-input"
+                       id="utilityAvailable{{index}}"
+                       name="utilityAvailable{{index}}"
+                       title="{{utility.name}} Available"
+                       [checked]="utility.available"
+                       (click)="setAvailability(utility, true)">
+                <label class="form-check-label cursor-pointer" for="utilityAvailable{{index}}">
+                  Yes
+                </label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input type="radio" class="form-check-input"
+                       id="NotAvailable{{index}}" name="utilityAvailable{{index}}"
+                       title="{{utility.name}} Not Available"
+                       [checked]="!utility.available && !utility.availableUnknown"
+                       (click)="setAvailability(utility, false)">
+                <label class="form-check-label cursor-pointer" for="NotAvailable{{index}}">
+                  No
+                </label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input type="radio" class="form-check-input"
+                       id="AvailableUnknown{{index}}" name="utilityAvailable{{index}}"
+                       title="{{utility.name}} Unknown Availability"
+                       [checked]="utility.availableUnknown" (click)="setAvailabilityUnknown(utility)">
+                <label class="form-check-label cursor-pointer" for="AvailableUnknown{{index}}">
+                  Unknown
+                </label>
+              </div>
+            </div>
+          </td>
+          <td>
+              <lc-text-input [(ngModel)]="utility.comments"
+                             [classes]="'hasQuantityDivisibleError'"
+                             inputId="maintenanceRequirementComment{{index}}"
+                             name="maintenanceRequirementComment{{index}}"
+                             [isRequired]="utility.required" label="{{utility.name}} Comments" [hideLabel]="true"
+                             (change)="requestService.verifyFacilitiesComplete()"
+                             title="{{utility.name}} Comments">
+              </lc-text-input>
+          </td>
+          <td style="border-collapse: separate">
+            <div class="col-6 mx-auto">
+              <lc-notes-attachments-buttons name="{{facilitiesSectionName}} - {{utility.name}}" [showNotes]="false"
+                                            [hasPermission]="requestService.hasFacilitiesPermission"></lc-notes-attachments-buttons>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="row">
+      <div class="col">
+        <hr>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-8">
+        <div class="form-group">
+          <lc-text-area-input [(ngModel)]="requestService.request.facilityInformation.facilityModifications"
+                              inputId="facModReq"
+                              name="facModReq"
+                              label="Facility Modification"
+                              placeholder="Explain. Is there a work order already created?"
+                              rows="4"
+                              (change)="requestService.verifyFacilitiesComplete()"
+                              title="Explain any facility modifications or list any work orders that have already been created.">
+          </lc-text-area-input>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="form-group">
+          <lc-currency-input [(ngModel)]="requestService.request.facilityInformation.facilityModificationCost"
+                             inputId="facModCost"
+                             name="facModCost"
+                             label="Estimated Facility Modification Costs"
+                             (change)="checkForRequiredAttachments(); requestService.calculateTotalRequisitionCost()"
+                             title="What is the estimated cost?">
+          </lc-currency-input>
+        </div>
+        <div class="float-right mt-0">
+          <lc-switch label="Include Cost in Request" switchId="facilityModIncluded" name="facilityModIncluded"
+                     [(ngModel)]="requestService.request.facilityInformation.includedCost"
+                     (change)="requestService.calculateTotalRequisitionCost()"></lc-switch>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+          <div *ngIf="isModificationQuotesRequired" class="alert alert-danger mb-0 mt-2" style="width: 225px;">* Modification Quote(s) Required</div>
+          <lc-attachments [uniqueElementIndex]="'facilityModificationQuotes'"
+                          [section]="facilitiesModQuotesSectionName"
+                          [label]="'Modification Quotes'"
+                          [isInnerObject]="true"
+                          [filterBySection]="true"
+                          [showAttachmentSectionCol]="true"
+                          [requiredDescription]="true"
+                          [showDescriptionInput]="true"
+                          [isHeaderHidden]="true"
+                          (saveAttachment)="requestService.saveAttachment($event)"
+                          (addAttachment)="requestService.saveAttachment($event)"
+                          (removeAttachment)="requestService.removeAttachment($event)"
+                          [isReadOnly]="requestService.readOnlyAttachmentsNotes(requestService.reviewSelected?.elementName, requestService.hasFacilitiesPermission)"
+                          [attachments]="requestService.request.attachments"
+                          [maxFileSize]="requestService.maxFileSize"
+                          [uploadApi]="'equipmentRequest/uploadFile'"
+                          [documentTypes]="requestService.documentTypes"
+                          [showDocumentTypeSelection]="true"
+                          [documentTypeRequired]="false"></lc-attachments>
+        </div>
+    </div>
+  </form>
+</div>

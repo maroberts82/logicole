@@ -1,0 +1,64 @@
+<div class="mb-2">
+    <lc-data-wrapper #schedulesDataWrapper
+                     [settings]="schedulesDataWrapperSettings"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                     (refreshButtonClicked)="populateSchedules()">
+      <ng-container>
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped table-sm m-0" aria-label="Related Schedules">
+          <thead>
+          <tr *ngIf="!isLoadingSchedules">
+            <th scope="col">Schedule Identifier</th>
+            <th scope="col">Procedure Identifier</th>
+            <th scope="col">Equipment Identifier</th>
+            <th scope="col">Quality Assurance</th>
+            <th scope="col">Quality Control</th>
+            <th scope="col">Start Date</th>
+            <th scope="col">End Date</th>
+            <th scope="col">Frequency</th>
+            <th scope="col">Recurrence</th>
+            <th scope="col">Estimated Cost</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let schedule of sectionSchedules; index as i">
+            <th scope="row" class="font-weight-normal" *ngIf="canViewSelectedSchedules">
+              <a id="{{'schedule' + i}}"
+                 href="javascript:void(0);"
+                 title="View schedule details"
+                 aria-label="View schedule Details"
+                 (click)="selectSchedule(schedule)">
+                {{schedule.scheduleIdentifier}}
+              </a>
+            </th>
+            <th scope="row" class="font-weight-normal" *ngIf="!canViewSelectedSchedules">{{schedule.scheduleIdentifier}}</th>
+            <td>{{schedule.maintenanceProcedureRef?.procedureIdentifier}}</td>
+            <td>
+              <ng-container *ngFor="let assetRef of schedule.assetRefs; last as last">
+                {{assetRef.identifier}}<br *ngIf="!last"/>
+              </ng-container>
+            </td>
+            <td>{{schedule.isQualityAssuranceRequired ? 'Yes' : 'No'}}</td>
+            <td>{{schedule.isQualityControlRequired ? 'Yes' : 'No'}}</td>
+            <td>{{schedule?.startDate | dmlesDate}}</td>
+            <td>{{schedule?.endDate | dmlesDate}}</td>
+            <td>{{schedule?.maintenanceProcedureRef?.frequencyRef?.name}}</td>
+            <td>
+            <div class="col-12">
+              <lc-recurrence-input componentId="recurrence{{i}}"
+                                   [recurrence]="sectionSchedules[i]?.recurrence"
+                                   [startDate]="sectionSchedules[i]?.startDate"
+                                   [isEditable]="false" [hideLabel]="true"></lc-recurrence-input>
+            </div>
+            </td>
+            <td>{{schedule.estimatedCost | currency}}</td>
+          </tr>
+          <tr *ngIf="sectionSchedules === null || sectionSchedules.length === 0">
+            <td colspan="10" class="text-center">No schedules found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      </ng-container>
+    </lc-data-wrapper>
+</div>

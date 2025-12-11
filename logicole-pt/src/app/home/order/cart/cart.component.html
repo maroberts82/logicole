@@ -1,0 +1,122 @@
+<ui-view>
+  <lc-add-new-list-message-box #messageBox (saveList)="addToNewList($event)"></lc-add-new-list-message-box>
+  <span class="sr-only" role="alert" aria-live="assertive">Cart page loaded</span>
+  <div class="form-row bottom-margin-5 animated slideInDown" *ngIf="application !== 'AM'">
+    <div class="col-6 form-inline ">
+      <lc-button [classes]="'btn btn-primary ml-2'"
+                 type="back"
+                 ariaLabel="Back to Catalog Search"
+                 text="Back to Catalog Search"
+                 (buttonClicked)="goBack()"
+                 [buttonId]="'goBackToCatalogSearchButton'"
+                  *lcElementChecker="'catalog-search-view'">
+      </lc-button>
+<!--      <lc-button [classes]="'btn btn-primary ml-2'"-->
+<!--                 type="other"-->
+<!--                 ariaLabel="Go to Customer Lists"-->
+<!--                 text="Go to Customer Lists"-->
+<!--                 [icon]="'fa-clipboard-list'"-->
+<!--                 (buttonClicked)="goToLists()"-->
+<!--                 [buttonId]="'goToCustomerListsButton'"-->
+<!--                  *lcElementChecker="'orders-view'">-->
+<!--      </lc-button>-->
+    </div>
+  </div>
+  <lc-data-wrapper
+    #cartComponentWrapper
+    [isLoading]="loadingCart"
+    [settings]="cartComponentWrapperSettings"
+    (dataDisplayUpdated)="cartSearchDataDisplayUpdated($event)"
+    (filterChanged)="updateFilterFields($event)"
+    (filterTextChanged)="searchText = $event"
+    (refreshButtonClicked)="refreshCarts()"
+  >
+    <div class="card">
+      <div *ngIf="!loadingCart && cartService.cart.sellerGroups.length >= 0">
+        <div class="padding-ew-10" *ngIf="cartService.cart.sellerGroups.length == 0" aria-label="No Cart items found">No items</div>
+        <div *ngFor="let group of cartService.cart.sellerGroups | cartSearch : filterFields : searchText;index as g; trackBy:trackBySellerGroup">
+          <span class="sr-only" role="contentinfo" aria-live="polite">{{'Cart Items are loaded'}}</span>
+              <lc-expand-collapse
+                id="supplierSection{{g}}"
+                [collapsed]="group.collapsed"
+                headerTitle={{group.sellerName}}
+                [isPrimaryHeader]="false"
+                _classes="supplier-group-link col-3"
+                #supplierSection>
+                <div header>
+                  <div class="row justify-content-end">
+                    <h6 class="margin-5-n bold">Assign To:</h6>
+                    <div class="col-3">
+                      <lc-dropdown
+                           bindLabel='fullName'
+                           inputId="assignUser{{g}}{{group.sellerId}}"
+                           loadingText="Loading ..."
+                           name="assignToDropdownInput"
+                           label="Assign To"
+                           hideLabel="false"
+                           [multiple]="false"
+                           [options]="assignableCartUsers"
+                           [loading]="loadingCartUsers"
+                           [searchUntilTermFound]="true"
+                           [virtualScroll]="true"
+                           [isReadOnly]="!canAssignCartUser"
+                           [(ngModel)]="group.assignedSellerGroupCartUser"
+                           (valueChange)="saveAssignedSellerGroupCartUser(group.sellerId, application, group.assignedSellerGroupCartUser)">
+                         </lc-dropdown>
+                    </div>
+                    <div class="col-2">
+                      <h6 class="margin-5-n bold">Line Items: {{group.items.length}}</h6>
+                    </div>
+                    <div class="col-3">
+                      <h6 class="margin-5-n bold">Total Cost: {{group.totalPrice | currency}}</h6>
+                    </div>
+                    <div class="col-3 float-right d-flex justify-content-end">
+                      <lc-button *ngIf="group.exceptions.length > 0 && !cartService.getIsCartLocked(group)"
+                                 [classes]="'btn-danger btn-sm mt-1'"
+                                 [otherUseBtnPrimary]="false"
+                                 type="other"
+                                 ariaLabel="Exceptions {{group.sellerName}}"
+                                 text="Exceptions"
+                                 data-toggle="collapse"
+                                 [attr.data-target]="'#exceptionsList'+g"
+                                 aria-expanded="false"
+                                 [attr.aria-controls]="'exceptionsList'+g"
+                                 [icon]="'fa-exclamation-triangle'"
+                                 [buttonId]="'exceptionsButton'+g">
+                      </lc-button>
+                      <lc-button *ngIf="canSubmitOrder && !cartService.getIsCartLocked(group)"
+                                 [classes]="'btn-primary btn-sm mt-1'"
+                                 type="other"
+                                 ariaLabel="Proceed to Checkout {{group.sellerName}}"
+                                 text="Proceed to Checkout"
+                                 [icon]="'fa-shopping-bag'"
+                                 [isDisabled]="updatingCart"
+                                 (buttonClicked)="checkout(group)"
+                                 [buttonId]="'proceedToCheckoutButton'+g">
+                      </lc-button>
+                    </div>
+                  </div>
+                </div>
+                <div section>
+                  <lc-cart-items [groupIndex]="g" [group]="group"
+                                 [isDisabled]="updatingCart"
+                                 [application]="application"
+                                 (removeItem)="removeItemFromCart($event)"
+                                 (addItemToList)="addItemToList($event)"
+                                 (createNewList)="createList($event)">
+                  </lc-cart-items>
+                </div>
+              </lc-expand-collapse>
+          <div class="card-header bg-white pt-1 pb-1 collapse border-danger" id="exceptionsList{{g}}"
+               aria-label="List of Exceptions for this Supplier">
+            <ul class="list-group list-group-flush" role="list">
+              <li class="list-group-item p-0 text-dark" role="listitem" *ngFor="let exception of group.exceptions;index as i">
+                <i class="fas fa-exclamation-triangle text-danger"></i><b> {{exception}}</b>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </lc-data-wrapper>
+</ui-view>

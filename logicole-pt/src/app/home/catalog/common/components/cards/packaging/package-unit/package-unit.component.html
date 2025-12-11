@@ -1,0 +1,104 @@
+<div class="row">
+  <div class="col">
+    <div *ngIf="!isReadOnly">
+      <div class="form-group" *ngIf="missingUnitOrQuantity">
+        <div role="alert" class="alert alert-danger mb-0">
+          <b>{{ missingUnitOrQuantityMessage }}</b><br/>
+        </div>
+      </div>
+      <div class="form-group" *ngIf="quantityNotGreaterThanZero">
+        <div role="alert" class="alert alert-danger mb-0">
+          <b>{{ quantityNotGreaterThanZeroMessage }}</b><br/>
+        </div>
+      </div>
+      <div class="form-group" *ngIf="quantityIsInvalid">
+        <div role="alert" class="alert alert-danger mb-0">
+          <b>{{ quantityIsInvalidMessage }}</b><br/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="field.{{inputId}}" class="bold no-bottom-margin">
+          {{label}}
+        </label>
+        <div class="input-group">
+          <input
+            type="text"
+            class="form-control"
+            id="field.{{inputId}}"
+            name="unitAmountText.{{inputId}}"
+            container="body"
+            maxlength="8"
+            [readonly]="true"
+            [required]="false"
+            [(ngModel)]="unitAmountText"
+          />
+          <div class="input-group-append" *ngIf="isEditable">
+            <button type="button"
+                    class="input-group-text"
+                    (click)="onTogglePanelClick()"
+                    [title]="tooltip">
+              <i class="fas fa-cube mr-1"></i>
+              <i class="fas"
+                 [ngClass]="showPanel ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="card" *ngIf="showPanel">
+        <div class="card-body">
+          <div class="row">
+            <div class="col" *ngIf="mode.toUpperCase() !== this.PACKAGE_UNIT_MODE">
+              <div class="form-group">
+                <lc-number-input inputId="quantity.{{inputId}}"
+                                 label="{{ labels.quantity }}"
+                                 name="quantity.{{inputId}}"
+                                 [(ngModel)]="quantity"
+                                 (quantityChange)="onQuantityChanged()"
+                                 [title]="'enter a value between ' + minimumUnitQuantity.toLocaleString() + ' and ' + maximumUnitQuantity.toLocaleString() + '.'"
+                                 [charLimit]="maximumUnitQuantity.toString().length"
+                                 [minimumValue]="minimumUnitQuantity"
+                                 [maximumValue]="maximumUnitQuantity">
+                </lc-number-input>
+              </div>
+            </div>
+            <div class="col">
+              <div class="form-group">
+                <lc-select-input
+                  inputId="unitList.{{inputId}}"
+                  label="{{ labels.unit }}"
+                  (valueChange)="onUnitChanged()"
+                  [(ngModel)]="unit"
+                  [isDisabled]="!isEditable"
+                  name="unit.{{inputId}}"
+                  [options]="unitList"
+                  [optionsAsValueAndText]="true"
+                  [isRequired]="isRequired">
+                </lc-select-input>
+              </div>
+            </div>
+            <div class="col" *ngIf="mode.toUpperCase() === this.PACKAGE_UNIT_MODE">
+              <div class="form-group">
+                <lc-number-input inputId="quantity.{{inputId}}"
+                                 label="{{ labels.quantity }}"
+                                 name="quantity.{{inputId}}"
+                                 [isReadOnly]="!isEditable"
+                                 [(ngModel)]="quantity"
+                                 (quantityChange)="onQuantityChanged()"
+                                 [minimumValue]="1"
+                                 [maximumValue]="999999999"
+                                 [isRequired]="isRequired">
+                </lc-number-input>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="isReadOnly">
+      <dl class="form-row" id="enterprisePackageIdentifier-readOnly">
+        <dt class="col-6 text-right">{{ label }}:</dt>
+        <dd class="col-6 text-left">{{ unitAmountText }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>

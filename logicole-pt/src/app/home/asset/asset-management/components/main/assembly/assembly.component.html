@@ -1,0 +1,302 @@
+<lc-expand-collapse
+  *ngIf="!isAssemblyEditing"
+  [collapsed]="collapsed"
+  [id]="'assemblyInformation'"
+  headerTitle='Assembly'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="editAssembly" type="edit" classes="btn-sm"
+                 title="Edit Assembly Information"
+                 ariaLabel="Edit Assembly Information"
+                 [isDisabled]="assetService.editingAnyComponent"
+                 (click)="editAssemblyInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div class="row">
+        <div class="col-2">
+          <dl>
+            <dt>Nomenclature</dt>
+            <dd *ngIf="assetService.selectedAsset.nomenclatureRef">
+              {{assetService.selectedAsset.nomenclatureRef?.nomenclatureCode + " - " + assetService.selectedAsset.nomenclatureRef?.nomenclatureText}}
+              <em *ngIf="assetService.selectedAsset.assetType === assetService.REAL_PROPERTY_EQUIPMENT" class="cursor-pointer">
+                <span title="Hierarchy Information"
+                      placement="left"
+                      container="body"
+                      aria-haspopup="true"
+                      [popover]="popTemplate"
+                      tabindex="0"
+                      triggers="hover focus">
+                      <em class="fas fa-info-circle"></em>
+                </span>
+                <ng-template #popTemplate let-message="message">
+                  <div aria-live="polite">
+                    <hr class="mt-sm-1 mb-sm-1 ml-1 mr-1">
+                    <strong>Facility System:</strong> {{assetService.nomenclatureInformation.facilitySystemRef?.code + " - " +  assetService.nomenclatureInformation.facilitySystemRef?.description}}<br>
+                    <strong>Facility Subsystem:</strong> {{assetService.nomenclatureInformation.facilitySubsystemRef?.code + " - " +  assetService.nomenclatureInformation.facilitySubsystemRef?.description}}<br>
+                    <strong>Assembly Category:</strong> {{assetService.nomenclatureInformation.assemblyCategoryRef?.code + " - " +  assetService.nomenclatureInformation.assemblyCategoryRef?.description}}<br>
+                  </div>
+                </ng-template>
+              </em>
+            </dd>
+          </dl>
+        </div>
+        <div class="col-3">
+          <dl>
+            <dt>Section Name</dt>
+            <dd>{{assetService.selectedAsset.sectionRef?.sectionName}}</dd>
+          </dl>
+        </div>
+        <div class="col-3">
+          <dl>
+            <dt>Barcode Number</dt>
+            <dd>{{assetService.selectedAsset.identification?.barcode}}</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <lc-switch switchId="pmPerformedWithPrimeComponentStatic"
+                     ngDefaultControl
+                     [(ngModel)]="assetService.selectedAsset.maintenanceInformation.isMaintenancePerformedOnParentAsset"
+                     [ngModelOptions]="{standalone: true}"
+                     [isDisabled]="true"
+                     [label]="'PM Performed With Prime Component'">
+          </lc-switch>
+        </div>
+        <div class="col-2">
+          <lc-switch switchId="pmScheduleRequiredStatic"
+                     ngDefaultControl
+                     [(ngModel)]="assetService.selectedAsset.maintenanceInformation.isMaintenanceScheduleRequired"
+                     [ngModelOptions]="{standalone: true}"
+                     [isDisabled]="true"
+                     [label]="'PM Schedule Required'">
+          </lc-switch>
+        </div>
+        <div class="col-2">
+          <dl>
+            <dt>Prime Component</dt>
+            <dd>
+              <a  *ngIf="assetService.selectedAsset.parentAssetRef?.identifier" href="javascript:void(0);"
+                  title="View Equipment Record details"
+                  (click)="onClickPrimeComponent()">
+                {{assetService.selectedAsset.parentAssetRef?.identifier}}
+              </a>
+            </dd>
+          </dl>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <dl>
+            <dt>Real Property Equipment Group</dt>
+            <dd>
+              <a *ngIf="assetService.selectedAsset.assetGroupRef?.assetGroupName && canViewEquipmentGroup" href="javascript:void(0);"
+                 title="View Equipment Group details"
+                 (click)="onClickEquipmentGroup()">
+                {{assetService.selectedAsset.assetGroupRef?.assetGroupName}}
+              </a>
+              <span *ngIf="assetService.selectedAsset.assetGroupRef?.assetGroupName && !canViewEquipmentGroup">
+                {{assetService.selectedAsset.assetGroupRef?.assetGroupName}}
+              </span>
+            </dd>
+          </dl>
+        </div>
+        <div class="col-3">
+          <dl>
+            <dt>Real Property Equipment Group Risk Factor</dt>
+            <dd>{{assetService.selectedAsset.assetGroupRef?.riskFactor}}</dd>
+          </dl>
+        </div>
+        <div class="col-3">
+          <dl>
+            <dt>Engineering Real Property Equipment ID</dt>
+            <dd>{{assetService.selectedAsset.realPropertyAsset?.rpssEngineeringId}}</dd>
+          </dl>
+        </div>
+        <div class="col-3">
+          <dl>
+            <dt>Real Property Equipment Spare</dt>
+            <dd>{{assetService.selectedAsset.realPropertyEquipmentSpare}}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isAssemblyEditable && isAssemblyEditing"
+  [collapsed]="collapsed"
+  [id]="'editAssemblyInformation'"
+  headerTitle='Edit Assembly'>
+  <div header>
+    <div class="float-right">
+      <lc-button buttonId="saveAssembly" type="save" classes="btn-sm"
+                 title="Save Assembly Information"
+                 ariaLabel="Save Assembly Information"
+                 (click)="saveAssemblyInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditAssembly" type="cancel" classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="cancelAssemblyEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <form #editAssemblyForm="ngForm" id="editAssemblyForm" name="editAssemblyForm">
+        <div aria-label="Assembly Information Panel">
+          <div class="row p-1">
+            <div class="form-group col-3">
+              <lc-dropdown
+                inputId="facilitySystem"
+                name="facilitySystem"
+                label="Facility System"
+                placeHolder='Select a Facility System'
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="assetService.facilitySystemOptions"
+                [loading]="assetService.loadingFacilitySystems"
+                [isRequired]="true"
+                [(ngModel)]="selectedFacilitySystemOption"
+                (valueChange)="setFacilitySystemRef($event)">
+              </lc-dropdown>
+            </div>
+            <div class="form-group col-3">
+              <lc-dropdown
+                inputId="facilitySubsystem"
+                name="facilitySubsystem"
+                label="Facility Subsystem"
+                placeHolder='Select a Facility Subsystem'
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="assetService.facilitySubsystemOptions"
+                [loading]="assetService.loadingFacilitySubsystems"
+                [isRequired]="true"
+                [(ngModel)]="selectedFacilitySubsystemOption"
+                (valueChange)="setFacilitySubsystemRef($event)">
+              </lc-dropdown>
+            </div>
+            <div class="form-group col-3">
+              <lc-dropdown
+                inputId="assemblyCategory"
+                name="assemblyCategory"
+                label="Assembly Category"
+                placeHolder='Select an Assembly Category'
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="assetService.assemblyCategoryOptions"
+                [loading]="assetService.loadingAssemblyCategory"
+                [isRequired]="true"
+                [(ngModel)]="selectedAssemblyCategoryOption"
+                (valueChange)="setAssemblyCategoryRef($event)">
+              </lc-dropdown>
+            </div>
+            <div class="form-group col-3">
+              <lc-dropdown
+                inputId="nomenclature"
+                name="nomenclature"
+                label="Nomenclature"
+                placeHolder="Select a Nomenclature"
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="assetService.nomenclatureOptions"
+                [loading]="assetService.loadingNomenclatures"
+                [isRequired]="true"
+                [(ngModel)]="selectedNomenclatureOption"
+                (valueChange)="setNomenclatureRefData($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="form-group col-3">
+              <lc-dropdown
+                inputId="sectionName"
+                name="sectionName"
+                label="Section Name"
+                placeHolder="Select a Section Name"
+                loadingText="Loading ..."
+                bindLabel="sectionName"
+                [options]="sectionRefOptions"
+                [loading]="loadingSectionNames"
+                [(ngModel)]="assetService.selectedAsset.sectionRef">
+              </lc-dropdown>
+            </div>
+            <div class="form-group col-3">
+              <lc-text-input inputId="barcode"
+                             label="Barcode Number"
+                             name="barcode"
+                             [(ngModel)]="assetService.selectedAsset.identification.barcode">
+              </lc-text-input>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="form-group col-3">
+              <lc-switch switchId="pmPerformedWithPrimeComponentEdit"
+                         ngDefaultControl
+                         [(ngModel)]="assetService.selectedAsset.maintenanceInformation.isMaintenancePerformedOnParentAsset"
+                         [ngModelOptions]="{standalone: true}"
+                         [label]="'PM Performed With Prime Component'">
+              </lc-switch>
+            </div>
+            <div class="form-group col-2">
+              <lc-switch switchId="pmScheduleRequiredEdit"
+                         ngDefaultControl
+                         [(ngModel)]="assetService.selectedAsset.maintenanceInformation.isMaintenanceScheduleRequired"
+                         [ngModelOptions]="{standalone: true}"
+                         [label]="'PM Schedule Required'">
+              </lc-switch>
+            </div>
+            <div class="form-group col-2">
+              <lc-dropdown
+                inputId="primeComponent"
+                name="primeComponent"
+                label="Prime Component"
+                placeHolder="Select a Prime Component"
+                loadingText="Loading ..."
+                bindLabel="text"
+                bindValue="value"
+                [options]="primeComponentsOptions"
+                [loading]="loadingPrimeComponent"
+                [(ngModel)]="assetService.selectedAsset.parentAssetRef.id"
+                [isRequired]="assetService.selectedAsset.maintenanceInformation.isMaintenancePerformedOnParentAsset === true"
+                (valueChange)="setPrimeComponent($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="form-group col-3">
+              <dl>
+                <dt>Real Property Equipment Group</dt>
+                <dd>{{assetService.selectedAsset.assetGroupRef?.assetGroupName}}</dd>
+              </dl>
+            </div>
+            <div class="form-group col-3">
+              <dl>
+                <dt>Real Property Equipment Group Risk Factor</dt>
+                <dd>{{assetService.selectedAsset.assetGroupRef?.riskFactor}}</dd>
+              </dl>
+            </div>
+            <div class="form-group col-3">
+              <lc-text-input inputId="engineeringRpeId"
+                             label="Engineering Real Property Equipment ID"
+                             name="engineeringRpeId"
+                             [(ngModel)]="assetService.selectedAsset.realPropertyAsset.rpssEngineeringId">
+              </lc-text-input>
+            </div>
+            <div class="form-group col-3">
+              <lc-text-input inputId="rpeSpare"
+                             label="Real Property Equipment Spare"
+                             name="rpeSpare"
+                             [(ngModel)]="assetService.selectedAsset.realPropertyEquipmentSpare">
+              </lc-text-input>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

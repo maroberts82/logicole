@@ -1,0 +1,91 @@
+<div class="card mt-2" *ngIf="hasTreeStructures && !addEdit">
+  <lc-button [buttonId]="'addTreeStructureButton'" type="new"
+             text="New Tree Structure"
+             title=""
+             classes="mb-2" (buttonClicked)="addTreeStructure()"></lc-button>
+  <div class="card-header lc-card-header">
+    <span class="lc-card-header-text bold" id="orgStructureHeader">{{organization.name}} Structure</span>
+  </div>
+  <div id="readonlyStructuresCardBody" class="card-body">
+    <div *ngFor="let structure of organizationTreeStructures; trackBy: trackOrganizationStructure; index as i;">
+      <a id="{{'structure' + i}}"
+         class="bold"
+         href="javascript:void(0);"
+         title="View Tree Structure details"
+         (click)="goToStructureDetails(structure)">
+        {{structure.organizationTypeRef.name}}
+      </a>
+      <lc-button type="delete" title="Delete {{structure.organizationTypeRef.name}} tree structure" text=""
+                 buttonId="deleteTreeStructureBtn{{i}}" classes="small float-right"
+                 (click)="deleteTreeStructure(structure)">
+      </lc-button>
+      <div *ngIf="hasAllowedChildTypes(structure); else noChildTypes">
+        <span class="lc-card-header-text" id="allowableChildTypes">Allowable Child Types</span>
+        <ul role="list" aria-live="polite" aria-labelledby="allowableChildTypes">
+          <li *ngFor="let childType of structure.allowChildOrgTypeRefs; trackBy: trackAllowedChildTypes; index as j;"
+              role="listitem">
+            {{ childType.name }}
+          </li>
+        </ul>
+      </div>
+      <ng-template #noChildTypes>
+        <div class="font-italic">* No Child Types Allowed *</div>
+      </ng-template>
+    </div>
+  </div>
+</div>
+<div class="card mt-2" *ngIf="addEdit">
+  <div class="card-header lc-card-header">
+    <span class="lc-card-header-text bold" id="orgStructureEditHeader">{{addEditText}} {{organization.name}}
+      Structure</span>
+  </div>
+  <div id="addEditStructuresCardBody" class="card-body">
+    <form #newEditStructuresForm="ngForm" id="newEditStructuresForm" name="newEditStructuresForm">
+      <div class="form-group">
+        <ng-container *ngIf="edit else typeSelector">
+          <span class="title bold" id="parentNodeType">Parent Type: {{organizationTreeStructure?.organizationTypeRef.name}}</span>
+        </ng-container>
+        <ng-template #typeSelector>
+          <lc-select-input
+            inputId="organizationParentTypeSelector"
+            name="organizationParentTypeSelector"
+            label="Parent Type"
+            #organizationParentTypeSelector="ngModel"
+            [optionsAsValueAndText]="true"
+            [excludeBlankOptionTag]="true"
+            [isRequired]="true"
+            [(ngModel)]="organizationTreeStructure.organizationTypeRef"
+            [options]="selectableOrgTypes"></lc-select-input>
+        </ng-template>
+      </div>
+      <div class="form-group">
+        <lc-dropdown
+          placeHolder='Allowed Child Types'
+          name="selectedTypeList"
+          id="selectedTypeList"
+          bindLabel='text'
+          [inputId]="'OrganizationType'"
+          [label]="'Allowed Child Types'"
+          [isRequired]="false"
+          [options]="orgTypeSelections"
+          [preSelectedValue]=""
+          [virtualScroll]="false"
+          [multiple]="true"
+          [closeOnSelect]="false"
+          [searchUntilTermFound]="true"
+          [loading]="false"
+          [(ngModel)]="organizationTreeStructure.allowChildOrgTypeRefs"
+        ></lc-dropdown>
+      </div>
+    </form>
+  </div>
+  <div class="card-footer">
+    <lc-button type="cancel" title="Cancel tree structure add edit" buttonId="cancelEditTreeStructureBtn"
+               (click)="cancelAddEditTreeStructure()">
+    </lc-button>
+    <lc-button type="save" title="Save tree structure" buttonId="saveTreeStructureBtn" classes="float-right"
+               (click)="submitTreeStructure()">
+    </lc-button>
+  </div>
+</div>
+

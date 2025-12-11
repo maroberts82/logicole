@@ -1,0 +1,115 @@
+<lc-expand-collapse
+  *ngIf="!isLiteratureEditing"
+  [collapsed]="collapsed"
+  [id]="'literatureInformation'"
+  headerTitle='Literature Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="medicalEquipmentService.editMEElement">
+      <!--<lc-button buttonId="editLiteratureButton"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Literature Information"
+                 ariaLabel="Edit Literature Information"
+                 [isDisabled]="medicalEquipmentService.editingAnyComponent"
+                 (click)="onEditLiteratureInformation()">
+      </lc-button>-->
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <table class="table table-striped table-sm m-0">
+        <thead>
+        <tr *ngIf="medicalEquipmentService.selectedEquipment.id">
+          <th>Title</th>
+          <th>Location</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let literature of medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.literature">
+          <td>{{literature.title}}</td>
+          <td>{{literature.location}}</td>
+        </tr>
+        <tr *ngIf="!medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.literature || medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.literature.length === 0">
+          <td colspan="8" align="center">No Literature found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isLiteratureEditing"
+  [collapsed]="collapsed"
+  [id]="'literatureInformationEdit'"
+  headerTitle='Edit Literature Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="medicalEquipmentService.editMEElement">
+      <lc-button buttonId="newLiteratureButton" type="new" classes="btn-sm"
+                 title="Add new Literature"
+                 ariaLabel="Add new Literature"
+                 (click)="onNewLiteratureClicked()">
+      </lc-button>
+      <lc-button buttonId="saveLiteratureButton"
+                 type="save"
+                 classes="btn-sm"
+                 title="Save Literature Information"
+                 ariaLabel="Save Literature Information"
+                 (click)="onSaveLiteratureInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditLiteratureButton"
+                 type="cancel"
+                 classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="onCancelLiteratureEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <form #editLiteratureForm="ngForm" id="editLiteratureForm" name="editLiteratureForm">
+        <table class="table table-striped table-sm m-0">
+          <thead>
+          <tr *ngIf="literatureListEdit">
+            <th scope="col"> Title</th>
+            <th scope="col"> Location</th>
+            <th scope="col" style="width: 15%"></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let literature of literatureListEdit; index as i">
+            <td>
+              <lc-text-input inputId="title{{i}}"
+                             name="title{{i}}"
+                             [(ngModel)]="literature.title">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-input inputId="location{{i}}"
+                             name="location{{i}}"
+                             [(ngModel)]="literature.location">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-delete-button-set
+                [uniqueIdPrefix]="'literature'"
+                [uniqueTextDescription]="'literature'"
+                [recordIndex]="i"
+                [showMarkedForDeleteAndUndoButton]="literature.isMarkedForDelete"
+                (undoCallback)="literature.isMarkedForDelete = false"
+                [showDeleteButton]="!literature.isMarkedForDelete && !utilService.isNullOrEmpty(literature.title)"
+                (deleteCallback)="literature.isMarkedForDelete = true"
+                [showRemoveButton]="!literature.isMarkedForDelete && utilService.isNullOrEmpty(literature.title)"
+                (removeCallback)="onRemoveLiterature(i)">
+              </lc-delete-button-set>
+            </td>
+          </tr>
+          <tr *ngIf="!literatureListEdit || literatureListEdit.length == 0">
+            <td colspan="8" align="center">No Literature found</td>
+          </tr>
+          </tbody>
+        </table>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

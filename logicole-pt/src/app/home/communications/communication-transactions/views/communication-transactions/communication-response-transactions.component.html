@@ -1,0 +1,123 @@
+<ui-view>
+<div>
+  <label id="data-description" class="sr-only">Communication Response Transactions</label>
+  <div class="card" *lcElementChecker="responseViewElement">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-12 form-inline">
+          <label for="startEndDateRange" class="mr-1 bold">Start/End Date:</label>
+          <lc-date-range-input
+            class="mr-2"
+            inputId="startEndDateRange"
+            placeholder=""
+            [hideLabel]="true"
+            [isRequired]="true"
+            placement="right"
+            [(ngModel)]="bsRangeValue"
+            (ngModelChange)="onDateRangeChange($event)">
+          </lc-date-range-input>
+          <div class="form-group mr-2">
+            <label for="transactionTypeId" class="mr-1 bold">Type:</label>
+            <lc-select-input id="transactionTypeId"
+                             inputId="transactionType"
+                             label="Type"
+                             [(ngModel)]="selectedRequestType"
+                             [optionsAsValueAndText]="true"
+                             [options]="requestTypeSelections"
+                             [excludeBlankOptionTag]="true"
+                             [isRequired]="false"
+                             [hideLabel]="true">
+
+            </lc-select-input>
+          </div>
+          <div class="form-group mr-2">
+            <label for="transactionSubTypeId" class="mr-1 bold">Subtype:</label>
+            <lc-select-input id="transactionSubTypeId"
+                             inputId="transactionSubType"
+                             label="Subtype"
+                             [(ngModel)]="selectedRequestSubtype"
+                             [optionsAsValueAndText]="true"
+                             [options]="requestSubtypeSelections"
+                             [isRequired]="false"
+                             [excludeBlankOptionTag]="true"
+                             [hideLabel]="true">
+
+            </lc-select-input>
+          </div>
+          <lc-button buttonId="get-record-response-button"
+                     title="Get Communication Response Transactions"
+                     type="search"
+                     [titleAsTooltip]="true"
+                     (click)="getCommunicationsResponseDisplayRecords()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 animated fadeIn">
+    <lc-data-wrapper
+      #transactionsWrapperComponent
+      [settings]="transactionsWrapperSettings"
+      (dataDisplayUpdated)="dataDisplayUpdated($event)"
+      (refreshButtonClicked)="getCommunicationsResponseDisplayRecords()"
+      [collectOrderedDataMap]="true"
+
+    >
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0">
+          <thead>
+          <tr>
+            <th scope="col">Process Date</th>
+            <th scope="col">Type</th>
+            <th scope="col">Subtype</th>
+            <th scope="col">Organization</th>
+            <th scope="col">Organization Id</th>
+            <th scope="col">Contract Number</th>
+            <th scope="col">Call Number</th>
+            <th scope="col">Source</th>
+            <th scope="col">Transform Status</th>
+            <th scope="col">Transmission Status</th>
+            <th scope="col">File Name</th>
+            <th scope="col">Submitter</th>
+            <th scope="col">Direction</th>
+            <th scope="col">Dismissible</th>
+            <th scope="col">Dismissed</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of responseDisplayRecords;  trackBy: trackActiveData; index as i">
+            <td role="cell">
+              <a id="{{'commTrans' + i}}"
+                 href="javascript:void(0);"
+                 title="Details"
+                 (click)="goToDetails(data)">
+                <lc-utc-date-time [dateTimeValue]="data.processDate"></lc-utc-date-time>
+              </a>
+            </td>
+            <td role="cell">{{data.type}}</td>
+            <td role="cell">{{data.subtype}}</td>
+            <td role="cell">{{data.owningNodeName}}</td>
+            <td role="cell">{{data.owningNodeIdentifier}}</td>
+            <td role="cell">{{data.contractNumber}}</td>
+            <td role="cell">{{data.callNumber}}</td>
+            <td role="cell">{{data.sourceOfSupplyCode}}</td>
+            <td role="cell">{{data.transformationStatus}}</td>
+            <td role="cell">{{data.transmissionStatus}}</td>
+            <td role="cell">{{data.transmitFilename}}</td>
+            <td role="cell">{{data.userId}}</td>
+            <td role="cell">{{data.direction}}</td>
+            <td role="cell">{{(data.dismissibleErrorIndicator && !data.dismissErrorIndicator) | dmlesTrueFalse}}</td>
+            <td role="cell">{{data.dismissErrorIndicator | dmlesTrueFalse}}</td>
+          </tr>
+          <tr *ngIf="responseDisplayRecords == null || responseDisplayRecords.length === 0">
+            <td colspan="15">
+            <div class="text-center">No data found</div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</div>
+</ui-view>

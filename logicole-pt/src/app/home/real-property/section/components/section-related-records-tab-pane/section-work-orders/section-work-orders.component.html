@@ -1,0 +1,47 @@
+<div class="mb-2">
+    <lc-data-wrapper #workOrdersDataWrapper
+                     [settings]="workOrdersDataWrapperSettings"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                     (refreshButtonClicked)="populateWorkOrders()">
+      <ng-container>
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped table-sm m-0" aria-label="Related Work Orders">
+          <thead>
+          <tr *ngIf="!isLoadingWorkOrders">
+            <th scope="col">Work Order Number</th>
+            <th scope="col">Request Date</th>
+            <th scope="col">Requester</th>
+            <th scope="col">Priority</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Classification</th>
+            <th scope="col">Status</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let workOrder of sectionWorkOrders; index as i">
+            <th scope="row" class="font-weight-normal" *ngIf="canViewSelectedWorkOrders">
+              <a id="{{'workOrder' + i}}"
+                 href="javascript:void(0);"
+                 title="View work order details"
+                 aria-label="View Work Order Details"
+                 (click)="selectWorkOrder(workOrder)">
+                 {{workOrder.workOrderNumber}}
+              </a>
+            </th>
+            <th scope="row" class="font-weight-normal" *ngIf="!canViewSelectedWorkOrders">{{workOrder.workOrderNumber}}</th>
+            <td>{{workOrder?.requestDate | dmlesDate}}</td>
+            <td>{{workOrder.requesterName}}</td>
+            <td>{{workOrder.priorityGroupRef?.name}}</td>
+            <td>{{workOrder.subject}}</td>
+            <td>{{workOrder.classificationTypeRef?.name}}</td>
+            <td>{{workOrder.workflowState?.currentStep?.name || 'Closed'}}</td>
+          </tr>
+          <tr *ngIf="sectionWorkOrders === null || sectionWorkOrders.length === 0">
+            <td colspan="7" class="text-center">No work orders found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      </ng-container>
+    </lc-data-wrapper>
+</div>

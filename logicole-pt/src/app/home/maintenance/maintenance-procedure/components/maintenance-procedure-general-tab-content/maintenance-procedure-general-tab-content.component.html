@@ -1,0 +1,170 @@
+<ng-container *ngIf="maintenanceProcedure as maintenanceProcedure">
+  <div class="card">
+    <form #maintenanceProcedureGeneralTabEditForm="ngForm" id="maintenanceProcedureGeneralTabEditForm"
+          name="maintenanceProcedureGeneralTabEditForm">
+      <div class="card-header lc-card-header">
+
+          <span class="h5 cursor-pointer lc-card-header-text" (click)="generalTabCardCollapsed=!generalTabCardCollapsed"
+                (keyup.enter)="generalTabCardCollapsed=!generalTabCardCollapsed" tabindex="0">
+                 General Information
+          </span>
+
+        <div class="float-right" *ngIf="isAllowedToEdit">
+          <lc-button buttonId="editGeneralTabButton"
+                     type="edit"
+                     ariaLabel="Edit General Information"
+                     [isDisabled]="isEditDisabled"
+                     (buttonClicked)="onGeneralTabEdit()"
+                     *ngIf="!isInEdit"></lc-button>
+          <lc-button buttonId="saveGeneralTabButton"
+                     type="save"
+                     ariaLabel="Save General Information"
+                     (buttonClicked)="onUpdateGeneralInformation()"
+                     *ngIf="isInEdit"></lc-button>
+          <lc-button buttonId="cancelGeneralTabButton"
+                     type="cancel"
+                     ariaLabel="Cancel General Information Edit"
+                     (buttonClicked)="onCancelGeneralTabEdit()"
+                     *ngIf="isInEdit"></lc-button>
+        </div>
+      </div>
+      <div class="card-body" [attr.aria-expanded]="!generalTabCardCollapsed" [collapse]="generalTabCardCollapsed">
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value id="inspectionHoursRequired"
+                                     label="Inspection Hours Required"
+                                     [value]="maintenanceProcedure.inspectionHoursRequired"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <lc-number-input inputId="inspectionHoursRequired"
+                             name="inspectionHoursRequired"
+                             label="Inspection Hours Required"
+                             [step]=".1"
+                             [hideLabel]="false"
+                             [minimumValue]="0"
+                             [maximumValue]="999.9"
+                             [isRequired]="false"
+                             [(ngModel)]="maintenanceProcedure.inspectionHoursRequired"
+                             (change)="roundInspectionHoursRequired()"
+                             *ngIf="isInEdit"></lc-number-input>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="preventiveMaintenanceHoursRequired"
+                                     label="Preventive Maintenance Hours Required"
+                                     [value]="maintenanceProcedure.preventativeMaintenanceHoursRequired"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <lc-number-input inputId="preventiveMaintenanceHoursRequired"
+                             name="preventiveMaintenanceHoursRequired"
+                             label="Preventive Maintenance Hours Required"
+                             [step]=".1"
+                             [hideLabel]="false"
+                             [minimumValue]="0"
+                             [maximumValue]="999.9"
+                             [isRequired]="false"
+                             [(ngModel)]="maintenanceProcedure.preventativeMaintenanceHoursRequired"
+                             (change)="roundPreventiveMaintenanceHoursRequired()"
+                             *ngIf="isInEdit"></lc-number-input>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="calibrationHoursRequired"
+                                     label="Calibration Hours Required"
+                                     [value]="maintenanceProcedure.calibrationHoursRequired"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <lc-number-input inputId="calibrationHoursRequired"
+                             name="calibrationHoursRequired"
+                             label="Calibration Hours Required"
+                             [step]=".1"
+                             [hideLabel]="false"
+                             [minimumValue]="0"
+                             [maximumValue]="999.9"
+                             [isRequired]="false"
+                             [(ngModel)]="maintenanceProcedure.calibrationHoursRequired"
+                             (change)="roundCalibrationHoursRequired()"
+                             *ngIf="isInEdit"></lc-number-input>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="schedulePartsReplacementHoursRequired"
+                                     label="Schedule Parts Replacement Hours Required"
+                                     [value]="maintenanceProcedure.scheduledPartsReplacementHoursRequired"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <lc-number-input inputId="schedulePartsReplacementHoursRequired"
+                             name="schedulePartsReplacementHoursRequired"
+                             label="Schedule Parts Replacement Hours Required"
+                             [step]=".1"
+                             [hideLabel]="false"
+                             [minimumValue]="0"
+                             [maximumValue]="999.9"
+                             [isRequired]="false"
+                             [(ngModel)]="maintenanceProcedure.scheduledPartsReplacementHoursRequired"
+                             (change)="roundScheduledPartsReplacementHoursRequired()"
+                             *ngIf="isInEdit"></lc-number-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value id="derivedFromProcedure"
+                                     label="Derived From Procedure"
+                                     value="{{maintenanceProcedure.derivedFromProcedureSummary ?
+                                     maintenanceProcedure.derivedFromProcedureSummary.procedureIdentifier + ' - ' + maintenanceProcedure.derivedFromProcedureSummary.versionNumber : ''}}"
+            ></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="author"
+                                     label="Author"
+                                     [value]="maintenanceProcedure.author"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12">
+            <lc-readonly-label-value id="scope"
+                                     label="Scope"
+                                     [value]="maintenanceProcedure.scope"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+
+            <lc-text-area-input inputId="scope"
+                                name="scope"
+                                label="Scope"
+                                [isRequired]="false"
+                                placeholder="Add Scope"
+                                [rows]="6"
+                                [(ngModel)]="maintenanceProcedure.scope"
+                                *ngIf="isInEdit"></lc-text-area-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-6">
+            <lc-readonly-label-value id="precautions"
+                                     label="Precautions"
+                                     [value]="maintenanceProcedure.precautions"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+
+            <lc-text-area-input inputId="precautions"
+                                name="precautions"
+                                label="Precautions"
+                                [isRequired]="false"
+                                placeholder="Add Precautions"
+                                [rows]="3"
+                                [(ngModel)]="maintenanceProcedure.precautions"
+                                *ngIf="isInEdit"></lc-text-area-input>
+          </div>
+          <div class="col-6">
+            <lc-readonly-label-value id="specialTraining"
+                                     label="Special Training"
+                                     [value]="maintenanceProcedure.specialTraining"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+
+            <lc-text-area-input inputId="specialTraining"
+                                name="specialTraining"
+                                label="Special Training"
+                                [isRequired]="false"
+                                placeholder="Add Special Training"
+                                [rows]="3"
+                                [(ngModel)]="maintenanceProcedure.specialTraining"
+                                *ngIf="isInEdit"></lc-text-area-input>
+          </div>
+
+        </div>
+
+      </div>
+    </form>
+  </div>
+</ng-container>

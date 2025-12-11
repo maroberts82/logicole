@@ -1,0 +1,129 @@
+<lc-data-wrapper
+  #notesDataWrapper
+  [settings]="notesDataWrapperSettings"
+  [dataList]="notes"
+  (dataDisplayUpdated)="onNotesDisplayUpdated($event)"
+  (headerButtonClicked)="onNewNote()"
+  (refreshButtonClicked)="onRefreshNotes()">
+  <div class="container-fluid">
+    <div class="row border-top border-bottom pt-1 pb-1" *ngIf="showSections">
+      <div class="col-1" *ngIf="showSections"><strong>Section</strong></div>
+      <div class="col-11"><strong>Note</strong></div>
+    </div>
+    <div class="row border-top border-bottom pt-1 pb-1" *ngIf="section && !showSections">
+      <div class="col"><strong>{{section}}</strong></div>
+    </div>
+    <div class="row border-top border-bottom pt-1 pb-1" *ngIf="!section && !showSections">
+      <div class="col"><strong>Note</strong></div>
+    </div>
+
+    <div class="row border-top border-bottom pt-1 pb-1" *ngIf="!isReadOnly && noteToAdd">
+      <div class="col" *ngIf="showSections">
+        {{section}}
+      </div>
+      <div class="col">
+        <div class="row mb-2">
+          <div class="col-12 text-right">
+            <lc-button buttonId="{{'addNoteButton'}}{{notesId}}"
+                       type="save" tabindex="0" text="Add"
+                       [isDisabled]="!noteToAdd.noteText || noteToAdd.noteText === ''"
+                       (click)="onAddNote()"></lc-button>
+            <lc-button buttonId="{{'cancelAddNotButton'}}{{notesId}}"
+                       type="cancel" tabindex="0"
+                       (click)="onCancelAdd()"></lc-button>
+          </div>
+        </div>
+        <div class="row mb-1">
+          <div class="col-sm-12">
+            <lc-text-area-input
+              [inputId]="notesId + 'noteText'"
+              label="Note" [hideLabel]="true"
+              [(ngModel)]="noteToAdd.noteText"
+              placeholder="Add a note" [charLimit]="noteCharLimit"
+              [rows]="3">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row border-top border-bottom pt-1 pb-1" id="{{'note' + i}}{{notesId}}" [class.striped-row]="i%2 === 0"
+         *ngFor="let note of displayNotes | filterNotesSection:section:filterBySections; index as i">
+      <div class="col" *ngIf="showSections">
+        {{note.section}}
+      </div>
+      <div class="col" [ngStyle]="{'white-space':'pre-wrap'}">
+        <div class="row">
+          <div class="col-8">
+            <strong text="note author" class="text-secondary"
+                    *ngIf="note.firstName && note.lastName">{{note.firstName}} {{note.lastName}} </strong>
+            <em>created {{note.dateCreated | dmlesDateTime}}</em>
+            <span *ngIf="note.dateModified && note.dateModified !== note.dateCreated" class="text-primary">
+                   - <em>modified {{note.dateModified | dmlesDateTime}}</em>
+            </span>
+          </div>
+          <div class="col-4 text-right"
+               *ngIf="!isReadOnly">
+            <div *ngIf="!note.isMarkedForDelete && !isEditing" class="btn-group center-block pr-2" role="group"
+                 aria-label="noteActions">
+              <lc-button (buttonClicked)="onEditNote(note)"
+                         *ngIf="notesToEdit.has(note.noteId) && !notesToEdit.get(note.noteId) && !isRemovingNote"
+                         [otherUseBtnPrimary]="false" classes="btn-link p-0" icon="fa-edit"
+                         [buttonId]="'editNoteButton'+i+notesId" title="Edit Note" type="other">
+              </lc-button>
+              <span class="vertical-line-right mr-2 ml-2"></span>
+              <lc-button (buttonClicked)="onRemoveNote(note)"
+                         *ngIf="notesToEdit.has(note.noteId) && !notesToEdit.get(note.noteId) && !isRemovingNote"
+                         [otherUseBtnPrimary]="false" classes="btn-link p-0" icon="fa-trash"
+                         [buttonId]="'removeNoteButton'+i+notesId" title="Delete Note" type="other">
+              </lc-button>
+            </div>
+            <div *ngIf="!note.isMarkedForDelete && isEditing" class="btn-group center-block mb-2 pr-1" role="group"
+                 aria-label="noteActions">
+              <lc-button *ngIf="notesToEdit.get(note.noteId)"
+                         [buttonId]="'saveEditNotButton'+i+notesId"
+                         type="save" [isDisabled]="!note.noteText || note.noteText === ''"
+                         (click)="onSaveNote(notesToEdit.get(note.noteId))"></lc-button>
+              <lc-button *ngIf="notesToEdit.get(note.noteId)"
+                         [buttonId]="'cancelEditNotButton'+i+notesId"
+                         type="cancel" (click)="onCancelEdit(note.noteId)"></lc-button>
+            </div>
+            <div *ngIf="note.isMarkedForDelete" class="btn-group center-block pr-2" role="group" aria-label="noteActions">
+              <lc-button (buttonClicked)="onCancelRemoveNote(note)" [otherUseBtnPrimary]="false"
+                         classes="btn-link p-0" icon="fa-times" [buttonId]="'cancelRemoveNote'+i+notesId"
+                         title="Cancel Delete" type="other">
+              </lc-button>
+              <span class="vertical-line-right mr-2 ml-2"></span>
+              <lc-button (buttonClicked)="onConfirmRemoveNote(note)" [otherUseBtnPrimary]="false"
+                         classes="btn-link p-0" icon="fa-check" [buttonId]="'confirmRemoveNoteButton'+i+notesId"
+                         title="Confirm Delete" type="other">
+              </lc-button>
+            </div>
+          </div>
+        </div>
+        <div class="row" *ngIf="!notesToEdit.get(note.noteId)">
+          <div class="col-12">
+            <span text="note">{{note.noteText}}</span>
+          </div>
+        </div>
+        <div class="row" *ngIf="!isReadOnly && notesToEdit.get(note.noteId)">
+          <div class="col-12">
+            <lc-text-area-input
+              [inputId]="notesId + 'noteText'"
+              [(ngModel)]="notesToEdit.get(note.noteId).noteText"
+              label="Note" [hideLabel]="true"
+              placeholder="Add a note" [charLimit]="noteCharLimit"
+              [rows]="3">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row border-top border-bottom pt-1 pb-1" *ngIf="displayNotes === null || displayNotes.length === 0">
+      <div class="col text-center">
+        No notes found
+      </div>
+    </div>
+  </div>
+</lc-data-wrapper>
+

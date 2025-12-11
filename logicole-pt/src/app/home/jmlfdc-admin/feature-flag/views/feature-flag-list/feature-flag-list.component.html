@@ -1,0 +1,87 @@
+<ui-view>
+  <div class="row">
+    <div class="col">
+      <lc-button *ngIf="canCreate"
+                 buttonId="createFeatureFlagButton"
+                 classes="btn btn-primary float-left mb-2"
+                 type="new"
+                 (buttonClicked)="goToCreateFeatureFlag()"
+                 text="Create Feature Flag">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <lc-data-wrapper #featureFlagDataWrapper [settings]="wrapperSettings" (refreshButtonClicked)="loadFeatureFlags()"
+                   (dataDisplayUpdated)="dataDisplayUpdated($event)">
+        <div class="card">
+          <div *ngFor="let featureFlag of systemFeatureFlagService.featureFlagList; let j = index"
+          id="{{'feature-flag' + j}}">
+            <div class="card" id="{{'feature-flag-list' + j}}">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li>
+                        <a class="link" tabindex="" (click)="goToEditFeatureFlag(featureFlag)">
+                          {{featureFlag.name}}
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><strong>Description</strong></li>
+                      <li>
+                        {{featureFlag.description}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><strong>Feature Status</strong></li>
+                      <li class="{{featureFlag.isEnabled ? 'text-success' : 'text-danger'}}">
+                        {{featureFlag.isEnabled ? "Enabled" : "Disabled"}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><strong>Start Date</strong></li>
+                      <li>
+                        {{featureFlag.startDate | dmlesDateTime}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><strong>End Date</strong></li>
+                      <li>
+                        {{featureFlag.endDate | dmlesDateTime}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col">
+                    <lc-button *ngIf="canCreate"
+                               buttonId="deleteFeatureFlagButton{{j}}"
+                               type="delete"
+                               class="float-right"
+                               text=""
+                               (buttonClicked)="deleteFeatureFlag(featureFlag)"></lc-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="systemFeatureFlagService.featureFlagList === null || systemFeatureFlagService.featureFlagList.length == 0">
+            <div class="card">
+              <div class="card-body">
+                  No features flag found.
+              </div>
+            </div>
+          </div>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ui-view>

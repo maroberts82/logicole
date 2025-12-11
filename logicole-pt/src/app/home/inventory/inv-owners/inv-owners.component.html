@@ -1,0 +1,102 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Inventory System page loaded</span>
+  <div class="mt-2 ml-0">
+    <div class="row" *lcElementChecker="createInventorySystemElement">
+      <div class="col">
+        <lc-button [buttonId]="'createNewOwnerButton'"
+                   classes="btn btn-primary float-left mb-2"
+                   ariaLabel="Create a New Inventory System"
+                   type="new"
+                   (click)="goToAddSystem()"
+                   [titleAsTooltip]="true"
+                   text="Add New Inventory System"
+                   [title]="'Create a New Inventory System'">
+        </lc-button>
+      </div>
+      <div class="col-lg">
+        <div id="statusButtons" class="btn-group mt-2 mb-1 float-right">
+          <button id="showActiveButton" class="btn pt-1 pb-1"
+                  title="Click to show active records" aria-label="Click to show active records"
+                  [ngClass]="{'btn-primary bold':inventoryService.statusSelection === inventoryService.ACTIVE,
+                                'btn-outline-dark':inventoryService.statusSelection !== inventoryService.ACTIVE}"
+                  (click)="getInventorySystems(inventoryService.ACTIVE)">Active
+          </button>
+          <button id="showInactiveButton" class="btn pt-1 pb-1"
+                  title="Click to show inactive records" aria-label="Click to show inactive records"
+                  [ngClass]="{'btn-primary bold':inventoryService.statusSelection === inventoryService.INACTIVE,
+                                'btn-outline-dark':inventoryService.statusSelection !== inventoryService.INACTIVE}"
+                  (click)="getInventorySystems(inventoryService.INACTIVE)">Inactive
+          </button>
+          <button id="showAllButton" class="btn pt-1 pb-1"
+                  title="Click to show all records" aria-label="Click to show all records"
+                  [ngClass]="inventoryService.statusSelection === inventoryService.ALL?'btn-primary bold': 'btn-outline-dark'"
+                  (click)="getInventorySystems(inventoryService.ALL)">All
+          </button>
+        </div>
+      </div>
+    </div>
+    <lc-data-wrapper #inventorySystemsDataWrapper
+                     [settings]="inventorySystemsDataWrapperSettings"
+                     [isLoading]="gettingSystems"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                     (allDataUpdated)="allDataUpdated($event)"
+                     (refreshButtonClicked)="refreshButtonClicked()">
+      <div class="table-responsive" tabindex="0">
+        <table role="table" #inventorySystemsTable class="table table-striped table-sm m-0">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">System Name</th>
+            <th role="columnheader" scope="col">Description</th>
+            <th role="columnheader" scope="col">Default Location</th>
+            <th role="columnheader" scope="col">Organization ID</th>
+            <th role="columnheader" scope="col">Stock Ownership</th>
+            <th role="columnheader" scope="col">Leveling Method</th>
+            <th role="columnheader" scope="col">Leveling Type</th>
+            <th role="columnheader" class="text-right" scope="col">Leveling Days</th>
+            <th role="columnheader" scope="col">Valuation Method</th>
+            <th role="columnheader" scope="col">Contact</th>
+          </tr>
+          </thead>
+          <tbody #tbody>
+          <ng-container *ngFor="let system of locationService.inventorySystems; index as i">
+            <tr role="row" #row>
+              <td role="cell">
+                <a id="{{'inventorySystemLink_' + i}}" href="javascript:void(0);"
+                   title="View Inventory System details"
+                   (click)="goToSystemDetails(system)">{{system.name}}</a>
+              </td>
+              <td role="cell">{{system.description}}</td>
+              <td role="cell">{{getHierarchy(system.defaultLocationRef)}}</td>
+              <td role="cell">{{system.nodeRef.organizationIdentifier}}</td>
+              <td role="cell">{{system.materialOwnershipType}}</td>
+              <!--              <td role="cell">{{system.defaultLocationRef.storageAreaRef.name}}<br>{{system.defaultLocationRef.name}}</td>-->
+              <td role="cell">{{system.defaultLevelingMethod}}</td>
+              <td role="cell">{{system.defaultLevelingType}}</td>
+              <td class="read-only-data text-right" role="cell">{{system.defaultInventoryDays}}</td>
+              <td role="cell">{{system.valuationMethod}}</td>
+              <td role="cell">
+                <div
+                  *ngIf="system.pointOfContact">{{system.pointOfContact.title}} {{system.pointOfContact.firstName}} {{system.pointOfContact.lastName}}
+                  <i *ngIf="system.pointOfContact && system.pointOfContact.dutyTitle">
+                    - {{system.pointOfContact.dutyTitle}}</i>
+                  <br></div>
+                <div *ngIf="system.pointOfContact && system.pointOfContact.email"> {{system.pointOfContact.email}}
+                  <br></div>
+                <div *ngIf="locationService.getWorkPhone(system)">(Work){{locationService.getWorkPhone(system)}}
+                  <br></div>
+                <div *ngIf="locationService.getMobilePhone(system)">
+                  (Mobile){{locationService.getMobilePhone(system)}}</div>
+              </td>
+            </tr>
+          </ng-container>
+          </tbody>
+          <tbody *ngIf="locationService.inventorySystems === null || locationService.inventorySystems.length === 0">
+          <tr role="row">
+            <td role="cell" colspan="12" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

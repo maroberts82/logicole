@@ -1,0 +1,87 @@
+<ui-view>
+  <div id="abiSearchDiv">
+    <label class="sr-only">Products in same Product Group page loaded</label>
+    <div class="card">
+      <div class="card-header bg-gradient-secondary text-white card-title">
+        <span>Selected Product</span>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col">
+            <dl class="d-block">
+              <dt>Description</dt>
+              <dd>{{selectedProduct.longItemDescription}}</dd>
+            </dl>
+            <dl>
+              <dt>Manufacturer</dt>
+              <dd>{{selectedProduct.manufacturer}}</dd>
+            </dl>
+            <dl *ngIf="selectedProduct.manufacturerCatalogNumber">
+              <dt>Manufacturer Catalog Number</dt>
+              <dd>{{selectedProduct.manufacturerCatalogNumber}}</dd>
+            </dl>
+          </div>
+          <div class="col">
+            <dl>
+              <dt>Enterprise Product Identifier:</dt>
+              <dd>{{selectedProduct.enterpriseProductIdentifier}}</dd>
+            </dl>
+            <dl *ngIf="selectedProduct.ndc">
+              <dt>National Drug Code (NDC)</dt>
+              <dd>{{selectedProduct.ndc}}</dd>
+            </dl>
+            <dl *ngIf="selectedProduct.packagingDescription">
+              <dt>Packaging Description</dt>
+              <dd>{{selectedProduct.packagingDescription}}</dd>
+            </dl>
+          </div>
+        </div>
+
+        <lc-data-wrapper #dataWrapper [settings]="wrapperSettings" (dataDisplayUpdated)="dataUpdated($event)">
+          <div class="table-responsive" tabindex="0">
+            <table class="table table-striped table-sm m-0">
+              <thead>
+              <tr>
+                <th scope="col">Long Item Description</th>
+                <th scope="col">Enterprise Product Identifier</th>
+                <th scope="col">Manufacturer</th>
+                <th scope="col">Manufacturer Catalog Number</th>
+                <th scope="col">National Drug Code (NDC)</th>
+                <th scope="col">Related Site Records</th>
+                <th scope="col">Preferred Product</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let record of rowData; let index=index">
+                <td>{{record.longItemDescription}}</td>
+                <td>{{record.enterpriseProductIdentifier}}</td>
+                <td>{{record.manufacturer}}</td>
+                <td>{{record.manufacturerCatalogNumber}}</td>
+                <td>{{record.ndc}}</td>
+                <td>
+                  <lc-related-sites-cell-renderer [index]="index" [record]="record"
+                                                  (viewRelatedSiteRecordsClicked)="viewRelatedSiteRecords($event)"></lc-related-sites-cell-renderer>
+                </td>
+                <td>
+                  <lc-preferred-product-cell-renderer [index]="index" [record]="record"
+                                                      (viewPreferredProductClicked)="viewPreferredProduct($event)"></lc-preferred-product-cell-renderer>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+      <div class="card-footer">
+        <button id="goBackFromProductsRelatedSiteRecordsButton" class="btn btn-primary"
+                (click)="goToPreviousState()">
+          <i class="fas fa-arrow-left"></i> Back
+        </button>
+        <button id="goBackToAbiSearchButton" class="btn btn-primary ml-2"
+                (click)="goToAbiSearch()" *ngIf="showBackToAbiSearchButton">
+          <i class="fas fa-arrow-left"></i> Back to ABi Search
+        </button>
+      </div>
+    </div>
+  </div>
+</ui-view>

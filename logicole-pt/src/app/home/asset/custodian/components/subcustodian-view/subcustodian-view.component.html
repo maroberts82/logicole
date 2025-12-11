@@ -1,0 +1,53 @@
+<lc-data-wrapper
+  [settings]="subcustodianDataWrapperSettings"
+  [isLoading]="isLoadingSubcustodians"
+  (dataDisplayUpdated)="displaySubcustodians=$event"
+  (headerButtonClicked)="onHeaderButtonClick($event)"
+  (refreshButtonClicked)="loadSubcustodians()">
+  <div class="table-responsive" tabindex="0">
+    <table role="table" class="table table-sm table-striped mb-0" id="subcustodianTable">
+      <thead>
+      <tr role="row">
+        <th *ngIf="isMultiSelectEnabled" role="columnheader" scope="col" class="text-center no-padding switch-column">
+          <lc-checkbox checkBoxId="selectAllCheckbox"
+                       ariaLabel="Click to select all or un-select all"
+                       title="Click to select all or un-select all"
+                       (change)="onSelectAllSwitchClick()"
+                       [(ngModel)]="isAllSelected">
+          </lc-checkbox>
+        </th>
+        <th role="columnheader" scope="col">Subcustodian Name</th>
+        <th role="columnheader" scope="col">Subcustodian Phone</th>
+        <th role="columnheader" scope="col">Subcustodian Email</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr role="row" *ngFor="let subcustodian of displaySubcustodians; index as i">
+        <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+          <lc-checkbox checkBoxId="checkBox{{i}}"
+                       ariaLabel="Click to select this row"
+                       [(ngModel)]="subcustodian.selected"
+                       (change)="onSelectedSubcustodianChange(subcustodian.selected, subcustodian)">
+          </lc-checkbox>
+        </td>
+        <td role="cell">
+          <a href="javascript:void(0)" title="Click to view the Subcustodian"
+             (click)="onViewSubcustodian(subcustodian)">
+            {{subcustodian.subcustodianName ? subcustodian.subcustodianName : 'View Subcustodian'}}
+          </a>
+        </td>
+        <td role="cell">
+          {{subcustodian.phoneNumber}}
+        </td>
+        <td role="cell">
+          {{subcustodian.email}}
+        </td>
+      </tr>
+      <tr role="row"
+          *ngIf="!displaySubcustodians || displaySubcustodians.length === 0">
+        <td role="cell" [attr.colspan]="isMultiSelectEnabled ? 4 : 3" class="text-center">No records found</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>

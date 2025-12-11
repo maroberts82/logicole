@@ -1,0 +1,154 @@
+<div class="hc-release-list">
+
+
+  <!-- Card with Release details -->
+  <div class="card container-fluid" *ngIf="selectedRelease">
+
+    <div class="card-header text-white bg-gradient-secondary">
+      <div class="d-flex justify-content-between px-3">
+        <div class="h5 lc-card-header-text">
+          Release {{selectedRelease.name}}
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Release Name -->
+      <div class="col-3">
+        <div class="form-group">
+          <lc-text-input #nameInput
+                         inputId="helpContentModifiedBy"
+                         label="Release Name"
+                         (blur)="onLostFocus()"
+                         (keyup)="onKeyUp()"
+                         [(ngModel)]="selectedRelease.name"
+                         [lcValue]="selectedRelease.name"
+                         [isRequired]="true"></lc-text-input>
+        </div>
+      </div>
+
+      <!-- Directory Name -->
+      <div class="col">
+        <div class="form-group">
+          <lc-text-input #dirNameInput
+                         inputId="helpContentModifiedBy"
+                         label="Directory Name"
+                         (blur)="onLostFocus()"
+                         (keyup)="onKeyUp()"
+                         [(ngModel)]="selectedRelease.dirName"
+                         [lcValue]="selectedRelease.dirName"
+                         [isRequired]="true"></lc-text-input>
+        </div>
+      </div>
+
+      <!-- Release Repo Branch -->
+      <div class="col">
+        <div class="form-group">
+          <lc-text-input #branchNameInput
+                         inputId="helpContentModifiedBy"
+                         label="Repository Branch"
+                         (blur)="onLostFocus()"
+                         (keyup)="onKeyUp()"
+                         [(ngModel)]="selectedRelease.repoName"
+                         [lcValue]="selectedRelease.repoName"
+                         [isRequired]="true"></lc-text-input>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer with buttons  -->
+    <div class="card-footer mt-1">
+      <div class="row justify-content-around">
+
+        <lc-button buttonId="moveUpBtn"
+                   type="other"
+                   [isDisabled]="moveUpDisabled"
+                   icon="fas fa-arrow-up"
+                   title="Move Release Up"
+                   [text]="'Move Up'"
+                   [ariaLabel]="'Move Up'"
+                   (click)="onMoveUpClick()">
+        </lc-button>
+        <lc-button buttonId="moveDowBtn"
+                   type="other"
+                   [isDisabled]="moveDownDisabled"
+                   icon="fas fa-arrow-down"
+                   title="Move Release Down"
+                   [text]="'Move Down'"
+                   [ariaLabel]="'Move Down'"
+                   (click)="onMoveDownClick()">
+        </lc-button>
+        <lc-button buttonId="makeCurrentBtn"
+                   type="other"
+                   [isDisabled]="makeCurrentDisabled"
+                   title="Make Release Current"
+                   [text]="'Make Current'"
+                   [ariaLabel]="'Make Current'"
+                   (click)="onMakeCurrentClick()">
+        </lc-button>
+        <lc-button buttonId="addBtn"
+                   type="other"
+                   [isDisabled]="false"
+                   title="Add Release"
+                   [text]="'Add'"
+                   [ariaLabel]="'Add'"
+                   (click)="onAddClick()">
+        </lc-button>
+        <lc-button buttonId="deleteBtn"
+                   type="other"
+                   [isDisabled]="deleteDisabled"
+                   title="Delete Release"
+                   [text]="'Delete'"
+                   [ariaLabel]="'Delete'"
+                   (click)="onDeleteClick()">
+        </lc-button>
+        <!--lc-button buttonId="saveBtn"
+                   type="other"
+                   [isDisabled]="saveDisabled"
+                   [text]="'Save'"
+                   [ariaLabel]="'Save'"
+                   (click)="onSaveClick()">
+        </lc-button-->
+
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- Car with table for releases -->
+  <div class="card container-fluid">
+
+    <lc-data-wrapper #releaseListWrapper [settings]="releaseListWrapperSettings" [dataList]="releaseList"
+                     (dataDisplayUpdated)="onReleaseListDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0 table-clickable">
+          <thead>
+          <tr>
+            <th scope="col">Index</th>
+            <th scope="col">Release Name</th>
+            <th scope="col">Directory Name</th>
+            <th scope="col">Repository Branch</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let release of releaseList; trackBy: trackContent; index as i" id="{{'content' + i}}"
+              (click)="select(release)"
+              [ngClass]="{'selected': selectedRelease && release.index===selectedRelease.index }" >
+            <td>{{release.index}}</td>
+            <td>{{release.name}}<span *ngIf="release.isCurrent"> **</span></td>
+            <td>{{release.dirName}}</td>
+            <td>{{release.repoName}}</td>
+          </tr>
+          <tr *ngIf="(releaseList && releaseList.length <= 0)">
+            <td colspan="4">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+
+  </div>
+
+</div>

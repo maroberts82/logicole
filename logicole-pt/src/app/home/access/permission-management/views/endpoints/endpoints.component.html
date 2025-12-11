@@ -1,0 +1,108 @@
+<button *ngIf="!showEndpointCard" type="button" id="newEndpointBtn" class="btn btn-primary mb-1" title="New Endpoint" (click)="setupNewEndpoint()">
+  <i class="fas fa-plus"></i> New Endpoint
+</button>
+<div class="card mb-2" *ngIf="showEndpointCard">
+  <div class="card-header" tabindex="0">{{title}}</div>
+  <div class="card-body row">
+    <div class="col-md">
+      <form #newEndpointForm="ngForm" id="newEndpointForm" name="newEndpointForm">
+        <div class="form-group">
+          <lc-text-input inputId="endpointName" name="endpointName" label="Business Method" [(ngModel)]="endpointEdit.businessMethod"
+                         title="The Endpoint Business Method must be unique. Separate alphanumeric segments with a period."
+                         [isRequired]="true"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="endpointFunctionalArea" name="endpointFunctionalArea" label="Functional Area"
+                           [(ngModel)]="endpointEdit.functionalArea"
+                           [options]="functionalAreaOptions"></lc-select-input>
+
+        </div>
+        <div class="form-group">
+          <lc-text-area-input inputId="endpointPermission" name="endpointPermission" label="Permissions" [(ngModel)]="endpointPermissions"
+                              title="Permissions containing this endpoint." [isReadOnly]="true"
+                              [rows]="3" *ngIf="!newEndpoint"></lc-text-area-input>
+        </div>
+      </form>
+      <div class="form-group" *ngIf="endpointJson">
+        <button type="button" id="editJsonBtn" class="btn btn-primary btn-sm mb-1" title="Show and hide this endpoint's json" (click)="toggleJson()">
+          Show/Hide Json
+        </button>
+        <textarea class="form-control" rows="6" readonly id="editJson" *ngIf="showJson" aria-label="Edit Json">{{endpointJson}}</textarea>
+      </div>
+    </div>
+    <div class="col-md">
+      <div class="form-group">
+        <lc-text-input inputId="userMessage" label="User Message" [(ngModel)]="endpointEdit.userMessage"
+                       title="User Friendly Message"></lc-text-input>
+      </div>
+      <div class="form-group">
+        <lc-switch switchId="endpointSaveResultInHistory"
+                   label="Save Result in History"
+                   [(ngModel)]="endpointEdit.saveResultInHistory">
+        </lc-switch>
+        <lc-switch switchId="endpointSaveInputParametersInHistory"
+                   label="Save Input Parameters in History"
+                   [(ngModel)]="endpointEdit.saveParamtersInHistory">
+        </lc-switch>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer">
+    <lc-button buttonId="cancelButton"
+               type="cancel"
+               title="Cancel"
+               [titleAsTooltip]="true"
+               tooltipPlacement="top"
+               (buttonClicked)="cancel()">
+    </lc-button>
+    <div class="float-right">
+      <lc-button buttonId="saveEndpoint"
+                 type="save"
+                 (buttonClicked)="submit()"
+                 title="Click to save the endpoint"
+                 [titleAsTooltip]="true"
+                 tooltipPlacement="top"
+                 [isDisabled]="newEndpointForm.invalid">
+      </lc-button>
+      <lc-button buttonId="deleteEndpoint"
+                 type="delete"
+                 (buttonClicked)="prepareForDelete()"
+                 title="Click to delete endpoint"
+                 [titleAsTooltip]="true"
+                 tooltipPlacement="top"
+                 *ngIf="!newEndpoint">
+      </lc-button>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <lc-data-wrapper #endpointWrapper [settings]="wrapperSettings"
+                   (dataDisplayUpdated)="endpointDataDisplayUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0 table-clickable"
+             tabindex="0"
+             [attr.aria-label]="wrapperSettings.title"
+             [attr.aria-rowcount]="endpointWrapperComponent.recordCount + 1">
+        <thead>
+        <tr>
+          <th tabindex="0" scope="col">Business Method</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let endpoint of endpoints; trackBy: trackEndpoints; index as i"
+            (click)="goToEndpointDetails(endpoint)" id="{{'endpoint' + i}}">
+          <td tabindex="0">
+            <div>{{endpoint.businessMethod}}</div>
+          </td>
+        </tr>
+        <tr *ngIf="endpoints === null || endpoints.length === 0">
+          <td tabindex="0" colspan="9" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+<lc-message-box2 messageBoxId="messageBox" #messageBox [title]="'Confirmation'"
+                [message]="'Are you sure you want to delete the endpoint?'"
+                [configuration]="messageConfig" (buttonClicked)="deleteEndpoint($event)"></lc-message-box2>

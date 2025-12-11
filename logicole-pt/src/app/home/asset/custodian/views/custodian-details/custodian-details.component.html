@@ -1,0 +1,48 @@
+<span class="sr-only" role="alert" aria-live="assertive">Custodian Details page loaded</span>
+<div class="card">
+  <div id="custodianCardHeader" class="card-header text-white bg-gradient-secondary">
+    <span id="custodianCardHeaderText" class="h4">Custodian Record: {{custodianService.currentCustodianRecord?.profileRef?.fullName}}</span>
+  </div>
+  <div class="card-body" *ngIf="!isLoadingCustodian; else loadingCustodian">
+    <lc-tabs>
+      <lc-tab tabId="mainTab" text="Main">
+        <lc-custodian-tab-content></lc-custodian-tab-content>
+      </lc-tab>
+      <lc-tab tabId="subcustodianTab" text="Subcustodian">
+        <lc-subcustodian-tab-content
+          #subcustodianTabContentComponent
+          lcObserveVisibility
+          (visible)="subcustodianTabContentComponent.loadData()"></lc-subcustodian-tab-content>
+      </lc-tab>
+      <lc-tab tabId="notesTab" text="Notes">
+        <lc-custodian-notes></lc-custodian-notes>
+      </lc-tab>
+    </lc-tabs>
+  </div>
+  <ng-template #loadingCustodian>
+    <div class="card-body">
+      <div class="row">
+        <div class="col">Loading...</div>
+      </div>
+    </div>
+  </ng-template>
+  <div class="card-footer" role="navigation">
+    <button type="button"
+            id="goToCustodianSearchButton"
+            title="Click here to return to Custodian Search"
+            class="btn btn-primary"
+            (click)="onGoBack()">
+      <i class="fas fa-arrow-left"></i> Back
+    </button>
+    <lc-button buttonId="removeCustodian" type="delete" *ngIf="custodianService.canEditCustodian"
+               title="Remove this Custodian" text="Remove Custodian"
+               classes="float-right"
+               [titleAsTooltip]="true"
+               tooltipPlacement="left"
+               (buttonClicked)="onRemoveCustodian()">
+    </lc-button>
+  </div>
+</div>
+<lc-message-box messageBoxId="removeCustodianMessageBox" #removeCustodianMessageBox [title]="removeCustodianMessageBoxTitle"
+                [message]="removeCustodianMessageBoxText"
+                [configuration]="removeCustodianMessageBoxConfig" (buttonClicked)="confirmRemoveCustodian($event)"></lc-message-box>

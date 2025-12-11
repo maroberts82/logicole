@@ -1,0 +1,230 @@
+<lc-expand-collapse
+  [id]="'facilityCondition'"
+  [collapsed]="collapsed"
+  headerTitle='Condition Information'>
+  <div header="facilityConditionHeader" *ngIf="canEdit">
+    <lc-button type="edit" classes="btn-sm float-right"
+               buttonId="editFacilityCondition"
+               title="Edit Condition Information"
+               ariaLabel="Edit"
+               [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+               (buttonClicked)="editFacilityConditionInfo()"
+               *ngIf="!newFacility && !editingCondition"></lc-button>
+    <lc-button type="cancel" classes="btn-sm float-right ml-2"
+               buttonId="cancelConditionUpdate"
+               title="Cancel Edit Condition Information"
+               ariaLabel="Cancel"
+               (buttonClicked)="cancelEditFacilityCondition()"
+               *ngIf="!newFacility && editingCondition"></lc-button>
+
+    <lc-button type="save" classes="btn-sm float-right"
+               buttonId="saveFacilityCondition"
+               title="Save Condition Information"
+               ariaLabel="Save"
+               (buttonClicked)="saveFacilityCondition()"
+               *ngIf="!newFacility && editingCondition"></lc-button>
+  </div>
+  <div section class="card-body" id="facilityConditionSection" tabindex="0">
+    <div *ngIf="!newFacility && !editingCondition">
+      <div class="row p-1">
+        <div class="col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Condition'"
+            [value]="(facilityService.currentFacilityCondition.conditionCodeRef && facilityService.currentFacilityCondition.conditionCodeRef.code !== null)
+              ? facilityService.currentFacilityCondition.conditionCodeRef.code + ' - ' + facilityService.currentFacilityCondition.conditionCodeRef.name
+              : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Building Condition Index (BCI)'"
+                                   [value]="facilityService.currentFacilityCondition.bciIndexValue">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Building Functionality Index (BFI)'"
+                                   [value]="facilityService.currentFacilityCondition.bfiIndexValue">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Building Performance Index (BPI)'"
+                                   [value]="facilityService.currentFacilityCondition.bpiIndexValue">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Facility Condition Index (FCI)'"
+                                   [value]="facilityService.currentFacilityCondition.fciIndexValue">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-1">
+          <lc-switch
+            switchId="isLinkedToSMS"
+            classes="font-weight-bold"
+            ngDefaultControl
+            [(ngModel)]="facilityService.currentFacilityCondition.isLinkedToSMS"
+            [ngModelOptions]="{standalone: true}"
+            [isDisabled]="true"
+            [label]="'Linked to SMS'"
+          ></lc-switch>
+        </div>
+        <div class="col-1">
+          <lc-switch
+            switchId="isRequiredInSMS"
+            classes="font-weight-bold"
+            ngDefaultControl
+            [(ngModel)]="facilityService.currentFacilityCondition.isRequiredInSMS"
+            [ngModelOptions]="{standalone: true}"
+            [isDisabled]="true"
+            [label]="'Required in SMS'"
+          ></lc-switch>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newFacility || editingCondition">
+      <form #editFacilityConditionForm="ngForm" id="editFacilityConditionForm" name="editFacilityConditionForm">
+        <div class="row p-1">
+          <div class="col-2 form-group">
+            <lc-dropdown inputId="editConditionCode"
+                         name="editConditionCode"
+                         label="Condition"
+                         bindLabel="displayText"
+                         loadingText="Loading..."
+                         [loading]="loadingConditionCodeRefs"
+                         [options]="conditionCodeRefs"
+                         [(ngModel)]="facilityConditionEdit.conditionCodeRef"
+                         (valueChange)="conditionCodeChanged()">
+            </lc-dropdown>
+          </div>
+          <div class="form-group col-2">
+            <lc-number-input
+              inputId="bciIndexValue"
+              name="bciIndexValue"
+              [isRequired]="false"
+              [minimumValue]="minConditionValue"
+              [maximumValue]="maxConditionValue"
+              label="Building Condition Index (BCI)" [hideLabel]="false"
+              title="Building Condition Index (BCI)"
+              [(ngModel)]="facilityConditionEdit.bciIndexValue">
+            </lc-number-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-number-input
+              inputId="bfiIndexValue"
+              name="bfiIndexValue"
+              [isRequired]="false"
+              [minimumValue]="minConditionValue"
+              [maximumValue]="maxConditionValue"
+              label="Building Functionality Index (BFI)" [hideLabel]="false"
+              title="Building Functionality Index (BFI)"
+              [(ngModel)]="facilityConditionEdit.bfiIndexValue">
+            </lc-number-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-number-input
+              inputId="bpiIndexValue"
+              name="bpiIndexValue"
+              [isRequired]="false"
+              [minimumValue]="minConditionValue"
+              [maximumValue]="maxConditionValue"
+              label="Building Performance Index (BPI)" [hideLabel]="false"
+              title="Building Performance Index (BPI)"
+              [(ngModel)]="facilityConditionEdit.bpiIndexValue">
+            </lc-number-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-number-input
+              inputId="fciIndexValue"
+              name="fciIndexValue"
+              [isRequired]="false"
+              [minimumValue]="minConditionValue"
+              [maximumValue]="maxConditionValue"
+              label="Facility Condition Index (FCI)" [hideLabel]="false"
+              title="Facility Condition Index (FCI)"
+              [(ngModel)]="facilityConditionEdit.fciIndexValue">
+            </lc-number-input>
+          </div>
+          <div class="form-group col-1">
+            <lc-switch
+              switchId="isLinkedToSMS"
+              name="isLinkedToSMS"
+              [isRequired]="false"
+              [(ngModel)]="facilityConditionEdit.isLinkedToSMS"
+              ngDefaultControl
+              [label]="'Linked to SMS'">
+            </lc-switch>
+          </div>
+          <div class="form-group col-1">
+            <lc-switch
+              switchId="isRequiredInSMS"
+              name="isRequiredInSMS"
+              [isRequired]="false"
+              [(ngModel)]="facilityConditionEdit.isRequiredInSMS"
+              ngDefaultControl
+              [label]="'Required in SMS'">
+            </lc-switch>
+          </div>
+        </div>
+      </form>
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0">
+          <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col">Definition</th>
+            <th scope="col">Green Index</th>
+            <th scope="col">Amber Index</th>
+            <th scope="col">Red Index</th>
+            <th scope="col">Black Index</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td>BCI</td>
+            <td>
+              The BCI measures the condition of the building as a whole. It is computed by averaging the condition
+              indices of the building systems, weighted by the replacement costs of the systems.
+            </td>
+            <td>100 - 86</td>
+            <td>85 - 70</td>
+            <td>69 - 0</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>BFI</td>
+            <td>
+              The BFI measures the functionality of the building as a whole. It is computed from the weighted results of
+              all functionality assessments in a building.
+            </td>
+            <td>100 - 85</td>
+            <td>84 - 55</td>
+            <td>54 - 0</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>BPI</td>
+            <td>
+              The BPI measures the overall performance of the building as a whole. It is computed using a weighted
+              combination of the BCI and BFI.
+            </td>
+            <td>100 - 85</td>
+            <td>84 - 70</td>
+            <td>69 - 0</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>FCI</td>
+            <td>
+              The FCI is the industry standard index calculated by subtracting the sum of dividing the total cost of
+              deferred work in the building divided by the replacement cost of the building from 1. The value is
+              multiplied by 100 to arrive on the 0 to 100 scale.
+            </td>
+            <td>100 - 90</td>
+            <td>89 - 80</td>
+            <td>79 - 60</td>
+            <td>59 - 0</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

@@ -1,0 +1,244 @@
+<form #newGenericPartForm="ngForm" id="newGenericPartForm" name="newGenericPartForm"
+      *ngIf="newGenericPart as newGenericPart">
+  <div class="card">
+    <div class="card-header font-weight-bold">
+      Create New Generic Part and add to Maintenance Procedure
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col">
+          <lc-text-input
+            inputId="newPartNumber"
+            label="Part Number"
+            name="newPartNumber"
+            [isRequired]="true"
+            [(ngModel)]="newGenericPart.number"></lc-text-input>
+        </div>
+        <div class="col">
+          <lc-text-input
+            inputId="newPartManufacturer"
+            label="Part Manufacturer"
+            name="newPartManufacturer"
+            [isRequired]="true"
+            [(ngModel)]="newGenericPart.manufacturer"></lc-text-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <lc-text-input
+            inputId="newPartDescription"
+            label="Part Description"
+            name="newPartDescription"
+            [isRequired]="true"
+            [(ngModel)]="newGenericPart.description"></lc-text-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <lc-number-input
+            inputId="newPartQuantity"
+            label="Quantity"
+            name="newPartQuantity"
+            minimumValue="1"
+            maximumValue="9999"
+            [isRequired]="true"
+            [(ngModel)]="newGenericPartQuantity"></lc-number-input>
+        </div>
+        <div class="col">
+          <lc-dropdown inputId="newPartMaintenanceIntervalType"
+                       name="newPartMaintenanceIntervalType"
+                       label="Maintenance Interval Type"
+                       [isRequired]="true"
+                       [options]="maintenanceIntervalTypeDropdownOptions"
+                       [(ngModel)]="newGenericPartMaintenanceIntervalType">
+          </lc-dropdown>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button
+        buttonId="cancelNewGenericPart"
+        type="cancel"
+        (buttonClicked)="onCancelNew()">
+      </lc-button>
+      <lc-button
+        classes="float-right"
+        buttonId="saveNewGenericPart"
+        type="save"
+        (buttonClicked)="onSaveNewGenericPart()">
+      </lc-button>
+    </div>
+  </div>
+</form>
+<lc-data-wrapper *ngIf="!newGenericPart" #genericPartsDataWrapper
+                 [settings]="genericPartsDataWrapperSettings"
+                 [dataList]="maintenanceProcedure.genericParts"
+                 (headerButtonClicked)="onGenericPartsHeaderButtonClick($event)"
+                 (dataDisplayUpdated)="displayGenericParts=$event">
+  <form #genericPartsForm="ngForm" id="genericPartsForm" name="genericPartsForm">
+    <div class="table-responsive" tabindex="0">
+      <table id="genericPartsTable" class="table table-striped table-sm m-0"
+             role="table" aria-label="genericParts"
+             [attr.aria-rowcount]="displayGenericParts.length">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col" style="width: 240px;">Number and Description</th>
+          <th role="columnheader" scope="col">Manufacturer</th>
+          <th role="columnheader" scope="col">Quantity</th>
+          <th role="columnheader" scope="col">Maintenance Interval Type</th>
+          <th role="columnheader" scope="col" style="width: 150px;"><span class="sr-only">edit and delete actions</span>
+          </th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr *ngIf="addGenericPart">
+          <td role="cell">
+            <lc-dropdown inputId="addGenericPart"
+                         name="addGenericPart"
+                         label="Number and Description"
+                         [hideLabel]="true"
+                         [isRequired]="true"
+                         [searchUntilTermFound]="true"
+                         bindLabel="displayText"
+                         [options]="genericPartDropdownOptions"
+                         [(ngModel)]="addGenericPart.genericPartRef"></lc-dropdown>
+          </td>
+          <td role="cell">
+            {{addGenericPart.genericPartRef?.manufacturer}}
+          </td>
+          <td role="cell">
+            <lc-number-input inputId="addGenericPartQuantity"
+                             name="addGenericPartQuantity"
+                             label="Quantity"
+                             minimumValue="1"
+                             maximumValue="9999"
+                             [hideLabel]="true"
+                             [isRequired]="true"
+                             [(ngModel)]="addGenericPart.quantity">
+            </lc-number-input>
+          </td>
+          <td role="cell">
+            <lc-dropdown inputId="addMaintenanceIntervalType"
+                         name="addMaintenanceIntervalType"
+                         label="Maintenance Interval Type"
+                         [hideLabel]="true"
+                         [isRequired]="true"
+                         [options]="maintenanceIntervalTypeDropdownOptions"
+                         [(ngModel)]="addGenericPart.maintenanceIntervalType">
+            </lc-dropdown>
+          </td>
+          <td class="text-right">
+            <lc-button buttonId="addButton"
+                       type="save" text="Add"
+                       title="Add Generic Part"
+                       (click)="onSave(addGenericPart)"></lc-button>
+            <lc-button buttonId="cancelButton"
+                       type="cancel"
+                       title="Cancel adding Generic Part"
+                       (click)="onCancelAdd()"></lc-button>
+          </td>
+        </tr>
+        <tr *ngFor="let genericPart of displayGenericParts; index as index; trackBy: trackIndex"
+            role="row" id="genericParts-row{{index}}">
+          <ng-container *ngIf="genericPartsInEdit.has(genericPart.genericPartId)">
+            <td role="cell">
+              <lc-dropdown inputId="genericPart{{index}}"
+                           name="genericPart{{index}}"
+                           label="Number and Description"
+                           [hideLabel]="true"
+                           [isRequired]="true"
+                           [searchUntilTermFound]="true"
+                           bindLabel="displayText"
+                           [options]="genericPartDropdownOptions"
+                           [(ngModel)]="genericPart.genericPartRef"></lc-dropdown>
+            </td>
+            <td role="cell">
+              {{genericPart.genericPartRef?.manufacturer}}
+            </td>
+            <td role="cell">
+              <lc-number-input inputId="genericPartQuantity{{index}}"
+                               name="genericPartQuantity{{index}}"
+                               label="Quantity"
+                               minimumValue="1"
+                               maximumValue="9999"
+                               [hideLabel]="true"
+                               [isRequired]="true"
+                               [(ngModel)]="genericPart.quantity">
+              </lc-number-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown inputId="maintenanceIntervalType{{index}}"
+                           name="maintenanceIntervalType{{index}}"
+                           label="Maintenance Interval Type"
+                           [hideLabel]="true"
+                           [isRequired]="true"
+                           [options]="maintenanceIntervalTypeDropdownOptions"
+                           [(ngModel)]="genericPart.maintenanceIntervalType">
+              </lc-dropdown>
+            </td>
+            <td role="cell" class="text-right">
+              <lc-button buttonId="saveEditGenericPart{{index}}"
+                         type="save"
+                         classes="btn-sm"
+                         (buttonClicked)="onSave(genericPart)"></lc-button>
+              <lc-button buttonId="cancelEditGenericPart{{index}}"
+                         type="cancel"
+                         classes="btn-sm"
+                         (buttonClicked)="onCancelUpdate(genericPart)"></lc-button>
+            </td>
+          </ng-container>
+          <ng-container *ngIf="!genericPartsInEdit.has(genericPart.genericPartId)">
+            <td role="cell">
+              {{genericPart.genericPartRef.number}} - {{genericPart.genericPartRef.description}}
+            </td>
+            <td role="cell">
+              {{genericPart.genericPartRef.manufacturer}}
+            </td>
+            <td role="cell">
+              {{genericPart.quantity}}
+            </td>
+            <td role="cell">
+              {{genericPart.maintenanceIntervalType}}
+            </td>
+            <td role="cell" class="text-right">
+              <div
+                *ngIf="!isEditDisabled && isAllowedToEdit && !genericPart.isMarkedForEdit && !genericPart.isMarkedForDelete && !showDeleteActions"
+                class="btn-group center-block"
+                role="group">
+                <button class="float-right vertical-line-right pr-2 cursor-pointer btn btn-link"
+                        (click)="onEditRow(genericPart)"
+                        id="editGenericPart{{index}}" tabindex="0"
+                        [attr.aria-label]="'Edit Generic Part ' + genericPart.genericPartRef.number + ' - ' + genericPart.genericPartRef.description">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="float-right pl-2 cursor-pointer btn btn-link" (click)="onRemove(genericPart)"
+                        id="deleteGenericPart{{index}}" tabindex="0"
+                        [attr.aria-label]="'Delete Generic Part ' + genericPart.genericPartRef.number + ' - ' + genericPart.genericPartRef.description">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+              <div *ngIf="genericPart.isMarkedForDelete" class="btn-group center-block" role="group">
+                <button class="float-right vertical-line-right pr-2 cursor-pointer btn btn-link"
+                        (click)="onCancelRemove(genericPart)"
+                        title="Cancel Delete" tabindex="0"
+                        [attr.aria-label]="'Cancel Delete of Generic Part ' + genericPart.genericPartRef.number + ' - ' + genericPart.genericPartRef.description">
+                  <i class="fas fa-times"></i>
+                </button>
+                <button class="float-right pl-2 cursor-pointer btn btn-link" (click)="onConfirmRemove(genericPart)"
+                        id="onDeleteConfirmation{{index}}"
+                        title="Confirm Delete" tabindex="0"
+                        [attr.aria-label]="'Confirm Delete of Generic Part ' + genericPart.genericPartRef.number + ' - ' + genericPart.genericPartRef.description">
+                  <i class="fas fa-check"></i>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+        </tr>
+        <tr *ngIf="displayGenericParts?.length === 0 && !addGenericPart" role="row">
+          <td role="cell" [attr.colspan]="5" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </form>
+</lc-data-wrapper>

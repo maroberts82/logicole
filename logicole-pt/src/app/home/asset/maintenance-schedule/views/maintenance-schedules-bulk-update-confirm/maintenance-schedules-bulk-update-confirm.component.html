@@ -1,0 +1,69 @@
+<div class="card">
+  <div class="card-header bg-gradient-secondary text-white">
+    <span class="h4">Bulk Update Confirmation</span>
+  </div>
+  <div class="card-body">
+    <div class="mb-2">
+      <ng-container [ngSwitch]="maintenanceScheduleBulkUpdateService.fieldToUpdate">
+        <ng-container *ngSwitchCase="maintenanceScheduleBulkUpdateService.BUSINESS_CONTACT_PERSONNEL_OPTION">
+          <div class="row">
+            <div class="col-3">
+              <lc-readonly-label-value label="Business Name"
+                                       [value]="maintenanceScheduleBulkUpdateService.scheduleBusinessContact.businessContactRef.name"></lc-readonly-label-value>
+            </div>
+            <div class="col-3">
+              <ng-container *ngIf="maintenanceScheduleBulkUpdateService.scheduleBusinessContact.personnel as personnel">
+                <lc-readonly-label-value label="Contact"
+                                         value="{{personnel.contact.firstName}} {{personnel.contact.lastName}}"></lc-readonly-label-value>
+              </ng-container>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+    </div>
+    <lc-data-wrapper #proceduresDataWrapper [settings]="schedulesDataWrapperSettings">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped"
+               role="table" [attr.aria-label]="schedulesDataWrapperSettings.title"
+               [attr.aria-rowcount]="schedulesDataWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Name</th>
+            <th role="columnheader" scope="col">Procedure</th>
+            <th role="columnheader" scope="col">Equipment</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr
+            *ngFor="let record of maintenanceScheduleBulkUpdateService.schedules; index as index"
+            role="row" id="procedure-row{{index}}">
+            <td role="cell">
+              {{record.scheduleIdentifier}}
+            </td>
+            <td role="cell">{{record.maintenanceProcedureRef?.procedureIdentifier}}</td>
+            <td role="cell">
+              <ng-container *ngFor="let assetRef of record.assetRefs; last as last">
+                {{assetRef.identifier}}<br *ngIf="!last"/>
+              </ng-container>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+  <div class="card-footer">
+    <lc-button buttonId="backButton" type="back" (buttonClicked)="onBack()"></lc-button>
+    <div class="float-right">
+      <lc-button buttonId="confirmButton"
+                 type="other"
+                 text="Confirm"
+                 icon="fa-check"
+                 ariaLabel="Confirm"
+                 title="Click here to confirm to the Bulk Updates"
+                 [titleAsTooltip]="true"
+                 (buttonClicked)="onConfirmBulkUpdates()">
+      </lc-button>
+    </div>
+  </div>
+</div>

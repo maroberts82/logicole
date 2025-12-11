@@ -1,0 +1,77 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Space Reports page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h5" tabindex="0">
+        Report Type: <b>{{reportLabel}}</b>
+      </span>
+    </div>
+    <div class="card-body">
+      <lc-data-wrapper
+        #spaceReportsDataWrapper
+        [isLoading]="isLoading"
+        [settings]="spaceReportsDataSettings"
+        [pagingSelections]="spaceReportsPagingSelections"
+        (dataDisplayUpdated)="dataDisplayUpdated($event)"
+        (refreshButtonClicked)="onRefresh()"
+      >
+        <div class="table-responsive" tabindex="0">
+          <table role="table" class="table table-striped table-sm m-0"
+                 [attr.aria-label]="spaceReportsDataSettings.title"
+                 [attr.aria-rowcount]="spaceReportsDataWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Room Number</th>
+              <th role="columnheader" scope="col">Site Name</th>
+              <th role="columnheader" scope="col">Facility Name</th>
+              <th role="columnheader" scope="col">Facility Number</th>
+              <th role="columnheader" scope="col">Floor Number</th>
+              <th role="columnheader" scope="col">Zone</th>
+              <th role="columnheader" scope="col">Name</th>
+              <th role="columnheader" scope="col">Current Type</th>
+              <th role="columnheader" scope="col">Local Number</th>
+              <th role="columnheader" scope="col">Size (Primary)</th>
+              <th role="columnheader" scope="col">Service (Primary)</th>
+              <th role="columnheader" scope="col">Defense Medical Information System ID - Name</th>
+              <th role="columnheader" scope="col">Last Audited</th>
+              <th role="columnheader" scope="col">Last Audited By</th>
+            </thead>
+            <tbody role="rowgroup">
+            <tr id="{{'room' + i}}" role="row"
+                *ngFor="let roomSummary of reportRoomSummaries; trackBy: trackActiveRoomSummary; index as i">
+              <td role="cell">
+                <a id="{{'roomNumber' + i}}"
+                   href="javascript:void(0);"
+                   title="View space details"
+                   (click)="goToRoom(roomSummary)">
+                  {{roomSummary.roomNumber}}
+                </a>
+              </td>
+              <td role="cell">{{roomSummary.siteName}}</td>
+              <td role="cell">{{roomSummary.facilityName}}</td>
+              <td role="cell">{{roomSummary.facilityNumber}}</td>
+              <td role="cell">{{roomSummary.floorNumber}}</td>
+              <td role="cell">{{roomSummary.zoneRefName}}</td>
+              <td role="cell">{{roomSummary.roomName}}</td>
+              <td role="cell">{{roomSummary.roomType}}</td>
+              <td role="cell">{{roomSummary.localRoomNumber}}</td>
+              <td role="cell">{{roomSummary.primaryRoomSize | number:'1.0-3':'en_US'}}</td>
+              <td role="cell">{{roomSummary.primaryOrganizationName}}</td>
+              <td role="cell">{{roomSummary.dmisName}}</td>
+              <td role="cell">{{roomSummary.lastAuditDate | dmlesDate}}</td>
+              <td role="cell">{{roomSummary.lastAuditBy}}</td>
+            </tr>
+            <tr
+              *ngIf="reportRoomSummaries === null || reportRoomSummaries.length === 0">
+              <td colspan="14" class="text-center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton" type="back" (buttonClicked)="goBack()" title="Go Back"></lc-button>
+    </div>
+  </div>
+</ui-view>

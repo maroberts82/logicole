@@ -1,0 +1,253 @@
+<div class="card mt-2">
+  <div class="card-header" id="occupantAddressesHeading">
+    <div class="row">
+      <div class="col-lg-6">
+        <h3 class="h5 text-dark pt-1 mb-0 mr-2 float-left"><span tabindex="0">Occupant Address</span></h3>
+      </div>
+      <div class="col-lg-6" *lcElementChecker="'real-property-space-occupant-address-update'">
+        <lc-button
+          buttonId="occupantAddressEditButton"
+          type="edit"
+          ariaLabel="Edit"
+          [titleAsTooltip]="true"
+          [isDisabled]="!spaceService.selectedOccupant.isActive || spaceService.editingAnyOccupantComponent"
+          classes="btn-sm float-right"
+          (click)="editOccupantAddress()"
+          *ngIf="!newOccupant && !editingOccupantAddress && spaceService.selectedOccupant.isActive">
+        </lc-button>
+        <lc-button
+          buttonId="occupantAddressCancelButton"
+          type="cancel"
+          ariaLabel="Cancel"
+          [titleAsTooltip]="true"
+          classes="btn-sm ml-2 float-right"
+          (click)="cancelOccupantAddressEdit()"
+          *ngIf="!newOccupant && editingOccupantAddress">
+        </lc-button>
+        <lc-button
+          buttonId="occupantAddressSaveButton"
+          type="save"
+          ariaLabel="Save"
+          [isDisabled]="spaceService.loadingOccupantAddress"
+          [titleAsTooltip]="true"
+          classes="btn-sm ml-2 float-right"
+          (click)="save()"
+          *ngIf="!newOccupant && editingOccupantAddress">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="card-body" id="occupantAddressesSection" class="collapse" [ngClass]="(collapsed) ? '':'show'" [attr.aria-hidden]="collapsed">
+    <div *ngIf="!editingOccupantAddress">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Addressee Title Name'"
+                                   [value]="spaceService.selectedOccupant.address?.addresseeTitleName">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Street Number'"
+                                   [value]="spaceService.selectedOccupant.address?.streetNumber">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Street Name'"
+                                   [value]="spaceService.selectedOccupant.address?.streetName">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Street Type'"
+                                   [value]="spaceService.selectedOccupant.address?.streetTypeCode">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Street Direction'"
+                                   [value]="spaceService.selectedOccupant.address?.directionCode">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Unit Number'"
+                                   [value]="spaceService.selectedOccupant.address?.unitNumber">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'State or Country Primary Subdivision'"
+                                   [value]="spaceService.selectedOccupant.address?.primarySubdivisionCode">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Address Type'"
+                                   [value]="spaceService.selectedOccupant.address?.addressTypeCode">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'City'"
+                                   [value]="(spaceService.selectedOccupant.address) ? spaceService.selectedOccupant.address.city.name : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'County'"
+                                   [value]="(spaceService.selectedOccupant.address) ? spaceService.selectedOccupant.address.county.name : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'State'"
+                                   [value]="(spaceService.selectedOccupant.address) ? spaceService.selectedOccupant.address.state.name : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Country'"
+                                   [value]="(spaceService.selectedOccupant.address) ? spaceService.selectedOccupant.address.country.name : ''">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Postal Code'"
+                                   [value]="spaceService.selectedOccupant.address?.postalCode">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-9">
+          <lc-readonly-label-value style="white-space: pre-wrap"
+                                   [label]="'Location Directions'"
+                                   [value]="spaceService.selectedOccupant.address?.locationDirections">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="editingOccupantAddress">
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <lc-text-input inputId="editAddresseeTitleName" name="editAddresseeTitleName"
+                         #editAddresseeTitleName="ngModel"
+                         label="Addressee Title Name" title="Addressee Title Name"
+                         [isRequired]="false" [charLimit]="100"
+                         [lcValue]="addressEdit.addresseeTitleName" [(ngModel)]="addressEdit.addresseeTitleName"
+                         (callback)="addressEdit.addresseeTitleName=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-text-input inputId="editStreetNumber" name="editStreetNumber" #editStreetNumber="ngModel"
+                         label="Street Number" title="Street Number"
+                         [isRequired]="false" [charLimit]="50"
+                         [lcValue]="addressEdit.streetNumber" [(ngModel)]="addressEdit.streetNumber"
+                         (callback)="addressEdit.streetNumber=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-text-input inputId="editStreetName" name="editStreetName" #editStreetName="ngModel"
+                         label="Street Name" title="Street Name"
+                         [isRequired]="false" [charLimit]="255"
+                         [lcValue]="addressEdit.streetName" [(ngModel)]="addressEdit.streetName"
+                         (callback)="addressEdit.streetName=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-2 form-group">
+          <label for="editStreetTypeCode" class="bold no-bottom-margin">Street Type</label>
+          <select class="form-control" id="editStreetTypeCode" name="editStreetTypeCode"
+                  title="Street Type" [(ngModel)]="addressEdit.streetTypeCode">
+            <option [ngValue]=""></option>
+            <option *ngFor="let addrStreetType of addressStreetType | orderBy:'title'"
+                    label="{{addrStreetType.title}}" value="{{addrStreetType.code}}"
+                    [ngValue]="addrStreetType.code"></option>
+          </select>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <label for="editStreetDirectionCode" class="bold no-bottom-margin">Street Direction</label>
+          <select class="form-control" id="editStreetDirectionCode" name="editStreetDirectionCode"
+                  title="Street Direction" [(ngModel)]="addressEdit.directionCode">
+            <option [ngValue]=""></option>
+            <option *ngFor="let addressStreetDirection of addressStreetPostDirection | orderBy:'title'"
+                    label="{{addressStreetDirection.title}}" value="{{addressStreetDirection.code}}"></option>
+          </select>
+        </div>
+        <div class="col-3 form-group">
+          <lc-text-input inputId="editUnitNumber" name="editUnitNumber" #editUnitNumber="ngModel"
+                         label="Unit Number" title="Unit Number"
+                         [isRequired]="false" [charLimit]="20"
+                         [lcValue]="addressEdit.unitNumber" [(ngModel)]="addressEdit.unitNumber"
+                         (callback)="addressEdit.unitNumber=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-text-input inputId="editSubdivisionCode" name="editSubdivisionCode" #editSubdivisionCode="ngModel"
+                         label="State or Country Primary Subdivision" title="State or Country Primary Subdivision"
+                         [isRequired]="false" [charLimit]="3"
+                         [lcValue]="addressEdit.primarySubdivisionCode" [ngModel]="addressEdit.primarySubdivisionCode"
+                         (callback)="addressEdit.primarySubdivisionCode=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <label for="editTypeCode" class="bold no-bottom-margin"> Address Type</label>
+          <select class="form-control" id="editTypeCode" name="editTypeCode"
+                  title="Address Type" [(ngModel)]="addressEdit.addressTypeCode">
+            <option [ngValue]=""></option>
+            <option label="{{addrType.description}}" [ngValue]="addrType.code"
+                    *ngFor="let addrType of addressType | orderBy:'description'">
+              {{addrType.code}}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <lc-text-input inputId="editCity" name="editCity" #editCity="ngModel"
+                         label="City" title="City"
+                         [isRequired]="false" [charLimit]="50"
+                         [lcValue]="addressEdit.city.name" [(ngModel)]="addressEdit.city.name"
+                         (callback)="addressEdit.city.name=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-text-input inputId="editCounty" name="editCounty" #editCounty="ngModel"
+                         label="County" title="County"
+                         [isRequired]="false" [charLimit]="50"
+                         [lcValue]="addressEdit.county.name" [(ngModel)]="addressEdit.county.name"
+                         (callback)="addressEdit.county.name=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-text-input inputId="editState" name="editState" #editState="ngModel"
+                         label="State" title="State"
+                         [isRequired]="false" [charLimit]="50"
+                         [lcValue]="addressEdit.state.name" [(ngModel)]="addressEdit.state.name"
+                         (callback)="addressEdit.state.name=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-text-input inputId="editCountry" name="editCountry" #editCountry="ngModel"
+                         label="Country" title="Country"
+                         [isRequired]="false" [charLimit]="50"
+                         [lcValue]="addressEdit.country.name" [(ngModel)]="addressEdit.country.name"
+                         (callback)="addressEdit.country.name=$event">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <lc-text-input inputId="editPostalCode" name="editPostalCode" #editPostalCode="ngModel"
+                         label="Postal Code" title="Postal Code"
+                         [isRequired]="false" [charLimit]="10"
+                         [lcValue]="addressEdit.postalCode" [(ngModel)]="addressEdit.postalCode"
+                         (callback)="addressEdit.postalCode=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-9 form-group">
+          <lc-text-area-input inputId="editLocationDirections" name="editLocationDirections"
+                              #editLocationDirections="ngModel"
+                              label="Location Directions" title="Location Directions"
+                              [isRequired]="false" [charLimit]="2000" [rows]="10"
+                              [lcValue]="addressEdit.locationDirections" [(ngModel)]="addressEdit.locationDirections"
+                              (callback)="addressEdit.locationDirections=$event">
+          </lc-text-area-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

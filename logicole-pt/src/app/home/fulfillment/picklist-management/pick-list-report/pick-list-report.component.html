@@ -1,0 +1,59 @@
+<div class="container">
+  <lc-loading-icon *ngIf="gettingPicklistData"></lc-loading-icon>
+  <div *ngIf="!gettingPicklistData">
+    <div class="table w-100">
+      <div class="row">
+        <div class="col-8">
+          <lc-readonly-label-value [label]="'PickList name:'" [value]=pickList.name></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Assigned User:'" [value]=pickList.assignedUser></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Customer:'" [value]=pickList.buyerRef.currentNodeRef.name></lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <table class="table container width-100">
+      <thead>
+      <tr>
+        <th scope="col">Location</th>
+        <th scope="col">Item ID</th>
+        <th scope="col">Item Description</th>
+        <th scope="col" class="text-center">Hazardous Item</th>
+        <th scope="col" class="text-center">CIIC</th>
+        <th scope="col" class="text-right">Quantity</th>
+        <th scope="col">U/S</th>
+        <th scope="col" class="text-right">Issue Price</th>
+        <th scope="col" class="text-right">Actual quantity</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr
+        *ngFor="let pickDetail of pickList.pickDetails; trackBy: trackActiveData; index as i"
+        id="{{'pick-request' + i}}">
+        <td>{{pickDetail.locationName}}</td>
+        <td>{{pickDetail.enterpriseProductIdentifier}}</td>
+        <td>{{pickDetail.itemDescription}}</td>
+        <td class="text-center">{{pickDetail.isHazardousItem | dmlesTrueFalse}}<div class="sr-only" *ngIf="!pickDetail.isHazardousItem">This Item is not hazardous</div>
+          <table class="table w-100" *ngIf="pickDetail.isHazardousItem">
+            <tr>
+              <td class="text-center"><span class="text-danger bold">Warning: Hazardous Item</span></td>
+            </tr>
+          </table>
+        </td>
+        <td class="text-center"><span>{{pickDetail.controlledInventoryItemCodeRef?.code}}</span></td>
+        <td class="text-right">{{pickDetail.inPickQty}}</td>
+        <td>{{pickDetail.unitOfFulfillment}}</td>
+        <td class="text-right">{{pickDetail.fulfillmentPrice | currency}}</td>
+        <td class="text-right">
+          <span>_________</span>
+        </td>
+      </tr>
+      <tr *ngIf="pickList.pickDetails == null || pickList.pickDetails.length === 0">
+        <td colspan="9">No items found</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

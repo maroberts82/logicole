@@ -1,0 +1,41 @@
+<div class="row">
+  <div class="col-12 fa-pull-left">
+    <div>
+      <button type="button"
+              id="servicesAddDropdownButtonNew"
+              class="btn btn-primary dropdown-toggle dropdown-toggle-split"
+              [popover]="'Click to Add a Shop'"
+              aria-label="Click to Add a Shop"
+              triggers="hover focus click"
+              [disabled]="businessContactsService.skillsToList.length < 1"
+              role="button"
+              data-toggle="dropdown"
+              aria-haspopup="true"
+              aria-expanded="false"
+              (click)="addSkillsClicked()"
+              [placement]="'top'" ><i class="fas fa-plus" [style.pointer-events]="'auto'"></i> Add a Shop <span class="caret"></span>
+        <span class="sr-only">Toggle Dropdown</span>
+      </button>
+      <div class="dropdown-menu">
+        <a class="dropdown-item" tabindex="0" *ngFor="let skillType of businessContactsService.skillsToList"
+           (click)="businessContactsService.addServiceType(skillType); scrollToBottom();" (keyup.enter)="businessContactsService.addServiceType(skillType); scrollToBottom();">{{skillType}}</a>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card mt-2">
+  <lc-data-wrapper #businessContactsDataWrapper
+                   [settings]="businessContactsDataWrapperSettingsNoFilter"
+                   [isLoading]="loadingData"
+                   (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                   (allDataUpdated)="allDataUpdated($event)">
+    <div id="contactServicesSection" class="card-body" *ngIf="!businessContactsService?.loadingBusinessContact && businessContactsService?.currentBusinessContact?.services">
+      <div class="card">
+        <div *ngFor="let person of businessContactsService.businessContactsList | orderBy: 'skill';index as p">
+          <lc-new-business-contact-skill #businessContactSkill (saveSkillClicked)="saveServices()" [index]="p" [skill]="person.skill" *ngIf="p > 0 && (person.skill != businessContactsService.businessContactsList [p-1].skill)"></lc-new-business-contact-skill>
+          <lc-new-business-contact-skill #businessContactSkill (saveSkillClicked)="saveServices()" [index]="p" [skill]="person.skill" *ngIf="p == 0"></lc-new-business-contact-skill>
+        </div>
+      </div>
+    </div>
+  </lc-data-wrapper>
+</div>

@@ -1,0 +1,128 @@
+<label class="bold mb-0" [for]="slId">{{slLabel}}</label>
+<div class="input-group">
+  <input [id]="slId"
+         name="slId"
+         type="text"
+         class="form-control"
+         [readOnly]="true"
+         [(ngModel)]="stringListSummary"
+         [disabled]="slDisabled">
+  <div class="input-group-append">
+      <button class="input-group-text"
+              id="toggleStringListPanelButton.{{slId}}"
+              name="toggleStringListPanelButton.{{slId}}"
+              (click)="onClick()"
+              title="manage list of strings"
+              aria-label="manage list of strings">
+        <i class="fas fa-list mr-1"></i>
+        <i class="fas" [ngClass]="(showPanel ? 'fa-chevron-up' : 'fa-chevron-down')"></i>
+      </button>
+  </div>
+</div>
+<div class="card" *ngIf="showPanel">
+  <div class="card-body">
+    <div *ngIf="topRowMode === 'add'">
+      <div class="form-group">
+        <lc-text-input inputId="addTextValue"
+                       label="New Value"
+                       #newValueInput
+                       [charLimit]="slValueMaxLength"
+                       [pattern]="slPattern"
+                       [patternMessage]="slPatternMessage"
+                       (paste)="onPasteToAddValue($event)"
+                       (keyup.enter)="onAddValueButtonClicked();"
+                       (callback)="onAddTextValueCallback()"
+                       [(ngModel)]="newValueText"></lc-text-input>
+      </div>
+      <div class="mt-1">
+        <lc-button buttonId="addValueButton"
+                   type="save"
+                   classes="btn-sm"
+                   [isDisabled]="addValueButtonIsDisabled || newValueInput.textInput.invalid"
+                   (buttonClicked)="onAddValueButtonClicked()">
+        </lc-button>
+        <lc-button buttonId="cancelAddValueButton"
+                   type="cancel"
+                   classes="btn-sm"
+                   (buttonClicked)="onCancelAddValueButtonClicked()">
+        </lc-button>
+      </div>
+    </div>
+    <div *ngIf="topRowMode === 'update'">
+      <div class="form-group">
+        <lc-text-input inputId="editTextValue"
+                       label="Value"
+                       #editValueInput
+                       [(ngModel)]="editValueText"
+                       [charLimit]="slValueMaxLength"
+                       [pattern]="slPattern"
+                       [patternMessage]="slPatternMessage"
+                       (paste)="onPasteToEditValue($event)"
+                       (callback)="onEditTextValueCallback()"
+                       (keyup.enter)="onUpdateValueButtonClicked();"></lc-text-input>
+      </div>
+      <div class="mt-1">
+        <lc-button buttonId="updateValueButton{{slId}}"
+                   type="save"
+                   classes="btn-sm"
+                   [isDisabled]="updateValueButtonIsDisabled || editValueInput.textInput.invalid"
+                   (buttonClicked)="onUpdateValueButtonClicked()">
+        </lc-button>
+        <lc-button buttonId="cancelUpdateValueButton{{slId}}"
+                   type="cancel"
+                   classes="btn-sm"
+                   (buttonClicked)="onCancelUpdateValueButtonClicked()">
+        </lc-button>
+      </div>
+    </div>
+    <div *ngIf="topRowMode === 'delete'">
+      <div class="form-group">
+        <p>Are you sure you wish to delete the following values: {{selectedValues}}?</p>
+      </div>
+      <div class="mt-1">
+        <lc-button buttonId="deleteYesButton{{slId}}"
+                   type="yes"
+                   classes="btn-sm"
+                   (buttonClicked)="onDeleteYesButtonClicked()">
+        </lc-button>
+        <lc-button buttonId="deleteNoButton{{slId}}"
+                   type="no"
+                   classes="btn-sm"
+                   (buttonClicked)="onDeleteNoButtonClicked()">
+        </lc-button>
+      </div>
+    </div>
+    <div *ngIf="topRowMode === null || topRowMode === ''">
+      <select class="form-control"
+              size="4"
+              multiple
+              id="valueListBox{{slId}}"
+              name="valueListBox{{slId}}"
+              (change)="onSelectionChanged()"
+              [(ngModel)]="selectedValues">
+        <option *ngFor="let value of slModel; index as index" id="stringListComponentOption{{index}}"[value]="value">{{value}}</option>
+      </select>
+      <div class="mt-1">
+        <lc-button buttonId="addButton{{slId}}"
+                   type="new"
+                   text="Add"
+                   classes="btn-sm"
+                   [isDisabled]="isReadOnly"
+                   (buttonClicked)="onAddButtonClicked()">
+        </lc-button>
+        <lc-button buttonId="editButton{{slId}}"
+                   type="edit"
+                   classes="btn-sm"
+                   [isDisabled]="(selectedValues.length !== 1) || isReadOnly"
+                   (buttonClicked)="onEditButtonClicked()">
+        </lc-button>
+        <lc-button buttonId="deleteButton{{slId}}"
+                   type="delete"
+                   classes="btn-sm"
+                   [isDisabled]="(selectedValues.length === 0) || isReadOnly"
+                   (buttonClicked)="onDeleteButtonClicked()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+</div>

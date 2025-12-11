@@ -1,0 +1,120 @@
+<div class="card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col">
+        <lc-dropdown inputId="site"
+                     name="site"
+                     label="Site"
+                     bindLabel="displayName"
+                     loadingText="Loading ..."
+                     placeHolder="Select a Site"
+                     [loading]="isLoadingSites"
+                     [options]="siteOptions"
+                     [isRequired]="true"
+                     [multiple]="false"
+                     [closeOnSelect]="true"
+                     [(ngModel)]="selectedSite"
+                     (valueChange)="onSiteSelected($event)"></lc-dropdown>
+      </div>
+      <div class="col">
+        <lc-dropdown inputId="facility"
+                     name="facility"
+                     label="Facility"
+                     bindLabel="displayName"
+                     placeHolder="Select a Facility"
+                     loadingText="Loading ..."
+                     [loading]="isLoadingFacilities"
+                     [options]="facilityOptions"
+                     [isRequired]="true"
+                     [multiple]="false"
+                     [closeOnSelect]="true"
+                     [(ngModel)]="selectedFacility"
+                     (valueChange)="onFacilitySelected($event)"
+                     [isReadOnly]="!selectedSiteName"></lc-dropdown>
+      </div>
+      <div class="col">
+        <lc-select-input inputId="priority"
+                         name="priority"
+                         label="Priority Group"
+                         [options]="workOrderService.priorityGroupOptions"
+                         [optionsAsValueAndText]="true"
+                         [isRequired]="true"
+                         [(ngModel)]="priorityGroupIdSelected"
+                         (valueChange)="loadWorkOrders()"></lc-select-input>
+      </div>
+      <div class="col">
+        <lc-select-input inputId="classification"
+                         name="classification"
+                         label="Classification"
+                         [options]="classificationTypeOptions"
+                         [optionsAsValueAndText]="true"
+                         [isRequired]="true"
+                         [(ngModel)]="classificationTypeIdSelected"
+                         (valueChange)="loadWorkOrders()"></lc-select-input>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header bg-gradient-secondary text-white lc-card-header">
+    <span class="h4 lc-card-header-text">Work Orders</span>
+    <div class="float-right">
+      <lc-button buttonId="saveButton"
+                 type="save"
+                 ariaLabel="Save Work Order Priority"
+                 (buttonClicked)="onSave()"></lc-button>
+      <lc-button buttonId="resetButton"
+                 type="reset"
+                 ariaLabel="Reset Work Order Priority"
+                 (buttonClicked)="onResetOrder()"></lc-button>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped mb-0" role="table">
+        <thead role="rowgroup">
+        <tr>
+          <th></th>
+          <th role="columnheader" scope="col">Work Order #</th>
+          <th role="columnheader" scope="col">Request Date</th>
+          <th role="columnheader" scope="col">Subject</th>
+          <th role="columnheader" scope="col">Priority #</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup" cdkDropList (cdkDropListDropped)="workOrderDropped($event)">
+        <tr role="row"
+            *ngFor="let workOrder of workOrders; index as index; first as first; last as last; trackBy: trackById"
+            class="draggable item" cdkDrag>
+          <td class="text-center item-number">
+            <i class="fas fa-long-arrow-alt-down" *ngIf="first"></i>
+            <i class="fas fa-arrows-alt-v" *ngIf="!first && !last"></i>
+            <i class="fas fa-long-arrow-alt-up" *ngIf="last"></i>
+          </td>
+          <td role="cell">
+            <a href="#" (click)="viewWorkOrder($event, workOrder)">{{workOrder.workOrderNumber}}</a>
+          </td>
+          <td role="cell">
+            {{workOrder.requestDate | dmlesDate}}
+          </td>
+          <td role="cell">
+            {{workOrder.subject}}
+          </td>
+          <td role="cell">
+            {{index + 1}} <span class="text-italic"
+                                *ngIf="workOrder.priorityNumber != index + 1"> (was {{workOrder.priorityNumber}})</span>
+          </td>
+          <td *cdkDragPreview class="preview-item text-center">
+            {{workOrder.workOrderNumber}}
+          </td>
+        </tr>
+        <tr role="row" *ngIf="!workOrders || workOrders.length === 0">
+          <td role="cell" class="text-center" colspan="5">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

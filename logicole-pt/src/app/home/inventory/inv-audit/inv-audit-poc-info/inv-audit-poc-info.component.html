@@ -1,0 +1,201 @@
+<form #auditPocForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="auditPocSection">
+      <div class="row">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseAuditPoc" aria-expanded="true"
+             aria-controls="collapseAuditPoc"
+             (click)="collapseAuditPocIsOpen=!collapseAuditPocIsOpen">
+            <i class="fas fa-caret-down"
+               [ngClass]="(collapseAuditPocIsOpen) ? 'fa-caret-right':'fa-caret-down'">
+            </i>
+            Point of Contact (POC) Information
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  [disabled]="confirmingDelete || !isAuditPocFormEnabled"
+                  *ngIf="isAuditPocFormEnabled && !pocSectionEditable && auditType !== 'CREATE'"
+                  id="auditPocEditButton"
+                  (click)="goToAuditPocEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="saveAuditPocSection()" [disabled]="confirmingDelete"
+                  *ngIf="pocSectionEditable && auditType !== 'CREATE'" id="auditPocSaveButton" title="Save this section">
+            <i class="fas fa-save"></i> <b>Save</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelAuditPocEdit()" [disabled]="confirmingDelete"
+                  *ngIf="pocSectionEditable && auditType !== 'CREATE'" id="auditPocCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="collapseAuditPoc" class="collapse show" aria-labelledby="auditPocSection"
+         data-parent="#accordion">
+      <div class="card-body">
+        <div *ngIf="!pocSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Supervisor First Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit?.supervisorPoc?.firstName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Supervisor Last Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit?.supervisorPoc?.lastName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Supervisor Phone Number</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <!--<li class="list-inline-item">{{invAuditsService.selectedAudit?.supervisorPoc?.workPhone}}</li>-->
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Research Supervisor First Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit?.researchSupervisorPoc?.firstName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Research Supervisor Last Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invAuditsService.selectedAudit?.researchSupervisorPoc?.lastName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Research Supervisor Phone Number</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <!--<li class="list-inline-item">{{invAuditsService.selectedAudit?.researchSupervisorPoc?.workPhone}}</li>-->
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="pocSectionEditable">
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="invAuditsService.selectedAudit.supervisorPoc.firstName"
+                  [inputId]="'scheduledAuditCtrlOfficerFirstName'"
+                  [label]="'Supervisor First Name'"
+                  [isRequired]="pocSectionEditable"
+                  (callback)="invAuditsService.selectedAudit.supervisorPoc.firstName = $event"
+                  (quantityChange)="verifyAuditPocForm()"
+                  [isReadOnly]="!pocSectionEditable"
+                  [title]="'The first name of the Audit Supervisor'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="invAuditsService.selectedAudit.supervisorPoc.lastName"
+                  [inputId]="'scheduledAuditCtrlOfficerLastName'"
+                  [label]="'Supervisor Last Name'"
+                  [isRequired]="pocSectionEditable"
+                  (callback)="invAuditsService.selectedAudit.supervisorPoc.lastName = $event"
+                  (quantityChange)="verifyAuditPocForm()"
+                  [isReadOnly]="!pocSectionEditable"
+                  [title]="'The last name of the Audit Supervisor'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <!--[lcValue]="invAuditsService.selectedAudit.supervisorPoc.workPhone"-->
+                <!--(callback)="invAuditsService.selectedAudit.supervisorPoc.workPhone = $event"-->
+                <lc-text-input
+                  [inputId]="'scheduledAuditCtrlOfficerPhone'"
+                  [label]="'Supervisor Phone Number'"
+                  [isRequired]="pocSectionEditable"
+                  (quantityChange)="verifyAuditPocForm()"
+                  [isReadOnly]="!pocSectionEditable"
+                  [title]="'The phone number of the Audit Supervisor'">
+                </lc-text-input>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="invAuditsService.selectedAudit.researchSupervisorPoc.firstName"
+                  [inputId]="'scheduledAuditResearchOfficerFirstName'"
+                  [label]="'Research Supervisor First Name'"
+                  [isRequired]="pocSectionEditable"
+                  (callback)="invAuditsService.selectedAudit.researchSupervisorPoc.firstName = $event"
+                  (quantityChange)="verifyAuditPocForm()"
+                  [isReadOnly]="!pocSectionEditable"
+                  [title]="'The first name of the Physical Inventory Research Supervisor'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="invAuditsService.selectedAudit.researchSupervisorPoc.lastName"
+                  [inputId]="'scheduledAuditResearchOfficerLastName'"
+                  [label]="'Research Supervisor Last Name'"
+                  [isRequired]="pocSectionEditable"
+                  (callback)="invAuditsService.selectedAudit.researchSupervisorPoc.lastName = $event"
+                  (quantityChange)="verifyAuditPocForm()"
+                  [isReadOnly]="!pocSectionEditable"
+                  [title]="'The last name of the Physical Inventory Research Supervisor'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <!--[lcValue]="invAuditsService.selectedAudit.researchSupervisorPoc.workPhone"-->
+                <!--(callback)="invAuditsService.selectedAudit.researchSupervisorPoc.workPhone = $event"-->
+
+                <lc-text-input
+                  [inputId]="'scheduledAuditResearchOfficerPnone'"
+                  [label]="'Research Supervisor Phone Number'"
+                  [isRequired]="pocSectionEditable"
+                  (quantityChange)="verifyAuditPocForm()"
+                  [isReadOnly]="!pocSectionEditable"
+                  [title]="'The phone number of the Physical Inventory Research Supervisor'">
+                </lc-text-input>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+
+

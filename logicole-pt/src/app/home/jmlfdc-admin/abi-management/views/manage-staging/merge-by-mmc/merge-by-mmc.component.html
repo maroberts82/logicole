@@ -1,0 +1,51 @@
+<ui-view>
+  <lc-button buttonId="refreshButton"
+             type="refresh"
+             (buttonClicked)="getMergePossibilitiesByMmc()"
+             *ngIf="!loadingData"></lc-button>
+
+  <lc-loading-icon loadingMsg="Loading..." *ngIf="loadingData"></lc-loading-icon>
+
+  <div class="mt-1">
+    <strong>Number of Merge Possibilities:</strong> {{numberOfMergePossibilities}}
+  </div>
+  <div class="card mt-2" *ngFor="let mergeDataItem of mergeData" id="mergeByMmcMergeData{{mergeDataItem.mmcid}}">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="mr-5">MMC Product Identifier: {{mergeDataItem.mmcId}}</span>
+      <span>Associated Record Count: {{ mergeDataItem.count }}</span>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-bordered mb-0">
+        <thead>
+        <tr>
+          <th scope="col" style="width: 10%">Enterprise Product Identifier</th>
+          <th scope="col" style="width: 20%">Manufacturer</th>
+          <th scope="col" style="width: 15%">Manufacturer Catalog Number</th>
+          <th scope="col" style="width: 10%">NDC</th>
+          <th scope="col" style="width: 10%">Common Model</th>
+          <th scope="col" style="width: 15%">Short Item Description</th>
+          <th scope="col" style="width: 10%">Product Status</th>
+          <th scope="col" style="width: 10%">Catalog Source</th>
+          <th scope="col" style="width: 10%">Record Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let associatedRecord of mergeDataItem.stagingRecords" id="mergeByMmcAssociatedStagingRecords{{associatedRecord.enterpriseProductIdentifier}}">
+          <td>
+            <button type="button" class="btn btn-link" id="mergeByMmcAssociatedStagingRecordsButton{{associatedRecord.enterpriseProductIdentifier}}"
+                    (click)="onAssociatedRecordClick(mergeDataItem, associatedRecord)">{{ associatedRecord.enterpriseProductIdentifier }}</button>
+          </td>
+          <td>{{ associatedRecord.manufacturer }}</td>
+          <td>{{ associatedRecord.manufacturerCatalogNumber }}</td>
+          <td>{{ associatedRecord.ndc }}</td>
+          <td>{{ associatedRecord.commonModel}}</td>
+          <td>{{ associatedRecord.shortItemDescription }}</td>
+          <td>{{ associatedRecord.productStatus }}</td>
+          <td>{{ associatedRecord.catalogSource }}</td>
+          <td>{{ associatedRecord.recordStatus }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</ui-view>

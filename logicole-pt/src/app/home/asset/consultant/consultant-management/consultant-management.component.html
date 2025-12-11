@@ -1,0 +1,104 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Consultant Search page loaded</span>
+  <lc-left-side-panel id="consultantLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <span class="h5 mb-0" role="heading" aria-level="2">
+          <button class="btn btn-link text-white btn-sm p-0"
+                  data-toggle="collapse"
+                  data-target="#collapseSearchOptions"
+                  aria-expanded="true"
+                  aria-controls="collapseSearchOptions"
+                  aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <i class="fas" [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></i>
+            Search Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <lc-status-filter
+            filterName="Consultant Status"
+            configuredFieldName="active"
+            (statusChange)="executeSearch(consultantService.searchInput.searchText)">
+          </lc-status-filter>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <lc-search-input
+        [newButtonElementCheck]="createElement"
+        newButtonTitle="Click to create a new Consultant"
+        newButtonId="newConsultantButton"
+        newButtonText="New"
+        inputId="consultantSearchInput"
+        inputPlaceholder="Enter a consultant item to begin your search"
+        [inputSearchText]="consultantService.searchInput.searchText"
+        (newCallback)="goToNewConsultant()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <div class="mt-2 ml-0" *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1">
+          <i class="fas fa-info-circle"></i> {{maxRecordInfoMessage}}
+        </p>
+      </div>
+      <div [class.mt-2]="maxRecordInfoMessage.length === 0" [class.invisible]="!searchButtonClicked || isSearchLoading">
+        <lc-data-wrapper #consultantSearchResultsWrapper
+                         [dataList]="allConsultantsList"
+                         [settings]="consultantSearchResultsWrapperSettings"
+                         [pagingSelections]="consultantSearchResultsPagingSelections"
+                         [isLoading]="isSearchLoading"
+                         (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                         (refreshButtonClicked)="executeSearch(consultantService.searchInput.searchText)">
+          <table #consultantTable
+                 id="consultantTable"
+                 class="table table-striped table-sm m-0"
+                 role="table"
+                 tabindex="0"
+                 [attr.aria-label]="consultantSearchResultsWrapperSettings.title"
+                 [attr.aria-rowcount]="consultantSearchResultsWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Name</th>
+              <th role="columnheader" scope="col">Phone</th>
+              <th role="columnheader" scope="col">Email</th>
+              <th role="columnheader" scope="col">Managed By</th>
+              <th role="columnheader" scope="col" tabindex="0">Active</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" *ngFor="let consultant of consultantService.displayedConsultantSearchResults; trackBy: trackByRecordId index as i" id="{{'consultantRecord' + i}}">
+              <td role="cell">
+                <a href="javascript:void(0);"
+                   title="View Consultant details"
+                   (click)="onConsultantClick(consultant)">
+                  {{consultant.userProfileRef?.fullName}}
+                </a>
+              </td>
+              <td role="cell"><div>{{consultant?.phoneNumber || ''}}</div></td>
+              <td role="cell"><div>{{consultant?.email || ''}}</div></td>
+              <td role="cell"><div>{{consultant.managedByNodeRef?.name || ''}}</div></td>
+              <td role="cell" [ngClass]="consultant.isActive?'text-success':'text-danger'">
+                <b>{{consultant.isActive | lcActiveInactive}}</b>
+              </td>
+            </tr>
+            <tr role="row" *ngIf="consultantService.displayedConsultantSearchResults === null || consultantService.displayedConsultantSearchResults.length === 0">
+              <td colspan="8"  style='text-align:center;'>No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

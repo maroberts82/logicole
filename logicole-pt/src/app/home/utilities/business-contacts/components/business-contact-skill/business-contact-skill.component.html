@@ -1,0 +1,556 @@
+<div class="card mb-2" id="businessContactSkill{{index}}">
+    <div class="card-header lc-card-header" id="editServicesHeader{{index}}">
+        <div class="row">
+            <div class="col-6" role="heading" aria-level="6">
+                <a class="h6 lc-card-header-text text-dark pt-1 mb-0 mr-2 float-left" tabindex="0"
+                   (click)="businessContactsService.toggleSkillCollapsed(skill)"
+                   (keyup.enter)="businessContactsService.toggleSkillCollapsed(skill)"
+                   data-toggle="collapse" data-target="#editServicesPanel+index" [attr.aria-expanded]="!businessContactsService.isSkillCollapsed(skill)">
+                    <span class="fas" [ngClass]="(businessContactsService.isSkillCollapsed(skill)) ? 'fa-caret-right':'fa-caret-down'"></span>
+                    {{skill}}
+                </a>
+            </div>
+            <div class="col-6">
+                <div class="float-right" *lcElementChecker="editElement">
+                    <lc-button *ngIf="businessContactsService.editAllowed && businessContactsService.editAllowed && !businessContactsService.isSkillBeingEdited(skill) && businessContactsService?.currentBusinessContact?.isActive"
+                               buttonId="editServicesButton{{index}}" type="edit"
+                               title="Edit Shop Information"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="top"
+                               classes="btn-sm"
+                               [isDisabled]="!this.businessContactsService.currentBusinessContact.id ||
+                               businessContactsService.editingAccess || businessContactsService.editingIdentification ||
+                               businessContactsService.editingContact || businessContactsService.editingAddress || !businessContactsService.canEditActiveFlag ||
+                               !businessContactsService.editAllowed || (businessContactsService.editingServices && businessContactsService.skillBeingEdited !== skill)"
+                               (buttonClicked)="editSkill()">
+                    </lc-button>
+                    <lc-button *ngIf="businessContactsService.isSkillBeingEdited(skill)"
+                               buttonId="saveServicesButton{{index}}" type="save"
+                               classes="btn-sm"
+                               title="Save Shop Information"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="top"
+                               (buttonClicked)="saveSkill()">
+                    </lc-button>
+                    <lc-button *ngIf="businessContactsService.isSkillBeingEdited(skill)"
+                               buttonId="cancelServicesEditButton{{index}}" type="cancel"
+                               classes="btn-sm"
+                               title="Cancel"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="top"
+                               [isDisabled]="false"
+                               (buttonClicked)="cancelSkillEdit()">
+                    </lc-button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="editServicesPanel{{index}}"
+         class="card-body collapse"
+         tabindex="0"
+         [class.show]="!businessContactsService.isSkillCollapsed(skill)"
+         [attr.aria-hidden]="businessContactsService.isSkillCollapsed(skill)">
+        <div *ngIf="!businessContactsService.isSkillBeingEdited(skill)">
+            <div class="card-body" *ngIf="currentSkill?.defaultLaborRate">
+                <em>Default Labor Rate {{currentSkill.defaultLaborRate | currency}}</em>
+            </div>
+            <div *ngIf="currentSkill?.personnel.length > 0">
+                <div  *ngFor="let person of currentSkill.personnel | orderBy: 'contact.lastName';index as p">
+                    <div class="card" *ngIf="!person.contact.isDeleted">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-4">
+                                  <strong>{{person.contact.title}} {{person.contact.firstName}} {{person.contact.lastName}}</strong>
+                                  <span *ngIf="person.contact.dutyTitle"> - {{person.contact.dutyTitle}}</span> <span
+                                  *ngIf="person.contact.rankGrade"> - {{person.contact.rankGrade}}</span> <span
+                                  *ngIf="person.contact.email"> - {{person.contact.email}}</span>
+                                  <ng-container *ngIf="person.laborRate">
+                                    <br><em>Individual Labor Rate {{person.laborRate | currency}}</em>
+                                  </ng-container>
+                                  <ng-container *ngIf="person.contact?.isQualityControlInspector">
+                                    <br><em>Quality Control Inspector</em>
+                                  </ng-container>
+                                  <ng-container *ngIf="person.contact?.isQualityAssuranceEvaluator">
+                                    <br><em>Quality Assurance Evaluator</em>
+                                  </ng-container>
+                                </div>
+                                <div class="col-4 vertical-line-left" *ngIf="person.address">
+                                    <span *ngIf="person.address.title"> {{person.address.title}}</span>
+                                    <span *ngIf="person.address.line1"><span *ngIf="person.address.title">, </span>{{person.address.line1}}</span>
+                                    <span *ngIf="person.address.line2"><span *ngIf="person.address.line1">, </span>{{person.address.line2}}</span>
+                                    <br>
+                                    <span *ngIf="person.address.city">{{person.address.city}}</span>
+                                    <span *ngIf="person.address.state"><span *ngIf="person.address.city">, </span>{{person.address.state}}</span>
+                                    <span *ngIf="person.address.zip"><span *ngIf="person.address.state">, </span>{{person.address.zip}}</span>
+                                    <span *ngIf="person.address.country"><span *ngIf="person.address.zip">, </span>{{person.address.country}}</span>
+                                </div>
+                                <div class="col-4 vertical-line-left" *ngIf="person.contact.phoneNumbers && person.contact.phoneNumbers.length > 0" id="{{'phone' + index + p}}">
+                                    <div *ngIf="anyPhoneNumbersOfType('MOBILE', person.contact.phoneNumbers)">
+                                      <div class="row">
+                                        <div class="col-2">Mobile:</div>
+                                        <div class="col-10">{{ getPhoneNumbersOfType('MOBILE', person.contact.phoneNumbers)}}</div>
+                                      </div>
+                                    </div>
+                                    <div *ngIf="anyPhoneNumbersOfType('WORK', person.contact.phoneNumbers)">
+                                      <div class="row">
+                                        <div class="col-2">Work:</div>
+                                        <div class="col-10">{{ getPhoneNumbersOfType('WORK', person.contact.phoneNumbers)}}</div>
+                                      </div>
+                                    </div>
+                                    <div *ngIf="anyPhoneNumbersOfType('ALTERNATE', person.contact.phoneNumbers)">
+                                      <div class="row">
+                                        <div class="col-2">Alternate:</div>
+                                        <div class="col-10">{{ getPhoneNumbersOfType('ALTERNATE', person.contact.phoneNumbers)}}</div>
+                                      </div>
+                                    </div>
+                                    <div *ngIf="anyPhoneNumbersOfType('FAX', person.contact.phoneNumbers)">
+                                      <div class="row">
+                                        <div class="col-2">Fax:</div>
+                                        <div class="col-10">{{ getPhoneNumbersOfType('FAX', person.contact.phoneNumbers)}}</div>
+                                      </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="businessContactsService.isSkillBeingEdited(skill) && currentSkillEdit != null">
+            <form #editServicesForm="ngForm" id="editServicesForm" name="editServicesForm">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-3">
+                            <div class="form-group">
+                                <lc-currency-input
+                                        inputId="editBusinessContactRate{{index}}"
+                                        name="editBusinessContactRate{{index}}"
+                                        [(ngModel)]="currentSkillEdit.defaultLaborRate"
+                                        label="Default Labor Rate"
+                                        [isRequired]="false"
+                                        [min]="0.00"
+                                        title="Default Labor Rate"
+                                        [isReadOnly]="false">
+                                </lc-currency-input>
+                            </div>
+                        </div>
+                        <div class="col-9">
+                            <div class="float-right">
+                              <lc-delete-button-set
+                                class="btn-light"
+                                [uniqueIdPrefix]="'editServiceRemoveButton'"
+                                [uniqueTextDescription]="'Shop'"
+                                [recordIndex]="index"
+                                [showMarkedForDeleteAndUndoButton]="currentSkillEdit.isMarkedForDelete"
+                                (undoCallback)="currentSkillEdit.isMarkedForDelete = false"
+                                [showDeleteButton]="!currentSkillEdit.isMarkedForDelete && !currentSkillEdit.isNewRecord"
+                                (deleteCallback)="currentSkillEdit.isMarkedForDelete = true"
+                                [showRemoveButton]="!currentSkillEdit.isMarkedForDelete && currentSkillEdit.isNewRecord"
+                                (removeCallback)="removeService()">
+                              </lc-delete-button-set>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card mt-2">
+                                <div class="card-header bg-gradient-light text-dark lc-card-header">
+                                    <span class="h6 lc-card-header-text" tabindex="0"><strong>Personnel</strong></span>
+                                    <div class="ml-2 float-left">
+                                        <lc-button
+                                                buttonId="personnelAddButton{{index}}"
+                                                type="new"
+                                                title="Click to Add New Personnel"
+                                                ariaLabel="New"
+                                                classes="btn-sm float-left"
+                                                [titleAsTooltip]="true"
+                                                (buttonClicked)="businessContactsService.addPersonnelToService(currentSkillEdit)"
+                                        >
+                                        </lc-button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div *ngIf="currentSkillEdit.personnel.length > 0">
+                                        <div class="card mb-2 bg-gradient-light" *ngFor="let person of currentSkillEdit.personnel;  index as j"
+                                             id="businessContactPersonnel{{index}}{{j}}">
+                                            <div *ngIf="!person.contact.isDeleted">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-1">
+                                                            <lc-select-input
+                                                                    inputId="editBusinessContactPersonTitle{{index}}{{j}}"
+                                                                    name="editBusinessContactPersonTitle{{index}}{{j}}"
+                                                                    label="Title"
+                                                                    title="Title"
+                                                                    [excludeBlankOptionTag]="false"
+                                                                    [optionsAsValueAndText]="true"
+                                                                    [isRequired]="false"
+                                                                    [options]="businessContactsService.titleOptions"
+                                                                    [(ngModel)]="person.contact.title">
+                                                            </lc-select-input>
+                                                        </div>
+                                                        <div class="col-2">
+                                                            <lc-text-input inputId="editBusinessContactPersonFirstName{{index}}{{j}}" name="editBusinessContactPersonFirstName{{index}}{{j}}" [isRequired]="true" label="First Name"
+                                                                           [charLimit]="100"
+                                                                           [(ngModel)]="person.contact.firstName"
+                                                                           ></lc-text-input>
+                                                        </div>
+                                                        <div class="col-2">
+                                                            <lc-text-input inputId="editBusinessContactPersonLastName{{index}}{{j}}" name="editBusinessContactPersonLastName{{index}}{{j}}" [isRequired]="true" label="Last Name"
+                                                                           [charLimit]="100"
+                                                                           [(ngModel)]="person.contact.lastName"
+                                                                           ></lc-text-input>
+                                                        </div>
+                                                        <div class="col-1">
+                                                            <lc-text-input inputId="editBusinessContactPersonDutyTitle{{index}}{{j}}" name="editBusinessContactPersonDutyTitle{{index}}{{j}}" [isRequired]="false" label="Duty Title"
+                                                                           [charLimit]="100"
+                                                                           [(ngModel)]="person.contact.dutyTitle"
+                                                                           ></lc-text-input>
+                                                        </div>
+                                                        <div class="col-1">
+                                                            <lc-text-input inputId="editBusinessContactPersonRankGrade{{index}}{{j}}" name="editBusinessContactPersonRankGrade{{index}}{{j}}" [isRequired]="false" label="Rank/Grade"
+                                                                           [charLimit]="100"
+                                                                           [(ngModel)]="person.contact.rankGrade"
+                                                                           ></lc-text-input>
+                                                        </div>
+                                                        <div class="col-2">
+                                                            <lc-email-input inputId="editBusinessContactPersonEmail{{index}}{{j}}"
+                                                                            name="editBusinessContactPersonEmail{{index}}{{j}}"
+                                                                            [isRequired]="false"
+                                                                            label="Email"
+                                                                            [placeholder]="'email@mail.com'"
+                                                                            [(ngModel)]="person.contact.email"
+                                                            >
+                                                            </lc-email-input>
+                                                        </div>
+                                                        <div class="col-2">
+                                                            <lc-currency-input
+                                                                    inputId="editBusinessContactPersonRate{{index}}{{j}}"
+                                                                    name="editBusinessContactPersonRate{{index}}{{j}}"
+                                                                    [(ngModel)]="person.laborRate"
+                                                                    label="Individual Labor Rate"
+                                                                    [isRequired]="false"
+                                                                    [min]="0.00"
+                                                                    title="Individual Labor Rate"
+                                                                    [isReadOnly]="false">
+                                                            </lc-currency-input>
+                                                        </div>
+                                                        <div class="col-1">
+                                                            <div class="float-right">
+                                                                <lc-delete-button-set
+                                                                  class="btn-light"
+                                                                  [uniqueIdPrefix]="'editPersonRemoveButton'"
+                                                                  [uniqueTextDescription]="'Shop POC'"
+                                                                  [recordIndex]="j"
+                                                                  [showMarkedForDeleteAndUndoButton]="person.isMarkedForDelete"
+                                                                  (undoCallback)="person.isMarkedForDelete = false"
+                                                                  [showDeleteButton]="!person.isMarkedForDelete && !person.isNewRecord"
+                                                                  (deleteCallback)="person.isMarkedForDelete = true"
+                                                                  [showRemoveButton]="!person.isMarkedForDelete && person.isNewRecord"
+                                                                  (removeCallback)="businessContactsService.removePersonnelFromService(currentSkillEdit, person)">
+                                                                </lc-delete-button-set>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                  <div class="row">
+                                                    <div class="col-sm-2 col-md-2"
+                                                         *ngIf="businessContactsService.canUpdateQualityControl">
+                                                      <lc-switch
+                                                        switchId="businessContactQualityControlInspector{{index}}{{j}}"
+                                                        name="businessContactQualityControlInspector{{index}}{{j}}"
+                                                        [(ngModel)]="person.contact.isQualityControlInspector"
+                                                        label="Quality Control Inspector">
+                                                      </lc-switch>
+                                                    </div>
+                                                    <div class="col-sm-2 col-md-2"
+                                                         *ngIf="businessContactsService.canUpdateQualityAssurance && businessContactsService.contactEdit.isQualityAssuranceOrganization">
+                                                      <lc-switch
+                                                        switchId="businessContactQualityAssuranceEvaluator{{index}}{{j}}"
+                                                        name="businessContactQualityAssuranceEvaluator{{index}}{{j}}"
+                                                        [(ngModel)]="person.contact.isQualityAssuranceEvaluator"
+                                                        label="Quality Assurance Evaluator">
+                                                      </lc-switch>
+                                                    </div>
+                                                  </div>
+                                                    <hr>
+                                                    <div class="row">
+                                                        <div class="col-12">
+                                                            <div class="row">
+                                                                <div class="col-12">
+                                                                    <div class="d-flex justify-content-start align-items-end">
+                                                                        <h6><strong>Address</strong></h6>
+                                                                        <lc-button type="other" buttonId="addBusinessContactPersonAddressButton{{index}}{{j}}"
+                                                                                   *ngIf="!person.address"
+                                                                                   classes="ml-2 btn-sm btn-light"
+                                                                                   [otherUseBtnPrimary]="false"
+                                                                                   title="Add an address"
+                                                                                   [icon]="'fa-plus'"
+                                                                                   [text]=""
+                                                                                   [titleAsTooltip]="true"
+                                                                                   ariaLabel="Add an address"
+                                                                                   (buttonClicked)="businessContactsService.addAddressToPerson(person)">
+                                                                        </lc-button>
+                                                                        <lc-button type="other" buttonId="deleteBusinessContactPersonAddressButton{{index}}{{j}}"
+                                                                                   *ngIf="person.address"
+                                                                                   classes="ml-2 btn-sm btn-light"
+                                                                                   [otherUseBtnPrimary]="false"
+                                                                                   title="Remove this address"
+                                                                                   [icon]="'fa-times'"
+                                                                                   [text]=""
+                                                                                   [titleAsTooltip]="true"
+                                                                                   ariaLabel="Remove this address"
+                                                                                   (buttonClicked)="businessContactsService.removeAddressFromPerson(person)">
+                                                                        </lc-button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="mt-1 row" *ngIf="person.address">
+                                                                <div class="col-12">
+                                                                    <div class="card">
+                                                                        <div class="card-body bg-gradient-light">
+                                                                            <form id="personAddressForm{{index}}{{j}}" name="personAddressForm{{index}}{{j}}">
+                                                                                <div class="form-row p-1">
+                                                                                    <div class="col-sm-2 col-md-2">
+                                                                                        <lc-text-input inputId="personAddressTitle{{index}}{{j}}" name="personAddressTitle{{index}}{{j}}" [isRequired]="false" label="Title"
+                                                                                                       [charLimit]="100"
+                                                                                                       [(ngModel)]="person.address.title"
+                                                                                                       ></lc-text-input>
+                                                                                    </div>
+                                                                                    <div class="col-sm-2 col-md-2">
+                                                                                        <lc-text-input inputId="personAddressLine1{{index}}{{j}}" name="personAddressLine1{{index}}{{j}}" [isRequired]="false" label="Street 1"
+                                                                                                       [charLimit]="100"
+                                                                                                       [(ngModel)]="person.address.line1"
+                                                                                                       ></lc-text-input>
+                                                                                    </div>
+                                                                                    <div class="col-sm-2 col-md-2">
+                                                                                        <lc-text-input inputId="personAddressLine2{{index}}{{j}}" name="personAddressLine2{{index}}{{j}}" [isRequired]="false" label="Street 2"
+                                                                                                       [charLimit]="100"
+                                                                                                       [(ngModel)]="person.address.line2"
+                                                                                                       ></lc-text-input>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="form-row p-1">
+                                                                                    <div class="col-sm-2 col-md-2">
+                                                                                        <lc-text-input inputId="personAddressCity{{index}}{{j}}" name="personAddressCity{{index}}{{j}}" [isRequired]="false" label="City"
+                                                                                                       [charLimit]="100"
+                                                                                                       [(ngModel)]="person.address.city"
+                                                                                                       ></lc-text-input>
+                                                                                    </div>
+                                                                                    <div class="col-sm-2 col-md-2">
+                                                                                        <lc-text-input inputId="personAddressState{{index}}{{j}}" name="personAddressState{{index}}{{j}}" [isRequired]="false" label="State"
+                                                                                                       [charLimit]="100"
+                                                                                                       [(ngModel)]="person.address.state"
+                                                                                                       ></lc-text-input>
+                                                                                    </div>
+                                                                                    <div class="col-sm-2 col-md-2">
+                                                                                        <lc-text-input inputId="personAddressZip{{index}}{{j}}" name="personAddressZip{{index}}{{j}}" [isRequired]="false" label="Zip Code"
+                                                                                                       [charLimit]="100"
+                                                                                                       [(ngModel)]="person.address.zip"
+                                                                                                       ></lc-text-input>
+                                                                                    </div>
+                                                                                    <div class="col-sm-2 col-md-2">
+                                                                                        <lc-text-input inputId="personAddressCountry{{index}}{{j}}" name="personAddressCountry{{index}}{{j}}" [isRequired]="false" label="Country"
+                                                                                                       [charLimit]="100"
+                                                                                                       [(ngModel)]="person.address.country"
+                                                                                                       ></lc-text-input>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </form>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <hr>
+                                                    <div class="row">
+                                                        <div class="col-12">
+                                                            <div class="">
+                                                                <h6><strong>Phone Numbers</strong>
+                                                                </h6>
+                                                                <div class="table-responsive" tabindex="0">
+                                                                  <table class="table" id="{{'contactPhoneNumbers' + index + j}}" aria-label="Contact Phone Numbers">
+                                                                    <thead>
+                                                                    <tr>
+                                                                      <th scope="col" style="width: 25%"> Mobile
+                                                                        <lc-button type="other"
+                                                                                   buttonId="editBusinessContactPersonNewMobileNumberButton{{index}}{{j}}"
+                                                                                   classes="ml-2 btn-sm btn-light"
+                                                                                   [otherUseBtnPrimary]="false"
+                                                                                   title="Add a new mobile phone number"
+                                                                                   [icon]="'fa-plus'"
+                                                                                   [text]=""
+                                                                                   [titleAsTooltip]="true"
+                                                                                   (buttonClicked)="businessContactsService.addMobilePhoneNumber(currentSkillEdit, person)">
+                                                                                </lc-button>
+                                                                            </th>
+                                                                            <th scope="col" style="width: 25%"> Work
+                                                                                <lc-button type="other" buttonId="editBusinessContactPersonNewWorkNumberButton{{index}}{{j}}"
+                                                                                           classes="ml-2 btn-sm btn-light"
+                                                                                           [otherUseBtnPrimary]="false"
+                                                                                           title="Add a new work phone number"
+                                                                                           [icon]="'fa-plus'"
+                                                                                           [text]=""
+                                                                                           [titleAsTooltip]="true"
+                                                                                           ariaLabel="Add a new work phone number"
+                                                                                           (buttonClicked)="businessContactsService.addWorkPhoneNumber(currentSkillEdit, person)">
+                                                                                </lc-button>
+                                                                            </th>
+                                                                            <th scope="col" style="width: 25%"> Alternate
+                                                                                <lc-button type="other" buttonId="editBusinessContactPersonNewAlternateNumberButton{{index}}{{j}}"
+                                                                                           classes="ml-2 btn-sm btn-light"
+                                                                                           [otherUseBtnPrimary]="false"
+                                                                                           title="Add a new alternate phone number"
+                                                                                           [icon]="'fa-plus'"
+                                                                                           [text]=""
+                                                                                           [titleAsTooltip]="true"
+                                                                                           ariaLabel="Add a new alternate phone number"
+                                                                                           (buttonClicked)="businessContactsService.addAlternatePhoneNumber(currentSkillEdit, person)">
+                                                                                </lc-button>
+                                                                            </th>
+                                                                            <th scope="col" style="width: 25%"> Fax
+                                                                                <lc-button type="other" buttonId="editBusinessContactPersonNewFaxNumberButton{{index}}{{j}}"
+                                                                                           classes="ml-2 btn-sm btn-light"
+                                                                                           [otherUseBtnPrimary]="false"
+                                                                                           title="Add a new fax phone number"
+                                                                                           [icon]="'fa-plus'"
+                                                                                           [text]=""
+                                                                                           [titleAsTooltip]="true"
+                                                                                           ariaLabel="Add a new fax phone number"
+                                                                                           (buttonClicked)="businessContactsService.addFaxPhoneNumber(currentSkillEdit, person)">
+                                                                                </lc-button>
+                                                                            </th>
+                                                                        </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                        <tr>
+                                                                            <td class="vertical-line-right">
+                                                                                <div *ngFor="let phoneNumber of person.contact.phoneNumbers; index as k">
+                                                                                    <div *ngIf="phoneNumber.phoneNumberType === 'MOBILE'" class="d-flex">
+                                                                                        <div class="flex-grow-1">
+                                                                                            <lc-text-input inputId="editBusinessContactMobilePhone{{index}}{{j}}{{k}}" name="editBusinessContactMobilePhone{{index}}{{j}}{{k}}" [isRequired]="false"
+                                                                                                           label="Mobile Phone"
+                                                                                                           [hideLabel]="true"
+                                                                                                           [charLimit]="100"
+                                                                                                           [(ngModel)]="phoneNumber.value"
+                                                                                                           ></lc-text-input>
+                                                                                        </div>
+                                                                                        <div class="float-right ml-1">
+                                                                                            <lc-button type="other" buttonId="editRemoveMobilePhoneNumberFromPersonButton{{index}}{{j}}{{k}}"
+                                                                                                       classes="btn-sm btn-light"
+                                                                                                       [otherUseBtnPrimary]="false"
+                                                                                                       title="Remove this phone number"
+                                                                                                       [icon]="'fa-times'"
+                                                                                                       [text]=""
+                                                                                                       [titleAsTooltip]="true"
+                                                                                                       tooltipPlacement="top"
+                                                                                                       ariaLabel="Remove this phone number"
+                                                                                                       (buttonClicked)="businessContactsService.removePhoneNumberFromPerson(person, phoneNumber)">
+                                                                                            </lc-button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td class="vertical-line-right">
+                                                                                <div *ngFor="let phoneNumber of person.contact.phoneNumbers; index as k">
+                                                                                    <div *ngIf="phoneNumber.phoneNumberType === 'WORK'" class="d-flex">
+                                                                                        <div class="flex-grow-1">
+                                                                                            <lc-text-input inputId="editBusinessContactWorkPhone{{index}}{{j}}{{k}}" name="editBusinessContactWorkPhone{{index}}{{j}}{{k}}" [isRequired]="false"
+                                                                                                           label="Work Phone"
+                                                                                                           [hideLabel]="true"
+                                                                                                           [charLimit]="100"
+                                                                                                           [(ngModel)]="phoneNumber.value"
+                                                                                                           ></lc-text-input>
+                                                                                        </div>
+                                                                                        <div class="float-right ml-1">
+                                                                                            <lc-button type="other" buttonId="editRemoveWorkPhoneNumberFromPersonButton{{index}}{{j}}{{k}}"
+                                                                                                       classes="btn-sm btn-light"
+                                                                                                       [otherUseBtnPrimary]="false"
+                                                                                                       title="Remove this phone number"
+                                                                                                       [icon]="'fa-times'"
+                                                                                                       [text]=""
+                                                                                                       [titleAsTooltip]="true"
+                                                                                                       tooltipPlacement="top"
+                                                                                                       ariaLabel="Remove this phone number"
+                                                                                                       (buttonClicked)="businessContactsService.removePhoneNumberFromPerson(person, phoneNumber)">
+                                                                                            </lc-button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td class="vertical-line-right">
+                                                                                <div *ngFor="let phoneNumber of person.contact.phoneNumbers; index as k">
+                                                                                    <div *ngIf="phoneNumber.phoneNumberType === 'ALTERNATE'" class="d-flex">
+                                                                                        <div class="flex-grow-1">
+                                                                                            <lc-text-input inputId="editBusinessContactAlternatePhone{{index}}{{j}}{{k}}" name="editBusinessContactAlternatePhone{{index}}{{j}}{{k}}" [isRequired]="false"
+                                                                                                           label="Alternate Phone"
+                                                                                                           [hideLabel]="true"
+                                                                                                           [charLimit]="100"
+                                                                                                           [classes]="'flex-grow-1'"
+                                                                                                           [(ngModel)]="phoneNumber.value"
+                                                                                                           ></lc-text-input>
+                                                                                        </div>
+                                                                                        <div class="float-right ml-1">
+                                                                                            <lc-button type="other" buttonId="editRemoveAlternatePhoneNumberFromPersonButton{{index}}{{j}}{{k}}"
+                                                                                                       classes="btn-sm btn-light"
+                                                                                                       [otherUseBtnPrimary]="false"
+                                                                                                       title="Remove this phone number"
+                                                                                                       [icon]="'fa-times'"
+                                                                                                       [text]=""
+                                                                                                       [titleAsTooltip]="true"
+                                                                                                       tooltipPlacement="top"
+                                                                                                       ariaLabel="Remove this phone number"
+                                                                                                       (buttonClicked)="businessContactsService.removePhoneNumberFromPerson(person, phoneNumber)">
+                                                                                            </lc-button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div *ngFor="let phoneNumber of person.contact.phoneNumbers; index as k">
+                                                                                    <div *ngIf="phoneNumber.phoneNumberType === 'FAX'" class="d-flex">
+                                                                                        <div class="flex-grow-1">
+                                                                                            <lc-text-input inputId="editBusinessContactFaxPhone{{index}}{{j}}{{k}}" name="editBusinessContactFaxPhone{{index}}{{j}}{{k}}" [isRequired]="false"
+                                                                                                           label="Fax Phone"
+                                                                                                           [hideLabel]="true"
+                                                                                                           [charLimit]="100"
+                                                                                                           [classes]="'flex-grow-1'"
+                                                                                                           [(ngModel)]="phoneNumber.value"
+                                                                                                           ></lc-text-input>
+                                                                                        </div>
+                                                                                        <div class="float-right ml-1">
+                                                                                            <lc-button type="other" buttonId="editRemoveFaxPhoneNumberFromPersonButton{{index}}{{j}}{{k}}"
+                                                                                                       classes="btn-sm btn-light"
+                                                                                                       [otherUseBtnPrimary]="false"
+                                                                                                       title="Remove this phone number"
+                                                                                                       [icon]="'fa-times'"
+                                                                                                       [text]=""
+                                                                                                       [titleAsTooltip]="true"
+                                                                                                       tooltipPlacement="top"
+                                                                                                       ariaLabel="Remove this phone number"
+                                                                                                       (buttonClicked)="businessContactsService.removePhoneNumberFromPerson(person, phoneNumber)">
+                                                                                            </lc-button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </td>
+                                                                        </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

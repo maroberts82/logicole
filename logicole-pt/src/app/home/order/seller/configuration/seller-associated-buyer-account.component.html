@@ -1,0 +1,68 @@
+<lc-expand-collapse
+        [collapsed]="collapsed"
+        [id]="'supplierAssociatedBuyerAccountsSection'"
+        headerTitle='Automatic Fulfillment for Customers'>
+    <div header="supplierAssociatedBuyerAccountsHeader">
+        <div class="d-flex justify-content-end">
+            <lc-button type="edit"
+                       [isDisabled]="sellerService.confirmingDelete"
+                       title="Edit this section"
+                       ariaLabel="Edit"
+                       classes="btn-sm float-right"
+                       [titleAsTooltip]="true"
+                       buttonId="contactEditButton"
+                       *ngIf="!sellerService.isAccountInfoFormEnabled && !sellerService.isAccountInfoFormEnabled"
+                       (click)="manageBuyerAccounts()"></lc-button>
+            <lc-button buttonId="cancelContactButton"
+                       title="Cancel editing this section"
+                       ariaLabel="Cancel"
+                       classes="btn-sm float-right"
+                       type="cancel"
+                       [titleAsTooltip]="true"
+                       [isDisabled]="sellerService.confirmingDelete"
+                       *ngIf="sellerService.isAccountAuthorizedSupplierFormEnabled"
+                       (click)="cancelAutoFulfillmentEdit()"></lc-button>
+        </div>
+    </div>
+    <div section>
+        <form #supplierAssociatedBuyerAccountForm="ngForm">
+            <div class="card">
+                <div id="supplierAssociatedBuyerAccounts">
+                    <div class="card-body">
+                        <div class="card" *ngIf="!sellerService.isAccountAuthorizedSupplierFormEnabled">
+                            <div class="card-body border" *ngFor="let buyerAccount of sellerService.associatedBuyerSellerAccounts;index as i">
+                                <span class="pull-left">{{buyerAccount.organization}}</span>
+                                <i class="pull-right" [ngClass]="{'bold':sellerService.autoFulfillmentIndicators[i] === true}">
+                                    {{sellerService.autoFulfillmentIndicators[i] === true?'enabled':'disabled'}}
+                                </i>
+                            </div>
+                        </div>
+
+
+                        <div *ngIf="sellerService.isAccountAuthorizedSupplierFormEnabled">
+                            <div *ngFor="let buyerAccount of sellerService.associatedBuyerSellerAccounts;index as i">
+                                <div class="row">
+                                    <div class="col-9">
+                                        <lc-readonly-label-value [value]="buyerAccount.organization"></lc-readonly-label-value>
+                                    </div>
+                                    <div class="col-sm-3" *ngIf="sellerService.isAccountAuthorizedSupplierFormEnabled">
+                                        <div class="checkbox h6 float-left">
+                                            <label for="autoFulfillmentCheckbox{{i}}" alt="Enable auto-fulfillment for this customer?">
+                                                <input type='checkbox' id="autoFulfillmentCheckbox{{i}}" [(ngModel)]="sellerService.autoFulfillmentIndicators[i]" name="autoFulfillmentCheckbox{{i}}" (change)="sellerService.autoFulfillmentStateChanged[i]=true">
+                                                Automatic Fulfillment
+                                            </label>
+                                        </div>
+                                        <button type="button" class="btn btn-primary btn-sm left-margin-20 float-right" (click)="saveAutoFulfillmentState(i)" [disabled]="sellerService.autoFulfillmentStateChanged[i] === false"
+                                                id="{{'saveAutoFulfillmentButton'+i}}" title="Save the Auto-fulfillment state for this item">
+                                            <i class="fas fa-save"></i> Save
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</lc-expand-collapse>

@@ -1,0 +1,267 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'occupantDetails'"
+  headerTitle='Details'>
+
+  <div header>
+    <div class="row">
+      <div class="col" *lcElementChecker="editOccupantElement">
+        <lc-button
+          ariaLabel="Edit"
+          buttonId="editDetailInfo"
+          classes="btn-sm float-right"
+          title="Edit Detail Information"
+          type="edit"
+          [isDisabled]="!spaceService.selectedOccupant.isActive || spaceService.editingAnyOccupantComponent"
+          (click)="editOccupantDetailInfo()"
+          *ngIf="!editingOccupantDetail && spaceService.selectedOccupant.isActive">
+        </lc-button>
+        <lc-button
+          ariaLabel="Cancel"
+          buttonId="cancelDetailUpdate"
+          classes="btn-sm float-right ml-2"
+          title="Cancel Edit Detail Information"
+          type="cancel"
+          (click)="cancelEditOccupantDetailInfo()"
+          *ngIf="editingOccupantDetail">
+        </lc-button>
+        <lc-button
+          ariaLabel="Save"
+          buttonId="saveDetailInfo"
+          classes="btn-sm float-right"
+          title="Save Detail Information"
+          type="save"
+          [isDisabled]="editOccupantDetailForm.invalid"
+          (click)="saveOccupantDetailInfo()"
+          *ngIf="editingOccupantDetail">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+
+  <div section>
+    <div *ngIf="!editingOccupantDetail">
+      <div class="row p-1">
+        <div class="col-4">
+          <lc-readonly-label-value
+            [label]="'Site'"
+            value="{{spaceService.selectedOccupant.siteRef.rpsuid}} - {{spaceService.selectedOccupant.siteRef.name}}">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-4">
+          <lc-readonly-label-value
+            [label]="'Department Identifier'"
+            [value]="spaceService.selectedOccupant.departmentId">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-4">
+          <lc-readonly-label-value
+            [label]="'Department Name'"
+            [value]="spaceService.selectedOccupant.departmentName">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-4">
+          <lc-readonly-label-value
+            [label]="'Service Identifier'"
+            [value]="spaceService.selectedOccupant.customerId">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-4">
+          <lc-readonly-label-value
+            [label]="'Service Name'"
+            [value]="spaceService.selectedOccupant.customerName">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-4">
+          <lc-readonly-label-value
+            [label]="'Medical Expense and Performance Reporting System (MEPRS) Code'"
+            [value]="spaceService.selectedOccupant.meprsCode">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-4">
+          <lc-readonly-label-value
+                  [label]="'Office Symbol'"
+                  [value]="spaceService.selectedOccupant.officeSymbol">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-4">
+          <lc-readonly-label-value
+                  [label]="'Responsible Organization'"
+                  [value]="spaceService.selectedOccupant.managedByNodeRef?.name">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <form #editOccupantDetailForm="ngForm" id="editOccupantDetailForm" name="editOccupantDetailForm">
+      <div *ngIf="editingOccupantDetail">
+        <div class="row p-1">
+          <div class="col-4 form-group">
+            <lc-dropdown
+              bindLabel='optionValue'
+              inputId="editSite"
+              label="Site"
+              loadingText="Loading ..."
+              name="editSite"
+              placeHolder='Choose A Site'
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [loading]="loadingSites"
+              [multiple]="false"
+              [options]="siteList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="onSiteChanged($event)"
+              [(ngModel)]="selectedSite">
+            </lc-dropdown>
+          </div>
+
+          <ng-container *ngIf="isNewDepartment">
+            <div class="col-4 form-group">
+              <lc-text-input
+                inputId="departmentId"
+                label="Department Identifier"
+                name="departmentId"
+                title="Department Identifier"
+                [isRequired]="true"
+                [lcValue]="occupantDetailEdit.departmentId"
+                [(ngModel)]="occupantDetailEdit.departmentId">
+              </lc-text-input>
+            </div>
+            <div class="col-4 form-group">
+              <lc-text-input-button-interactive
+                buttonPosition="right"
+                buttonText="Use Existing"
+                inputId="departmentName"
+                label="Department Name"
+                name="departmentName"
+                title="Department Name"
+                [isRequired]="true"
+                [lcValue]="occupantDetailEdit.departmentName"
+                [(ngModel)]="occupantDetailEdit.departmentName"
+                (buttonClick)="toggleNewDepartment()">
+              </lc-text-input-button-interactive>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="!isNewDepartment">
+            <div  class="col-4 form-group">
+              <label  class="bold no-bottom-margin mr-1">
+                <span class="text-danger">*</span>
+                Department Identifier - Name
+              </label>
+              <div class="input-group">
+                <lc-dropdown
+                  bindLabel="optionValue"
+                  class="flex-grow-1"
+                  inputId="editDepartment"
+                  label="Department Identifier - Name"
+                  loadingText="Loading ..."
+                  name="editDepartment"
+                  placeHolder="Choose A Department"
+                  [closeOnSelect]="true"
+                  [hideLabel]="true"
+                  [isReadOnly]="!selectedSite"
+                  [isRequired]="true"
+                  [loading]="loadingDepartments"
+                  [multiple]="false"
+                  [options]="departmentList"
+                  [searchUntilTermFound]="true"
+                  [virtualScroll]="true"
+                  (valueChange)="onDepartmentChanged($event)"
+                  [(ngModel)]="selectedDepartment">
+                </lc-dropdown>
+                <div class="input-group-append">
+                  <lc-button
+                    buttonId="newDepartmentButton"
+                    text="Add New"
+                    type="other"
+                    (click)="toggleNewDepartment()">
+                  </lc-button>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <div class="row p-1">
+          <div class="col-4 form-group">
+            <lc-text-input
+              inputId="customerId"
+              label="Service Identifier"
+              name="customerId"
+              title="Service Identifier"
+              [isRequired]="true"
+              [lcValue]="occupantDetailEdit.customerId"
+              [(ngModel)]="occupantDetailEdit.customerId">
+            </lc-text-input>
+          </div>
+          <div class="col-4 form-group">
+            <lc-text-input
+              inputId="customerName"
+              label="Service Name"
+              name="customerName"
+              title="Service Name"
+              [isRequired]="true"
+              [lcValue]="occupantDetailEdit.customerName"
+              [(ngModel)]="occupantDetailEdit.customerName">
+            </lc-text-input>
+          </div>
+          <div class="col-4 form-group">
+            <lc-text-input
+              inputId="editMeprsCode"
+              label="Medical Expense and Performance Reporting System (MEPRS) Code"
+              name="editMeprsCode"
+              title="Medical Expense and Performance Reporting System (MEPRS) Code"
+              [isRequired]="false"
+              [lcValue]="occupantDetailEdit.meprsCode"
+              [(ngModel)]="occupantDetailEdit.meprsCode">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-4 form-group">
+            <lc-text-input
+              inputId="editOfficeSymbol"
+              label="Office Symbol"
+              name="editOfficeSymbol"
+              title="Office Symbol"
+              [isRequired]="false"
+              [lcValue]="occupantDetailEdit.officeSymbol"
+              [(ngModel)]="occupantDetailEdit.officeSymbol">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-4">
+            <div class="">
+              <div class="row">
+                <div class="col-lg">
+                  <lc-org-finder [expandFindTxt]="'Expand Find an Organization [-]'"
+                                 [collapseFindTxt]="'Collapse Find an Organization [-]'"
+                                 [popoverPlacement]="'auto'" (orgFoundEmitter)="onOrgFound($event)"></lc-org-finder>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md form-group">
+                  <lc-text-input
+                          [name]="'managedByOrganizationInput'"
+                          [placeholder]=""
+                          [(ngModel)]="occupantDetailEdit.managedByNodeRef.name"
+                          [inputId]="'managedByOrganizationRefName'"
+                          [label]="'Responsible Organization'"
+                          [isRequired]="true"
+                          [isReadOnly]=false
+                          [title]="'Selected Responsible Organization'">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

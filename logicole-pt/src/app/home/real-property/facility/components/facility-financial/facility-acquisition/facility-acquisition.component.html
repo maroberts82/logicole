@@ -1,0 +1,255 @@
+<lc-expand-collapse
+  [id]="'facilityAcquisition'"
+  [collapsed]="collapsed"
+  headerTitle='Acquisition'>
+  <div header="facilityAcquisitionHeader" *ngIf="canEdit">
+    <lc-button type="edit" classes="btn-sm float-right"
+               buttonId="editAcquisitionInfo"
+               title="Edit Acquisition Information"
+               ariaLabel="Edit"
+               [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+               (buttonClicked)="editFacilityAcquisitionInfo()"
+               *ngIf="!editingAcquisition"></lc-button>
+
+    <lc-button type="cancel" classes="btn-sm float-right ml-2"
+               buttonId="cancelAcquisitionUpdate"
+               title="Cancel Edit Acquisition Information"
+               ariaLabel="Cancel"
+               (buttonClicked)="cancelEditFacilityAcquisitionInfo()"
+               *ngIf="editingAcquisition"></lc-button>
+
+    <lc-button type="save" classes="btn-sm float-right"
+               buttonId="saveAcquisitionInfo"
+               title="Save Acquisition Information"
+               ariaLabel="Save"
+               (buttonClicked)="saveFacilityAcquisitionInfo()"
+               *ngIf="editingAcquisition"></lc-button>
+  </div>
+  <div section class="card-body" tabindex="0">
+    <div *ngIf="!editingAcquisition">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Acquisition Basic Cost Amount (Original Cost)'"
+                                   [value]="facilityService.selectedFacility.acquisitionBasicCost | currency">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Acquisition Cost Amount'"
+                                   [value]="facilityService.selectedFacility.acquisitionCost | currency">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Acquisition Original Asset Recorded Cost Amount'"
+                                   [value]="facilityService.selectedFacility.acquisitionRecordedCost | currency">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3" *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+          <i class="float-right cursor-pointer">
+            <span popoverTitle="Authoritative Data"
+                  placement="left"
+                  aria-label="Authoritative Data"
+                  container="body"
+                  [popover]="popTemplateRpimAcquisition"
+                  tabindex="0"
+                  triggers="hover focus">
+                Authoritative Data <i class="fas fa-info-circle" [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></i>
+            </span>
+            <ng-template #popTemplateRpimAcquisition let-message="message">
+              <div *ngIf="facilityService.rpimAsset?.realPropertyUniqueIdentifier" aria-live="polite">
+                <i>data was last imported: {{facilityService.rpimAsset?._metadata?.modifiedDate | dmlesDate}}</i>
+                <hr class="mt-sm-1 mb-sm-1">
+                <div *ngIf="hasRPIRDataToShow()">
+                  <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionBasicCostAmount(facilityService.selectedFacility.acquisitionBasicCost)}">Basic Cost Amount:</b> {{facilityService.rpimAcquisition?.acquisitionBasicCostAmount}}<br>
+                  <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionCostAmount(facilityService.selectedFacility.acquisitionCost)}">Acquisition Cost Amount:</b> {{facilityService.rpimAcquisition?.acquisitionCostAmount}}<br>
+                  <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionOriginalAssetRecordedCostAmount(facilityService.selectedFacility.acquisitionRecordedCost)}">Original Asset Recorded Cost Amount:</b>
+                  {{facilityService.rpimAcquisition?.acquisitionOriginalAssetRecordedCostAmount}}<br>
+                  <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionFundSourceCode(facilityService.selectedFacility.acquisitionFundRef?.code)}">Fund Source:</b> {{facilityService.rpimAcquisition?.acquisitionFundSourceCode + ' - ' + facilityService.rpimAcquisition?.acquisitionMethodName}}<br>
+                  <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionOrganizationCode(facilityService.selectedFacility.acquisitionFundingOrgRef?.code)}">Organization:</b> {{facilityService.rpimAcquisition?.acquisitionOrganizationCode + ' - ' + facilityService.rpimAcquisition?.acquisitionOrganizationName}}<br>
+                  <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionDate(facilityService.selectedFacility.acquisitionDate)}">Acquisition Date:</b> {{facilityService.rpimAcquisition?.acquisitionDate}}<br>
+                </div>
+                <div *ngIf="!hasRPIRDataToShow()">
+                  No Authoritative data found
+                </div>
+              </div>
+            </ng-template>
+          </i>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Acquisition Fund Source'"
+                                   [value]="(facilityService.selectedFacility.acquisitionFundRef.code) ?
+                                   (facilityService.selectedFacility.acquisitionFundRef.code + ' - '+
+                                   facilityService.selectedFacility.acquisitionFundRef.name) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Acquisition Funding Organization'"
+                                   [value]="(facilityService.selectedFacility.acquisitionFundingOrgRef.code) ?
+                                   (facilityService.selectedFacility.acquisitionFundingOrgRef.code + ' - ' +
+                                   facilityService.selectedFacility.acquisitionFundingOrgRef.name) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Acquisition Date (Date Acquired)'"
+                                   [value]="facilityService.selectedFacility.acquisitionDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div class="row p-1" *ngIf="editingAcquisition">
+      <div class="col-3 form-group">
+        <lc-rpim-data-copy
+          [popoverText]="facilityService.rpimAcquisition?.acquisitionBasicCostAmount"
+          [element]="'real-property-rpim-data-view'"
+          *ngIf="editingAcquisition &&
+                  facilityService.rpimAsset?.realPropertyUniqueIdentifier && isDifferenceWithRpimAcquisitionBasicCostAmount(facilityAcquisitionEdit.acquisitionBasicCost) && !facilityService.doesRpirDataContainError(facilityService.rpimAcquisition?.acquisitionBasicCostAmount)"
+          (click)="facilityAcquisitionEdit.acquisitionBasicCost = getAcquisitionBasicCostAmountFromRPIR()"
+        >
+        </lc-rpim-data-copy>
+        <lc-currency-input [(ngModel)]="facilityAcquisitionEdit.acquisitionBasicCost"
+                           name="acquisitionBasicCost"
+                           inputId="acquisitionBasicCost"
+                           [isRequired]="false"
+                           label="Acquisition Basic Cost Amount (Original Cost)"
+                           title="The Acquisition Basic Cost Amount">
+        </lc-currency-input>
+      </div>
+      <div class="col-3 form-group">
+        <lc-rpim-data-copy
+          [popoverText]="facilityService.rpimAcquisition?.acquisitionCostAmount"
+          [element]="'real-property-rpim-data-view'"
+          *ngIf="editingAcquisition && facilityService.rpimAsset?.realPropertyUniqueIdentifier &&
+                  isDifferenceWithRpimAcquisitionCostAmount(facilityAcquisitionEdit.acquisitionCost) && !facilityService.doesRpirDataContainError(facilityService.rpimAcquisition?.acquisitionCostAmount)"
+          (click)="facilityAcquisitionEdit.acquisitionCost = getAcquisitionCostAmountFromRPIR()"
+        >
+        </lc-rpim-data-copy>
+        <lc-currency-input [(ngModel)]="facilityAcquisitionEdit.acquisitionCost"
+                           name="acquisitionCost"
+                           inputId="acquisitionCost"
+                           [isRequired]="false"
+                           label="Acquisition Cost Amount"
+                           title="The Acquisition Cost Amount">
+        </lc-currency-input>
+      </div>
+      <div class="col-3 form-group">
+        <lc-rpim-data-copy
+          [popoverText]="facilityService.rpimAcquisition?.acquisitionOriginalAssetRecordedCostAmount"
+          [element]="'real-property-rpim-data-view'"
+          *ngIf="editingAcquisition && facilityService.rpimAsset?.realPropertyUniqueIdentifier &&
+                  isDifferenceWithRpimAcquisitionOriginalAssetRecordedCostAmount(facilityAcquisitionEdit.acquisitionRecordedCost) && !facilityService.doesRpirDataContainError(facilityService.rpimAcquisition?.acquisitionOriginalAssetRecordedCostAmount)"
+          (click)="facilityAcquisitionEdit.acquisitionRecordedCost = getOriginalAssetRecordedCostAmountFromRPIR()"
+        >
+        </lc-rpim-data-copy>
+        <lc-currency-input [(ngModel)]="facilityAcquisitionEdit.acquisitionRecordedCost"
+                           name="acquisitionRecordedCost"
+                           inputId="acquisitionRecordedCost"
+                           [isRequired]="false"
+                           label="Acquisition Original Asset Recorded Cost Amount"
+                           title="The Original Asset Recorded Cost Amount">
+        </lc-currency-input>
+      </div>
+      <div class="col-3" *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+        <i class="float-right cursor-pointer">
+            <span popoverTitle="Authoritative Data"
+                  placement="left"
+                  aria-label="Authoritative Data"
+                  container="body"
+                  [popover]="popTemplateRpimAcquisition"
+                  tabindex="0"
+                  triggers="hover focus">
+                Authoritative Data <i class="fas fa-info-circle" [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></i>
+            </span>
+          <ng-template #popTemplateRpimAcquisition let-message="message">
+            <div *ngIf="facilityService.rpimAsset?.realPropertyUniqueIdentifier" aria-live="polite">
+              <i>data was last imported: {{facilityService.rpimAsset?._metadata?.modifiedDate | dmlesDate}}</i>
+              <hr class="mt-sm-1 mb-sm-1">
+              <div *ngIf="hasRPIRDataToShow()">
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionBasicCostAmount(facilityService.selectedFacility.acquisitionBasicCost)}">Basic Cost Amount:</b> {{facilityService.rpimAcquisition?.acquisitionBasicCostAmount}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionCostAmount(facilityService.selectedFacility.acquisitionCost)}">Acquisition Cost Amount:</b> {{facilityService.rpimAcquisition?.acquisitionCostAmount}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionOriginalAssetRecordedCostAmount(facilityService.selectedFacility.acquisitionRecordedCost)}">Original Asset Recorded Cost Amount:</b>
+                {{facilityService.rpimAcquisition?.acquisitionOriginalAssetRecordedCostAmount}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionFundSourceCode(facilityService.selectedFacility.acquisitionFundRef.code)}">Fund Source:</b> {{facilityService.rpimAcquisition?.acquisitionFundSourceCode + ' - ' + facilityService.rpimAcquisition?.acquisitionMethodName}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionOrganizationCode(facilityService.selectedFacility.acquisitionFundingOrgRef?.code)}">Organization:</b> {{facilityService.rpimAcquisition?.acquisitionOrganizationCode + ' - ' + facilityService.rpimAcquisition?.acquisitionOrganizationName}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAcquisitionDate(facilityService.selectedFacility.acquisitionDate)}">Acquisition Date:</b> {{facilityService.rpimAcquisition?.acquisitionDate}}<br>
+              </div>
+              <div *ngIf="!hasRPIRDataToShow()">
+                No Authoritative data found
+              </div>
+            </div>
+          </ng-template>
+        </i>
+      </div>
+    </div>
+    <div class="row p-1" *ngIf="editingAcquisition">
+      <div class="col-3 form-group">
+        <lc-loading-icon *ngIf="facilityService.loadingMainAccountCodes"></lc-loading-icon>
+        <div class="form-group" *ngIf="!facilityService.loadingMainAccountCodes">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAcquisition?.acquisitionFundSourceCode"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAcquisition && facilityService.rpimAsset?.realPropertyUniqueIdentifier &&
+                    isDifferenceWithRpimAcquisitionFundSourceCode(facilityAcquisitionEdit.acquisitionFundRef?.code) && !facilityService.doesRpirDataContainError(facilityService.rpimAcquisition?.acquisitionFundSourceCode)"
+            (click)="setFundSourceByCode(facilityService.rpimAcquisition?.acquisitionFundSourceCode)"
+          >
+          </lc-rpim-data-copy>
+          <label for="editAcquisitionFundingSource" class="bold no-bottom-margin">Acquisition Fund Source</label>
+          <select class="form-control" id="editAcquisitionFundingSource"
+                  name="editAcquisitionFundingSource"
+                  [compareWith]="compareMainAccountCodeRefById"
+                  (change)="acquisitionFundingSourceChanged()"
+                  [(ngModel)]="facilityAcquisitionEdit.acquisitionFundRef">
+            <option [ngValue]=""></option>
+            <option *ngFor="let fundCodeRef of facilityService.mainAccountCodeRefs| orderBy:'code'"
+                    label="{{fundCodeRef.code + ' - ' + fundCodeRef.name}}" [ngValue]="fundCodeRef">{{fundCodeRef.code}}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="col-3 form-group">
+        <lc-loading-icon *ngIf="facilityService.loadingOrganizationCodes"></lc-loading-icon>
+        <div class="form-group" *ngIf="!facilityService.loadingOrganizationCodes">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAcquisition?.acquisitionOrganizationCode"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAcquisition && facilityService.rpimAsset?.realPropertyUniqueIdentifier &&
+                    isDifferenceWithRpimAcquisitionOrganizationCode(facilityAcquisitionEdit.acquisitionFundingOrgRef?.code) && !facilityService.doesRpirDataContainError(facilityService.rpimAcquisition?.acquisitionOrganizationCode)"
+            (click)="setOrganizationByCode(facilityService.rpimAcquisition?.acquisitionOrganizationCode)"
+          >
+          </lc-rpim-data-copy>
+          <label for="editAcquisitionOrganization" class="bold no-bottom-margin">Acquisition Funding Organization</label>
+          <select class="form-control" id="editAcquisitionOrganization"
+                  name="editAcquisitionOrganization"
+                  [compareWith]="compareOrganizationCodeRefById"
+                  (change)="acquisitionOrganizationChanged()"
+                  [(ngModel)]="facilityAcquisitionEdit.acquisitionFundingOrgRef">
+            <option [ngValue]=""></option>
+            <option *ngFor="let orgCodeRef of facilityService.organizationCodeRefs| orderBy:'code'"
+                    label="{{orgCodeRef.code + ' - ' + orgCodeRef.name}}" [ngValue]="orgCodeRef">{{orgCodeRef.code}}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="col-3 form-group">
+        <lc-rpim-data-copy
+          [popoverText]="facilityService.rpimAcquisition?.acquisitionDate | dmlesDate"
+          [element]="'real-property-rpim-data-view'"
+          *ngIf="editingAcquisition && facilityService.rpimAsset?.realPropertyUniqueIdentifier &&
+                  isDifferenceWithRpimAcquisitionDate(facilityAcquisitionEdit.acquisitionDate) && !facilityService.doesRpirDataContainError(facilityService.rpimAcquisition?.acquisitionDate)"
+          (click)="setFacilityAcquisitionDateToRpir()"
+        >
+        </lc-rpim-data-copy>
+        <lc-date-input
+          inputId="acquisitionDate"
+          label="Acquisition Date (Date Acquired)"
+          name="acquisitionDate"
+          title="Enter the date (yyyy-mm-dd) when the Facility was acquired. This is a required field."
+          [isRequired]="false"
+          (ngModelChange)="setAcquisitionDate($event)"
+          [(ngModel)]="facilityAcquisitionEdit.acquisitionDate"
+          #acquisitionDate="ngModel">
+        </lc-date-input>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

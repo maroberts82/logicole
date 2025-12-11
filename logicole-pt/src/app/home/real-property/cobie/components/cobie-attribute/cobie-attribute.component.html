@@ -1,0 +1,183 @@
+<lc-data-wrapper
+    #cobieAttributeImportWrapper
+    [isLoading]="isLoading"
+    [settings]="cobieAttributeImportWrapperSettings"
+    (allDataUpdated)="allDataUpdated($event)"
+    (dataDisplayUpdated)="dataDisplayUpdated($event)"
+    (headerButtonClicked)="headerButtonClicked($event)"
+    (refreshButtonClicked)="loadCOBieAttributeImports()">
+
+  <div class="table-responsive" tabindex="0">
+    <form #cobieAttributeImportForm="ngForm" id="cobieAttributeImportForm" name="cobieAttributeImportForm">
+      <table class="table table-striped table-sm m-0" role="table"
+             [attr.aria-label]="cobieAttributeImportWrapperSettings.title"
+             [attr.aria-rowcount]="cobieAttributeImportWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th *ngIf="isAdvancedOptionsEnabled" scope="col"
+              class="text-center no-padding switch-column">
+            <lc-checkbox
+              ariaLabel="Click to select all or un-select all"
+              checkBoxId="selectAllAttributesCheckbox"
+              name="selectAllAttributesCheckbox"
+              title="Click to select all or un-select all"
+              (change)="toggleAllCheckboxes(isAllSelected)"
+              [(ngModel)]="isAllSelected">
+            </lc-checkbox>
+          </th>
+          <th role="columnheader" scope="col" class="text-nowrap" *ngIf="!isAdvancedOptionsEnabled">Actions</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Attribute Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Sheet Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Room Number / Equipment Identifier</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Attribute Value</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Attribute Unit</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Attribute Description</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Attribute Type</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Process Error Message</th>
+        </tr>
+        </thead>
+
+        <tbody role="rowgroup">
+        <tr role="row" id="{{'cobieAttributeImportEdit' + i}}"
+            *ngFor="let cobieAttributeImport of displayedCobieAttributeImports; index as i">
+          <td *ngIf="isAdvancedOptionsEnabled" role="cell">
+            <lc-checkbox
+              ariaLabel="Click to select the record"
+              checkBoxId="cobieAttributeImportCheckbox{{i}}"
+              name="cobieAttributeImportCheckbox{{i}}"
+              title="Click to select the record"
+              [(ngModel)]="cobieAttributeImport.selected">
+            </lc-checkbox>
+          </td>
+
+          <td role="cell" *ngIf="!isAdvancedOptionsEnabled">
+            <div *ngIf="canShowEditAttributes">
+              <span *ngIf="isEditingThisRow(cobieAttributeImport)" class="text-nowrap">
+                <lc-button
+                  buttonId="saveAttributeButton{{i}}"
+                  type="save"
+                  classes="btn-sm"
+                  (buttonClicked)="saveAttribute(cobieAttributeImport)">
+                </lc-button>
+                <lc-button
+                  buttonId="cancelAttributeButton{{i}}"
+                  type="cancel"
+                  title=""
+                  classes="btn-sm"
+                  (buttonClicked)="cancelAttribute()">
+                </lc-button>
+              </span>
+
+              <span *ngIf="!isEditingThisRow(cobieAttributeImport)">
+                <lc-button
+                  buttonId="editAttributeButton{{i}}"
+                  type="edit"
+                  title=""
+                  classes="btn-sm"
+                  [isDisabled]="isEditingAnyRow()"
+                  (buttonClicked)="editAttribute(cobieAttributeImport)">
+                </lc-button>
+              </span>
+            </div>
+          </td>
+
+          <ng-container *ngIf="isEditingThisRow(cobieAttributeImport)">
+            <td role="cell">{{cobieAttributeImport?.attributeName}}</td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'cobieWorksheetName' + i}}"
+                label="Sheet Name"
+                name="{{'cobieWorksheetName' + i}}"
+                title="Sheet Name"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [options]="sheetNameList"
+                (valueChange)="loadAttributeTypes(cobieAttributeImport)"
+                [(ngModel)]="cobieAttributeImport.cobieWorksheetName">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'cobieWorksheetRowNumber' + i}}"
+                label="Room Number / Equipment Identifier"
+                name="{{'cobieWorksheetRowNumber' + i}}"
+                title="Room Number / Equipment Identifier"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="cobieAttributeImport.cobieWorksheetRowNumber">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'attributeValue' + i}}"
+                label="Attribute Value"
+                name="{{'attributeValue' + i}}"
+                title="Attribute Value"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="cobieAttributeImport.attributeValue">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'attributeUnitCode' + i}}"
+                label="Attribute Unit"
+                name="{{'attributeUnitCode' + i}}"
+                title="Attribute Unit"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieAttributeImport.attributeUnitCode">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'attributeDescription' + i}}"
+                label="Attribute Description"
+                name="{{'attributeDescription' + i}}"
+                title="Attribute Description"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieAttributeImport.attributeDescription">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'attributeCategoryName' + i}}"
+                label="Attribute Type"
+                name="{{'attributeCategoryName' + i}}"
+                title="Attribute Type"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [options]="cobieAttributeImport.attributeTypeList"
+                [(ngModel)]="cobieAttributeImport.attributeCategoryName">
+              </lc-dropdown>
+            </td>
+            <td role="cell">{{cobieAttributeImport?.processErrorMessage}}</td>
+          </ng-container>
+
+          <ng-container *ngIf="!isEditingThisRow(cobieAttributeImport)">
+            <td role="cell">{{cobieAttributeImport?.attributeName}}</td>
+            <td role="cell">{{cobieAttributeImport?.cobieWorksheetName}}</td>
+            <td role="cell">{{cobieAttributeImport?.cobieWorksheetRowNumber}}</td>
+            <td role="cell">{{cobieAttributeImport?.attributeValue}}</td>
+            <td role="cell">{{cobieAttributeImport?.attributeUnitCode}}</td>
+            <td role="cell">{{cobieAttributeImport?.attributeDescription}}</td>
+            <td role="cell">{{cobieAttributeImport?.attributeCategoryName}}</td>
+            <td role="cell">{{cobieAttributeImport?.processErrorMessage}}</td>
+          </ng-container>
+        </tr>
+        <tr role="row"
+            *ngIf="displayedCobieAttributeImports === null || displayedCobieAttributeImports.length === 0">
+          <td role="cell" colspan="9" class="text-center">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </form>
+  </div>
+</lc-data-wrapper>

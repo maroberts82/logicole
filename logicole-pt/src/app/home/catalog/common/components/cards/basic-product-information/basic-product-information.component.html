@@ -1,0 +1,423 @@
+<lc-expand-collapse-with-edit
+  headerTitle="Basic Product Information"
+  [id]="'basicProductInformation'"
+  [collapsed]="false"
+  [showEditButton]="showEditButton"
+  [showSaveCancelButtons]="showSaveCancelButtons"
+  (editButtonClicked)="onEditButtonClicked()"
+  (saveButtonClicked)="onSaveButtonClicked()"
+  (cancelButtonClicked)="onCancelButtonClicked()"
+  [isPrimaryHeader]="true">
+  <div section>
+    <div id="basicProductInfo">
+      <div class="row" *ngIf="!isReadOnly">
+        <div class="col-8 offset-2">
+          <lc-edit-conflicts-summary [conflictDetails]="expandCollapseEditService.conflictDetails">
+          </lc-edit-conflicts-summary>
+        </div>
+      </div>
+      <div class="row" *ngIf="!isReadOnly">
+        <div class="col-md-4">
+          <div class="form-group">
+            <lc-enterprise-product-identifier
+              enterpriseProductIdentifierId="addEPI"
+              [isReadOnly]="!hasEditIdentityPrivileges || isAbiRecord"
+              (enterpriseProductIdentifierUpdated)="onEnterpriseProductIdentifierUpdated($event)"
+              [item]="item"
+              [isRequired]="true">
+            </lc-enterprise-product-identifier>
+          </div>
+          <div class="form-group" *ngIf="isABiView">
+            <lc-select-input inputId="enterpriseProductIdentifierType"
+                             label="{{ labels.enterpriseProductIdentifierType }}"
+                             [(ngModel)]="item.enterpriseProductIdentifierType"
+                             name="enterpriseProductIdentifierType"
+                             [options]="dropDownListsApiService.enterpriseProductIdentifierTypeList"
+                             [isRequired]="true"
+                             [excludeBlankOptionTag]="false">
+            </lc-select-input>
+          </div>
+          <div class="form-group" *ngIf="isABiView">
+            <lc-select-input
+              inputId="productStatus"
+              label="{{ labels.productStatus }}"
+              [(ngModel)]="item.productStatus"
+              name="productStatus"
+              [options]="dropDownListsApiService.productStatusList"
+              [excludeBlankOptionTag]="true">
+            </lc-select-input>
+          </div>
+
+          <div class="form-group">
+            <lc-dropdown
+              [bindLabel]="'businessName'"
+              inputId="manufacturer"
+              [loadingText]="'Loading ...'"
+              name="manufacturer"
+              [label]="labels.manufacturer"
+              [placeHolder]="'Choose A ' + labels.manufacturer"
+              [isReadOnly]="isMMCItem || !hasEditIdentityPrivileges"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [multiple]="false"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              [(ngModel)]="item.businessRef.businessName"
+              [customFilterSearchFunction]="businessNameFilterFunction"
+              (valueChange)="onBusinessSelected($event)"
+              [isServerSide]="true"
+              [apiRequest]="searchForBusinesses()"
+              (loadingChange)="onBusinessLoadingChange($event)"
+              >
+            </lc-dropdown>
+          </div>
+          <div class="form-group">
+            <div role="alert" class="alert alert-info mb-0">
+              Either <b>Manufacturer Catalog Number</b> or <b>NDC</b> is required.
+            </div>
+          </div>
+          <div class="form-group">
+            <lc-text-input
+              inputId="manufacturerCatalogNumber"
+              [(ngModel)]="item.manufacturerCatalogNumber"
+              name="manufacturerCatalogNumber"
+              label="{{ labels.manufacturerCatalogNumber }}"
+              (callback)="onManufacturerCatalogNumberChanged($event)"
+              (keyup)="onManufacturerCatalogNumberKeyUp()"
+              [isRequired]="isMCRorNDCRequired"
+              [isReadOnly]="isMMCItem || !hasEditIdentityPrivileges">
+            </lc-text-input>
+          </div>
+          <div class="form-group">
+            <lc-text-input inputId="ndc"
+                           label="{{ labels.ndc }}"
+                           [charLimit]="11"
+                           pattern="[0-9]{11}"
+                           patternMessage="Field must be 11 numeric characters"
+                           [(ngModel)]="item.ndc"
+                           [isReadOnly]="isMMCItem || !hasEditIdentityPrivileges"
+                           name="ndc"
+                           title="NDC: 11 character numeric string"
+                           (ngModelChange)="setIsRequired($event)"
+                           [isRequired]="isMCRorNDCRequired">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <lc-product-identifier-list-builder
+              pilId="secondaryProductIdentifiers"
+              label="{{ labels.secondaryProductIdentifiers }}"
+              [pilModel]="item.secondaryProductIdentifiers"
+              (pilModelUpdated)="item.secondaryProductIdentifiers=$event">
+            </lc-product-identifier-list-builder>
+          </div>
+          <div class="form-group">
+            <lc-file-upload-list fulId="productImages"
+                                 fulDescription="descr"
+                                 fulLabel="{{ labels.productImages }}"
+                                 [fulModel]="item.productImages"
+                                 (fulModelUpdated)="item.productImages=$event; filesUpdated.emit()"
+                                 fulModuleName="ABi">
+            </lc-file-upload-list>
+          </div>
+          <div class="form-group">
+            <lc-text-input
+              inputId="productUrl"
+              label="{{ labels.productUrl }}"
+              [(ngModel)]="item.productUrl"
+              name="productUrl">
+            </lc-text-input>
+          </div>
+          <div class="form-group">
+            <lc-dropdown
+              bindLabel='optionValue'
+              inputId="productNoun"
+              [label]="labels.productNoun"
+              loadingText="Loading ..."
+              name="productNounDescriptiveAttributes"
+              placeHolder='Choose A {{labels.productNoun}}'
+              [isReadOnly]="false"
+              [closeOnSelect]="true"
+              [isRequired]="isUnspscRequired"
+              [loading]="false"
+              [multiple]="false"
+              [options]="dropDownListsApiService.productNounList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              [(ngModel)]="item.productNoun">
+            </lc-dropdown>
+          </div>
+          <div class="form-group">
+            <lc-dropdown
+              bindLabel='optionValue'
+              inputId="productTypeBasicProductInfoAttributes"
+              [label]="labels.productType"
+              loadingText="Loading ..."
+              name="productTypeBasicProductInfoAttributes"
+              placeHolder='Choose A {{labels.productType}}'
+              [isReadOnly]="false"
+              [closeOnSelect]="true"
+              [isRequired]="isUnspscRequired"
+              [loading]="false"
+              [multiple]="false"
+              [options]="dropDownListsApiService.productTypeList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              [(ngModel)]="item.productType">
+            </lc-dropdown>
+          </div>
+          <div class="form-group">
+            <lc-unspsc-control
+              inputId="unspsc"
+              label="{{ labels.unspscCode }}"
+              [(unspscCode)]="item.unspscCode"
+              [isReadOnly]="isReadOnly"
+              [isRequired]="isUnspscRequired"
+              (unspscRecordSelected)="onUnspscRecordSelected($event)">
+            </lc-unspsc-control>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <!--          These fields need to be moved to new Equipment Card when it is ready -->
+          <!--          <div class="form-group">-->
+          <!--            <lc-text-input-->
+          <!--              inputId="commonModel"-->
+          <!--              [(ngModel)]="item.commonModel"-->
+          <!--              name="commonModel"-->
+          <!--              label="{{ labels.commonModel }}">-->
+          <!--            </lc-text-input>-->
+          <!--          </div>-->
+          <!--          <div class="form-group">-->
+          <!--            <lc-text-input-->
+          <!--              inputId="deviceCode"-->
+          <!--              [(ngModel)]="item.deviceCode"-->
+          <!--              [charMinimum]="5"-->
+          <!--              [charLimit]="5"-->
+          <!--              name="deviceCode"-->
+          <!--              (callback)="onDeviceCodeChanged($event)"-->
+          <!--              label="{{ labels.deviceCode }}">-->
+          <!--            </lc-text-input>-->
+          <!--          </div>-->
+          <div class="form-group">
+            <lc-select-input
+              inputId="criticalItemCategory"
+              label="{{ labels.criticalItemCategoryRef }}"
+              (ngModelChange)="setCriticalItemRef($event)"
+              [(ngModel)]="selectedCriticalItemCategory"
+              name="criticalItemCategory"
+              [options]="dropDownListsApiService.criticalItemCategoryList"
+              [optionsAsValueAndText]="true">
+            </lc-select-input>
+          </div>
+          <div class="form-group">
+            <lc-text-input
+              inputId="shortItemDescription"
+              label="{{ labels.shortItemDescription }}"
+              [(ngModel)]="item.shortItemDescription"
+              (lostFocus)="onShortItemDescriptionLostFocus()"
+              name="shortItemDescription"
+              [charLimit]="40"
+              [isRequired]="true">
+            </lc-text-input>
+          </div>
+          <div class="form-group">
+            <lc-text-area-input
+              inputId="longItemDescription"
+              label="{{ labels.longItemDescription }}"
+              [(ngModel)]="item.longItemDescription"
+              (lostFocus)="onLongItemDescriptionLostFocus()"
+              name="longItemDescription"
+              [charLimit]="255"
+              [rows]="5"
+              [isRequired]="true">
+            </lc-text-area-input>
+          </div>
+          <div class="row">
+            <div class="col">
+              <div class="form-group">
+                <lc-switch
+                  switchId="hasExpirationDate"
+                  label="{{ labels.hasExpirationDate }}"
+                  name="hasExpirationDate"
+                  [(ngModel)]="item.hasExpirationDate">
+                </lc-switch>
+              </div>
+              <div class="form-group">
+                <lc-switch
+                  switchId="isExtendableExpirationDate"
+                  label="{{ labels.isExtendableExpirationDate }}"
+                  name="isExtendableExpirationDate"
+                  [(ngModel)]="item.isExtendableExpirationDate">
+                </lc-switch>
+              </div>
+              <div class="form-group">
+                <lc-switch
+                  switchId="hasLotNumber"
+                  label="{{ labels.hasLotNumber }}"
+                  name="hasLotNumber"
+                  [(ngModel)]="item.hasLotNumber">
+                </lc-switch>
+              </div>
+              <div class="form-group">
+                <lc-switch
+                  switchId="hasManufactureDate"
+                  label="{{ labels.hasManufactureDate }}"
+                  name="hasManufactureDate"
+                  [(ngModel)]="item.hasManufactureDate">
+                </lc-switch>
+              </div>
+            </div>
+            <div class="col">
+              <div class="form-group">
+                <lc-switch
+                  switchId="isGreenProduct"
+                  label="{{ labels.isGreenProduct }}"
+                  name="isGreenProduct"
+                  [(ngModel)]="item.isGreenProduct">
+                </lc-switch>
+              </div>
+              <div class="form-group">
+                <lc-switch
+                  switchId="isColdChainManaged"
+                  label="{{ labels.isColdChainManaged }}"
+                  name="isGreenProduct"
+                  [(ngModel)]="item.isColdChainManaged">
+                </lc-switch>
+              </div>
+              <div class="form-group">
+                <lc-switch
+                  switchId="isSterile"
+                  label="{{ labels.isSterile }}"
+                  name="isSterile"
+                  (valueChange)="onIsSterileChanged()"
+                  [(ngModel)]="item.isSterile">
+                </lc-switch>
+              </div>
+              <div class="form-group">
+                <lc-switch
+                  switchId="isHazardous"
+                  label="{{ labels.isHazardous }}"
+                  name="isHazardous"
+                  [(ngModel)]="item.isHazardous">
+                </lc-switch>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row" *ngIf="isReadOnly">
+        <div class="col-md-4">
+          <dl class="form-row" id="enterpriseProductIdentifier-readOnly-basic">
+            <dt class="col-4 text-right">{{ labels.enterpriseProductIdentifier }}:</dt>
+            <dd class="col-8 text-left">{{ item?.enterpriseProductIdentifier }}</dd>
+          </dl>
+          <dl class="form-row" *ngIf="isABiView" id="enterpriseProductIdentifierType-readOnly">
+            <dt class="col-4 text-right">{{ labels.enterpriseProductIdentifierType }}:</dt>
+            <dd class="col-8 text-left">{{ item?.enterpriseProductIdentifierType }}</dd>
+          </dl>
+          <dl class="form-row" *ngIf="isABiView" id="productStatus-readOnly">
+            <dt class="col-4 text-right">{{ labels.productStatus }}:</dt>
+            <dd class="col-8 text-left">{{ item?.productStatus }}</dd>
+          </dl>
+          <dl class="form-row" id="manufacturer-readOnly">
+            <dt class="col-4 text-right">{{ labels.manufacturer }}:</dt>
+            <dd class="col-8 text-left">{{ item?.manufacturer }}</dd>
+          </dl>
+          <dl class="form-row" id="manufacturerCatalogNumber-readOnly">
+            <dt class="col-4 text-right">{{ labels.manufacturerCatalogNumber }}:</dt>
+            <dd class="col-8 text-left">{{ item?.manufacturerCatalogNumber }}</dd>
+          </dl>
+          <dl class="form-row" id="ndc-readOnly">
+            <dt class="col-4 text-right">{{ labels.ndc }}:</dt>
+            <dd class="col-8 text-left">{{ item?.ndc }}</dd>
+          </dl>
+        </div>
+        <div class="col-md-4">
+          <dl class="form-row" id="secondaryProductIdentifiers-readOnly">
+            <dt class="col-4 text-right">{{ labels.secondaryProductIdentifiers }}:</dt>
+            <dd class="col-8 text-left">
+              <ul>
+                <li
+                  *ngFor="let row of item?.secondaryProductIdentifiers; index as i"
+                  id="{{'secondaryProductIdentifiers' + i}}">{{row.identifier + " (" + row.identifierType + ")"}}</li>
+              </ul>
+            </dd>
+          </dl>
+          <dl class="form-row" id="productImages-readOnly">
+            <dt class="col-4 text-right">{{ labels.productImages }}:</dt>
+            <dd class="col-8 text-left">{{ item?.productImages }}</dd>
+          </dl>
+          <dl class="form-row" id="productUrl-readOnly">
+            <dt class="col-4 text-right">{{ labels.productUrl }}:</dt>
+            <dd class="col-8 text-left">{{ item?.productUrl }}</dd>
+          </dl>
+          <dl class="form-row" id="productNoun-readOnly">
+            <dt class="col-4 text-right">{{ labels.productNoun }}:</dt>
+            <dd class="col-8 text-left">{{ item?.productNoun }}</dd>
+          </dl>
+          <dl class="form-row" id="productType-readOnly">
+            <dt class="col-4 text-right">{{ labels.productType }}:</dt>
+            <dd class="col-8 text-left">{{ item?.productType }}</dd>
+          </dl>
+          <dl class="form-row" id="unspscCode-readOnly">
+            <dt class="col-4 text-right">{{ labels.unspscCode }}:</dt>
+            <dd class="col-8 text-left">{{ item ? getUnspscDisplayName(item) : '' }}</dd>
+          </dl>
+        </div>
+        <div class="col-md-4">
+          <!--          These fields need to be moved to the new Equipment Card when it is ready -->
+          <!--          <dl class="form-row" id="commonModel-readOnly">-->
+          <!--            <dt class="col-4 text-right">{{ labels.commonModel }}:</dt>-->
+          <!--            <dd class="col-8 text-left">{{ item?.commonModel }}</dd>-->
+          <!--          </dl>-->
+          <!--          <dl class="form-row" id="deviceCode-readOnly">-->
+          <!--            <dt class="col-4 text-right">{{ labels.deviceCode }}:</dt>-->
+          <!--            <dd class="col-8 text-left">{{ item?.deviceCode }}:</dd>-->
+          <!--          </dl>-->
+          <dl class="form-row" id="criticalItemCategoryRef-readOnly">
+            <dt class="col-4 text-right">{{ labels.criticalItemCategoryRef }}:</dt>
+            <dd class="col-8 text-left">{{ item?.criticalItemCategoryRef?.name }}</dd>
+          </dl>
+          <dl class="form-row" id="shortItemDescription-readOnly">
+            <dt class="col-4 text-right">{{ labels.shortItemDescription }}:</dt>
+            <dd class="col-8 text-left">{{ item?.shortItemDescription }}</dd>
+          </dl>
+          <dl class="form-row" id="longItemDescription-readOnly">
+            <dt class="col-4 text-right">{{ labels.longItemDescription }}:</dt>
+            <dd class="col-8 text-left">{{ item?.longItemDescription }}</dd>
+          </dl>
+          <div class="row">
+            <div class="col">
+              <div class="form-row m-3" id="hasExpirationDate-hasManufacturerDate-readOnly">
+                <span class="col-4 text-right bold">{{ labels.hasExpirationDate }}:</span>
+                <span class="col-2 text-left">{{ readonlyValues.hasExpirationDateStr }}</span>
+                <span class="col-4 text-right bold">{{ labels.isGreenProduct }}:</span>
+                <span class="col-2 text-left">{{ readonlyValues.isGreenProductStr }}</span>
+              </div>
+              <div class="form-row m-3" id="isExtendableExpirationDate-isGreenProduct-readOnly">
+                <span class="col-4 text-right bold">{{ labels.isExtendableExpirationDate }}:</span>
+                <span class="col-2 text-left">{{ readonlyValues.isExtendableExpirationDateStr }}</span>
+                <span class="col-4 text-right bold">{{ labels.isColdChainManaged }}:</span>
+                <span class="col-2 text-left">{{ readonlyValues.isColdChainManagedStr }}</span>
+              </div>
+              <div class="form-row m-3" id="hasLotNumber-readOnly">
+                <span class="col-4 text-right bold">{{ labels.hasLotNumber }}:</span>
+                <span class="col-2 text-left">{{ readonlyValues.hasLotNumberStr }}</span>
+                <span class="col-4 text-right bold">{{ labels.isSterile }}:</span>
+                <span class="col-2 text-left">{{ readonlyValues.isSterileStr }}</span>
+              </div>
+              <div class="form-row m-3" id="hasManufacturer-readOnly">
+                <span class="col-4 text-right bold">{{ labels.hasManufactureDate }}:</span>
+                <span class="col-2 text-left">{{ readonlyValues.hasManufactureDateStr }}</span>
+                <span class="col-4 text-right bold">{{ labels.isHazardous }}:</span>
+                <span class="col-2 text-left">{{ readonlyValues.isHazardousStr }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse-with-edit>
+

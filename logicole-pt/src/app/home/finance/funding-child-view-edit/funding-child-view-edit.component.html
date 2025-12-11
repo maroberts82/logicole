@@ -1,0 +1,259 @@
+<ui-view>
+  <div *ngIf="selectedFundingSource" class="row">
+    <div class="col-sm-1">
+      <div>
+        <lc-readonly-label-value [label]="'Financial System'"
+                                 [value]="selectedFundingSource.financialSystemRef.name">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="col-sm-2">
+      <lc-readonly-label-value [label]="'Site'"
+                               [value]="selectedFundingSource.owningOrg.name">
+      </lc-readonly-label-value>
+    </div>
+    <div class="col-sm-9">
+      <div class="container-fluid p-0">
+        <ul class="list-unstyled">
+          <li><strong>{{fundingSourceDisplay}}</strong></li>
+          <li *ngIf="selectedFundingSource.name">
+            {{selectedFundingSource.name}}
+          </li>
+          <li *ngIf="fundingSourceConfig.hasSLOA && selectedFundChild?.fundingNodeChild?.fundingSourceRef">
+            <lc-sloa-line-display [sloa] = "selectedFundChild.fundingNodeChild.fundingSourceRef.sloa"
+                                  [startFiscalYear] = "selectedFundChild.fundingNodeChild.fundingSourceRef.startFiscalYear"
+                                  [endFiscalYear] = "selectedFundChild.fundingNodeChild.fundingSourceRef.endFiscalYear">
+            </lc-sloa-line-display>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="app-table-header card-header bg-gradient-secondary text-white">
+      <h5 class="card-title with-button float-left">
+         {{isNewOrEdit}} {{fundingChildDisplay}}
+        <span *ngIf="selectedFundChild" class="badge ml-1"
+              [ngClass]="(FundingStatus.ACTIVE === selectedFundChild?.fundingNodeChild?.status)
+                ? 'badge-success':'badge-danger'">
+            {{selectedFundChild?.fundingNodeChild?.status | dmlesTitleCase}}
+        </span>
+        <lc-loading-icon *ngIf="isLoadingData" class="ml-1"></lc-loading-icon>
+      </h5>
+      <button *ngIf="isNewOrEdit==='New'" class="btn btn-success float-right" id="fundingChildCreateButton"
+              title="Create {{fundingChildDisplay}}" (click)="saveFundingChild()"
+              [disabled]="!(isGenDataComplete && fundingChildChanged && isFinancialCommodityCodeDataComplete)">
+        <i class="fas fa-save"></i> Create
+      </button>
+      <button *ngIf="isNewOrEdit!=='New'" class="btn btn-success float-right" id="fundingChildSaveButton"
+              title="Save {{fundingChildDisplay}}" (click)="saveFundingChild()"
+              [disabled]="!(isGenDataComplete && fundingChildChanged && isFinancialCommodityCodeDataComplete)">
+        <i class="fas fa-save"></i> Save
+      </button>
+      <button *ngIf="fundingChildConfig.allowRetire
+                     && FundingStatus.ACTIVE === selectedFundChild?.fundingNodeChild?.status"
+              type="button" class="btn btn-primary float-right mr-1" id="fundingChildRetireButton"
+              title="Retire {{fundingChildDisplay}}" (click)="onRetireFundingChild(true)">
+        <i class="fas fa-toggle-off"></i> Retire
+      </button>
+      <button *ngIf="selectedFundChild?.fundingNodeChild?.retiredDate
+                     && fundingSourceStatus === FundingStatus.ACTIVE"
+              type="button" class="btn btn-primary float-right mr-1" id="fundingChildUnretireButton"
+              title="Unretire {{fundingChildDisplay}}" (click)="onRetireFundingChild(false)">
+        <i class="fas fa-toggle-on"></i> Unretire
+      </button>
+    </div>
+    <div *ngIf="!isLoadingData && selectedFundChild && selectedFund" class="card-body">
+      <form name="fundingChildInfoForm">
+        <div class="card mb-3">
+          <div class="card-header">
+            <h5 class="card-title with-button float-left pt-2 mr-1">
+              <span aria-hidden="true">{{fundingNodeDisplay}}:</span>
+            </h5>
+            <div class="form-inline float-left">
+              <select class="form-control" id="fundingNodeId" name="fundingNodeId" [disabled]="!isFundingNodeEnabled"
+                      [(ngModel)]="selectedFund.fundingNode.id" (change)="selectFundingNode()"
+                      title="Parent {{fundingNodeDisplay}}" [attr.aria-label]="fundingNodeDisplay">
+                <option *ngFor="let fundingNode of detailFundingNodes" value="{{fundingNode.id}}">
+                  {{fundingNode.name}} - {{fundingNode.description}}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-sm-5">
+                <div class="form-group">
+                  <label for="name" class="bold no-bottom-margin"> {{fundingChildDisplay}} Name
+                    <span aria-hidden="true" class="text-danger"> *</span>
+                  </label>
+                  <input type="text" class="form-control" id="name" name="name" required
+                         [readOnly]="true" (change)="checkGenData()"
+                         [(ngModel)]="selectedFundChild.fundingNodeChild.name"/>
+                </div>
+                <div class="form-group">
+                  <label for="description" class="bold no-bottom-margin">Description
+                    <span aria-hidden="true" class="text-danger"> *</span>
+                  </label>
+                  <input type="text" class="form-control" id="description" name="description" required
+                         [readOnly]="!isFundingNodeActive" (change)="checkGenData()"
+                         [(ngModel)]="selectedFundChild.fundingNodeChild.description"/>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <label for="fiscalYear" class="bold no-bottom-margin">Fiscal Year
+                        <span aria-hidden="true" class="text-danger"> *</span>
+                      </label>
+                      <input type="text" class="form-control" id="fiscalYear" name="fiscalYear" required readonly
+                             [(ngModel)]="selectedFundChild.fundingNodeChild.fiscalYear"/>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="selectedFundChild?.fundingNodeChild?.authorizedOrgs[0]?.nodeRef" class="form-group">
+                  <label for="authorizedOrg" class="bold no-bottom-margin"> Authorized Organization
+                    <span aria-hidden="true" class="text-danger"> *</span>
+                  </label>
+                  <input type="text" class="form-control" id="authorizedOrg" name="authorizedOrg" required disabled
+                         [value]="selectedFundChild?.fundingNodeChild?.authorizedOrgs[0].nodeRef.name"/>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label class="bold no-bottom-margin">Fund Usage</label>
+                  <div class="card">
+                    <div class="card-body">
+                      <ng-container *ngIf="fundUsageTypes">
+                        <div *ngFor="let usage of fundUsageTypes | orderBy:'name';index as i">
+                          <div class="form-check-inline ml-2">
+                            <input #usageType class="form-check-input" id="usageNotChecked{{i}}"
+                                   type="checkbox" name="usageNotChecked{{i}}" title="UsageNotChecked{{i}}"
+                                   [attr.aria-label]="'UsageNotChecked'+i"
+                                   [disabled]="!usage.isSelectable || !fundingChildConfig.usageEditable"
+                                   [checked]="usage.isSelected"
+                                   (click)="onUsageTypeClicked(usage, usageType)">
+                            <label class="form-check-label" for="usageNotChecked{{i}}">{{usage.name}}</label>
+                          </div>
+                        </div>
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="card">
+                  <div class="card-header pb-0">
+                    <h5 *ngIf="selectedFundChild?.fundingNodeChild?.target>0">
+                      <strong>
+                         Target
+                        <span *ngIf="fundingChildConfig.requireTarget" aria-hidden="true" class="text-danger"> *</span>
+                        <span class="badge badge-success float-right p-lg-2">Active</span>
+                      </strong>
+                    </h5>
+                    <h5 *ngIf="selectedFundChild?.fundingNodeChild?.target<=0">
+                      <strong>
+                         Target
+                        <span *ngIf="fundingChildConfig.requireTarget" aria-hidden="true" class="text-danger"> *</span>
+                        <span class="badge badge-warning float-right p-lg-2">At {{fundingNodeDisplay}}</span>
+                      </strong>
+                    </h5>
+                    <h5 *ngIf="selectedFundChild?.fundingNodeChild?.targetLevel==='NONE'">
+                      <strong>
+                         Target
+                        <span *ngIf="fundingChildConfig.requireTarget" aria-hidden="true" class="text-danger"> *</span>
+                        <span class="badge badge-danger float-right p-lg-2">None</span>
+                      </strong>
+                    </h5>
+                  </div>
+                  <div class="card-body">
+                    <div *ngIf="isTargetLevelRequired" class="form-group">
+                      <label for="targetLevel"><strong> Target Enforcement Level</strong>
+                        <span class="text-danger" aria-hidden="true"> *</span>
+                      </label>
+                      <select class="form-control" id="targetLevel" name="targetLevel" (change)="selectTargetLevel()"
+                              [required]="isTargetLevelRequired"
+                              [(ngModel)]="selectedFundChild.fundingNodeChild.targetLevel"
+                              title="Select the target Enforcement Level">
+                        <option *ngFor="let targetLevel of targetLevels" value="{{targetLevel.level}}">
+                          {{targetLevel.description}}
+                        </option>
+                      </select>
+                    </div>
+                    <p *ngIf="targetLevelText" class="text-muted">{{targetLevelText}}</p>
+                    <div (change)="changeTarget()">
+                      <lc-target-currency-input
+                        [data]="selectedFundChild?.fundingNodeChild?.target"
+                        title='Target' inputId='fundingChildTarget'
+                        [isRequired]="fundingChildConfig.requireTarget"
+                        [isReadOnly]="!fundingChildConfig.isTargetEditable || !isFundingNodeActive ||
+                                      (fundingChildConfig.lockTargetOnceUsed &&
+                                      selectedFundChild?.usableAvailableBalance !== selectedFundChild?.fundingNodeChild.balances?.availableBalance)"
+                        [showParent]="true" [hasParentTarget]="true" [hasParentAvailableBalance]="true" [showLabel]="false"
+                        [parentDisplay]="fundingNodeDisplay"
+                        [parentTarget]="selectedFund.fundingNode.target"
+                        [parentAvailableBalance]="selectedFund?.usableAvailableBalance"
+                        [totalUsage]="selectedFundChild?.fundingNodeChild?.balances?.total"
+                        (callback)="selectedFundChild.fundingNodeChild.target = $event"
+                        (isValueValid)="isTargetValid = $event">
+                      </lc-target-currency-input>
+                    </div>
+                    <p *ngIf="targetLevelWarning" class="bg-primary">
+                      <strong>{{targetLevelWarning}}</strong></p>
+                    <div>
+                      <lc-switch switchId="isDefault" name="isDefault" label="Is Default" (change)="dataChanged()"
+                                 [(ngModel)]="selectedFundChild.fundingNodeChild.isDefault">
+                      </lc-switch>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+      <lc-detail-item *ngIf="showBalanceData"
+                      [selectedFund]="selectedFundChild"
+                      [fieldConfig]="fundingChildConfig?.fieldConfig" [isChild]="true"
+                      [balanceFormula]="balanceFormula">
+      </lc-detail-item>
+      <lc-financial-commodities (change)="dataChanged()" [nodeLevel]="'CHILD'" [hasParentTarget]="true"
+                                [categories]="selectedFundChild?.fundingNodeChild?.categories"
+                                [financialSystemId]="selectedFundingSource.financialSystemRef.id"
+                                [fundingNodeId]="selectedFundChild?.fundingNodeChild?.id"
+                                [nodeTarget]="selectedFundChild?.fundingNodeChild?.target"
+                                [fundingNode]="selectedFundChild?.fundingNodeChild"
+                                [allowCategoryTargets]="fundingChildConfig.allowCategoryTargets"
+                                [requireCategoryTargets]="fundingChildConfig.requireCategoryTargets"
+                                [balanceFormula]="balanceFormula"
+                                (callback)="selectedFundChild.fundingNodeChild.categories = $event"
+                                (isCommodityDataValid)="isFinancialCommodityCodeDataComplete = fundingChildChanged = $event">
+      </lc-financial-commodities>
+    </div>
+    <div class="card-footer">
+      <div class="col-md-12">
+        <div class="btn-group float-left">
+          <button type="button" class="btn btn-primary"
+                  (click)="goBack()" id="backButtonBottom" title="Return to {{fundingChildDisplay}} Detail">
+            <i class="fas fa-arrow-left"></i> Back
+          </button>
+        </div>
+        <div class="btn-group float-right">
+          <button *ngIf="isNewOrEdit==='New'" type="button" class="btn btn-success"
+                  [disabled]="!(isGenDataComplete && fundingChildChanged && isFinancialCommodityCodeDataComplete)"
+                  id="createButtonBottom" (click)="saveFundingChild()" title="Create {{fundingChildDisplay}}}">
+            <i class="fas fa-save"></i> Create
+          </button>
+          <button *ngIf="isNewOrEdit!=='New'" type="button" class="btn btn-success"
+                  [disabled]="!(isGenDataComplete && fundingChildChanged && isFinancialCommodityCodeDataComplete)"
+                  id="saveButtonBottom" (click)="saveFundingChild()" title="Save {{fundingChildDisplay}}}">
+            <i class="fas fa-save"></i> Save
+          </button>
+          <button type="button" class="btn btn-danger" [disabled]="!fundingChildChanged"
+                  (click)="revert()" id="revertButtonBottom" title="Revert all data to original values">
+            <i class="fas fa-redo"></i> Revert
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

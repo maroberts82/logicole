@@ -1,0 +1,81 @@
+<form #locationForm="ngForm" name="locationForm">
+  <div class="card mt-2">
+    <div class="card-header lc-card-header">
+      <span class="h5 cursor-pointer lc-card-header-text" (click)="locationCollapsed=!locationCollapsed"
+            (keyup.enter)="locationCollapsed=!locationCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="locationCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Location
+      </span>
+      <div class="float-right" *ngIf="isAllowedToEditLocationElement">
+        <lc-button buttonId="editLocationButton"
+                   type="edit"
+                   title="Edit Work Order Location Information"
+                   ariaLabel="Edit Work Order Location Information"
+                   (buttonClicked)="onLocationEdit()"
+                   *ngIf="!isLocationEditMode"
+                   [isDisabled]="isEditDisabled"></lc-button>
+        <lc-button buttonId="saveLocationButton"
+                   type="save"
+                   title="Save Work Order Location Information"
+                   ariaLabel="Save Work Order Location Information"
+                   (buttonClicked)="onUpdateWorkOrderLocation()"
+                   *ngIf="isLocationEditMode"></lc-button>
+        <lc-button buttonId="cancelLocationButton"
+                   type="cancel"
+                   title="Cancel Work Order Location Information Change"
+                   ariaLabel="Cancel Work Order Location Information Change"
+                   (buttonClicked)="onCancelLocationEdit()"
+                   *ngIf="isLocationEditMode"></lc-button>
+      </div>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!locationCollapsed" [collapse]="locationCollapsed">
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value
+            label="Installation"
+            name="installation"
+            [value]="installationName"></lc-readonly-label-value>
+        </div>
+        <div class="col-md-3">
+          <lc-readonly-label-value label="Site"
+                                   [value]="workOrder.siteRef.rpsuid + ' - ' + workOrder.siteRef.name"
+                                   *ngIf="!isLocationEditMode"></lc-readonly-label-value>
+          <lc-dropdown inputId="site"
+                       name="site"
+                       label="Site"
+                       bindLabel="displayName"
+                       bindValue="name"
+                       loadingText="Loading ..."
+                       placeHolder="Select a Site"
+                       [options]="siteList"
+                       [isRequired]="true"
+                       [multiple]="false"
+                       [closeOnSelect]="true"
+                       [(ngModel)]="selectedSiteName"
+                       (valueChange)="siteSelected($event)"
+                       *ngIf="isLocationEditMode"></lc-dropdown>
+        </div>
+        <div class="col-md-3">
+          <lc-readonly-label-value label="Facility"
+                                   [value]="workOrder.facilityRef?.facilityNumber + ' - ' + workOrder.facilityRef?.name"
+                                   *ngIf="!isLocationEditMode"></lc-readonly-label-value>
+          <a href="javascript:void(0)" (click)="viewDrawing()" *ngIf="!isLocationEditMode && selectedFacilityName && hasDrawing">
+            View Drawing
+          </a>
+
+          <lc-dropdown inputId="facility"
+                       name="facility"
+                       label="Facility"
+                       bindLabel="displayName"
+                       placeHolder="Select a Facility"
+                       loadingText="Loading ..."
+                       [options]="facilityList"
+                       [isRequired]="true"
+                       [(ngModel)]="selectedFacilityName"
+                       (valueChange)="facilitySelected($event)"
+                       [disabled]="!selectedSite"
+                       *ngIf="isLocationEditMode"></lc-dropdown>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

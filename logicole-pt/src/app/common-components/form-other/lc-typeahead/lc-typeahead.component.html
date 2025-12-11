@@ -1,0 +1,47 @@
+<div class="form-group">
+  <label for="{{inputId}}" *ngIf="label" class="bold no-bottom-margin mr-1">
+    <span class="text-danger" *ngIf="isRequired === true">*</span> {{label}}
+  </label>
+  <div class="input-group">
+    <div class="input-group-prepend">
+      <span class="input-group-text"><i class="fas fa-filter"></i></span>
+    </div>
+    <input
+      class="form-control {{classes}}"
+      #typeaheadInput="ngModel"
+      id="{{inputId}}"
+      name="{{inputId}}"
+      placeholder="{{placeHolder}}"
+      container="body"
+      [typeaheadOptionField]="typeaheadViewData"
+      [maxlength]="charLimit"
+      [readonly]="isReadOnly"
+      [required]="isRequired"
+      [typeahead]="entireList || entireList$"
+      [typeaheadAsync]="!!entireList$"
+      [typeaheadWaitMs]="!!entireList$ ? typeaheadWaitMs : 0"
+      (blur)="hasFocus=false;addTrim();onTouched()"
+      (change)="preventFreeformInput();"
+      (focus)="hasFocus=true"
+      (keyup)="emitChange(typeaheadValue)"
+      (typeaheadOnSelect)="typeaheadOnSelect($event)"
+      [(ngModel)]="typeaheadValue"
+      [typeaheadItemTemplate]="disableHighlight ? template : ''"
+    >
+  </div>
+  <small class="form-text text-muted"
+         *ngIf="(charLimit >= 20 && typeaheadValue?.length >= (charLimit - 20)) && hasFocus">
+    {{charLimit}} character limit. Characters left: {{charLimit - typeaheadValue?.length}}
+  </small>
+  <div class="validation-error" tabindex="0" role="alert"
+       *ngIf="typeaheadInput.invalid && (typeaheadInput.dirty || typeaheadInput.touched) && !isReadOnly">
+    {{errorDisplayMsg}}
+  </div>
+</div>
+
+<ng-template #template let-match="match" let-query="query">
+  <div [innerHTML]="removeHighlights(match, query)">
+  </div>
+</ng-template>
+
+

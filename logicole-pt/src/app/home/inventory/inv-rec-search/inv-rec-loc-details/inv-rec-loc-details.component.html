@@ -1,0 +1,1820 @@
+<span class="sr-only" role="alert" aria-live="assertive">Inventory Record Location Details page loaded</span>
+<div class="col-sm-12 animated fadeIn manageGroupInvitation manageUserProfile">
+  <div class="card">
+    <div class="card-header text-white bg-gradient-secondary">
+      <div class="row">
+        <div class="col-sm-12" tabindex="0">
+          <span class="float-left title"><i class="fas fa-cubes"></i> Inventory Item's Location Details</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row padding-ew-20">
+        <div class="col-md-12">
+          <h2 role="presentation">{{inventoryService.getSelectedInventoryRecord().itemRef.shortItemDescription}}
+            <div class="card float-right margin-10-e bg-gradient-danger"
+                 *ngIf="isLocked()">
+              <small>{{countInProgress? "Physical Inventory - In Progress;":""}} Location Locked</small>
+            </div>
+            <br>
+            <small>Customer Item ID: {{inventoryService.selectedInventoryRecord.catalogRef?.catalogItemIdentifier ?
+              inventoryService.selectedInventoryRecord.catalogRef.catalogItemIdentifier: null}}</small>
+            <br>
+            <small>Enterprise Product ID: {{inventoryService.getSelectedInventoryRecord().itemRef?.enterpriseProductIdentifier ?
+              inventoryService.getSelectedInventoryRecord().itemRef.enterpriseProductIdentifier: null}}</small>
+            <br>
+            <small>Price:&nbsp;{{(inventoryService.getSelectedInventoryRecord().movingAverageCost ?
+                inventoryService.getSelectedInventoryRecord().movingAverageCost : 0) | currency}}&nbsp;&nbsp;
+              Package Description:&nbsp;{{inventoryService.getSelectedInventoryRecord().unitOfInventory?.packageBase.packageUnit}} of
+              {{inventoryService.getSelectedInventoryRecord().unitOfInventory.packageBase.qty}}
+            </small>
+            <br>
+              <small>On Hand Balance:&nbsp;{{shelfQuantity.onHandQuantity}}
+                &nbsp; Level: {{planningService?.selectedPlanningRecord?.currentLevel ? planningService?.selectedPlanningRecord?.currentLevel : 0}}
+                &nbsp; Level Type: {{planningService?.selectedPlanningRecord?.currentLevelType ? planningService.selectedPlanningRecord.currentLevelType : null}}
+                &nbsp; Reorder: {{planningService?.selectedPlanningRecord?.currentReorder ? planningService?.selectedPlanningRecord?.currentReorder : 0}}
+              </small>
+          </h2>
+          <hr/>
+          <div class="row col-md-12">
+            <div class="col-md-3">
+              <label>Location: </label>
+              {{inventoryService.getSelectedInventoryItemLocation()?.locationRef?.hierarchy ?
+                inventoryService.getSelectedInventoryItemLocation().locationRef?.hierarchy : '' }}
+            </div>
+            <br>
+            <div class="col-md-3">
+              <label>Type:</label>
+              {{inventoryService.getSelectedInventoryItemLocation()?.locationRef?.locationTypeRef?.name ?
+                inventoryService.getSelectedInventoryItemLocation().locationRef.locationTypeRef.name : ''}}
+            </div>
+            <br>
+            <div class="col-md-3 read-only-data text-center">
+              <label>Primary:&nbsp;</label>
+                <lc-checkbox checkBoxId="primaryLocationCheckBox" ngDefaultControl
+                             name="primaryLocationCheckBox"
+                             ariaLabel="{{inventoryService.selectedInventoryItemLocation.isPrimaryLocation ?
+                             'is the Primary Location' : 'is not Primary Location'}}"
+                             [disabled]="true"
+                             [title]="inventoryService.selectedInventoryItemLocation.isPrimaryLocation ?
+                             'is the Primary Location' : 'is not Primary Location'"
+                             [(ngModel)]="inventoryService.selectedInventoryItemLocation.isPrimaryLocation">
+                </lc-checkbox>
+            </div>
+            <br>
+            <div class="col-md-3">
+              <label>Last Inventory Date:</label>
+              <span *ngIf="lastAuditDate"> {{lastAuditDate | date:'dd MMM yyyy'}}<br></span>
+            </div>
+          </div>
+          <hr/>
+
+
+
+          <div class="card">
+
+
+
+
+              <div class="row">
+                <div class="col-12" *ngIf="inventoryService.isItemPlanningConfiguration">
+                    <lc-button buttonId="gainButton"
+                               type="other"
+                               icon="fas fa-plus-square"
+                               [classes]="'btn btn-success float-left margin-10-e'"
+                               [ngClasses]="(showGainRecord ? ' border-primary' : '')"
+                               [text]="'Gain'"
+                               [title]="'Inventory Gain'"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="bottom"
+                               [isDisabled]="disabledUntilLaterRelease || isLocked()"
+                               *ngIf="showGainButton()"
+                               ariaLabel="Inventory Gain"
+                               (buttonClicked)="actionTypeSelect('gain')"
+
+                    ></lc-button>
+                    <lc-button buttonId="lossButton"
+                               type="other"
+                               icon="fas fa-minus-square"
+                               [classes]="'btn btn-success float-left margin-10-e'"
+                               [ngClasses]="(showLossRecord ? ' border-primary' : '')"
+                               [text]="'Loss'"
+                               [title]="'Inventory Loss'"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="bottom"
+                               [isDisabled]="disabledUntilLaterRelease || isLocked()"
+                               *ngIf="showLossButton()"
+                               ariaLabel="Inventory Loss"
+                               (buttonClicked)="actionTypeSelect('loss')"></lc-button>
+                    <lc-button buttonId="destructionButton"
+                               type="other"
+                               icon="fas fa-gavel"
+                               [classes]="'btn btn-success float-left margin-10-e'"
+                               [ngClasses]="(showDestructRecord ? ' border-primary' : '')"
+                               [text]="'Destruction'"
+                               [title]="'Inventory Destruction'"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="bottom"
+                               [isDisabled]="disabledUntilLaterRelease || isLocked()"
+                               *ngIf="showDestructButton()"
+                               ariaLabel="Inventory Destruction"
+                               (buttonClicked)="actionTypeSelect('destruction')"></lc-button>
+                    <lc-button buttonId="transferButton"
+                               type="other"
+                               icon="fas fa-arrow-circle-right"
+                               [classes]="'btn btn-success float-left margin-10-e'"
+                               [ngClasses]="(showTransferRecord ? ' border-primary' : '')"
+                               [text]="'Transfer'"
+                               [title]="'Inventory Transfer'"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="bottom"
+                               [isDisabled]="disabledUntilLaterRelease || isLocked()"
+                               *ngIf="showTransferButton()"
+                               ariaLabel="Inventory Transfer"
+                               (buttonClicked)="actionTypeSelect('transfer')"></lc-button>
+                    <lc-button buttonId="customerReturnButton"
+                               type="other"
+                               icon="fas fa-arrow-circle-left"
+                               [classes]="'btn btn-success float-left margin-10-e'"
+                               [ngClasses]="(showCustomerReturnRecord ? ' border-primary' : '')"
+                               [text]="'Customer Return'"
+                               [title]="'Customer Return'"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="bottom"
+                               [isDisabled]="disabledUntilLaterRelease || isLocked()"
+                               *ngIf="showCustomerReturnButton()"
+                               ariaLabel="Customer Return"
+                               (buttonClicked)="actionTypeSelect('return')"></lc-button>
+                    <lc-button buttonId="commercialReturnButton"
+                               type="other"
+                               icon="fas fa-arrow-circle-up"
+                               [classes]="'btn btn-success float-left margin-10-e'"
+                               [ngClasses]="(showCommercialReturnRecord ? ' border-primary' : '')"
+                               [text]="'Commercial Return'"
+                               [title]="'Commercial Return'"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="bottom"
+                               [isDisabled]="disabledUntilLaterRelease || isLocked()"
+                               *ngIf="showCommercialButton()"
+                               ariaLabel="Commercial Return"
+                               (buttonClicked)="actionTypeSelect('commercial')">
+                    </lc-button>
+                  <button buttonId="nonRoutineIssue"
+                             [ngClass]="{'btn': true, 'btn-success': true, 'float-left': true, 'margin-10-e' : true,   'active' : (isStratRefSelected && isSelectedStratNonRoutineIssuable && !stratificationDetailsSectionEditable),  'disabled': !(isStratRefSelected && isSelectedStratNonRoutineIssuable && !stratificationDetailsSectionEditable)}"
+                             title="Non Routine Issue"
+                             [popover]="accountabilityActionDisabledReasons.get(nonRoutineAcctActionKey)?.join(', ')"
+                             [attr.aria-label]="accountabilityActionDisabledReasons.get(nonRoutineAcctActionKey)?.join(', ')"
+                             aria-haspopup="true"
+                             [placement]="'top left'"
+                             triggers="hover focus click"
+                             *ngIf="showNonRoutineIssueButton()"
+                             (click)="actionTypeSelect('nonRoutineIssue')">
+                      <i  [ngClass]="{'fas': true, 'fa-arrow-circle-down': true,
+                            'white': (isStratRefSelected && isSelectedStratNonRoutineIssuable  && !stratificationDetailsSectionEditable),
+                                    'black': !(isStratRefSelected && isSelectedStratNonRoutineIssuable  && !stratificationDetailsSectionEditable)}"
+                          [style.pointer-events]="(isStratRefSelected && isSelectedStratNonRoutineIssuable) ? 'none' : 'auto'"></i>
+                      <span [ngClass]="{'white': (isStratRefSelected && isSelectedStratNonRoutineIssuable  && !stratificationDetailsSectionEditable),
+                          'black': (!isStratRefSelected || !isSelectedStratNonRoutineIssuable ||  stratificationDetailsSectionEditable)}"> Non Routine Issue</span>
+                    </button>
+                </div>
+              </div>
+
+
+              <!--  Gain-->
+              <div class="row" [hidden]="!showGainReadOnly()" *ngIf="!testingGainRecord">
+                <form #gainInformationForm="ngForm" id="gainInformationForm" name="gainInformationForm">
+                  <div class="col-12 table-responsive" tabindex="0">
+                    <table class="table table-striped" id="extraGainItemTable">
+                      <tr>
+                        <th><span class="text-danger">*</span> Gain Type</th>
+                        <th><span class="text-danger">*</span> Stratification State</th>
+                        <th><span class="text-danger">*</span> Lot Number</th>
+                        <th><span class="text-danger">*</span> Expiration Date</th>
+                        <th> Manufacturer Date</th>
+                        <th><span class="text-danger">*</span> Quantity</th>
+                        <th>External Document Number</th>
+                        <th>Comments/Purpose</th>
+                        <th style="width: 20px"></th>
+                        <th style="width: 20px"></th>
+                      </tr>
+                      <tr class="">
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='description'
+                            inputId="gainType"
+                            label="Gain Type"
+                            [hideLabel]="true"
+                            name="gainType"
+                            placeHolder='Choose A Gain Type'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="gainTypes"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            [(ngModel)]="selectedGainType">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='name'
+                            inputId="stratificationStateToGain"
+                            label="Stratification State"
+                            [hideLabel]="true"
+                            name="stratificationStateToGain"
+                            placeHolder='Choose A Stratification State'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="stratificationRefs"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            (valueChange)="determineLotNumbers(selectedstratificationRefTo.name)"
+                            [(ngModel)]="selectedstratificationRefTo">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group" *ngIf="!addNewLotNumber">
+                          <lc-dropdown
+                            *ngIf="lotNumbers.length > 1"
+                            bindLabel='name'
+                            inputId="lotNumberGain"
+                            label="Lot Number"
+                            [hideLabel]="true"
+                            name="lotNumberGain"
+                            placeHolder='Choose A Lot Number'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="lotNumbers"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            (valueChange)="determineLotInfo(selectedLotNumber)"
+                            [(ngModel)]="selectedLotNumber">
+                          </lc-dropdown>
+                          <form name="lotNumberReadOnlySelectForm" *ngIf="lotNumbers.length < 2">
+                            <lc-readonly-label-value [value]="selectedLotNumber">
+                            </lc-readonly-label-value>
+                          </form>
+                          <div class="form-actions" style="padding-top: 10px">
+                            <lc-button buttonId="gainLotNumberButton"
+                                       type="other"
+                                       [classes]="'btn btn-primary'"
+                                       [text]="lotNumberButtonText"
+                                       [title]="lotNumberButtonText"
+                                       [titleAsTooltip]="true"
+                                       tooltipPlacement="right"
+                                       [isDisabled]="lotNumbers.length === 0"
+                                       ariaLabel="{{lotNumberButtonText}}"
+                                       (buttonClicked)="toggleAddNewLotNumber()"></lc-button>
+                          </div>
+                        </td>
+                        <td class="form-group" *ngIf="!addNewLotNumber">
+                          <form name="expirationDateReadOnlyForm">
+                            <lc-readonly-label-value
+                              [value]="(isValidDate(selectedExpirationDate)) ? (selectedExpirationDate | dmlesDate) : ''">
+                            </lc-readonly-label-value>
+                          </form>
+                        </td>
+                        <td class="form-group" *ngIf="!addNewLotNumber">
+                          <form name="manufacturerDateReadOnlyForm">
+                            <lc-readonly-label-value
+                              [value]="(isValidDate(selectedManufacturerDate)) ? (selectedManufacturerDate | dmlesDate) : ''">
+                            </lc-readonly-label-value>
+                          </form>
+                        </td>
+                        <td class="form-group" *ngIf="addNewLotNumber">
+                          <lc-text-input inputId="lotNumberAddGain"
+                                         name="lotNumberAddGain"
+                                         [isRequired]="true"
+                                         label="Lot Number"
+                                         [hideLabel]="true"
+                                         [title]="'Lot Number'"
+                                         maxlength="120"
+                                         [(ngModel)]="selectedLotNumber">
+                          </lc-text-input>
+                          <div class="form-actions" style="padding-top: 10px">
+                            <lc-button buttonId="newNumberButton"
+                                       type="other"
+                                       [classes]="'btn btn-primary'"
+                                       [text]="lotNumberButtonText"
+                                       [title]="lotNumberButtonText"
+                                       [titleAsTooltip]="true"
+                                       tooltipPlacement="right"
+                                       [isDisabled]="lotNumbers.length === 0"
+                                       ariaLabel="{{lotNumberButtonText}}"
+                                       (buttonClicked)="toggleAddNewLotNumber()"></lc-button>
+                          </div>
+                        </td>
+                        <td class="form-group" *ngIf="addNewLotNumber">
+                          <lc-date-input
+                            [inputId]="'expirationDate'"
+                            name="expirationDate"
+                            label="Expiration Date"
+                            title="Expiration Date"
+                            [hideLabel]="true"
+                            [isRequired]="true"
+                            [(ngModel)]="selectedExpirationDate"
+                            [placement]="'bottom'"
+                            [dateFormatAsAriaLabel]="true"
+                            [minDate]="minDate"
+                          >
+                          </lc-date-input>
+                        </td>
+                        <td class="form-group" *ngIf="addNewLotNumber">
+                          <lc-date-input
+                            [inputId]="'manufacturerDate'"
+                            name="manufacturerDate"
+                            label="Manufacturer Date"
+                            title="Manufacturer Date"
+                            [hideLabel]="true"
+                            [isRequired]="false"
+                            [(ngModel)]="selectedManufacturerDate"
+                            [placement]="'bottom'"
+                            [dateFormatAsAriaLabel]="true"
+                            [minDate]="minDate"
+                            #manufacturerDate="ngModel">
+                          </lc-date-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-number-input inputId="gainQuantity"
+                                           [title]="'How many you are gaining?'"
+                                           label="Quantity"
+                                           name="gainQuantity"
+                                           [hideLabel]="true"
+                                           [isRequired]="true"
+                                           minimumValue="1"
+                                           maximumValue="9999"
+                                           [(ngModel)]="gainQuantity"
+                          >
+                          </lc-number-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="gainExternalDocumentNumber"
+                                         name="gainExternalDocumentNumber"
+                                         [isRequired]="false"
+                                         label="External Document Number"
+                                         [placeholder]="'External Document Number'"
+                                         [hideLabel]="true"
+                                         [title]="'What is the External Doc?'"
+                                         maxlength="120"
+                                         [(ngModel)]="gainExternalDocumentNumber">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="gainComments"
+                                         name="gainComments"
+                                         [isRequired]="false"
+                                         label="Comments/Purpose"
+                                         [placeholder]="'Comments'"
+                                         [hideLabel]="true"
+                                         [title]="'Additional Comments'"
+                                         maxlength="120"
+                                         [(ngModel)]="gainComments">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="save"
+                                       buttonId="saveGainButton"
+                                       title="Save Gain"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Save Gain"
+                                       (click)="recordGain()">
+                            </lc-button>
+                          </div>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="cancel"
+                                       buttonId="cancelGainButton"
+                                       title="Cancel Gain"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Cancel Gain"
+                                       (click)="showGainRecord=false; isAnActionOpen=false">
+                            </lc-button>
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </form>
+              </div>
+
+              <!--  Loss -->
+              <div class="row" [hidden]="!showLossReadOnly()" *ngIf="!testingLossRecord">
+                <form #lossInformationForm="ngForm" id="lossInformationForm" name="lossInformationForm">
+                  <div class="col-sm-12 table-responsive" tabindex="0">
+                    <table class="table table-striped" id="extraLossItemTable">
+                      <tr>
+                        <th><span class="text-danger">*</span> Loss Type</th>
+                        <th><span class="text-danger">*</span> Stratification State</th>
+                        <th *ngIf="lotNumbers.length > 1"><span class="text-danger">*</span> Lot Number</th>
+                        <th><span class="text-danger">*</span> Quantity</th>
+                        <th>External Document Number</th>
+                        <th>Comments/Purpose</th>
+                        <th>Transportation Required?</th>
+                        <th style="width: 20px"></th>
+                        <th style="width: 20px"></th>
+                      </tr>
+                      <tr class="">
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='description'
+                            inputId="lossType"
+                            label="Loss Type"
+                            [hideLabel]="true"
+                            name="lossType"
+                            placeHolder='Choose A Loss Type'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="lossTypes"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            [(ngModel)]="selectedLossType">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='name'
+                            inputId="stratificationStateFromLoss"
+                            label="Stratification State"
+                            [hideLabel]="true"
+                            name="stratificationStateFromLoss"
+                            placeHolder='Choose A Stratification State'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="stratificationRefsWithQuantities"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            (valueChange)="initializeDestructionQuantity();determineLotNumbers(selectedstratificationRefFrom.name)"
+                            [(ngModel)]="selectedstratificationRefFrom">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group" *ngIf="lotNumbers.length > 1">
+                          <lc-dropdown
+                            *ngIf="lotNumbers.length > 1"
+                            bindLabel='name'
+                            inputId="lotNumberLoss"
+                            label="Lot Number"
+                            [hideLabel]="true"
+                            name="lotNumberLoss"
+                            placeHolder='Choose A Lot Number'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="lotNumbers"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            [(ngModel)]="selectedLotNumber">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <lc-number-input inputId="lossQuantity"
+                                           [title]="'How many you are losing?'"
+                                           label="Quantity"
+                                           name="lossQuantity"
+                                           [hideLabel]="true"
+                                           [isRequired]="true"
+                                           minimumValue="1"
+                                           maximumValue="{{determineMaxQty()}}"
+                                           [(ngModel)]="lossQuantity"
+                          >
+                          </lc-number-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="lossExternalDocumentNumber"
+                                         name="lossExternalDocumentNumber"
+                                         [isRequired]="false"
+                                         label="External Document Number"
+                                         [placeholder]="'External Document Number'"
+                                         [hideLabel]="true"
+                                         [title]="'What is the External Doc?'"
+                                         maxlength="120"
+                                         [(ngModel)]="lossExternalDocumentNumber">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="lossComments"
+                                         name="lossComments"
+                                         [isRequired]="false"
+                                         label="Comments/Purpose"
+                                         [placeholder]="'Comments'"
+                                         [hideLabel]="true"
+                                         [title]="'Additional Comments'"
+                                         maxlength="120"
+                                         [(ngModel)]="lossComments">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-switch
+                            switchId="transportationRequiredCheckbox"
+                            name="transportationRequiredCheckbox"
+                            [(ngModel)]="isTransportationRequiredForLoss"
+                            ngDefaultControl
+                            [isDisabled]="false"
+                            title="Is Transportation Required?"
+                            aria-label="Is Transportation Required?"
+                            [hideLabel]="true"
+                            [label]="'Allow Resale'">
+                          </lc-switch>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="save"
+                                       buttonId="saveLossButton"
+                                       title="Save Loss"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Save Loss"
+                                       (click)="recordLoss()">
+                            </lc-button>
+                          </div>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="cancel"
+                                       buttonId="cancelLossButton"
+                                       title="Cancel Loss"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Cancel Loss"
+                                       (click)="showLossRecord=false; isAnActionOpen=false">
+                            </lc-button>
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </form>
+              </div>
+
+              <!--  Destruction -->
+              <div class="row" [hidden]="!showDestructReadOnly()" *ngIf="!testingDestructRecord">
+                <form #destructionInformationForm="ngForm">
+                  <div class="col-sm-12 table-responsive" tabindex="0">
+                    <table class="table table-striped" id="extraDestructItemTable">
+                      <tr>
+                        <th class="width-size-500"><span class="text-danger">*</span> Destruction Method</th>
+                        <th><span class="text-danger">*</span> Stratification State</th>
+                        <th *ngIf="lotNumbers.length > 1"><span class="text-danger">*</span> Lot Number</th>
+                        <th><span class="text-danger">*</span> Quantity</th>
+                        <th>External Document Number</th>
+                        <th>Comments/Purpose</th>
+                        <th style="width: 20px"></th>
+                        <th style="width: 20px"></th>
+                      </tr>
+                      <tr class="">
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='name'
+                            inputId="destructionMethod"
+                            label="Destruction Method"
+                            [hideLabel]="true"
+                            name="destructionMethod"
+                            placeHolder='Choose A Destruction Method'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="destructionMethods"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            [(ngModel)]="selectedDestructionMethod">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='name'
+                            inputId="stratificationStateFromDestruction"
+                            label="Stratification State"
+                            [hideLabel]="true"
+                            name="stratificationStateFromDestruction"
+                            placeHolder='Choose A Stratification State'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="stratificationRefsWithQuantities"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            (valueChange)="initializeLossQuantity();determineLotNumbers(selectedstratificationRefFrom.name)"
+                            [(ngModel)]="selectedstratificationRefFrom">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group" *ngIf="lotNumbers.length > 1">
+                          <lc-dropdown
+                            *ngIf="lotNumbers.length > 1"
+                            bindLabel='name'
+                            inputId="lotNumberDestruction"
+                            label="Lot Number"
+                            [hideLabel]="true"
+                            name="lotNumberDestruction"
+                            placeHolder='Choose A Lot Number'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="lotNumbers"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            [(ngModel)]="selectedLotNumber">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <lc-number-input inputId="destructQuantity"
+                                           [title]="'How many you are destroying?'"
+                                           label="Quantity"
+                                           name="destructQuantity"
+                                           [hideLabel]="true"
+                                           [isRequired]="true"
+                                           minimumValue="1"
+                                           maximumValue="{{determineMaxQty()}}"
+                                           [(ngModel)]="lossQuantity"
+                          >
+                          </lc-number-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="destructExternalDocumentNumber"
+                                         name="destructExternalDocumentNumber"
+                                         [isRequired]="false"
+                                         label="External Document Number"
+                                         [placeholder]="'External Document Number'"
+                                         [hideLabel]="true"
+                                         [title]="'What is the External Doc?'"
+                                         maxlength="120"
+                                         [(ngModel)]="destructionExternalDocumentNumber">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="destructComments"
+                                         name="destructComments"
+                                         [isRequired]="false"
+                                         label="Comments/Purpose"
+                                         [placeholder]="'Comments'"
+                                         [hideLabel]="true"
+                                         [title]="'Additional Comments'"
+                                         maxlength="120"
+                                         [(ngModel)]="destructionComments">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="save"
+                                       buttonId="saveDestructionButton"
+                                       title="Save Destruction"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Save Destruction"
+                                       (click)="recordDestruction()">
+                            </lc-button>
+                          </div>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="cancel"
+                                       buttonId="cancelDestructButton"
+                                       title="Cancel Destruct"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Cancel Destruct"
+                                       (click)="showDestructRecord=false; isAnActionOpen=false">
+                            </lc-button>
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </form>
+              </div>
+
+              <!--  Transfer -->
+              <div class="row" [hidden]="!showTransferReadOnly()" *ngIf="!testingTransferRecord">
+                <form #transferInformationForm="ngForm">
+                  <div class="col-sm-12 table-responsive" tabindex="0">
+                    <table class="table table-striped" id="extraTransferItemTable">
+                      <tr>
+                        <th><span class="text-danger">*</span> Transfer From</th>
+                        <th *ngIf="lotNumbers.length > 1"><span class="text-danger">*</span> Lot Number From</th>
+                        <th><span class="text-danger">*</span> Transfer To</th>
+                        <th><span class="text-danger">*</span> Quantity</th>
+                        <th>Storage Area</th>
+                        <th>Location</th>
+                        <th>External Document Number</th>
+                        <th>Comments/Purpose</th>
+                        <th style="width: 20px"></th>
+                        <th style="width: 20px"></th>
+                      </tr>
+                      <tr class="">
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='name'
+                            inputId="stratificationStateFrom"
+                            label="Transfer From"
+                            [hideLabel]="true"
+                            name="stratificationStateFrom"
+                            placeHolder='Choose A Stratification State'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="stratificationRefsWithQuantities"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            (valueChange)="initializeTransferQuantity();determineLotNumbers(selectedstratificationRefFrom.name)"
+                            [(ngModel)]="selectedstratificationRefFrom">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group" *ngIf="lotNumbers.length > 1">
+                          <lc-dropdown
+                            *ngIf="lotNumbers.length > 1"
+                            bindLabel='name'
+                            inputId="lotNumberTransfer"
+                            label="Lot Number From"
+                            [hideLabel]="true"
+                            name="lotNumberTransfer"
+                            placeHolder='Choose A Lot Number'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="lotNumbers"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            [(ngModel)]="selectedLotNumber">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='name'
+                            inputId="stratificationStateTo"
+                            label="Transfer To"
+                            [hideLabel]="true"
+                            name="stratificationStateTo"
+                            placeHolder='Choose A Stratification State'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="stratificationRefs"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            [(ngModel)]="selectedstratificationRefTo">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <lc-number-input inputId="transferQuantity"
+                                           [title]="'How many you are transferring?'"
+                                           label="Quantity"
+                                           name="transferQuantity"
+                                           [hideLabel]="true"
+                                           [isRequired]="true"
+                                           minimumValue="1"
+                                           maximumValue="{{determineMaxQty()}}"
+                                           [(ngModel)]="transferQuantity"
+                          >
+                          </lc-number-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='name'
+                            inputId="transferStorageArea"
+                            label="Storage Area"
+                            [hideLabel]="true"
+                            name="transferStorageArea"
+                            placeHolder='Choose A Storage Area'
+                            [closeOnSelect]="true"
+                            [isRequired]="false"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="storageAreas"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            (valueChange)="updateInventoryLocations()"
+                            [(ngModel)]="selectedTransferStorageArea">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <form name="transferLocationForm">
+                            <lc-dropdown
+                              bindLabel='name'
+                              inputId="transferLocation"
+                              label="Location"
+                              [hideLabel]="true"
+                              name="transferLocation"
+                              placeHolder='Choose A Location'
+                              [closeOnSelect]="true"
+                              [isRequired]="false"
+                              [isReadOnly]="false"
+                              [multiple]="false"
+                              [addTag]="true"
+                              [options]="inventoryLocations"
+                              [searchUntilTermFound]="true"
+                              [virtualScroll]="true"
+                              (valueChange)="updateInventoryLocations()"
+                              [(ngModel)]="selectedTransferLocation">
+                            </lc-dropdown>
+                          </form>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="transferExternalDocumentNumber"
+                                         name="transferExternalDocumentNumber"
+                                         [isRequired]="false"
+                                         label="External Document Number"
+                                         [placeholder]="'External Document Number'"
+                                         [hideLabel]="true"
+                                         [title]="'What is the External Doc?'"
+                                         maxlength="120"
+                                         [(ngModel)]="transferExternalDocumentNumber">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="transferComments"
+                                         name="transferComments"
+                                         [isRequired]="false"
+                                         label="Comments/Purpose"
+                                         [placeholder]="'Comments'"
+                                         [hideLabel]="true"
+                                         [title]="'Additional Comments'"
+                                         maxlength="120"
+                                         [(ngModel)]="transferComments">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="save"
+                                       buttonId="saveTransferButton"
+                                       title="Save Transfer"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Save Transfer"
+                                       (click)="recordTransfer()">
+                            </lc-button>
+                          </div>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="cancel"
+                                       buttonId="cancelTransferButton"
+                                       title="Cancel Transfer"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Cancel Transfer"
+                                       (click)="showTransferRecord=false; isAnActionOpen=false">
+                            </lc-button>
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Customer Return -->
+              <div class="row" [hidden]="!showCustomerReturnReadOnly()" *ngIf="!testingCustomerReturnRecord">
+                <form #customerReturnInformationForm="ngForm">
+                  <div class="col-sm-12 table-responsive" tabindex="0">
+                    <table class="table table-striped" id="customerReturnItemTable">
+                      <tr>
+                        <th><span class="text-danger">*</span> Customer</th>
+                        <th>Lot Number</th>
+                        <th><span class="text-danger">*</span> Expiration Date</th>
+                        <th> Manufacturer Date</th>
+                        <th><span class="text-danger">*</span> Quantity</th>
+                        <th>Issue Credit</th>
+                        <th>Reduce Demand</th>
+                        <th>Update Customer Location Balance</th>
+                        <th>Reason</th>
+                        <th>Comments</th>
+                        <th style="width: 20px"></th>
+                        <th style="width: 20px"></th>
+                      </tr>
+                      <tr class="">
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='name'
+                            inputId="customerReturnCustomer"
+                            label="Customer"
+                            [hideLabel]="true"
+                            name="customerReturnCustomer"
+                            placeHolder='Choose A Customer'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="inventoryOwners"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            (valueChange)="updateInventoryLocations()"
+                            [(ngModel)]="selectedCustomerReturnInventoryOwner">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="customerReturnLotNumberAdd"
+                                         name="customerReturnLotNumberAdd"
+                                         [isRequired]="false"
+                                         label="Lot Number"
+                                         [placeholder]="'Lot Number'"
+                                         [hideLabel]="true"
+                                         [title]="'Lot Number'"
+                                         maxlength="120"
+                                         [(ngModel)]="selectedLotNumber">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-date-input
+                            [inputId]="'customerReturnExpirationDate'"
+                            name="customerReturnExpirationDate"
+                            label="Expiration Date"
+                            title="Expiration Date"
+                            [hideLabel]="true"
+                            [isRequired]="true"
+                            [(ngModel)]="selectedExpirationDate"
+                            [placement]="'bottom'"
+                            [dateFormatAsAriaLabel]="true"
+                            [minDate]="minDate"
+                            #customerReturnExpirationDate="ngModel">
+                          </lc-date-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-date-input
+                            [inputId]="'customerReturnManufacturerDate'"
+                            name="customerReturnManufacturerDate"
+                            label="Manufacturer Date"
+                            title="Manufacturer Date"
+                            [hideLabel]="true"
+                            [isRequired]="false"
+                            [(ngModel)]="selectedManufacturerDate"
+                            [placement]="'bottom'"
+                            [dateFormatAsAriaLabel]="true"
+                            [minDate]="minDate"
+                            #customerReturnManufacturerDate="ngModel">
+                          </lc-date-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-number-input inputId="customerReturnQuantity"
+                                           [title]="'How many you are returning?'"
+                                           label="Quantity"
+                                           name="customerReturnQuantity"
+                                           [hideLabel]="true"
+                                           [isRequired]="true"
+                                           minimumValue="1"
+                                           maximumValue="9999"
+                                           [(ngModel)]="customerReturnQuantity"
+                          >
+                          </lc-number-input>
+                        </td>
+                        <td style="width:10%" class="form-group">
+                          <lc-switch
+                            switchId="customerReturnCredit"
+                            name="customerReturnCredit"
+                            [(ngModel)]="customerReturnIssueCredit"
+                            ngDefaultControl
+                            [isDisabled]="false"
+                            title="Issue credit to the Organization?"
+                            aria-label="Issue credit to the Organization?"
+                            [hideLabel]="true"
+                            [label]="'Issue Credit'">
+                          </lc-switch>
+                        </td>
+                        <td style="width:10%" class="form-group">
+                          <lc-switch
+                            switchId="customerReturnDemand"
+                            name="customerReturnDemand"
+                            [(ngModel)]="customerReturnReduceDemand"
+                            ngDefaultControl
+                            [isDisabled]="false"
+                            title="Reduce demand for the Organization?"
+                            aria-label="Reduce demand for to the Organization?"
+                            [hideLabel]="true"
+                            [label]="'Reduce Demand'">
+                          </lc-switch>
+                        </td>
+                        <td style="width:10%" class="form-group">
+                          <lc-switch
+                            switchId="updateCustomerLocationBalanceDemand"
+                            name="updateCustomerLocationBalanceDemand"
+                            [(ngModel)]="customerReturnUpdateCustomerLocationBalance"
+                            ngDefaultControl
+                            [isDisabled]="false"
+                            title="Update Customer Location Balance for the Organization?"
+                            aria-label="Update Customer Location Balance for the Organization?"
+                            [hideLabel]="true"
+                            [label]="'Update Customer Location Balance'">
+                          </lc-switch>
+                        </td>
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='name'
+                            inputId="customerReturnReason"
+                            label="Reason"
+                            [hideLabel]="true"
+                            name="customerReturnReason"
+                            placeHolder='Choose A Reason'
+                            [closeOnSelect]="true"
+                            [isRequired]="false"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="returnReason"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            [(ngModel)]="customerReturnReason">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="customerReturnComments"
+                                         name="customerReturnComments"
+                                         [isRequired]="false"
+                                         label="Comments/Purpose"
+                                         [placeholder]="'Comments'"
+                                         [hideLabel]="true"
+                                         [title]="'Additional Comments'"
+                                         maxlength="120"
+                                         [(ngModel)]="customerReturnComments">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="save"
+                                       buttonId="saveCustomerReturnButton"
+                                       title="Save Customer Return"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Save Customer Return"
+                                       (click)="recordCustomerReturn()">
+                            </lc-button>
+                          </div>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="cancel"
+                                       buttonId="cancelCustomerReturnButton"
+                                       title="Cancel Customer Return"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Cancel Customer Return"
+                                       (click)="showCustomerReturnRecord=false; isAnActionOpen=false">
+                            </lc-button>
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Commercial Return -->
+              <div class="row" [hidden]="!showCommercialReturnReadOnly()" *ngIf="!testingCommercialReturnRecord">
+                <form #commercialReturnInformationForm="ngForm">
+                  <div class="col-sm-12 table-responsive" tabindex="0">
+                    <table class="table table-striped" id="commercialReturnItemTable">
+                      <tr>
+                        <th><span class="text-danger">*</span> Customer</th>
+                        <th *ngIf="lotNumbers.length > 1"><span class="text-danger">*</span> Serviceable Lot Number From</th>
+                        <th><span class="text-danger">*</span> Quantity</th>
+                        <th>Reason</th>
+                        <th style="width: 20px"></th>
+                        <th style="width: 180px"></th>
+                      </tr>
+                      <tr class="">
+                        <td class="form-group">
+                          <lc-dropdown
+                            bindLabel='name'
+                            inputId="commercialReturnCustomer"
+                            label="Customer"
+                            [hideLabel]="true"
+                            name="commercialReturnCustomer"
+                            placeHolder='Choose A Customer'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="inventoryOwners"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            [(ngModel)]="selectedInventoryOwner">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group" *ngIf="lotNumbers.length > 1">
+                          <lc-dropdown
+                            *ngIf="lotNumbers.length > 1"
+                            bindLabel='name'
+                            inputId="lotNumberCommercialReturn"
+                            label="Serviceable Lot Number From"
+                            [hideLabel]="true"
+                            name="lotNumberCommercialReturn"
+                            placeHolder='Choose A Lot Number'
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [isReadOnly]="false"
+                            [multiple]="false"
+                            [addTag]="true"
+                            [options]="lotNumbers"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            [(ngModel)]="selectedLotNumber">
+                          </lc-dropdown>
+                        </td>
+                        <td class="form-group">
+                          <lc-number-input inputId="commercialReturnQuantity"
+                                           [title]="'How many you are returning?'"
+                                           label="Quantity"
+                                           name="commercialReturnQuantity"
+                                           [hideLabel]="true"
+                                           [isRequired]="true"
+                                           minimumValue="1"
+                                           maximumValue="9999"
+                                           [(ngModel)]="commercialReturnQuantity"
+                          >
+                          </lc-number-input>
+                        </td>
+                        <td class="form-group">
+                          <lc-text-input inputId="commercialReturnComments"
+                                         name="commercialReturnComments"
+                                         [isRequired]="false"
+                                         label="Reason"
+                                         [placeholder]="'Comments'"
+                                         [hideLabel]="true"
+                                         [title]="'Additional Comments'"
+                                         maxlength="120"
+                                         [(ngModel)]="commercialReturnComments">
+                          </lc-text-input>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="save"
+                                       buttonId="saveCommercialReturnButton"
+                                       title="Save Commercial Return"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Save Commercial Return"
+                                       (click)="recordCommercialReturn()">
+                            </lc-button>
+                          </div>
+                        </td>
+                        <td class="form-group">
+                          <div class="form-actions">
+                            <lc-button type="cancel"
+                                       buttonId="cancelCommercialReturnButton"
+                                       title="Cancel Commercial Return"
+                                       [titleAsTooltip]="true"
+                                       ariaLabel="Cancel Commercial Return"
+                                       (click)="showCommercialReturnRecord=false; isAnActionOpen=false">
+                            </lc-button>
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </form>
+              </div>
+
+              <!--  Non Routine Issie-->
+              <div [hidden]="!showNonRoutineIssueReadOnly()" *ngIf="!testingNonRoutineIssueRecord">
+                <form #nonRoutineIssueForm="ngForm">
+                  <div class="row">
+                    <div class="col-12" tabindex="0">
+                      <span class="sr-only">The following form will allow you to specify Customer, Location, Quantity for a Non Routine Issue</span>
+                      <table role="table" class="table table-striped" id="nonRoutineIssueTable">
+                        <tr role="row">
+                          <th role="columnheader" scope="col" style="width:30%"><span class="text-danger">*</span> Customer</th>
+                          <th role="columnheader" scope="col" style="width:30%"><span class="text-danger">*</span> Location</th>
+                          <th role="columnheader" scope="col" style="width:5%"><span class="text-danger">*</span> Quantity</th>
+                          <th role="columnheader" scope="col" style="width:5%">Record Demand</th>
+                          <th role="columnheader" scope="col" style="width:5%">Free Issue</th>
+                          <th role="columnheader" scope="col" style="width:5%"><span class="sr-only">Save Action</span></th>
+                          <th role="columnheader" scope="col" style="width:20%;"><span class="sr-only">Cancel Action</span></th>
+                        </tr>
+                        <tr role="row" class="">
+                          <td role="cell" class="form-group" >
+                            <lc-dropdown
+                              bindLabel='name'
+                              inputId="nonRoutineCustomer"
+                              label="Customer"
+                              [hideLabel]="true"
+                              name="nonRoutineCustomer"
+                              placeHolder='Choose a customer'
+                              [closeOnSelect]="true"
+                              [isRequired]="true"
+                              [isReadOnly]="false"
+                              [multiple]="false"
+                              [addTag]="false"
+                              [options]="customerList"
+                              [searchUntilTermFound]="true"
+                              [virtualScroll]="false"
+                              (valueChange)="loadCustLocations()"
+                              [(ngModel)]="selectedNonRoutineIssueCustomer">
+                            </lc-dropdown>
+                          </td>
+                          <td role="cell" class="form-group" >
+                            <lc-dropdown
+                              bindLabel='name'
+                              inputId="selectedNonRoutineCustStorageLocation"
+                              label="Location"
+                              [hideLabel]="true"
+                              name="selectedNonRoutineCustStorageLocation"
+                              placeHolder='Choose a location'
+                              [closeOnSelect]="true"
+                              [isRequired]="true"
+                              [isReadOnly]="false"
+                              [multiple]="false"
+                              [addTag]="false"
+                              [options]="customerListInvStorgeLocations"
+                              [searchUntilTermFound]="true"
+                              [virtualScroll]="false"
+                              [(ngModel)]="selectedNonRoutineIssueCustomerStorageLocation">
+                            </lc-dropdown>
+                          </td>
+                          <td role="cell" class="form-group">
+                            <lc-number-input inputId="nonRouteineIssueQuantity"
+                                             [title]="'Quantity to issue'"
+                                             label="Quantity"
+                                             name="nonRouteineIssueQuantity"
+                                             [hideLabel]="true"
+                                             [isRequired]="true"
+                                             minimumValue="1"
+                                             maximumValue="{{shelfQuantity.onHandQuantity}}"
+                                             [(ngModel)]="selectedNonRoutineIssueQuantity"
+                            >
+                            </lc-number-input>
+                          </td>
+                          <td role="cell" style="width:10%" class="form-group">
+                            <lc-switch
+                              switchId="nonRoutineIssueRecordDemand"
+                              name="nonRoutineIssueRecordDemand"
+                              [(ngModel)]="selectedNonRoutineIssueRecordDemand"
+                              ngDefaultControl
+                              [isDisabled]="false"
+                              [title]="'Record Demand?'"
+                              [label]="selectedNonRoutineIssueRecordDemand ? 'Yes' : 'No'">
+                            </lc-switch>
+                          </td>
+                          <td role="cell" style="width:10%" class="form-group">
+                            <lc-switch
+                              switchId="nonRoutineIssueFree"
+                              name="nonRoutineIssueFree"
+                              [(ngModel)]="selectedNonRoutineIssueFree"
+                              [ngModelOptions]="{standalone: true}"
+                              ngDefaultControl
+                              [isDisabled]="true"
+                              title="Free Issue?"
+                              [popover]="'Disabled until finance issue resolved'"
+                              [label]="selectedNonRoutineIssueFree ? 'Yes' : 'No'"
+                              (valueChange)="becauseFinanceIssue($event)">
+                            </lc-switch>
+                          </td>
+                          <td role="cell" class="form-group"  style="text-align: end">
+                            <div class="form-actions">
+                              <lc-button type="save"
+                                         buttonId="saveNonRoutineIssue"
+                                         title="Save Non Routine Issue"
+                                         [titleAsTooltip]="true"
+                                         ariaLabel="Save Non Routine Issue"
+                                         (click)="saveNonRoutineIssue()">
+                              </lc-button>
+                            </div>
+                          </td>
+                          <td role="cell" class="form-group">
+                            <div class="form-actions">
+                              <lc-button type="cancel"
+                                         buttonId="cancelNonRoutineIssue"
+                                         title="Cancel Non Routine Issue"
+                                         [titleAsTooltip]="true"
+                                         ariaLabel="Cancel Non Routine Issue"
+                                         (click)="showNonRoutineIssue=false; isAnActionOpen=false">
+                              </lc-button>
+                            </div>
+                          </td>
+                        </tr>
+                      </table>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+          </div>
+          <div class="card-body">
+            <div section>
+              <div class="card">
+                <div class="row">
+                  <div class="col-lg">
+                 <lc-data-wrapper #invItemStorageWrapper
+                                  [dataList]="inventoryService.selectedInventoryItemLocation.itemStorage"
+                                  [settings]="wrapperSettings"
+                                  [pagingSelections]="invItemStoragePagingSelections"
+                                  (dataDisplayUpdated)="dataDisplayUpdated($event)">
+                   <div class="table-responsive" tabindex="0">
+                     <table class="table table-hover table-striped table-sm m-0"
+                         [attr.aria-label]="wrapperSettings.title">
+                       <thead role="rowgroup">
+                       <tr role="row">
+                         <th scope="col" class="text-center" [hidden]="inventoryService.isLocationPlanningConfiguration">Accountability</th>
+                         <th scope="col">Stratification</th>
+                         <th scope="col">Lot Number</th>
+                         <th scope="col">Expiration Date</th>
+                         <th scope="col">Manufacturer Date</th>
+                         <th scope="col">Quantity</th>
+                       </tr>
+                       </thead>
+                   <tbody>
+                   <tr *ngFor="let itemStorage of inventoryService.selectedInventoryItemLocation.itemStorage; index as i">
+                     <td *ngIf="isEditingThisRow(itemStorage); else viewItemStorage" [hidden]="inventoryService.isLocationPlanningConfiguration"
+                         role="cell" class="text-center">
+                       <lc-checkbox
+                         [disabled]="true"
+                         checkBoxId="availableItemsCheckbox{{i}}"
+                         ariaLabel="{{itemStorage}}"
+                         [(ngModel)]="itemStorage.selected">
+                       </lc-checkbox>
+                     </td>
+                     <td *ngIf="isEditingThisRow(itemStorage)" tabindex="0" class="align-middle">
+                       <lc-dropdown
+                         bindLabel='name'
+                         inputId="stratificationRefName{{i}}"
+                         label="Stratification"
+                         [hideLabel]="true"
+                         [title]="'Stratification'"
+                         name="stratificationRefName{{i}}"
+                         placeHolder='Choose A Condition'
+                         [closeOnSelect]="true"
+                         [isRequired]="stratificationDetailsSectionEditable === true"
+                         [isReadOnly]="true"
+                         [multiple]="false"
+                         [addTag]="true"
+                         [options]="stratificationRefs"
+                         [searchUntilTermFound]="true"
+                         [virtualScroll]="true"
+                         [(ngModel)]="itemStorage.stratificationRef.name">
+                       </lc-dropdown>
+                     </td>
+                     <td *ngIf="isEditingThisRow(itemStorage)">
+                       <lc-text-input inputId="lotNumber{{i}}"
+                                      name="lotNumber{{i}}"
+                                      [isRequired]="false"
+                                      label="Lot Number"
+                                      [hideLabel]="true"
+                                      [title]="'Lot Number'"
+                                      [(ngModel)]="itemStorage.lotNumber">
+                       </lc-text-input>
+                     </td>
+                     <td *ngIf="isEditingThisRow(itemStorage)">
+                       <lc-date-input
+                         [inputId]="'expirationDate'+i"
+                         label="Expiration Date"
+                         [hideLabel]="true"
+                         name="expirationDate{{i}}"
+                         [isRequired]="(itemStorage.lotNumber && itemStorage.lotNumber.length > 0) ? true : false"
+                         [(ngModel)]="itemStorage.expirationDate"
+                         [placement]="'bottom'"
+                         [labelBold]="true"
+                         [dateFormatAsAriaLabel]="true"
+                         [minDate]="minDate"
+                         #expirationDate{{i}}="ngModel">
+                       </lc-date-input>
+                     </td>
+                     <td *ngIf="isEditingThisRow(itemStorage)">
+                       <lc-date-input
+                         [inputId]="'manufacturerDate'+i"
+                         name="manufacturerDate{{i}}"
+                         label="Manufacturer Date"
+                         [hideLabel]="true"
+                         [isRequired]="false"
+                         [(ngModel)]="itemStorage.manufacturerDate"
+                         [placement]="'bottom'"
+                         [labelBold]="true"
+                         [dateFormatAsAriaLabel]="true"
+                         [minDate]="minDate"
+                         #manufacturerDate{{i}}="ngModel">
+                       </lc-date-input>
+                     </td>
+                     <td *ngIf="isEditingThisRow(itemStorage)">
+                       <lc-number-input inputId="onHandQty{{i}}"
+                                        label="Quantity"
+                                        [hideLabel]="true"
+                                        [title]="'Enter the Quantity'"
+                                        name="onHandQty{{i}}"
+                                        [isRequired]="stratificationDetailsSectionEditable"
+                                        [isReadOnly]="true"
+                                        minimumValue="0"
+                                        maximumValue="10000000"
+                                        [(ngModel)]="itemStorage.onHandQty">
+                       </lc-number-input>
+                     </td>
+                     <ng-template #viewItemStorage>
+                       <td role="cell" class="text-center" [hidden]="inventoryService.isLocationPlanningConfiguration">
+                         <lc-checkbox
+                           checkBoxId="availableItemsCheckbox{{i}}"
+                           ariaLabel="{{itemStorage}}"
+                           [(ngModel)]="itemStorage.selected"
+                           (change)="onCheckboxChange($event, inventoryService.selectedInventoryItemLocation.itemStorage, i)">
+                         </lc-checkbox>
+                       </td>
+                       <td role="cell" class="align-middle">{{itemStorage.stratificationRef.name}}</td>
+                       <td role="cell" class="align-middle">{{itemStorage.lotNumber}}</td>
+                       <td role="cell" class="align-middle">{{itemStorage.expirationDate | dmlesDate}}</td>
+                       <td role="cell" class="align-middle">{{itemStorage.manufacturerDate | dmlesDate}}</td>
+                       <td role="cell" class="align-middle">{{itemStorage.onHandQty}}</td>
+                     </ng-template>
+                     <td class="align-middle">
+                       <span *ngIf="isEditingThisRow(itemStorage); else editButton" class="float-right">
+                         <lc-button
+                           type="save" classes="btn-sm"
+                           buttonId="saveButton{{i}}"
+                           ariaLabel="Save item storage record"
+                           (click)="saveClicked(itemStorage)">
+                         </lc-button>
+                         <lc-button
+                           type="cancel" classes="btn-sm"
+                           buttonId="cancelButton{{i}}"
+                           ariaLabel="Cancel edits on item storage record"
+                           [isDisabled]="false"
+                           (click)="cancelStratificationDetailsEdit(i)">
+                         </lc-button>
+                       </span>
+                       <ng-template #editButton>
+                         <span *ngIf="!stratificationDetailsSectionEditable" class="float-right">
+                            <lc-button buttonId="editButton{{i}}"
+                                       [isDisabled]="isEditingAnyRow() || isAnActionOpen"
+                                       type="edit" classes="btn-sm float-left"
+                                       ariaLabel="Edit item storage record"
+                                       (buttonClicked)="goToStratificationDetailsEditMode(itemStorage)">
+                            </lc-button>
+                            <lc-button buttonId="deleteButton{{i}}"
+                                       [isDisabled]="itemStorage.onHandQty > 0 || isAnActionOpen"
+                                       type="delete" classes="btn-sm float-right"
+                                       title="Delete this item storage record"
+                                       [titleAsTooltip]="true"
+                                       tooltipPlacement="top"
+                                       text=""
+                                       (buttonClicked)="deleteInvItemStorage(itemStorage)">
+                            </lc-button>
+                         </span>
+                       </ng-template>
+                     </td>
+                   </tr>
+                   <tr
+                     *ngIf="inventoryService.selectedInventoryItemLocation.itemStorage === null ||
+                          inventoryService.selectedInventoryItemLocation.itemStorage.length === 0">
+                     <td colspan="5" align="center">No records found</td>
+                   </tr>
+                   </tbody>
+                 </table>
+                 </div>
+                  </lc-data-wrapper>
+                 </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr/>
+          <div class="row">
+            <div class="col-lg-6 mt-1">
+              <lc-data-wrapper
+                              #demandPlanningTableWrapper
+                              [dataList]="planningService.selectedPlanningRecord.inventoryDemand"
+                              [settings]="demandPlanningTableWrapperSettings"
+                              [pagingSelections]="demandPlanningPagingSelections"
+                              (dataDisplayUpdated)="demandPlanningDataDisplayUpdated($event)">
+
+                <div class="table-responsive" tabindex="0">
+                  <table role="table" #demandPlanningTable class="table table-striped table-sm m-0"
+                         [attr.aria-label]="demandPlanningTableWrapperSettings.title"
+                         [attr.aria-rowcount]="demandPlanningTableWrapper.recordCount + 1">
+                    <thead role="rowgroup">
+                    <div class="row"style="padding-left: 4px;">
+                      <span class="col-3">
+                        <label class="font-weight-bold">Annual Usage:  </label>
+                        {{planningService.selectedPlanningRecord.annualUsage}}
+                      </span>
+                      <span class="col-3">
+                        <label class="font-weight-bold">Total Usage:  </label>
+                            {{planningService.selectedPlanningRecord.totalUsage}}
+                      </span>
+                      <span class="col-3">
+                        <label class="font-weight-bold">Daily Demand Rate:  </label>
+                        {{planningService.selectedPlanningRecord.dailyDemandRate| number: '1.1-3'}}
+                      </span>
+                      <span class="col-3">
+                        <label class="font-weight-bold">Annual Sales:  </label>
+                        {{planningService.selectedPlanningRecord.annualSales | currency}}
+                      </span>
+                    </div>
+                    <tr role="row">
+                      <th role="columnheader" scope="col" colspan="1" >Demand Date</th>
+                      <th role="columnheader" scope="col" colspan="2" >Demand Quantity</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr role="row" id="{{'itemDemand' + i}}"
+                        *ngFor="let itemDemand of planningService.selectedPlanningRecord.inventoryDemand; index as i">
+                      <td *ngIf="isEditingDemandHistoryRow(itemDemand); else viewItemDemand" tabindex="0" class="align-middle">
+<!--                        <lc-text-input
+                          [inputId]="'demandDateStr'+i"
+                          name="demandDateStr{{i}}"
+                          label="Demand Date"
+                          [hideLabel]="true"
+                          [isRequired]="false"
+                          [isReadOnly]="true"
+                          [disabled]="true"
+                          [(ngModel)]="itemDemand.demandDateStr">
+                        </lc-text-input>-->
+                        <div class="form-group">
+                          <lc-readonly-label-value
+                            [value]="itemDemand.demandDateStr"></lc-readonly-label-value>
+                        </div>
+                      </td>
+                      <td *ngIf="isEditingDemandHistoryRow(itemDemand)">
+                        <lc-number-input inputId="demandQty{{i}}"
+                                         label="Demand Quantity"
+                                         [hideLabel]="true"
+                                         [title]="'Enter the Demand Quantity'"
+                                         name="demandQty{{i}}"
+                                         [isRequired]="true"
+                                         [isReadOnly]="false"
+                                         minimumValue="0"
+                                         maximumValue="10000000"
+                                         [(ngModel)]="itemDemand.demandQty">
+                        </lc-number-input>
+                      </td>
+                      <ng-template #viewItemDemand>
+                     <!-- <td role="cell">{{itemDemand.demandDate | dmlesDate}}</td>-->
+                      <td role="cell">{{itemDemand.demandDateStr}}</td>
+                      <td role="cell">{{itemDemand.demandQty}}</td>
+                      </ng-template>
+                      <td class="align-middle">
+                        <span *ngIf="isEditingDemandHistoryRow(itemDemand); else editDemandButton" class="float-right">
+                          <lc-button
+                            type="save" classes="btn-sm"
+                            buttonId="saveDemandHistoryButton{{i}}"
+                            ariaLabel="Save demand history"
+                            (buttonClicked)="saveDemandHistory(itemDemand)">
+                          </lc-button>
+                          <lc-button
+                            type="cancel" classes="btn-sm"
+                            buttonId="cancelDemandHistoryButton{{i}}"
+                            ariaLabel="Cancel edits on demand history"
+                            [isDisabled]="false"
+                            (click)="cancelClickedForDemandHistory()">
+                          </lc-button>
+                        </span>
+                        <ng-template #editDemandButton>
+                          <span *ngIf="!isDemandHistoryInformationEditable" class="float-right">
+                            <lc-button buttonId="editDemandButton{{i}}"
+                                       [isDisabled]="isEditingAnyDemandHistoryRow()"
+                                       type="edit" classes="btn-sm float-right"
+                                       ariaLabel="Edit demand planning information"
+                                       (buttonClicked)="editClickedForDemandHistory(itemDemand)">
+                            </lc-button>
+                          </span>
+                        </ng-template>
+                      </td>
+                    </tr>
+                    <tr *ngIf="planningService?.selectedPlanningRecord?.inventoryDemand?.length < 1" role="row">
+                       <td role="cell" colspan="6" align="center">No Demand History found</td>
+                     </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </lc-data-wrapper>
+            </div>
+
+            <div>
+            <div class="class-right col-lg">
+              <div *ngIf="addingNewPipelineInfo(); else addPipelineInfo"></div>
+              <ng-template #addPipelineInfo>
+                <form #addPipelineInfoForm="ngForm">
+                  <div class="card padding-5">
+                    <div class="card-header">Add Pipeline Information</div>
+                    <div class="card-body">
+                      <lc-date-input
+                        [inputId]="'newPipelineDate'"
+                        name="newPipelineDate"
+                        label="Pipeline Date"
+                        [hideLabel]="false"
+                        [isRequired]="false"
+                        [isReadOnly]="false"
+                        [(ngModel)]="editPipelineInfo.pipelineDate"
+                        [placement]="'bottom'"
+                        [labelBold]="true"
+                        [dateFormatAsAriaLabel]="true">
+                      </lc-date-input>
+                      <lc-number-input inputId="pipelineTime"
+                                       label="Pipeline Time"
+                                       [hideLabel]="false"
+                                       [title]="'Enter the Pipeline Time'"
+                                       name="pipeline time"
+                                       [isRequired]="false"
+                                       [isReadOnly]="false"
+                                       minimumValue="0"
+                                       maximumValue="10000000"
+                                       [(ngModel)]="editPipelineInfo.pipelineTime">
+                      </lc-number-input>
+                    </div>
+                    <div class="card-footer">
+                      <lc-button
+                        [classes]="'float-left'"
+                        buttonId="cancelSaveNewPipelineInfoButton"
+                        type="cancel"
+                        ariaLabel="cancel new pipeline information"
+                        [isDisabled]="false"
+                        (buttonClicked)="cancelNewPipelineInfo()">
+                      </lc-button>
+                      <lc-button
+                        [classes]="'float-right'"
+                        buttonId="saveNewPipelineInfoButton"
+                        type="save"
+                        ariaLabel="save new pipeline information"
+                        [isDisabled]="addPipelineInfoForm.invalid || !addPipelineInfoForm.dirty"
+                        (buttonClicked)="saveNewPipelineInfo()">
+                      </lc-button>
+                    </div>
+                  </div>
+                </form>
+              </ng-template>
+            </div>
+
+            <div section>
+                 <div class="row">
+                   <div class="col-lg">
+                     <lc-data-wrapper
+                         #pipelineInformationTableWrapper
+                         [dataList]="planningService.selectedPlanningRecord.inventoryPipeline"
+                         [settings]="pipelineTableWrapperSettings"
+                         [pagingSelections]="pipelineInformationPagingSelections"
+                         (headerButtonClicked)="onHeaderButtonClicked($event)"
+                         (dataDisplayUpdated)="pipelineDataDisplayUpdated($event)">
+                       <div class="table-responsive" tabindex="0">
+                         <table role="table" class="table table-striped table-sm m-0"
+                                [attr.aria-label]="pipelineTableWrapperSettings.title"
+                                [attr.aria-rowcount]="pipelineInformationTableWrapper.recordCount + 1">
+                           <thead role="rowgroup">
+                           <tr role="row">
+                             <th role="columnheader" scope="col">Duein Date</th>
+                             <th role="columnheader" scope="col">Pipeline Days</th>
+                           </tr>
+                           </thead>
+                           <tbody>
+                           <tr role="row" id="{{'itemPipeline' + i}}"
+                               *ngFor="let itemPipeline of planningService.selectedPlanningRecord.inventoryPipeline; index as i">
+                             <td *ngIf="isEditingPipelineInformationRow(itemPipeline); else viewItemPipeline" tabindex="0" class="align-middle">
+                        <lc-date-input
+                          [inputId]="'pipelineDate'+i"
+                          name="pipelineDate{{i}}"
+                          label="Pipeline Date"
+                          [hideLabel]="true"
+                          [isRequired]="false"
+                          [isReadOnly]="true"
+                          [(ngModel)]="itemPipeline.pipelineDate"
+                          [placement]="'bottom'"
+                          [labelBold]="true"
+                          [dateFormatAsAriaLabel]="true"
+                          [minDate]="minDate">
+                        </lc-date-input>
+                      </td>
+                      <td *ngIf="isEditingPipelineInformationRow(itemPipeline)">
+                        <lc-number-input inputId="pipelineTime{{i}}"
+                                         label="Pipeline Time"
+                                         [hideLabel]="true"
+                                         [title]="'Enter the Pipeline Time'"
+                                         name="pipeline time{{i}}"
+                                         [isRequired]="true"
+                                         [isReadOnly]="false"
+                                         minimumValue="0"
+                                         maximumValue="10000000"
+                                         [(ngModel)]="itemPipeline.pipelineTime">
+                        </lc-number-input>
+                      </td>
+                      <ng-template #viewItemPipeline>
+                      <td role="cell">{{itemPipeline.pipelineDate | dmlesDate}}</td>
+                      <td role="cell">{{itemPipeline.pipelineTime}}</td>
+                      </ng-template>
+                      <td class="align-middle">
+                        <span *ngIf="isEditingPipelineInformationRow(itemPipeline); else editPipelineInfoButton" class="float-right">
+                          <lc-button
+                            type="save" classes="btn-sm"
+                            buttonId="savePipelineInformationButton{{i}}"
+                            [titleAsTooltip]="true"
+                            ariaLabel="Save Pipeline Information"
+                            (buttonClicked)="saveClickedForPipelineInformation()">
+                          </lc-button>
+                          <lc-button
+                            type="cancel" classes="btn-sm"
+                            buttonId="cancelPipelineInformationButton{{i}}"
+                            [titleAsTooltip]="true"
+                            ariaLabel="Cancel Edits on Pipeline Information"
+                            [isDisabled]="false"
+                            (click)="cancelClickedForPipelineInfo()">
+                          </lc-button>
+                        </span>
+                        <ng-template #editPipelineInfoButton>
+                          <span *ngIf="!isPipelineInformationEditable" class="float-right">
+                            <lc-button buttonId="editPipelineInfoButton{{i}}"
+                                       [isDisabled]="isEditingAnyPipelineInformationRow()"
+                                       type="edit" classes="btn-sm float-left"
+                                       ariaLabel="Edit Pipeline Information"
+                                       (buttonClicked)="editClickedForPipelineInfo(itemPipeline)">
+                            </lc-button>
+                            <lc-button buttonId="deletePipelineInfoButton{{i}}"
+                                       [isDisabled]="isEditingAnyPipelineInformationRow()"
+                                       type="delete" classes="btn-sm float-right"
+                                       title="Delete the Pipeline information"
+                                       [titleAsTooltip]="true"
+                                       tooltipPlacement="top"
+                                       text=""
+                                       (buttonClicked)="deleteClickedForPipelineInformation(i)">
+                            </lc-button>
+                          </span>
+                        </ng-template>
+                      </td>
+                    </tr>
+                    <tr *ngIf="planningService?.selectedPlanningRecord?.inventoryPipeline?.length < 1" role="row">
+                      <td role="cell" colspan="6" align="center">No Pipeline Information found</td>
+                    </tr>
+                           </tbody>
+                         </table>
+                       </div>
+                     </lc-data-wrapper>
+                   </div>
+                 </div>
+                </div>
+          </div>
+         </div>
+
+          <hr/>
+          <h3>History</h3>
+          <div class="row">
+            <div class="col">
+              <table class="table table-bordered table-striped table-hover">
+                <tr>
+                  <th scope="col" style="width:10%">
+                    Action
+                  </th>
+                  <th scope="col" style="width:10%">
+                    Description
+                  </th>
+                  <th scope="col" style="width:10%">
+                    Created Date
+                  </th>
+                  <th scope="col" style="width:10%">
+                    Created User
+                  </th>
+                  <th scope="col" style="width:5%">
+                    Quantity
+                  </th>
+                  <th scope="col" style="width:10%">
+                    Stratification State
+                  </th>
+                  <th scope="col" style="width:10%">
+                    Lot Number
+                  </th>
+                  <th scope="col" style="width:10%">
+                    Expiration Date
+                  </th>
+                  <th scope="col" style="width:10%">
+                    Manufacturer Date
+                  </th>
+                  <th scope="col" style="width:5%">
+                    External Document Number
+                  </th>
+                  <th scope="col" style="width:10%">
+                    Comments
+                  </th>
+                </tr>
+                <tr *ngFor="let accountability of inventoryAccountabilityLogs">
+                  <td>{{accountability.accountabilityType}}</td>
+                  <td>{{accountability.description}}</td>
+                  <td>{{accountability.createdDate | dmlesDate}}</td>
+                  <td>{{accountability.createdBy}}</td>
+                  <td>{{accountability.quantity}}</td>
+                  <td>{{accountability.stratificationRef.name}}</td>
+                  <td>{{accountability.lotNumber}}</td>
+                  <td>{{accountability.expirationDate | dmlesDate}}</td>
+                  <td>{{accountability.manufacturerDate | dmlesDate}}</td>
+                  <td>{{accountability.externalDocnum}}</td>
+                  <td>{{accountability.comments}}</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButtonBottom" type="back" ariaLabel="Back" tooltip="Return to Inventory Record Details" (click)="goBack()"></lc-button>
+    </div>
+  </div>
+</div>

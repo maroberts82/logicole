@@ -1,0 +1,57 @@
+<form #reviewForm="ngForm" id="reviewForm" name="reviewForm">
+  <div class="card">
+    <div class="card-header lc-card-header">
+      <span role="heading" aria-level="2" class="h5 pt-1 mb-0 mr-2 float-left">Record Audit</span>
+      <ng-container *ngIf="canEdit">
+        <div class="float-right" *ngIf="!maintenanceProcedureService.newMaintenanceProcedure">
+          <lc-button buttonId="auditEditButton"
+                     type="edit"
+                     (click)="edit()"
+                     ariaLabel="Edit Record Audit"
+                     [isDisabled]="maintenanceProcedureService.isSectionBeingEdited"
+                     *ngIf="!editMode"></lc-button>
+          <lc-button buttonId="auditSaveButton"
+                     type="save"
+                     [isDisabled]="!reviewForm.valid"
+                     (click)="save()"
+                     ariaLabel="Save Record Audit"
+                     *ngIf="editMode"></lc-button>
+          <lc-button buttonId="auditCancelEditButton"
+                     type="cancel"
+                     (click)="cancel()"
+                     ariaLabel="Cancel Record Audit Edit"
+                     *ngIf="editMode"></lc-button>
+        </div>
+      </ng-container>
+    </div>
+    <div class="card-body">
+      <div class="row" *ngIf="!(canEdit && (editMode || maintenanceProcedureService.newMaintenanceProcedure))">
+        <div class="col-2">
+          <lc-readonly-label-value label="Audit By" [value]="review.auditedBy"></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Audit Date" [value]="review.auditDate | dmlesDate"></lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row" *ngIf="canEdit && (editMode || maintenanceProcedureService.newMaintenanceProcedure)">
+        <div class="col-2">
+          <lc-text-input [(ngModel)]="review.auditedBy"
+                         inputId="auditBy"
+                         name="auditBy"
+                         label="Audit By"
+                         [isRequired]= "(editMode || maintenanceProcedureService.newMaintenanceProcedure)"
+                         title="Audit By">
+          </lc-text-input>
+        </div>
+        <div class="col-2">
+          <lc-date-input inputId="auditDateDatePicker" label="Audit Date"
+                         title="Audit date ({{dateFormat}})."
+                         name="auditDate"
+                         [isRequired]= "(editMode || maintenanceProcedureService.newMaintenanceProcedure)"
+                         [(ngModel)]="review.auditDate">
+          </lc-date-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

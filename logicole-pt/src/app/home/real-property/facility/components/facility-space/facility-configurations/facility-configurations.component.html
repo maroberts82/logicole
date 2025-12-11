@@ -1,0 +1,262 @@
+<lc-expand-collapse
+  [id]="'facilityConfiguration'"
+  [collapsed]="collapsed"
+  headerTitle='Configurations'>
+
+  <div header="facilityConfigurationHeader" *ngIf="canEdit">
+    <lc-button buttonId="facilityConfigurationsAddButton"
+               type="new"
+               ariaLabel="New"
+               classes="btn-sm float-left"
+               [titleAsTooltip]="false"
+               (buttonClicked)="addFacilityConfiguration()"
+               *ngIf="newFacility || editingConfigurations"
+    >
+    </lc-button>
+    <lc-button buttonId="facilityConfigurationsEditButton"
+               type="edit"
+               ariaLabel="Edit"
+               [titleAsTooltip]="false"
+               [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+               classes="btn-sm float-right"
+               (buttonClicked)="goToFacilityConfigurationEditMode()"
+               *ngIf="!newFacility && !editingConfigurations"
+    >
+    </lc-button>
+    <lc-button buttonId="facilityConfigurationsCancelButton"
+               type="cancel"
+               ariaLabel="Cancel"
+               [titleAsTooltip]="false"
+               classes="btn-sm float-right ml-2"
+               (buttonClicked)="cancelFacilityConfigurationsEdit()"
+               *ngIf="!newFacility && editingConfigurations"
+    >
+    </lc-button>
+    <lc-button buttonId="facilityConfigurationsSaveButton"
+               type="save"
+               ariaLabel="Save"
+               [titleAsTooltip]="false"
+               classes="btn-sm float-right"
+               (buttonClicked)="save()"
+               *ngIf="!newFacility && editingConfigurations"
+    >
+    </lc-button>
+  </div>
+
+  <div section class="card-body">
+    <div class="d-flex justify-content-end" *ngIf="facilityService.selectedFacility.facilityRpuid">
+      <span class="cursor-pointer">
+          <span class="btn-link"
+                popoverTitle="Authoritative Data"
+                placement="left"
+                container="body"
+                [popover]="popTemplateRpimConfiguration"
+                tabindex="0"
+                triggers="hover focus"
+                data-toggle="collapse"
+                data-target="#rpimConfigurationsSection"
+                aria-expanded="false"
+                aria-controls="rpimConfigurationsSection">
+            Authoritative Data <span class="fas fa-info-circle"></span>
+          </span>
+        <ng-template #popTemplateRpimConfiguration let-message="message">
+          <div *ngIf="facilityService.rpimConfigurations.length > 0">
+            Click to view
+          </div>
+          <div *ngIf="facilityService.rpimConfigurations.length == 0">
+            No Authoritative data found
+          </div>
+        </ng-template>
+      </span>
+    </div>
+    <div class="table-responsive border border-primary collapse" tabindex="0" id="rpimConfigurationsSection">
+      <table class="table table-striped text-italic small m-0" aria-label="Current RPIM Configurations">
+        <thead>
+        <tr *ngIf="facilityService.rpimConfigurations.length > 0">
+          <th scope="col" class="p-1" style="width: 20%">Design Use Category Code</th>
+          <th scope="col" class="p-1" style="width: 20%">Design Use Facility Analysis Category (FAC)</th>
+          <th scope="col" class="p-1" style="width: 10%">Design Use Size</th>
+          <th scope="col" class="p-1" style="width: 20%">Design Use Unit of Measure</th>
+          <th scope="col" style="width: 30%"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let rpimConfiguration of facilityService.rpimConfigurations; index as i">
+          <td class="p-1">{{rpimConfiguration.assetConfigurationDesignUseCATCode}}</td>
+          <td class="p-1">{{rpimConfiguration.assetConfigurationDesignUseFACCode}} -
+            {{rpimConfiguration.assetConfigurationDesignUseFACName}}
+          </td>
+          <td class="p-1">{{rpimConfiguration.assetConfigurationDesignUseSizeQuantity}}</td>
+          <td class="p-1">{{rpimConfiguration.assetConfigurationDesignUseTotalSizeUnitOfMeasureCode}} -
+            {{rpimConfiguration.assetConfigurationDesignUseTotalSizeUnitOfMeasureName}}
+          </td>
+          <td></td>
+        </tr>
+        <tr
+          *ngIf="facilityService.rpimConfigurations === null || facilityService.rpimConfigurations.length === 0">
+          <td colspan="10" class="text-center">No RPIM configurations found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-responsive" tabindex="0" *ngIf="!newFacility && !editingConfigurations">
+      <table class="table table-striped table-sm m-0" aria-label="Edit RPIM Configurations">
+        <thead>
+        <tr *ngIf="facilityService.currentPtFacilityConfigurations.length > 0">
+          <th scope="col" style="width: 20%">Design Use Service/Agency</th>
+          <th scope="col" style="width: 20%">Design Use Category Code</th>
+          <th scope="col" style="width: 20%">Design Use Facility Analysis Category (FAC)</th>
+          <th scope="col" style="width: 20%">Asset Category</th>
+          <th scope="col" colspan=2 style="width: 20%">Design Use Size</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let ptFacilityConfiguration of facilityService.currentPtFacilityConfigurations">
+          <td>{{ptFacilityConfiguration.categoryCode?.serviceAgencyName}}</td>
+          <td>{{ptFacilityConfiguration.categoryCode?.code}} -
+            {{ptFacilityConfiguration.categoryCode?.name}}
+          </td>
+          <td>{{ptFacilityConfiguration.categoryCode?.facCodeRef.code}} -
+            {{ptFacilityConfiguration.categoryCode?.facCodeRef.name}}
+          </td>
+          <td>
+            {{ptFacilityConfiguration.facilityCategoryName}}
+          </td>
+          <td>{{ptFacilityConfiguration.facilityConfiguration.designSizeQty | number:'':'en'}}
+            {{ptFacilityConfiguration.facilityConfiguration.designSizeUom}}
+          </td>
+          <td></td>
+        </tr>
+        <tr
+          *ngIf="facilityService.currentPtFacilityConfigurations === null || facilityService.currentPtFacilityConfigurations.length === 0">
+          <td colspan="5" class="text-center">No configurations found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="newFacility || editingConfigurations">
+      <div *ngFor="let ptFacilityConfiguration of ptFacilityConfigurations;index as i">
+        <div class="card mb-3 border-primary" id="{{'facilityConfiguration'+i}}">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-lg-6 col-md-6">
+                <div class="card">
+                  <div class="card-body" id="configurationCategoryCodeSection{{i}}">
+                    <div class="row">
+                      <div class="col-lg-3 col-md-3">
+                        <div class="form-group">
+                          <lc-dropdown inputId="configurationServiceAgencyName{{i}}"
+                                       label="Design Use Service/Agency"
+                                       bindLabel="name"
+                                       bindValue="code"
+                                       [isRequired]="true"
+                                       [options]="facilityService.serviceAgencies"
+                                       [(ngModel)]="selectedServiceAgencyCodes[i]"
+                                       [ngModelOptions]="{standalone: true}"
+                                       (valueChange)="serviceAgencyCodeChange(i, $event)">
+                          </lc-dropdown>
+                        </div>
+                      </div>
+                      <div class="col-lg-5 col-md-5"
+                           *ngIf="utilService.isNullOrEmpty(selectedServiceAgencyCodes[i])">
+                        <span class="text-danger">*</span><strong>Design Use Category Code</strong>
+                      </div>
+                      <div class="col-lg-5 col-md-5"
+                           *ngIf="!utilService.isNullOrEmpty(selectedServiceAgencyCodes[i])">
+                        <div class="form-group">
+                          <lc-dropdown inputId="categoryCode{{i}}"
+                                       label="Design Use Category Code"
+                                       bindLabel="displayText"
+                                       [isRequired]="true"
+                                       [options]="categoryCodesSelectedServiceAgencyCodes[i]"
+                                       (valueChange)="categoryCodeChanged(ptFacilityConfiguration)"
+                                       [(ngModel)]="ptFacilityConfiguration.categoryCode"
+                                       [ngModelOptions]="{standalone: true}">
+                          </lc-dropdown>
+                        </div>
+                      </div>
+
+                      <div class="col-lg-4 col-md-4">
+                        <div class="form-group">
+                          <lc-readonly-label-value [label]="'Design Use Facility Analysis Category (FAC)'"
+                                                   [value]="utilService.isNullOrEmpty(ptFacilityConfiguration.categoryCode)? '' :
+                                                   utilService.formatValueDashValue(ptFacilityConfiguration.categoryCode.facCodeRef.code,
+                                                   ptFacilityConfiguration.categoryCode.facCodeRef.name)">
+                          </lc-readonly-label-value>
+                        </div>
+                      </div>
+                      <div class="col-lg-4 col-md-4">
+                        <div class="form-group">
+                          <lc-readonly-label-value [label]="'Asset Category'"
+                                                   [value]="getAssetCategory(ptFacilityConfiguration)">
+                          </lc-readonly-label-value>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-4 col-md-4">
+                <div class="card">
+                  <div class="card-body" id="sizeSection">
+                    <div class="row">
+                      <div class="col-lg-5 col-md-5">
+                        <lc-text-input
+                          inputId="configurationEditSize{{i}}"
+                          name="editSize"
+                          label="Design Use Size"
+                          title="Design Use Size"
+                          #designUseSize="ngModel"
+                          [isRequired]="true"
+                          [pattern]="decimalRegex"
+                          [patternMessage]="decimalPatternMessage"
+                          [(ngModel)]="ptFacilityConfiguration.facilityConfiguration.designSizeQty">
+                        </lc-text-input>
+                      </div>
+                      <div class="col-lg-7 col-md-7">
+                        <div class="form-group">
+                          <lc-dropdown inputId="configurationSizeUom{{i}}"
+                                       label="Design Use Unit of Measure"
+                                       bindLabel="displayText"
+                                       bindValue="code"
+                                       [isRequired]="true"
+                                       [options]="ptFacilityConfiguration.categoryCode.associatedMeasurementUnits"
+                                       [(ngModel)]="ptFacilityConfiguration.facilityConfiguration.designSizeUom"
+                                       [ngModelOptions]="{standalone: true}"
+                                       (valueChange)="designUomChanged(ptFacilityConfiguration.facilityConfiguration, $event)">
+                          </lc-dropdown>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-2 col-md-2">
+                <lc-delete-button-set
+                  [uniqueIdPrefix]="'facilityConfiguration'"
+                  [uniqueTextDescription]="'Facility Configuration'"
+                  [recordIndex]="i"
+                  [showMarkedForDeleteAndUndoButton]="ptFacilityConfiguration.isMarkedForDelete"
+                  (undoCallback)="ptFacilityConfiguration.isMarkedForDelete = false;checkForConfiguration()"
+                  [showDeleteButton]="!ptFacilityConfiguration.isMarkedForDelete && !utilService.isNullOrEmpty(ptFacilityConfiguration.facilityConfiguration.id)"
+                  [shouldDeleteButtonBeDisabled]="shouldDeleteButtonBeDisabled(ptFacilityConfiguration.facilityConfiguration)"
+                  (deleteCallback)="ptFacilityConfiguration.isMarkedForDelete = true;checkForConfiguration()"
+                  [showRemoveButton]="!ptFacilityConfiguration.isMarkedForDelete && utilService.isNullOrEmpty(ptFacilityConfiguration.facilityConfiguration.id)"
+                  (removeCallback)="removeFacilityConfiguration(i)">
+                </lc-delete-button-set>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="validation-error mt-2"
+         *ngIf="(newFacility || editingConfigurations) && !configurationExists">
+      A Configuration is required.
+    </div>
+  </div>
+</lc-expand-collapse>

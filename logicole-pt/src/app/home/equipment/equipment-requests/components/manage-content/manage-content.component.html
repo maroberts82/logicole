@@ -1,0 +1,377 @@
+<ng-container *ngIf="requestService.workflowProcessing">
+  <lc-message-box #autoApproveMessageBox messageBoxId="autoApproveMessageBox"
+                  [configuration]="autoApproveMessageBoxConfig"
+                  [title]="modalAutoApproveTitle"
+                  (buttonClicked)="autoApproveMessageBoxButtonClicked($event)">
+    {{modalAutoApproveContent1}}<br>
+    {{modalAutoApproveContent2}}
+  </lc-message-box>
+  <lc-message-box #holdMessageBox messageBoxId="holdMessageBox"
+                  [configuration]="holdMessageBoxConfig"
+                  [title]="modalHoldTitle"
+                  (buttonClicked)="holdMessageBoxButtonClicked($event)">
+    {{modalHoldContent1}}<br>
+    {{modalHoldContent2}}
+    <div class="form-group">
+      <lc-text-input inputId="holdCommentInput"
+                     [(ngModel)]="requestService.comment"
+                     label="Comment"
+                     [isRequired]="true"
+                     [title]="modalHoldCommentTooltip"></lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box #rejectMessageBox messageBoxId="rejectMessageBox"
+                  [configuration]="rejectMessageBoxConfig"
+                  [title]="modalRejectTitle"
+                  (buttonClicked)="rejectMessageBoxButtonClicked($event)">
+    {{modalRejectContent1}}
+    <div class="form-group">
+      <lc-text-input inputId="rejectCommentInput"
+                     [(ngModel)]="requestService.comment"
+                     label="Comment"
+                     [isRequired]="true"
+                     [title]="modalRejectCommentTooltip"></lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box #retractMessageBox messageBoxId="retractMessageBox"
+                  [configuration]="retractMessageBoxConfig"
+                  [title]="modalRetractTitle"
+                  (buttonClicked)="retractMessageBoxButtonClicked($event)">
+    {{modalRetractContent1}}<br>
+    {{modalRetractContent2}}
+    <div class="form-group">
+      <lc-text-input inputId="retractCommentInput"
+                     [(ngModel)]="requestService.comment"
+                     [label]="modalRetractCommentLabel"
+                     [title]="modalRetractCommentTooltip"></lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box #sendReworkMessageBox messageBoxId="sendReworkMessageBox"
+                  [configuration]="sendReworkMessageBoxConfig"
+                  [title]="modalReworkTitle"
+                  (buttonClicked)="sendReworkMessageBoxButtonClicked($event)">
+    {{modalReworkContent1}}<br>
+    {{modalReworkContent2}}
+    <div class="form-group">
+      <lc-text-input inputId="sendReworkCommentInput"
+                     [(ngModel)]="requestService.comment"
+                     [label]="modalReworkCommentLabel"
+                     [isRequired]="true"
+                     [title]="modalReworkCommentTooltip"></lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box #sendReviewReworkMessageBox messageBoxId="sendReviewReworkMessageBox"
+                  [configuration]="sendReviewReworkMessageBoxConfig"
+                  [title]="modalReviewReworkTitle"
+                  (buttonClicked)="sendReviewReworkMessageBoxButtonClicked($event)">
+    {{modalReviewReworkContent1}}<br>
+    {{modalReviewReworkContent2}}
+    <div class="form-group">
+      <lc-text-input inputId="sendReviewReworkCommentInput"
+                     [(ngModel)]="requestService.comment"
+                     [label]="modalReviewReworkCommentLabel"
+                     [isRequired]="true"
+                     [title]="modalReviewReworkCommentTooltip"></lc-text-input>
+    </div>
+  </lc-message-box>
+  <lc-message-box2 #confirmApprovalMessageBox
+                   messageBoxId="confirmApprovalMessageBox"
+                   title="Approve Confirmation"
+                   (buttonClicked)="onConfirmApproval($event)"
+                   [configuration]="confirmApprovalMessageBoxConfiguration"
+                   message="Are you sure you wish to continue? This action cannot be undone."></lc-message-box2>
+  <div class="card" *ngIf="showButtonBar() || showAlert()">
+    <div class="card-header" *ngIf="showButtonBar()">
+      <lc-button type="other" classes="btn-success" *ngIf="showReactivateButton()" buttonId="resumeButton"
+                 title="Resume the equipment request review" [titleAsTooltip]="true" tooltipPlacement="top"
+                 (buttonClicked)="submitResume()" icon="fa-play" text="Resume"
+                 [isDisabled]="requestService.isRequestBeingEdited || requestService.processing || requestService.refreshing">
+      </lc-button>
+      <lc-button type="other" classes="btn-success" *ngIf="showApproveButton()" buttonId="approveButton"
+                 title="Approve the equipment request here" [titleAsTooltip]="true" tooltipPlacement="top"
+                 (buttonClicked)="submitApproval()" icon="fa-thumbs-up" text="Approve Here"
+                 [isDisabled]="requestService.isRequestBeingEdited || requestService.processing || requestService.refreshing">
+      </lc-button>
+      <lc-button type="other" classes="btn-success" *ngIf="showHigherApproveButton()" buttonId="higherApproveButton"
+                 title="Send the equipment request for higher approval" [titleAsTooltip]="false"
+                 icon="fa-external-link-alt" text="Submit for Higher Approval"
+                 (buttonClicked)="submitForHigherApproval()"
+                 [isDisabled]="requestService.isRequestBeingEdited || requestService.processing || requestService.refreshing">
+      </lc-button>
+      <lc-button type="other" classes="btn-danger" *ngIf="showRejectButton()" buttonId="rejectButton"
+                 title="Reject the equipment request" [titleAsTooltip]="false"
+                 (buttonClicked)="openReject()" icon="fa-thumbs-down" text="Reject"
+                 [isDisabled]="requestService.isRequestBeingEdited || requestService.processing || requestService.refreshing">
+      </lc-button>
+      <lc-button type="other" *ngIf="showHoldButton()" buttonId="holdButton"
+                 title="Place on hold to revisit at a later time" [titleAsTooltip]="false"
+                 (buttonClicked)="openHold()" icon="fa-pause" text="Hold"
+                 [isDisabled]="requestService.isRequestBeingEdited || requestService.processing || requestService.refreshing">
+      </lc-button>
+      <lc-button type="other" *ngIf="showReworkButton()" buttonId="reworkButton"
+                 title="Send this equipment request back for adjustments" [titleAsTooltip]="true"
+                 tooltipPlacement="top" icon="fa-reply" text="Send for Rework"
+                 (buttonClicked)="openRework()" [isDisabled]="requestService.isRequestBeingEdited || requestService.processing || requestService.refreshing">
+      </lc-button>
+      <lc-button type="cancel" *ngIf="showCancelButton()" buttonId="cancelButton"
+                 title="Cancel the equipment request" [titleAsTooltip]="false"
+                 (buttonClicked)="openCancel()" [isDisabled]="requestService.isRequestBeingEdited || requestService.processing || requestService.refreshing">
+      </lc-button>
+      <lc-button type="other" *ngIf="showRetractButton()" buttonId="retractButton"
+                 title="Retract the equipment request back to your level for modifications"
+                 [titleAsTooltip]="false"
+                 (buttonClicked)="openRetract()" icon="fa-reply" text="Retract"
+                 [isDisabled]="requestService.isRequestBeingEdited || requestService.processing || requestService.refreshing">
+      </lc-button>
+      <lc-button type="other" *ngIf="showResendToPrioritizationButton()" buttonId="resendToPrioritizationButton"
+                 title="Send the equipment request back to prioritization"
+                 [titleAsTooltip]="false"
+                 (buttonClicked)="requestService.reSendToPrioritization()" icon="fa-reply" text="Send to Prioritization"
+                 [isDisabled]="requestService.isRequestBeingEdited || requestService.processing">
+      </lc-button>
+      <lc-button type="refresh"
+                 *ngIf="requestService.workflowProcessing && !requestService.workflowProcessing.isCompleted"
+                 buttonId="manageRefreshRequest"
+                 title="Refresh the request" [titleAsTooltip]="false"
+                 (buttonClicked)="requestService.refreshNer()"
+                 [isDisabled]="requestService.isRequestBeingEdited || requestService.processing || requestService.refreshing">
+      </lc-button>
+      <div class="float-right">
+        <div class="alert alert-warning readyToBySubmitted" role="alert" *ngIf="showAlert()">
+        <span class="text-italic">
+          <i class="fas fa-check-circle"></i>
+          <span class="sr-only"> Alert:</span>
+          <span class="bold"> {{requestService.levelCriteriaMessage}}</span>
+        </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row mt-2" *ngIf="!requestService.workflowProcessing.isCompleted">
+    <div class="col-12 table-scroll">
+      <h4 class="card mb-0 p-2 bg-gradient-secondary text-white">Coordinate Reviews
+        <div class="form-check form-check-inline ml-2" *ngIf="showAutoApprove()">
+          <input type="checkbox" id="autoApproveReviewsCheckbox" (change)="openAutoApproveModal()"
+                 class="form-check-input"
+                 [(ngModel)]="requestService.workflowProcessing.levels[requestService.workflowProcessing.currentLevelId].autoApproveAfterReviews"
+                 title="Auto approve the request if all the reviews have been approved or skipped">
+          <label class="form-check-label" style="font-size: .8em" for="autoApproveReviewsCheckbox">Auto
+            Approve</label>
+          <i class="fas fa-question-circle ml-1"
+             popover="This will automatically approve the request after all the Reviews have been completed or 'Skipped' with no issues or concerns"
+             triggers="hover"
+             placement="top"
+             container="body"
+             aria-haspopup="true"
+             aria-label="This will automatically approve the request after all the reviews have been completed or 'Skipped' with no issues or concerns"
+             style="cursor: pointer; font-size: .8em">
+          </i>
+        </div>
+      </h4>
+      <h4 class="text-italic"
+          *ngIf="requestService.workflowProcessing.levels[requestService.workflowProcessing.currentLevelId].reviews.length == 0">
+        There are no reviews for this level. Please evaluate the equipment request and make your decision</h4>
+      <div class="card mb-0 p-1 bg-light"
+           *ngIf="requestService.workflowProcessing.levels[requestService.workflowProcessing.currentLevelId].reviews.length > 0">
+          <div class="row">
+            <div class="col-lg-2">
+              <h5 class="mb-0">Reviews</h5>
+            </div>
+            <div class="col-lg-1 text-center">
+              <h5 class="mb-0">Status</h5>
+            </div>
+            <div class="col-lg-2 text-center">
+              <h5 class="mb-0">Result</h5>
+            </div>
+            <div class="col-lg-2 text-center">
+              <h5 class="mb-0">Assigned User</h5>
+            </div>
+            <div class="col-lg-2 text-center" *ngIf="isRequestAtUsersLevel() &&
+                            requestService.workflowDefinition.levelDefinitions[requestService.workflowProcessing.currentLevelId].rules.allowReviewSelection">
+              <h5 class="mb-0">Skip</h5>
+            </div>
+            <div class="col-lg-3"
+                 *ngIf="requestService.hasReviewActionPermission && isRequestAtUsersLevel() && !requestService.workflowProcessing.isCompleted">
+              <h5 class="mb-0">Actions</h5>
+            </div>
+          </div>
+      </div>
+      <div class="card"
+           *ngFor="let review of requestService.workflowProcessing.levels[requestService.workflowProcessing.currentLevelId].reviews; let index=index">
+        <div class="card-body" id="{{review.reviewDisplayName}}">
+          <div class="row">
+            <div class="col-lg-2 col-md-3 col-sm-6 col-xs-6">
+              <h6><strong>{{review.reviewDisplayName}}</strong></h6>
+            </div>
+            <div class="col-lg-1 col-md-2 col-sm-3 col-xs-6 text-center">
+              <h6 class="text-italic color-blue">{{review.reviewStatus}}</h6>
+            </div>
+            <div class="col-lg-2 col-md-3 col-sm-3 col-xs-6 text-center">
+              <h6 [ngClass]="getBackgroundColor(review)" *ngIf="review.reviewResult?.text">
+                <i [ngClass]="getIcon(review)"></i> {{review.reviewResult.text}}
+              </h6>
+            </div>
+            <div class="col-lg-2 col-md-2 col-sm-12 col-xs-6 text-center reviewerSelection">
+              <label for="reviewer{{index}}" class="sr-only">Reviewer</label>
+              <select class="form-control" [(ngModel)]="review.selectedUserId" id="reviewer{{index}}"
+                      [disabled]="!showReviewSelection(review) || !requestService.hasReviewUserSelectPermission"
+                      style="display:inline-block;">
+                <option value="">Any</option>
+                <option *ngFor="let user of review.reviewUsers | orderBy: 'firstName'; index as i" id="review-user{{index}}{{i}}"
+                        value="{{user.id}}">{{user.firstName}} {{user.lastName}}</option>
+              </select>
+            </div>
+            <div class="col-lg-2 col-md-3 col-sm-4 col-xs-6 text-center">
+              <div class="skipButtons"
+                   *ngIf="requestService.workflowDefinition?.levelDefinitions[requestService.workflowProcessing?.currentLevelId].rules.allowReviewSelection">
+                <button type="button" class="btn btn-link" (click)="sendSkip(review)" [disabled]="requestService.processing"
+                        *ngIf="showSkipCheckbox(review)" id="skipButton{{index}}">
+                  <i class="far fa-fw"
+                     [ngClass]="review.reviewStatus == REVIEW_STATUS_SKIPPED?'fa-check-square':'fa-square'"></i>
+                  Skip Review
+                </button>
+                <span *ngIf="requestService.workflowProcessing.isCompleted">
+                        <i class="far fa-fw"
+                           [ngClass]="review.reviewStatus == REVIEW_STATUS_SKIPPED?'fa-check-square':'fa-square'"></i>
+                        Skip Review
+                    </span>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-3 col-sm-8 col-xs-6" *ngIf="showReviewActionButtons()">
+              <div class="btn-group-vertical" role="group" aria-label="Action buttons on this review request">
+                <button type="button" class="btn btn-primary" title="Send for Review"
+                        id="sendReviewButton{{index}}" [disabled]="requestService.processing || requestService.refreshing"
+                        (click)="sendForReview(review)"
+                        *ngIf="showButtonSendForReview(review)">
+                  <i class="far fa-paper-plane"></i> Send for Review
+                </button>
+                <button type="button" class="btn btn-primary" id="submitReviewButton{{index}}"
+                        *ngIf="showButtonSubmitReview(review)" title="Submit review"
+                        [disabled]="requestService.processing || requestService.refreshing"
+                        (click)="openSubmitReview(review)">
+                  <i class="fas fa-paper-plane"></i> Submit Review
+                </button>
+                <button type="button" class="btn btn-primary" title="Recall this Review"
+                        id="recallReviewButton{{index}}" [disabled]="requestService.processing || requestService.refreshing"
+                        (click)="sendReviewRecall(review)"
+                        *ngIf="showButtonRecall(review)">
+                  <i class="fas fa-sync-alt"></i> Recall
+                </button>
+                <button type="button" class="btn btn-primary" title="Send this Review back for Rework"
+                        id="reworkReviewButton{{index}}" [disabled]="requestService.processing || requestService.refreshing"
+                        (click)="openReviewRework(review)"
+                        *ngIf="showButtonSendForRework(review)">
+                  <i class="fas fa-reply"></i> Send for Rework
+                </button>
+                <button type="button" class="btn btn-success" id="resumeReviewButton{{index}}"
+                        *ngIf="showButtonResume(review)" title="Resume this review"
+                        [disabled]="requestService.processing || requestService.refreshing"
+                        (click)="requestService.sendReviewResume(review)">
+                  <i class="fas fa-play"></i> Resume Review
+                </button>
+                <button type="button" class="btn btn-primary" id="holdReviewButton{{index}}"
+                        *ngIf="showButtonHoldReview(review)" title="Put this review on hold"
+                        [disabled]="requestService.processing || requestService.refreshing"
+                        (click)="holdReview(review)">
+                  <i class="fa fa-pause"></i> Hold Review
+                </button>
+              </div>
+            </div>
+          </div>
+          <lc-review-comments reviewId="reviewContentComments{{index}}" [review]="review"></lc-review-comments>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-3">
+    <h4 class="card mb-0 p-2 bg-gradient-secondary text-white">Comments</h4>
+    <div
+      *ngIf="requestService.hasReviewPermission && !requestService.workflowProcessing.isCompleted">
+      <lc-text-input-button [lcValue]="requestService.commentToBeAdded"
+                            placeholder="Add your comment here"
+                            [charLimit]="400"
+                            inputId="manageCommentInput"
+                            (callback)="requestService.addComment($event)"
+                            [hideLabel]="true"
+                            buttonIcon="fa-plus-circle"
+                            buttonText="Add"
+                            buttonTooltip="Click to save the note"
+                            buttonPosition="right"
+                            label="Comment"></lc-text-input-button>
+    </div>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped" *ngIf="requestService.workflowProcessing.comments.length > 0"
+             id="LevelCommentTable">
+        <thead>
+        <tr>
+          <th scope="col" style="width:150px" class="p-1">Created</th>
+          <th scope="col" class="p-1">Comment</th>
+          <th scope="col" style="width:160px" class="p-1">User</th>
+          <th scope="col" style="width:80px" class="p-1">Level</th>
+          <th scope="col" style="width:20px" class="p-1" aria-hidden="true"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let comment of requestService.workflowProcessing.comments | orderBy:'-created'; let index=index"
+            title="Comments" id="comment{{index}}">
+          <td class="p-1">
+            {{ comment.created | dmlesDateTime}}
+          </td>
+          <td class="p-1">
+            {{ comment.comment }}
+          </td>
+          <td class="p-1">
+            {{ comment.firstName }} {{ comment.lastName }}
+          </td>
+          <td class="p-1">
+            {{ comment.levelName }}
+          </td>
+          <td class="p-1">
+            <lc-button type="delete" classes="btn-light" text=""
+                       *ngIf="comment.userId == loginService?.currentUser?.profile?.id && !requestService.workflowProcessing.isCompleted"
+                       (buttonClicked)="requestService.removeProcessComment(comment)"
+                       buttonId="removeCommentButton{{index}}"
+                       title="Remove this Comment">
+            </lc-button>
+          </td>
+        </tr>
+        <tr *ngIf="requestService.workflowProcessing.comments.length == 0">
+          <td colspan="5" class="p-1">No Comments</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="mt-3" *ngIf="requestService.workflowSmeReviewSummaries.length > 0">
+    <h4 class="card mb-0 p-2 bg-gradient-secondary text-white">Review Statuses</h4>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped mb-0" id="reviewStatusesTable">
+        <thead>
+        <tr>
+          <th scope="col" class="p-1">Area</th>
+          <th scope="col" class="p-1">User</th>
+          <th scope="col" class="p-1">Status</th>
+          <th scope="col" class="p-1">Date Approved</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let review of requestService.workflowSmeReviewSummaries; index as index" title="Review Statuses"
+            id="smeReviewStatus{{index}}">
+          <td class="p-1">
+            {{ review.smeAreaName}}
+          </td>
+          <td class="p-1">
+            {{ review.userName }}
+          </td>
+          <td class="p-1">
+            {{ review.reviewStatus }}
+          </td>
+          <td class="p-1">
+            {{ review.date | dmlesDateTime }}
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</ng-container>

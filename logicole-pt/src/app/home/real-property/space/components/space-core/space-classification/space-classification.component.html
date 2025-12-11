@@ -1,0 +1,250 @@
+<lc-expand-collapse [collapsed]="collapsed"
+                    [id]="'roomClassificationHeader'"
+                    headerTitle='Classification'>
+  <div header="descriptionHeader">
+    <lc-button type="edit" classes="btn-sm float-right"
+               buttonId="editClassificationInfo"
+               title="Edit Classification Information"
+               ariaLabel="Edit"
+               [isDisabled]="!spaceService.selectedRoom.isRecordActive || spaceService.editingAnyRoomComponent"
+               (click)="editRoomClassificationInfo()"
+               *ngIf="canUpdate && !newRoom && !editingClassification">
+    </lc-button>
+    <lc-button type="cancel" classes="btn-sm float-right ml-2"
+               buttonId="cancelClassificationUpdate"
+               title="Cancel Edit Classification Information"
+               ariaLabel="Cancel"
+               (click)="cancelEditRoomClassificationInfo()"
+               *ngIf="!newRoom && editingClassification">
+    </lc-button>
+    <lc-button type="save" classes="btn-sm float-right"
+               buttonId="saveClassificationInfo"
+               title="Save Classification Information"
+               ariaLabel="Save"
+               (click)="save()"
+               *ngIf="!newRoom && editingClassification">
+    </lc-button>
+  </div>
+  <div section>
+
+    <div *ngIf="!newRoom && !editingClassification">
+      <div class="row p-1">
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Current Type'"
+            [value]="spaceService.selectedRoom.retrievedCurrentRoomType?.name">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3">
+          <lc-readonly-label-value
+            [label]="'Current Code - Subtype'"
+            [value]="(spaceService.selectedRoom.retrievedCurrentCode?.code && spaceService.selectedRoom.retrievedCurrentCode?.description) ?
+             utilService.formatValueDashValue(spaceService.selectedRoom.retrievedCurrentCode.code,
+             spaceService.selectedRoom.retrievedCurrentCode.description) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Design Type'"
+            [value]="spaceService.selectedRoom.retrievedDesignRoomType?.name">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3">
+          <lc-readonly-label-value
+            [label]="'Design Code - Subtype'"
+            [value]="(spaceService.selectedRoom.retrievedDesignCode?.code && spaceService.selectedRoom.retrievedDesignCode?.description) ?
+             utilService.formatValueDashValue(spaceService.selectedRoom.retrievedDesignCode.code,
+             spaceService.selectedRoom.retrievedDesignCode.description) : ''">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+
+      <div class="row p-1">
+        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3">
+          <lc-readonly-label-value
+            [label]="'Defense Medical Information System ID - Name'"
+            [value]="(spaceService.selectedRoom.dmisIdRef.dmisId && spaceService.selectedRoom.dmisIdRef.facilityName) ?
+            utilService.formatValueDashValue(spaceService.selectedRoom.dmisIdRef.dmisId,
+            spaceService.selectedRoom.dmisIdRef.facilityName) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Primary Occupant (%)'"
+            [value]="spaceService.selectedRoom.primaryOccupant">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Category Code'"
+            [value]="(spaceService.selectedRoom.categoryCodeRef.id && spaceService.selectedRoom.retrievedCategoryCode) ?
+                     utilService.formatValueDashValue(spaceService.selectedRoom.retrievedCategoryCode.code,
+                     spaceService.selectedRoom.retrievedCategoryCode.name) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Facility Analysis Category (FAC)'"
+            [value]="(spaceService.selectedRoom.categoryCodeRef.id && spaceService.selectedRoom.retrievedCategoryCode) ?
+                     utilService.formatValueDashValue(spaceService.selectedRoom.retrievedCategoryCode.facCodeRef.code,
+                     spaceService.selectedRoom.retrievedCategoryCode.facCodeRef.name) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Asset Category'"
+            [value]="getAssetCategory(spaceService.selectedRoom.retrievedCategoryCode.facCodeRef.code)">
+          </lc-readonly-label-value>
+        </div>
+
+      </div>
+    </div>
+
+    <div *ngIf="newRoom || editingClassification">
+      <form #editRoomClassificationForm="ngForm" id="editRoomClassificationForm"
+            name="editRoomClassificationForm">
+        <div class="row p-1">
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-dropdown
+              bindLabel='name'
+              inputId="currentRoomType"
+              label="Current Type"
+              loadingText="Loading ..."
+              name="currentRoomType"
+              placeHolder='Choose A Current Type'
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [loading]="spaceService.loadingSpaceTypes"
+              [multiple]="false"
+              [options]="spaceService.spaceTypes"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="setCurrentRoomType($event)"
+              [(ngModel)]="currentRoomType">
+            </lc-dropdown>
+          </div>
+          <div class="form-group col-xl-3 col-lg-3 col-md-3 col-sm-3">
+            <lc-dropdown
+              bindLabel='optionValue'
+              inputId="currentCode"
+              label="Current Code - Subtype"
+              loadingText="Loading ..."
+              name="currentCode"
+              placeHolder='Choose A Current Code'
+              [closeOnSelect]="true"
+              [isRequired]="currentCodeList.length > 0"
+              [multiple]="false"
+              [options]="currentCodeList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="setCurrentCode($event)"
+              [(ngModel)]="currentCode">
+            </lc-dropdown>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-dropdown
+              bindLabel='name'
+              inputId="designRoomType"
+              label="Design Type"
+              loadingText="Loading ..."
+              name="designRoomType"
+              placeHolder='Choose A Design Type'
+              [closeOnSelect]="true"
+              [isRequired]="false"
+              [loading]="spaceService.loadingSpaceTypes"
+              [multiple]="false"
+              [options]="spaceService.spaceTypes"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="setDesignRoomType($event)"
+              [(ngModel)]="designRoomType">
+            </lc-dropdown>
+          </div>
+          <div class="form-group col-xl-3 col-lg-3 col-md-3 col-sm-3">
+            <lc-dropdown
+              bindLabel='optionValue'
+              inputId="designCode"
+              label="Design Code - Subtype"
+              loadingText="Loading ..."
+              name="designCode"
+              placeHolder='Choose A Design Code'
+              [closeOnSelect]="true"
+              [isRequired]="false"
+              [multiple]="false"
+              [options]="designCodeList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="setDesignCode($event)"
+              [(ngModel)]="designCode">
+            </lc-dropdown>
+          </div>
+        </div>
+
+        <div class="row p-1">
+          <div class="form-group col-xl-5 col-lg-5 col-md-5 col-sm-5">
+            <lc-dropdown
+              bindLabel='optionValue'
+              inputId="selectedDmisIdRef"
+              label="Defense Medical Information System ID - Name"
+              loadingText="Loading ..."
+              name="selectedDmisIdRef"
+              placeHolder='Choose A Defense Medical Information System ID - Name'
+              [closeOnSelect]="true"
+              [isRequired]="false"
+              [loading]="loadingDmisIds"
+              [multiple]="false"
+              [options]="spaceService.dmisIdList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="setDmisId($event);"
+              [(ngModel)]="selectedDmisId">
+            </lc-dropdown>
+          </div>
+          <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6">
+            <div class="card">
+              <div class="card-body" id="categoryCodeSection">
+                <div class="row">
+                  <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 form-group">
+                    <lc-loading-icon *ngIf="spaceService.loadingCategoryCodes"></lc-loading-icon>
+                    <div class="form-group" *ngIf="!spaceService.loadingCategoryCodes">
+                      <label for="editCategoryCode" class="bold no-bottom-margin">
+                        Category Code</label>
+                      <select class="form-control" id="editCategoryCode"
+                              name="selectedCatCode"
+                              #selectedCatCode="ngModel"
+                              [compareWith]="utilService.compareObjectsById"
+                              [(ngModel)]="selectedCategoryCode"
+                              (change)="onCategoryChange(selectedCatCode.value)"
+                        >
+                        <option [ngValue]=""></option>
+                        <option
+
+                          *ngFor="let categoryCode of spaceService.facilityFunctionCategoryCodes | orderBy:'code'; index as i"
+                          id="{{'category-code-1' + i}}"
+                          label="{{categoryCode.code + ' - ' + categoryCode.name}}" [ngValue]="categoryCode"></option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4">
+                    <lc-readonly-label-value [label]="'Facility Analysis Category (FAC)'"
+                                             [value]="(selectedCategoryCode && selectedCategoryCode.facCodeRef.name) ?
+                                       (selectedCategoryCode.facCodeRef.code + ' - '+ selectedCategoryCode.facCodeRef.name) : ''">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4">
+                    <lc-readonly-label-value [label]="'Asset Category'"
+                                             [value]="facilityCategoryName">
+                    </lc-readonly-label-value>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

@@ -1,0 +1,189 @@
+<lc-expand-collapse
+  [id]="'projectAssignmentSection'"
+  [collapsed]="collapsed"
+  headerTitle='Assignment'>
+  <div header="assignmentHeader" *ngIf="hasEditAssignmentPermission">
+    <div *ngIf="editingAssignment">
+      <lc-button
+        buttonId="assignmentAddButton"
+        type="new"
+        title="Click to Add New assignment"
+        ariaLabel="New"
+        classes="btn-sm float-left"
+        [titleAsTooltip]="true"
+        (buttonClicked)="addProjectAssignment()">
+      </lc-button>
+    </div>
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editAssignment"
+      title="Edit Assignment"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditable"
+      (click)="editProjectAssignment()"
+      *ngIf="!editingAssignment">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelAssignmentUpdate"
+      title="Cancel Edit Assignment"
+      ariaLabel="Cancel"
+      (click)="cancelEditProjectAssignment()"
+      *ngIf="!newProject && editingAssignment">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveAssignment"
+      title="Save Assignment"
+      ariaLabel="Save"
+      (click)="saveProjectAssignments()"
+      *ngIf="!newProject && editingAssignment">
+    </lc-button>
+  </div>
+  <div section>
+    <div class="card-body">
+      <div *ngIf="!editingAssignment">
+        <lc-data-wrapper #assignmentDataWrapper
+                         [dataList]="assignments.value"
+                         [pagingSelections]="assignmentsPagingSelections"
+                         [settings]="assignmentDataWrapperSettings"
+                         (dataDisplayUpdated)="assignmentDataUpdated($event)"
+                         (refreshButtonClicked)="refreshProjectAssignments()">
+          <div class="table-responsive" tabindex="0">
+            <lc-loading-icon *ngIf="loadingAssignments"></lc-loading-icon>
+            <table role="table" class="table table-striped table-sm m-0" aria-label="Assignments">
+              <thead>
+              <tr role="row">
+                <th role="columnheader" scope="col">Assignment Date</th>
+                <th role="columnheader" scope="col">Assignment Reason</th>
+                <th role="columnheader" scope="col">Organization</th>
+                <th role="columnheader" scope="col">POC</th>
+                <th role="columnheader" scope="col">Phone</th>
+                <th role="columnheader" scope="col">Title</th>
+                <th role="columnheader" scope="col">Completion Date</th>
+              </tr>
+              </thead>
+              <tbody role="rowgroup">
+              <tr *ngFor="let projectAssign of assignments?.controls;">
+                <td role="cell">{{projectAssign.value?.assignmentDate | dmlesDate}}</td>
+                <td role="cell">{{projectAssign.value?.assignmentReason}}</td>
+                <td role="cell">{{projectAssign.value?.businessContactRef?.name}}</td>
+                <td role="cell">{{projectAssign.value?.formattedName}}</td>
+                <td role="cell">{{projectAssign.value?.formattedPhoneNumbers}}</td>
+                <td role="cell">{{projectAssign.value?.selectedContact?.title}}</td>
+                <td role="cell">{{projectAssign.value?.completionDate | dmlesDate}}</td>
+              </tr>
+              <tr *ngIf="assignments?.length === 0">
+                <td class="not-found" colspan="9">No assignments found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+    <div *ngIf="editingAssignment">
+      <ng-container [formGroup]="projectAssignmentForm">
+        <div class="card-body">
+          <ng-container formArrayName="assignments">
+            <div *ngFor="let assignment of assignments?.controls | orderBy:'assignmentDate';index as i"
+                 [formGroupName]="i.toString()">
+              <hr *ngIf="i > 0 && !assignment.value['isNewRecord']">
+              <div class="container-fluid">
+                <div class="row">
+                  <div class="col-1">
+                    <span class="text-italic text-success" style="..." *ngIf="assignment.value['isNewRecord']">NEW</span>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-2">
+                    <lc-date-input formControlName="assignmentDate"
+                                   inputId="assignmentDate{{i}}"
+                                   label="Assignment Date"
+                                   title="Enter the assignment date (yyyy-mm-dd). This is a required field."
+                                   isRequired="true">
+                    </lc-date-input>
+                  </div>
+                  <div class="col-2">
+                    <lc-dropdown
+                      inputId="assignmentReason{{i}}"
+                      label="Assignment Reason"
+                      loadingText="Loading..."
+                      formControlName="assignmentReason"
+                      [options]="assignmentReasonList"
+                      (valueChange)="onAssignmentReasonChanged($event, i)">
+                    </lc-dropdown>
+                  </div>
+                  <div class="col-md-3">
+                    <lc-dropdown
+                      inputId="organization{{i}}"
+                      label="Organization"
+                      bindLabel="name"
+                      loadingText="Loading..."
+                      formControlName="businessContactRef"
+                      [isRequired]="!!assignment.value?.assignmentReason"
+                      [options]="businessOptions"
+                      (valueChange)="businessContactValueChanged($event, i)">
+                    </lc-dropdown>
+                  </div>
+                  <div class="col-md-3">
+                    <lc-dropdown
+                      inputId="poc{{i}}"
+                      label="POC"
+                      bindLabel="text"
+                      loadingText="Loading..."
+                      formControlName="dropdownContact"
+                      [isReadOnly]="!!assignment.value?.isBusinessContactDeleted"
+                      [options]="assignment.value['businessContactOptions']"
+                      (valueChange)="pocValueChanged($event, i)">
+                    </lc-dropdown>
+                  </div>
+                  <div class="col-1 float-right align-bottom">
+                    <lc-delete-button-set
+                      [uniqueIdPrefix]="'projectAssign'"
+                      [uniqueTextDescription]="'Project Assign'"
+                      [recordIndex]="i"
+                      [showMarkedForDeleteAndUndoButton]="assignment.value['isMarkedForDelete']"
+                      (undoCallback)="assignment.value['isMarkedForDelete'] = false"
+                      [showDeleteButton]="!assignment.value['isMarkedForDelete'] && !assignment.value['isNewRecord']"
+                      [shouldDeleteButtonBeDisabled]="false"
+                      (deleteCallback)="assignment.value['isMarkedForDelete'] = true"
+                      [showRemoveButton]="!assignment.value['isMarkedForDelete'] && assignment.value['isNewRecord']"
+                      (removeCallback)="removeProjectAssign(i)">
+                    </lc-delete-button-set>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-2">
+                    <lc-readonly-label-value
+                      label='Phone'
+                      [value]="formatPhones(assignment.value.selectedContact?.phoneNumbers)">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-2">
+                    <lc-readonly-label-value
+                      label='Title'
+                      [value]="assignment.value?.selectedContact?.dutyTitle">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="col-2">
+                    <lc-date-input inputId="completionDate{{i}}"
+                                   label="Completion Date"
+                                   title="Enter the completion date (yyyy-mm-dd)."
+                                   formControlName="completionDate"
+                                   [isRequired]="!!assignment.value?.completionDate">
+                    </lc-date-input>
+                    <div class="validation-error ng-star-inserted" *ngIf="assignment.value?.hasDateError">
+                      {{dateCompareErrorMessage}}
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</lc-expand-collapse>

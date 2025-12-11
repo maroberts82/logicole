@@ -1,0 +1,144 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP View Project page loaded</span>
+
+  <div class="card">
+    <div class="card-header text-white bg-gradient-secondary" role="heading" aria-level="2">
+      <span class="float-left title"> View Project Details</span>
+    </div>
+    <div class="card-body">
+  <div class="card mt-2">
+
+    <div class="card-header text-white bg-gradient-secondary" role="heading" aria-level="2">
+      <span class="h5 float-left mt-1 mb-0"><i class="fas fa-tasks"></i> Project Information</span>
+    </div>
+
+    <div class="card-body" *ngIf="slepProject">
+
+      <div class="row">
+        <div class="col-2">
+          <lc-readonly-label-value
+            label="Project ID"
+            [value]="slepProject.projectId">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            label="Project Start Date"
+            [value]="slepProject.startDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            label="Project End Date"
+            [value]="slepProject.endDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            label="FDA Estimated Testing Cost"
+            [value]="slepProject.estimatedFdaCostAmt | currency">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            label="FDA Final Testing Cost"
+            [value]="slepProject.finalFdaCostAmt | currency">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-8">
+          <lc-readonly-label-value
+            label="Comments"
+            [value]="slepProject.comment">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body" *ngIf="!slepProject">
+      You have not selected a Project to view. Please go back to the Project Management query page and select a Project to view.
+    </div>
+
+  </div>
+
+  <div class="card mt-2" *ngIf="slepProject">
+    <span class="sr-only">
+      The Lots Assigned to Project table shows all lots that are currently part of the project.
+      There are filters beneath each column header that can be used to reduce the rows in the table.
+    </span>
+
+    <lc-data-wrapper
+      #viewProjectDataWrapperComponent
+      [isLoading]="isLoading"
+      [settings]="viewProjectDataWrapperSettings"
+      (refreshButtonClicked)="loadProjectDetails()"
+      (allDataUpdated)="allDataUpdated($event)"
+      (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table role="table" class="table table-hover table-striped table-sm m-0" tabindex="0"
+               [attr.aria-label]="viewProjectDataWrapperSettings.title"
+               [attr.aria-rowcount]="(viewProjectDataWrapperComponent.recordCount ? viewProjectDataWrapperComponent.recordCount + 1 : 0)">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">NSN</th>
+            <th role="columnheader" scope="col">Nomenclature</th>
+            <th role="columnheader" scope="col">Lot Number</th>
+            <th role="columnheader" scope="col">Manufacturer</th>
+            <th role="columnheader" scope="col">NDC</th>
+            <th role="columnheader" scope="col">Lot Status</th>
+            <th role="columnheader" scope="col">New Lot Status</th>
+            <th role="columnheader" scope="col">Original Expiration Date</th>
+            <th role="columnheader" scope="col">Current Expiration Date</th>
+            <th role="columnheader" scope="col">New Expiration Date</th>
+            <th role="columnheader" scope="col">FDA Decision</th>
+            <th role="columnheader" scope="col">FDA Decision Date</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup" >
+          <tr role="row" id="{{'siteManagementRecord' + i}}" *ngFor="let record of projectManagementStateService.displayedAssignedLotsView; trackBy: trackById; index as i">
+            <td role="cell"><div class="sr-only">NSN</div>{{record.nsn | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Nomenclature</div>{{record.nomenclature | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Lot Number</div>{{record.lotNum | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Manufacturer</div>{{record.manufacturer | uppercase}}</td>
+            <td role="cell"><div class="sr-only">NDC</div>{{record.ndc}}</td>
+            <td role="cell"><div class="sr-only">Lot Status</div>{{record.status | uppercase}}</td>
+            <td role="cell"><div class="sr-only">New Lot Status</div>{{record.fdaStatus | uppercase}}</td>
+            <td role="cell" ><div class="sr-only">Original Expiration Date</div>{{record.origExpDate | dmlesDate}}</td>
+            <td role="cell"><div class="sr-only">Current Expiration Date</div>{{record.expDate | dmlesDate}}</td>
+            <td role="cell"><div class="sr-only">New Expiration Date</div>{{record.newExpDate | dmlesDate}}</td>
+            <td role="cell"><div class="sr-only">FDA Decision</div>{{record.fdaDecision | uppercase}}</td>
+            <td role="cell"><div class="sr-only">FDA Decision Date</div>{{record.fdaDecisionDate | dmlesDate}}</td>
+          </tr>
+          <tr *ngIf="!projectManagementStateService.displayedAssignedLotsView || projectManagementStateService.displayedAssignedLotsView.length === 0">
+            <td colspan="12" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+
+  <div class="card mt-2" *ngIf="slepProject">
+      <lc-slep-project-attachments
+        [editable]="false"
+        [slepProject]="slepProject">
+      </lc-slep-project-attachments>
+  </div>
+    </div>
+
+  <div class="card-footer">
+    <lc-button
+            buttonId="goToProjectManagementButton"
+            title="Go back to Project Management."
+            tooltipPlacement="top"
+            type="back"
+            ariaLabel="Go back to Project Management."
+            [titleAsTooltip]="true"
+            (click)="goBack()">
+    </lc-button>
+  </div>
+  </div>
+
+</ui-view>

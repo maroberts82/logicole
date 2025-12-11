@@ -1,0 +1,67 @@
+<ui-view>
+  <label class="sr-only">EHR Outgoing Orders</label>
+  <div class="card">
+    <div class="card-body" *lcElementChecker="ehrViewElement">
+      <div class="row">
+        <div class="col-12 form-inline">
+          <label for="startEndDateRange" class="mr-1 bold">Start/End Date:</label>
+          <lc-date-range-input
+            class="mr-2"
+            id="startEndDateRange"
+            name="startEndDateRangeSelector"
+            [hideLabel]="true"
+            [isRequired]="true"
+            placement="right"
+            [(ngModel)]="bsRangeValue"
+            (ngModelChange)="onDateRangeChange($event)">
+          </lc-date-range-input>
+          <lc-button buttonId="searchOutgoingOrders"
+                     title="Search Outgoing Orders"
+                     type="search"
+                     [titleAsTooltip]="true"
+                     (buttonClicked)="getPurchaseOrderMessages()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 animated fadeIn">
+    <lc-data-wrapper
+      #outgoingOrdersWrapper
+      [settings]="outgoingOrdersWrapperSettings"
+      (dataDisplayUpdated)="outgoingOrdersDataDisplayUpdated($event)"
+      (refreshButtonClicked)="getPurchaseOrderMessages()"
+    >
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="communicationsEhrService.loadingOutgoingOrders"></lc-loading-icon>
+        <table class="table table-hover table-striped table-sm m-0 table-clickable"
+               *ngIf="!communicationsEhrService.loadingOutgoingOrders">
+          <thead>
+          <tr *ngIf="communicationsEhrService.outgoingOrdersData.length > 0">
+            <th scope="col">Action Date</th>
+            <th scope="col">Site</th>
+            <th scope="col">Customer</th>
+            <th scope="col">PO Number</th>
+            <th scope="col">Order Date</th>
+            <th scope="col">Order Line Count</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of communicationsEhrService.outgoingOrdersData; trackBy: trackActiveData"
+              (click)="activeDataSelected(data)">
+            <td>{{data.actionDateFormatted}}</td>
+            <td>{{data.siteOrgId}}</td>
+            <td>{{data.customerOrgId}}</td>
+            <td>{{data.purchaseOrder.purchaseOrderNumber}}</td>
+            <td>{{data.orderDateFormatted}}</td>
+            <td>{{data.orderLineCount}}</td>
+          </tr>
+          <tr *ngIf="communicationsEhrService.outgoingOrdersData == null || communicationsEhrService.outgoingOrdersData.length === 0">
+            <td colspan="8" align="center">No outgoing order data found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

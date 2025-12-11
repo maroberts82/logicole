@@ -1,0 +1,174 @@
+<lc-data-wrapper #catalogedPartsDataWrapper
+                 [settings]="catalogedPartsDataWrapperSettings"
+                 [dataList]="maintenanceProcedure.catalogedParts"
+                 (headerButtonClicked)="onNew()"
+                 (dataDisplayUpdated)="displayCatalogedParts=$event">
+  <form #catalogedPartsForm="ngForm" id="catalogedPartsForm" name="catalogedPartsForm">
+    <div class="table-responsive" tabindex="0">
+      <table id="catalogedPartsTable" class="table table-striped table-sm m-0"
+             role="table" aria-label="catalogedParts"
+             [attr.aria-rowcount]="displayCatalogedParts.length">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col" style="width: 240px;">Number and Description</th>
+          <th role="columnheader" scope="col">Manufacturer</th>
+          <th role="columnheader" scope="col">Quantity</th>
+          <th role="columnheader" scope="col">Maintenance Interval Type</th>
+          <th role="columnheader" scope="col" style="width: 150px;"><span class="sr-only">edit and delete actions</span>
+          </th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr *ngIf="newCatalogedPart as catalogedPart">
+          <td role="cell">
+            <lc-dropdown inputId="newCatalogedPart"
+                         name="newCatalogedPart"
+                         label="Number and Description"
+                         [hideLabel]="true"
+                         [isRequired]="true"
+                         [searchUntilTermFound]="true"
+                         bindLabel="displayText"
+                         [options]="catalogedPartDropdownOptions"
+                         [(ngModel)]="catalogedPart.catalogedPart"></lc-dropdown>
+          </td>
+          <td role="cell">
+            {{catalogedPart.catalogedPart?.manufacturer}}
+          </td>
+          <td role="cell">
+            <lc-number-input inputId="newCatalogedPartQuantity"
+                             name="newCatalogedPartQuantity"
+                             label="Quantity"
+                             minimumValue="1"
+                             maximumValue="9999"
+                             [hideLabel]="true"
+                             [isRequired]="true"
+                             [(ngModel)]="catalogedPart.quantity">
+            </lc-number-input>
+          </td>
+          <td role="cell">
+            <lc-dropdown inputId="newMaintenanceIntervalType"
+                         name="newMaintenanceIntervalType"
+                         label="Maintenance Interval Type"
+                         [hideLabel]="true"
+                         [isRequired]="true"
+                         [options]="maintenanceIntervalTypeDropdownOptions"
+                         [(ngModel)]="catalogedPart.maintenanceIntervalType">
+            </lc-dropdown>
+          </td>
+          <td class="text-right">
+            <lc-button buttonId="addButton"
+                       type="save" text="Add"
+                       title="Add Cataloged Part"
+                       (click)="onSave(catalogedPart)"></lc-button>
+            <lc-button buttonId="cancelButton"
+                       type="cancel"
+                       title="Cancel adding Cataloged Part"
+                       (click)="onCancelNew()"></lc-button>
+          </td>
+        </tr>
+        <tr *ngFor="let catalogedPart of displayCatalogedParts; index as index; trackBy: trackIndex"
+            role="row" id="catalogedParts-row{{index}}">
+          <ng-container *ngIf="catalogedPartsInEdit.has(catalogedPart.catalogedPartId)">
+            <td role="cell">
+              <lc-dropdown inputId="catalogedPart{{index}}"
+                           name="catalogedPart{{index}}"
+                           label="Cataloged Part"
+                           [hideLabel]="true"
+                           [isRequired]="true"
+                           [searchUntilTermFound]="true"
+                           bindLabel="displayText"
+                           [options]="catalogedPartDropdownOptions"
+                           [(ngModel)]="catalogedPart.catalogedPart"></lc-dropdown>
+            </td>
+            <td role="cell">
+              {{catalogedPart.catalogedPart?.manufacturer}}
+            </td>
+            <td role="cell">
+              <lc-number-input inputId="catalogedPartQuantity{{index}}"
+                               name="catalogedPartQuantity{{index}}"
+                               label="Quantity"
+                               minimumValue="1"
+                               maximumValue="9999"
+                               [hideLabel]="true"
+                               [isRequired]="true"
+                               [(ngModel)]="catalogedPart.quantity">
+              </lc-number-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown inputId="maintenanceIntervalType{{index}}"
+                           name="maintenanceIntervalType{{index}}"
+                           label="Maintenance Interval Type"
+                           [hideLabel]="true"
+                           [isRequired]="true"
+                           [options]="maintenanceIntervalTypeDropdownOptions"
+                           [(ngModel)]="catalogedPart.maintenanceIntervalType">
+              </lc-dropdown>
+            </td>
+            <td role="cell" class="text-right">
+              <lc-button buttonId="saveEditCatalogedPart{{index}}"
+                         type="save"
+                         classes="btn-sm"
+                         (buttonClicked)="onSave(catalogedPart)"></lc-button>
+              <lc-button buttonId="cancelEditCatalogedPart{{index}}"
+                         type="cancel"
+                         classes="btn-sm"
+                         (buttonClicked)="onCancelUpdate(catalogedPart)"></lc-button>
+            </td>
+          </ng-container>
+          <ng-container *ngIf="!catalogedPartsInEdit.has(catalogedPart.catalogedPartId)">
+            <td role="cell">
+              {{catalogedPart.catalogedPart.manufacturerCatalogNumber}} - {{catalogedPart.catalogedPart.description}}
+            </td>
+            <td role="cell">
+              {{catalogedPart.catalogedPart.manufacturer}}
+            </td>
+            <td role="cell">
+              {{catalogedPart.quantity}}
+            </td>
+            <td role="cell">
+              {{catalogedPart.maintenanceIntervalType}}
+            </td>
+            <td role="cell" class="text-right">
+              <div
+                *ngIf="!isEditDisabled && isAllowedToEdit && !catalogedPart.isMarkedForEdit && !catalogedPart.isMarkedForDelete && !showDeleteActions"
+                class="btn-group center-block"
+                role="group">
+                <button class="float-right vertical-line-right pr-2 cursor-pointer btn btn-link"
+                        (click)="onEditRow(catalogedPart)"
+                        id="editCatalogedPart{{index}}"
+                        title="Edit Cataloged Part" tabindex="0"
+                        [attr.aria-label]="'Edit Cataloged Part ' + catalogedPart.catalogedPart.manufacturerCatalogNumber + ' - ' + catalogedPart.catalogedPart.description">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="float-right pl-2 cursor-pointer btn btn-link" (click)="onRemove(catalogedPart)"
+                        id="deleteCatalogedPart{{index}}"
+                        title="Delete Cataloged Part" tabindex="0"
+                        [attr.aria-label]="'Delete Cataloged Part ' + catalogedPart.catalogedPart.manufacturerCatalogNumber + ' - ' + catalogedPart.catalogedPart.description">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+              <div *ngIf="catalogedPart.isMarkedForDelete" class="btn-group center-block" role="group">
+                <button class="float-right vertical-line-right pr-2 cursor-pointer btn btn-link"
+                        (click)="onCancelRemove(catalogedPart)"
+                        title="Cancel Delete" tabindex="0"
+                        [attr.aria-label]="'Cancel Delete of Cataloged Part ' + catalogedPart.catalogedPart.manufacturerCatalogNumber + ' - ' + catalogedPart.catalogedPart.description">
+                  <i class="fas fa-times"></i>
+                </button>
+                <button class="float-right pl-2 cursor-pointer btn btn-link" (click)="onConfirmRemove(catalogedPart)"
+                        id="onDeleteConfirmation{{index}}"
+                        title="Confirm Delete" tabindex="0"
+                        [attr.aria-label]="'Confirm Delete of Cataloged Part ' + catalogedPart.catalogedPart.manufacturerCatalogNumber + ' - ' + catalogedPart.catalogedPart.description">
+                  <i class="fas fa-check"></i>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+        </tr>
+        <tr *ngIf="displayCatalogedParts?.length === 0 && !newCatalogedPart" role="row">
+          <td role="cell" [attr.colspan]="5" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </form>
+</lc-data-wrapper>

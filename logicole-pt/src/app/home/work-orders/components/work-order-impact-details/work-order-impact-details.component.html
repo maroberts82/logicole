@@ -1,0 +1,94 @@
+<div class="card" *ngIf="workOrdersService.currentImpact as impact">
+  <form #impactEditDetailsForm="ngForm" name="impactEditDetailsForm" id="impactEditDetailsForm">
+    <div class="card-body">
+      <ng-container *ngIf="workOrdersService.editingImpacts">
+        <div class="row">
+          <div class="col">
+            <lc-select-input inputId="impactReason"
+                             name="impactReason"
+                             label="Impact Reason"
+                             [options]="workOrdersService.impactReasonOptions"
+                             [optionsAsValueAndText]="true"
+                             [isRequired]="true"
+                             [(ngModel)]="impact.reasonRef.id"
+                             (valueChange)="workOrdersService.impactReasonValueChanged(impact, $event)"></lc-select-input>
+          </div>
+          <div class="col">
+            <lc-select-input inputId="impactType"
+                             name="impactType"
+                             label="Impact Type"
+                             [options]="workOrdersService.impactTypeOptions"
+                             [optionsAsValueAndText]="true"
+                             [isRequired]="true"
+                             [(ngModel)]="impact.typeRef.id"
+                             (valueChange)="workOrdersService.impactTypeValueChanged(impact, $event)"></lc-select-input>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-datetime-input
+              inputId="impactStartDate"
+              label="Impact Start Date/Time"
+              name="impactStartDate"
+              [showMeridian]="false"
+              [isRequired]="true"
+              [maxDate]="impact.endDate"
+              [(ngModel)]="impact.startDate"
+              (ngModelChange)="updateDuration(impact)">
+            </lc-datetime-input>
+          </div>
+          <div class="col">
+            <lc-datetime-input
+              inputId="impactEndDate"
+              label="Impact End Date/Time"
+              name="impactEndDate"
+              [showMeridian]="false"
+              [minDate]="impact.startDate"
+              [(ngModel)]="impact.endDate"
+              (ngModelChange)="updateDuration(impact)">
+            </lc-datetime-input>
+            <div *ngIf="impact.durationMilliseconds < 0"
+                 class="validation-error ng-star-inserted">{{this.dateCompareErrorMessage}}</div>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value label="Impact Duration"
+                                     [value]="impact.durationDisplay"></lc-readonly-label-value>
+          </div>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="!workOrdersService.editingImpacts">
+        <div class="row">
+          <div class="col">
+            <lc-readonly-label-value label="Impact Reason"
+                                     [value]="impact.reasonRef?.name"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value label="Impact Type"
+                                     [value]="impact.typeRef?.name"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-readonly-label-value label="Impact Start Date/Time"
+                                     [value]="impact.startDate | dmlesDateTime"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value label="Impact End Date/Time"
+                                     [value]="impact.endDate | dmlesDateTime"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value label="Impact Duration"
+                                     [value]="impact.durationDisplay"></lc-readonly-label-value>
+          </div>
+        </div>
+      </ng-container>
+      <div class="mt-2">
+        <lc-work-order-impact-areas [workOrder]="workOrder" [isEditMode]="isEditMode"></lc-work-order-impact-areas>
+      </div>
+      <div class="mt-2">
+        <lc-work-order-impact-occupants [workOrder]="workOrder"
+                                        [isEditMode]="isEditMode"></lc-work-order-impact-occupants>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,337 @@
+<div class="card">
+  <div class="card-header">
+    <div *ngIf="canUpdateWorkflow" class="float-left width-70">
+      <lc-button *ngIf="!project.workflowState?.organizationRef"
+                 buttonId="addToWorkflow"
+                 type="other"
+                 classes="btn btn-success mr-1"
+                 icon="fa fa-plus"
+                 title="Add to Workflow"
+                 text="Add to Workflow"
+                 (buttonClicked)="onAddToWorkflow()"
+                 [isDisabled]="isProcessing">
+      </lc-button>
+      <div class="dropdown d-inline-block mr-1" *ngIf="workflowActionButtons?.length || 0 > 0">
+        <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown"
+                aria-haspopup="true" aria-expanded="false">
+          {{currentAction || 'Workflow'}}
+        </button>
+        <div class="dropdown-menu">
+          <ng-container *ngFor="let action of workflowActionButtons">
+            <a *ngIf="!(currentAction && currentAction !== action.id)"
+               (click)="onButtonAction(action.id)"
+               class="dropdown-item"
+               href="javascript:void(0)">
+              <span *ngIf="action.icon" class="{{action.icon}}"></span> {{action.text}}
+            </a>
+          </ng-container>
+        </div>
+      </div>
+      <lc-button type="refresh"
+                 buttonId="manageRefreshRequest"
+                 title="Refresh"
+                 (buttonClicked)="onRefresh()"
+                 [isDisabled]="isProcessing">
+      </lc-button>
+    </div>
+    <div class="float-right width-30">
+      <div class="alert alert-info mb-0" role="alert" *ngIf="project.workflowState?.organizationRef">
+          <span class="text-italic">
+            <em class="fas fa-map-marker"></em>
+            <span> Workflow Location:</span>
+            <span class="bold"> {{project?.workflowState?.organizationRef?.name}}</span>
+          </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body" *ngIf="actionComment !== null">
+    <div class="width-60 mb-1">
+      <lc-text-area-input
+        inputId="commentText"
+        [(ngModel)]="actionComment"
+        [hideLabel]="true"
+        placeholder="{{'Add a comment for the ' + currentAction + ' workflow action'}}"
+        [rows]="3">
+      </lc-text-area-input>
+    </div>
+    <lc-button buttonId="saveButton"
+               type="save" text="Save"
+               aria-label="click to save"
+               [isDisabled]="!actionComment || actionComment === ''"
+               (click)="onCommentAddToAction()"></lc-button>
+    <lc-button buttonId="cancelButton"
+               type="cancel"
+               aria-label="click to cancel"
+               (click)="onCancelActionComment()"></lc-button>
+  </div>
+
+<div class="card-body" *ngIf="fundsRequired">
+  <div class="row mb-2">
+    <div class="col-6" *ngIf='(confirmActionMessage || "") !== ""'>
+      <div class="alert alert-warning mb-0" role="alert">
+            <span class="text-italic">
+              <em class="fas fa-exclamation-circle"></em>
+              <span> Warning:</span>
+              <span class="bold"> {{confirmActionMessage}}</span>
+            </span>
+      </div>
+    </div>
+  </div>
+  <form #fundsForm="ngForm" id="fundsForm" name="fundsForm">
+    <div class="row">
+      <div class="col-2">
+        <lc-dropdown (valueChange)="contractTypeChanged($event)"
+                     [(ngModel)]="realPropertyProjectFund.contractType"
+                     [closeOnSelect]="true"
+                     [isRequired]="true"
+                     [multiple]="false"
+                     [options]="contractTypeOptions"
+                     [searchUntilTermFound]="true"
+                     [virtualScroll]="true"
+                     inputId="contractType"
+                     label="Contract Type"
+                     name="contractType">
+        </lc-dropdown>
+      </div>
+      <div class="col-2">
+        <lc-dropdown (valueChange)="fiscalYearChanged($event)"
+                     [(ngModel)]="realPropertyProjectFund.fiscalYear"
+                     [closeOnSelect]="true"
+                     [disabled]="!realPropertyProjectFund.contractType"
+                     [isRequired]="true"
+                     [multiple]="false"
+                     [options]="fiscalYearOptions"
+                     [searchUntilTermFound]="true"
+                     [virtualScroll]="true"
+                     inputId="fiscalYear"
+                     label="Fiscal Year"
+                     name="fiscalYear"></lc-dropdown>
+      </div>
+      <div class="col-4">
+        <lc-dropdown (valueChange)="projectCenterChanged($event)"
+                     [(ngModel)]="projectCenterSelectedOption"
+                     [closeOnSelect]="true"
+                     [disabled]="!realPropertyProjectFund.contractType || !realPropertyProjectFund.fiscalYear"
+                     [isRequired]="true"
+                     [multiple]="false"
+                     [options]="projectCenterOptions"
+                     [searchUntilTermFound]="true"
+                     [virtualScroll]="true"
+                     bindLabel="label"
+                     inputId="projectCenter"
+                     label="Project Center"
+                     name="projectCenter"></lc-dropdown>
+      </div>
+      <div class="col-4">
+        <lc-dropdown (valueChange)="expenseCenterChanged($event)"
+                     [(ngModel)]="expenseCenterSelectedOption"
+                     [closeOnSelect]="true"
+                     [disabled]="!realPropertyProjectFund.contractType || !realPropertyProjectFund.fiscalYear || !projectCenterSelectedOption?.id"
+                     [isRequired]="true"
+                     [multiple]="false"
+                     [options]="expenseCenterOptions"
+                     [searchUntilTermFound]="true"
+                     [virtualScroll]="true"
+                     bindLabel="label"
+                     inputId="expenseCenter"
+                     label="Expense Center"
+                     name="expenseCenter">
+        </lc-dropdown>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-3">
+        <lc-dropdown (valueChange)="commodityCodeChanged($event)"
+                     [(ngModel)]="commodityCodeSelectedOption"
+                     [closeOnSelect]="true"
+                     [disabled]="!realPropertyProjectFund.contractType || !realPropertyProjectFund.fiscalYear || !projectCenterSelectedOption?.id || !expenseCenterSelectedOption?.id"
+                     [isRequired]="true"
+                     [multiple]="false"
+                     [options]="commodityCodeOptions"
+                     [searchUntilTermFound]="true"
+                     [virtualScroll]="true"
+                     bindLabel="label"
+                     inputId="commodityCode"
+                     label="Commodity Class"
+                     name="commodityCode">
+        </lc-dropdown>
+      </div>
+      <div class="col-3">
+        <lc-dropdown [(ngModel)]="organizationCodeSelectedOption"
+                     [closeOnSelect]="true"
+                     [disabled]="!realPropertyProjectFund.contractType || !realPropertyProjectFund.fiscalYear || !projectCenterSelectedOption?.id || !expenseCenterSelectedOption?.id || !commodityCodeSelectedOption?.id"
+                     [isRequired]="true"
+                     [multiple]="false"
+                     [options]="organizationCodeOptions"
+                     [searchUntilTermFound]="true"
+                     [virtualScroll]="true"
+                     bindLabel="label"
+                     inputId="organization"
+                     label="Organization Code"
+                     name="organization">
+        </lc-dropdown>
+      </div>
+
+      <div class="col-3">
+        <lc-date-input [(ngModel)]="realPropertyProjectFund.createdDate"
+                       [isRequired]="currentAction === workflowActions.FUNDS_REQUESTED || (realPropertyProjectFund.amount || 0) > 0"
+                       inputId="fundDateInput"
+                       label="{{currentAction + ' Date'}}"
+                       name="fundDateInput">
+        </lc-date-input>
+      </div>
+      <div class="col-3">
+        <lc-currency-input [(ngModel)]="realPropertyProjectFund.amount"
+                           [isRequired]="currentAction === workflowActions.FUNDS_REQUESTED"
+                           inputId="FundAmount"
+                           label="{{currentAction + ' Amount'}}"
+                           name="FundAmount">
+        </lc-currency-input>
+      </div>
+    </div>
+
+    <div class="row mt-2">
+      <div class="col-12">
+        <lc-button buttonId="fundingSaveButton"
+                   type="save" text="Save"
+                   aria-label="click to save"
+                   (click)="onFundAction()"></lc-button>
+        <lc-button buttonId="fundingCancelButton"
+                   type="cancel"
+                   aria-label="click to cancel"
+                   (click)="onCancelFundAction()"></lc-button>
+      </div>
+    </div>
+  </form>
+</div>
+</div>
+
+<div class="mb-2 mt-2">
+  <lc-data-wrapper
+    #commentsDataWrapperComponent
+    [settings]="commentDataWrapperSettings"
+    [dataList]="project.comments"
+    (dataDisplayUpdated)="onCommentsDisplayUpdated($event)"
+    (headerButtonClicked)="onNewComment()">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-sm table-striped mb-0" id="commentTable" aria-label="Comments">
+        <thead>
+        <tr *ngIf="displayComments.length > 0">
+          <th scope="col" class="width-15">Created</th>
+          <th scope="col">Comment</th>
+          <th scope="col" class="width-15">User</th>
+          <th scope="col" class="width-15">Level</th>
+          <th scope="col" class="width-15"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngIf="newComment">
+          <td class="width-75" colspan="4">
+            <div class="row no-gutters">
+              <div class="col">
+                <lc-text-area-input
+                  inputId="commentText"
+                  [(ngModel)]="newComment.text"
+                  [hideLabel]="true"
+                  placeholder="Add a comment"
+                  [rows]="3">
+                </lc-text-area-input>
+              </div>
+            </div>
+          </td>
+          <td class="text-right">
+            <lc-button buttonId="saveButton"
+                       type="save" text="Add"
+                       [isDisabled]="!newComment.text || newComment.text === ''"
+                       (click)="onCommentAdd(newComment)"></lc-button>
+            <lc-button buttonId="cancelButton"
+                       type="cancel"
+                       (click)="onCancelNewComment()"></lc-button>
+          </td>
+        </tr>
+        <tr *ngFor="let comment of displayComments; index as i">
+          <ng-container *ngIf="!commentsInEdit.get(comment.id)">
+            <td>{{comment.created | dmlesDate}}</td>
+            <td style="word-break: break-word">{{comment.text}}</td>
+            <td>{{comment.userName}}</td>
+            <td>{{comment.workflowStep}}</td>
+            <td class="text-right pr-2">
+              <div *ngIf="!comment.isMarkedForDelete && !isRemovingComment" class="btn-group center-block" role="group"
+                   aria-label="commentActions">
+                <ng-container *ngIf="loginService.getCurrentUser().profile.id === comment.userId">
+                  <a class="vertical-line-right pr-2 cursor-pointer" (click)="onEditComment(comment)"
+                     id="editComment{{i}}"
+                     title="Edit Comment" tabindex="0"
+                     aria-label="Click to edit this comment">
+                    <em class="fas fa-edit"></em>
+                  </a>
+                <a class="pl-2 cursor-pointer" (click)="onRemoveComment(comment)"
+                   id="removeComment{{i}}"
+                   title="Delete Comment" tabindex="0"
+                   aria-label="Click to remove this comment">
+                  <em class="fas fa-trash"></em>
+                </a>
+                </ng-container>
+              </div>
+              <div *ngIf="comment.isMarkedForDelete" class="btn-group center-block" role="group"
+                   aria-label="confirmRemoveCommentActions">
+                <a class="float-right vertical-line-right pr-2 cursor-pointer" (click)="onCancelRemoveComment(comment)"
+                   id="{{'cancelRemoveCommentButton'+i}}"
+                   title="Cancel Delete" tabindex="0"
+                   aria-label="Click to cancel removing this comment">
+                  <em class="fas fa-times text-danger"></em>
+                </a>
+                <a class="float-right pl-2 cursor-pointer" (click)="onConfirmRemoveComment(comment)"
+                   id="{{'confirmRemoveCommentButton'+i}}"
+                   title="Confirm Delete" tabindex="0"
+                   aria-label="Click to confirm removing this comment">
+                  <em class="fas fa-check"></em>
+                </a>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container *ngIf="commentsInEdit.get(comment.id) as commentInEdit">
+            <td>{{commentInEdit.created | dmlesDate}}</td>
+            <td>
+              <div class="row no-gutters">
+                <div class="col">
+                  <lc-text-area-input
+                    inputId="editCommentText"
+                    [(ngModel)]="commentInEdit.text"
+                    [hideLabel]="true"
+                    placeholder="Edit comment"
+                    [rows]="3">
+                  </lc-text-area-input>
+                </div>
+              </div>
+            </td>
+            <td>{{commentInEdit.userName}}</td>
+            <td>{{comment.workflowStep}}</td>
+            <td class="text-right">
+              <lc-button buttonId="saveButton{{i}}"
+                         type="save"
+                         aria-label="click to save comment"
+                         [isDisabled]="isProcessing"
+                         (buttonClicked)="onCommentSave(commentInEdit)"></lc-button>
+              <lc-button buttonId="cancelButton{{i}}"
+                         type="cancel"
+                         [isDisabled]="isProcessing"
+                         aria-label="click to cancel the comment edit"
+                         (buttonClicked)="onCommentCancelEdit(commentInEdit)"></lc-button>
+            </td>
+          </ng-container>
+        </tr>
+        <tr *ngIf="!newComment && (!displayComments || displayComments.length === 0)">
+          <td [attr.colspan]="4" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+
+<div class="mb-2">
+  <lc-project-milestone [project]="project" [isEditable]="isEditable"></lc-project-milestone>
+</div>

@@ -1,0 +1,113 @@
+<lc-data-wrapper
+  [settings]="referenceDocumentsDataWrapperSettings"
+  [dataList]="assetService.selectedAsset.referenceDocuments"
+  (dataDisplayUpdated)="onReferenceDocumentsDisplayUpdated($event)"
+  (headerButtonClicked)="onNewReferenceDocument()"
+  (refreshButtonClicked)="onRefreshReferenceDocuments()">
+  <div class="table-responsive" tabindex="0">
+    <form #referenceDocumentsForm="ngForm" id="referenceDocumentsForm" name="referenceDocumentsForm">
+      <table class="table table-sm table-striped mb-0" id="referenceDocumentsTable">
+        <thead>
+        <tr>
+          <th scope="col">Reference Document</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngIf="newReferenceDocument as referenceDocuments">
+          <td>
+            <lc-text-input inputId="text"
+                           name="text"
+                           label="Reference Document"
+                           [hideLabel]="true"
+                           [isRequired]="false"
+                           [(ngModel)]="referenceDocuments.text"
+                           [charLimit]="250"
+                           #text="ngModel">
+            </lc-text-input>
+          </td>
+          <td class="text-right">
+            <lc-button buttonId="addButton"
+                       type="save"
+                       aria-label="Click to add new Reference Document(s)"
+                       [isDisabled]="!referenceDocumentsForm.valid"
+                       (click)="onAddReferenceDocument()"></lc-button>
+            <lc-button buttonId="cancelButton"
+                       type="cancel"
+                       aria-label="Click to cancel adding new the Reference Document(s)"
+                       (click)="onCancelNewReferenceDocument()"></lc-button>
+          </td>
+        </tr>
+        <tr *ngFor="let referenceDocument of displayReferenceDocuments; index as i">
+          <ng-container *ngIf="referenceDocumentsInEdit.has(referenceDocument.referenceDocumentId)">
+            <td>
+              <lc-text-input inputId="text{{i}}"
+                             name="text{{i}}"
+                             label="Reference Document"
+                             [hideLabel]="true"
+                             [isRequired]="false"
+                             [(ngModel)]="referenceDocumentsInEdit.get(referenceDocument.referenceDocumentId).text"
+                             [charLimit]="250"
+                             #text="ngModel">
+              </lc-text-input>
+            </td>
+            <td class="text-right">
+              <lc-button buttonId="saveButton{{i}}"
+                         type="save"
+                         aria-label="click to save Reference Document(s)"
+                         [isDisabled]="!referenceDocumentsForm.valid"
+                         (click)="onUpdateReferenceDocument(referenceDocumentsInEdit.get(referenceDocument.referenceDocumentId))"></lc-button>
+              <lc-button buttonId="cancelButton{{i}}"
+                         type="cancel"
+                         aria-label="click to remove the Reference Document"
+                         (click)="onCancelUpdate(referenceDocumentsInEdit.get(referenceDocument.referenceDocumentId))"></lc-button>
+            </td>
+          </ng-container>
+          <ng-container *ngIf="!referenceDocumentsInEdit.has(referenceDocument.referenceDocumentId)">
+            <td>
+              {{referenceDocument.text}}
+            </td>
+            <td class="text-right pr-2">
+              <div *ngIf="!referenceDocument.isMarkedForDelete && !isEditing">
+                <a *lcElementChecker="updateReferenceDocumentsElement"
+                   class="vertical-line-right pr-2 cursor-pointer" (click)="onEditReferenceDocument(referenceDocument)"
+                   id="editReferenceDocument{{i}}"
+                   title="Edit Reference Document"
+                   aria-label="Click to edit a Reference Document">
+                  <i class="fas fa-edit"></i>
+                </a>
+                <a *lcElementChecker="removeReferenceDocumentsElement"
+                   class="pl-2 cursor-pointer" (click)="onRemoveReferenceDocument(referenceDocument)"
+                   id="removeReferenceDocument{{i}}"
+                   title="Remove Reference Document"
+                   aria-label="Click to remove a Reference Document">
+                  <i class="fas fa-trash"></i>
+                </a>
+              </div>
+              <div *ngIf="referenceDocument.isMarkedForDelete" class="btn-group center-block" role="group"
+                   aria-label="referenceDocumentActions">
+                <a class="float-right vertical-line-right pr-2 cursor-pointer" (click)="onCancelRemove(referenceDocument)"
+                   id="{{'cancelRemoveReferenceDocument'+i}}"
+                   title="Cancel Remove"
+                   aria-label="Click to cancel removal of the Reference Document">
+                  <i class="fas fa-times"></i>
+                </a>
+                <a class="float-right pl-2 cursor-pointer" (click)="onConfirmRemove(referenceDocument)"
+                   id="{{'confirmRemoveNonCatalogPart'+i}}"
+                   title="Confirm Remove"
+                   aria-label="Click to confirm removal of the Reference Document"
+                   *lcElementChecker="removeReferenceDocumentsElement">
+                  <i class="fas fa-check"></i>
+                </a>
+              </div>
+            </td>
+          </ng-container>
+        </tr>
+        <tr
+          *ngIf="!newReferenceDocument && (!displayReferenceDocuments || displayReferenceDocuments.length === 0)">
+          <td [attr.colspan]="5" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </form>
+  </div>
+</lc-data-wrapper>

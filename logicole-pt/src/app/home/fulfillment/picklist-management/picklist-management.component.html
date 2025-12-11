@@ -1,0 +1,224 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Picklist Management tab loaded</span>
+  <div class="row">
+    <div class="col-12">
+      <span class="sr-only" role="contentinfo"
+            aria-live="polite">{{'List of Picklists, ' + (picklists && picklists.length > 0 ? picklists.length : 0) + ' items in the list'}}</span>
+      <form #pickListManagementForm="ngForm" id="pickListManagementForm" name="pickListManagementForm">
+        <lc-data-wrapper
+                #picklistManagementComponentWrapper
+                [settings]="picklistManagementWrapperSettings"
+                [pagingSelections]="picklistManagementPagingSelections"
+                (dataDisplayUpdated)="picklistManagementDataDisplayUpdated($event)"
+                (refreshButtonClicked)="loadInventoryOwner()"
+        >
+          <div class="padding-ew-10 container-fluid mt-2 mb-2" *ngIf="!loadingLists && !searchingForOwners && picklists?.length == 0">
+            {{noDataMessage}}
+          </div>
+          <lc-loading-icon *ngIf="loadingLists || searchingForOwners"></lc-loading-icon>
+          <div *ngIf="!loadingLists && !searchingForOwners">
+            <div class="card" *ngFor="let list of picklists; index as x">
+
+              <div class="card-header pb-0" role="heading" aria-level="5">
+                <div class="row">
+                  <div class="col-6">
+                    <div class="sr-only">Click the Picklist name to expand and collapse the picklist</div>
+                    <a class="h5 a_fullwidth no-bottom-margin text-dark" data-toggle="collapse" href="#collapseInfoOnPicklist{{x}}"
+                       [attr.aria-expanded]="isGroupExpanded(x)"
+                       [attr.aria-label]="'Picklist name'"
+                       (click)="listExpandFlags[x]=!listExpandFlags[x]">
+                      <i class="fas" [ngClass]="(!listExpandFlags[x]) ? 'fa-caret-right':'fa-caret-down'">
+                      </i>
+                      <b class="ml-1 mr-2">{{list.name}}</b>
+                    </a>
+                  </div>
+                  <div class="col-3">
+                    <div class="container border py-2 rounded ml-3">
+                      <div class="input-group  justify-content-end">
+                        <div class="input-group-prepend">
+                          <lc-button [classes]="'btn-sm btn-primary'"
+                                     type="other"
+                                     ariaLabel="Save Assigned User"
+                                     text="Save Assigned User"
+                                     (click)="dontForgetToAddThisApiCall()"
+                                     [icon]="'fa-user-check'"
+                                     [buttonId]="'saveAssignedUser'+x"
+                                     [titleAsTooltip]="true"
+                                     [title]="'Save picklist assigned user'"
+                                     [isDisabled]="list.assignedUser?.length < 1">
+                          </lc-button>
+                        </div>
+                        <div class="col px-0 text-center" style="max-width: 50%">
+                          <select [(ngModel)]="list.assignedUser" class="form-control" id="userSelect{{x}}"
+                                  name="userSelect"
+                                  [attr.aria-label]="'Assigned User for Confirming PickList'"
+                                  role="listbox">
+                            <option *ngFor="let user of userList" role="option"
+                                    [value]="user">{{user}}
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-3 d-flex align-items-center justify-content-end border rounded">
+                    <div class="dropdown">
+                      <button class="btn dropdown-toggle" type="button" id="sortDropdown{{x}}"
+                              data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" >
+                        Sorted by
+                      </button>
+                      <form class="dropdown-menu dropdown-menu-right px-2">
+                        <div *ngFor="let setting of selectedSortOptions.get(list.id).sortSetting; index as i">
+                          <div *ngIf="setting.index>-2" class="d-flex justify-content-between">
+                            <div>
+                            <span *ngIf="setting.index>=0"
+                                  class="badge badge-pill badge-secondary">{{setting.index + 1}}</span>
+                              <span *ngIf="setting.index===-1"
+                                    class="badge badge-pill badge-secondary">&nbsp;</span>
+                              <button class="btn btn-link text-secondary"
+                                      (click)="orderChanged($event, list.id, setting)">{{setting.name}}</button>
+                            </div>
+                            <div>
+                              <button class="btn btn-secondary btn-sm" type="button" role="button"
+                                      [popover]="'Reverse sort direction'"
+                                      [attr.aria-label]="'Reverse sort direction'"
+                                      placement="top"
+                                      triggers="hover focus click"
+                                      (click)="toggleSortDirection($event, setting)"><i class="fas" [ngClass]="(setting.direction==='descending') ? 'fas fa-sort-amount-down':'fas fa-sort-amount-up'"></i></button>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="d-flex justify-content-center">
+                          <button class="btn btn-secondary btn-sm" type="button" role="button"
+                                  [popover]="'Sort this Picklist'"
+                                  [attr.aria-label]="'Sort this Picklist'"
+                                  placement="top"
+                                  triggers="hover focus click"
+                                  (click)="onSort(list.id)">Sort</button>
+                        </div>
+                      </form>
+                    </div>
+
+                    <lc-button [classes]="'btn-sm btn-primary'"
+                               type="other"
+                               ariaLabel="Print Preview"
+                               text="Print Preview"
+                               (click)="goToPrintPicklist(list)"
+                               [icon]="'fa-print'"
+                               [buttonId]="'printPicklist'+x"
+                               [titleAsTooltip]="true"
+                               [title]="'Print Preview'">
+                    </lc-button>
+
+                    <lc-button [classes]="'btn-sm btn-primary'"
+                               type="other"
+                               ariaLabel="Create a note for this Picklist"
+                               text="Note"
+                               data-toggle="modal" data-target="#notesModal" name="openNotes"
+                               (click)="goToPicklistNotes(list)"
+                               [icon]="'fa-edit'"
+                               [buttonId]="'notesButton'+x"
+                               [titleAsTooltip]="true"
+                               [title]="'Create a note for this Picklist'">
+                    </lc-button>
+                    <!--To Do: the intent below was to show the number of existing notes as a badge on the button face, that functionality should be added to lc-button-->
+                    <!--<span class="badge badge-secondary left-margin-2" [popover]="'There are 0 notes for this section'">0</span>-->
+                    <!--<span class="sr-only"></span>-->
+                    <lc-button [classes]="'btn-sm btn-primary'"
+                               type="other"
+                               ariaLabel="Confirm this Picklist"
+                               text="Confirm"
+                               (click)="confirmPickList(list)"
+                               [isDisabled]="confirmingList"
+                               [icon]="'fa-clipboard-check'"
+                               [buttonId]="'ProcessConfirmPick'+x"
+                               [titleAsTooltip]="true"
+                               [title]="'Confirm this Picklist'">
+                    </lc-button>
+                  </div>
+                </div>
+              </div>
+              <div id="collapseInfoOnPicklist{{x}}" class="card-body collapse">
+                <div class="row">
+                  <div class="col-12">
+                    <div class="row">
+                      <div class="w-100 pl-2">
+                        <h6 class="text-italic">Last Updated: {{list.updateDate | dmlesDate}}</h6>
+                      </div>
+                    </div>
+                    <div class="row" *ngFor="let item of list.pickDetails; index as i">
+                      <div *ngIf="!item.status || (item.status && item.status.toLowerCase() !=='confirmed')"
+                           class="col-xl-8 col-lg-8">
+                        <div class="row">
+                          <div class="col-xl-4 col-lg-3">
+                            <b>{{item.itemDescription }}</b>
+                          </div>
+                          <div class="col-xl-4-col-lg-3">
+                            Item ID: {{item.enterpriseProductIdentifier}}
+                          </div>
+                          <div class="col-xl-4 col-lg-4 ml-3">
+                            Location: {{item.locationName}} <br/>
+                            <span *ngIf="item.lotNumber">
+                                    Lot #: {{item.lotNumber}}
+                                    </span>
+                            <span *ngIf="item.expirationDate">
+                                    <span *ngIf="item.lotNumber">, </span>
+                                    Expires: {{item.expirationDate | dmlesDate}}
+                                    </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div *ngIf="!item.status || (item.status && item.status.toLowerCase() !=='confirmed')"
+                           class="col-xl-2 col-lg-10">
+                        <div class="row">
+                          <div class="col d-flex justify-content-end">
+                            <span class="pr-1">In Pick Quantity:</span><b>{{item.inPickQty}}</b>
+                          </div>
+                        </div>
+                      </div>
+                      <div *ngIf="!item.status || (item.status && item.status.toLowerCase() !=='confirmed')"
+                           class="col-xl-2 col-lg-2 col-md-5">
+                        <div class="row">
+                          <div class="d-flex justify-content-start col-xl-5 col-lg-5 col-md-4 col-sm-4 pr-0 pt">
+                            Picked Quantity:
+                          </div>
+                          <div class="d-flex justify-content-start col-xl-7 col-lg-7 col-md-4 col-sm-4 pl-1">
+                            <lc-number-input
+                                    inputId="pickedQuantity{{x}}{{i}}"
+                                    name="pickedQuantity{{x}}{{i}}"
+                                    label="Order Quantity:"
+                                    title="Order Quantity"
+                                    hideLabel="true"
+                                    isRequired="true"
+                                    [minimumValue]="0"
+                                    [maximumValue]="item.isLocked?0:item.inPickQty"
+                                    [(ngModel)]="item.quantityPicked"
+                                    (quantityChange)="quantityChange(item)"
+                            >
+                            </lc-number-input>
+                          </div>
+                          <div *ngIf="!isDodUser"
+                               class='col-xl-4 col-lg-12 col-md-12 margin-top-2 d-flex justify-content-end'>
+                            <div class="form-check">
+                              <lc-switch switchId="partialPickCheckBox{{x}}{{i}}"
+                                         name="partialPickCheckBox{{x}}{{i}}"
+                                         [(ngModel)]="item.discrepancy"
+                                         [isDisabled]="(item.quantityPicked>=item.inPickQty || item.quantityPicked < 0)"
+                                         [label]="'Partial Pick'">
+                              </lc-switch>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </lc-data-wrapper>
+      </form>
+    </div>
+  </div>
+</ui-view>
+

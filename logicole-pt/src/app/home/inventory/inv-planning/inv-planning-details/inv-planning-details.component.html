@@ -1,0 +1,384 @@
+<div id="recommendedLevelChange" class="col-lg-12">
+  <div class="card">
+    <div class="card-header text-white bg-gradient-secondary" id="levelChangeHeader">
+      <div class="row">
+        <div class="col-lg-12">
+          <h5>Recommended Level Change</h5>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <b>Inventory Details</b>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-sm-4">
+            <div class="form-group">
+              <lc-readonly-label-value
+                [label]="'Item Description'"
+                [value]="inventoryService.selectedInventoryRecord.itemRef.shortItemDescription"
+              ></lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="col-sm-2">
+            <div class="form-group">
+              <lc-readonly-label-value
+                [label]="'Item Id'"
+                [value]="inventoryService.selectedInventoryRecord.itemRef.enterpriseProductIdentifier"
+              ></lc-readonly-label-value>
+            </div>
+          </div>
+<!--          TODO  move inventory planning to item location-->
+<!--          <div class="col-sm-2">-->
+<!--            <div class="form-group">-->
+<!--              <lc-readonly-label-value-->
+<!--                [label]="'Level Recommendation Date'"-->
+<!--                [value]="inventoryService.selectedInventoryRecord.inventoryPlanning.recommendedDate | date: 'dd MMM yyyy'"-->
+<!--              ></lc-readonly-label-value>-->
+<!--            </div>-->
+<!--          </div>-->
+          <div class="col-sm-2">
+            <div class="form-group">
+              <lc-readonly-label-value
+                [label]="'Unit of Inventory Price'"
+                [value]="inventoryService.selectedInventoryRecord.movingAverageCost"
+              ></lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="col-sm-2">
+            <div class="form-group">
+              <lc-readonly-label-value
+                [label]="'Unit of Inventory'"
+                [value]="inventoryService.selectedInventoryRecord?.unitOfInventory?.name"
+              ></lc-readonly-label-value>
+            </div>
+          </div>
+        </div>
+        <div class="row"
+             *ngFor="let itemLocation of inventoryService.selectedInventoryRecord.itemLocations; index as j">
+          <div class="col-sm-2">
+            <div class="form-group">
+              <div
+                *ngIf="itemLocation.locationRef && (itemLocation.locationRef.name === null || itemLocation.locationRef.name === ''); else naStorageArea">
+                <lc-readonly-label-value
+                  [label]="'Storage Location'"
+                  [value]="'N/A'"
+                ></lc-readonly-label-value>
+              </div>
+              <ng-template #naStorageArea>
+                <lc-readonly-label-value
+                  [label]="'Storage Location'"
+                  [value]="itemLocation?.locationRef?.name"
+                ></lc-readonly-label-value>
+              </ng-template>
+            </div>
+          </div>
+          <div class="col-sm-2">
+            <div class="form-group">
+              <div
+                *ngIf="itemLocation.locationRef && (itemLocation.locationRef.name === null || itemLocation.locationRef.name === ''); else naLocation">
+                <lc-readonly-label-value
+                  [label]="'Inventory Location'"
+                  [value]="'N/A'"
+                ></lc-readonly-label-value>
+              </div>
+              <ng-template #naLocation>
+                <lc-readonly-label-value
+                  [label]="'Inventory Location'"
+                  [value]="itemLocation?.locationRef?.name"
+                ></lc-readonly-label-value>
+              </ng-template>
+            </div>
+          </div>
+          <div class="col-sm-2">
+            <div class="form-group">
+              <lc-readonly-label-value
+                [label]="'On Hand Qty'"
+                [value]="itemLocation?.itemStorage[0]?.onHandQty"
+              ></lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="col-sm-2">
+            <div class="form-group">
+              <lc-readonly-label-value
+                [label]="'Level Recommendation Date'"
+                [value]="itemLocation.inventoryPlanning.recommendedDate | date: 'dd MMM yyyy'"
+              ></lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="col-sm-2">
+            <div class="form-group">
+              <lc-readonly-label-value
+                [label]="'Level Type'"
+                [value]="itemLocation.inventoryPlanning.currentLevelType"
+              ></lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="col-sm-2">
+            <div class="form-group">
+              <div *ngIf="itemLocation.inventoryPlanning.currentLevelType !== 'Non-stocked'">
+                <lc-readonly-label-value
+                  [label]="'Level Qty'"
+                  [value]="itemLocation.inventoryPlanning.currentLevel"
+                ></lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-2">
+            <div class="form-group">
+              <div
+                *ngIf="itemLocation.inventoryPlanning.currentLevelType!=='Non-stocked'">
+                <div
+                  *ngIf="itemLocation.inventoryPlanning.currentReorder !== null; else naReorder">
+                  <lc-readonly-label-value
+                    [label]="'Re-order Point Qty'"
+                    [value]="itemLocation.inventoryPlanning.currentReorder"
+                  ></lc-readonly-label-value>
+                </div>
+                <ng-template #naReorder>
+                  <lc-readonly-label-value
+                    [label]="'Re-order Point Qty'"
+                    [value]="'N/A'"
+                  ></lc-readonly-label-value>
+                </ng-template>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-2">
+            <div class="form-group">
+              <lc-readonly-label-value
+                [label]="'Total Consumption Qty'"
+                [value]="totalConsumptionQty"
+              ></lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="col-sm-2">
+            <ul class="list-unstyled">
+              <li><strong>Average Pipeline Days</strong></li>
+              <li>
+                <ul class="list-unstyled">
+                  <li class="list-inline-item">
+                    {{planningService.selectedInventoryRecordAveragePipelineDays | number:'1.0-3'}}
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <div class="col-sm-2">
+            <ul class="list-unstyled">
+              <li><strong>Daily Demand Rate</strong></li>
+              <li>
+                <ul class="list-unstyled">
+                  <li class="list-inline-item">
+                    {{planningService.selectedInventoryRecordDailyDemandRate | number:'1.0-3'}}
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <div class="col-sm-2">
+            <ul class="list-unstyled">
+              <li><strong>Annual Demand Rate</strong></li>
+              <li>
+                <ul class="list-unstyled">
+                  <li class="list-inline-item">
+                    {{planningService.selectedInventoryRecordDailyDemandRate * 365 | number:'1.0-3'}}
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="col-lg-12">
+              <b>Current Level</b>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-sm-2">
+                <div class="form-group">
+<!--          TODO  move inventory planning to item location-->
+<!--                  <lc-readonly-label-value-->
+<!--                    [label]="'Level Type'"-->
+<!--                    [value]="inventoryService.selectedInventoryRecord.inventoryPlanning.currentLevelType"-->
+<!--                  ></lc-readonly-label-value>-->
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+<!--          TODO  move inventory planning to item location-->
+<!--                  <div-->
+<!--                    *ngIf="inventoryService.selectedInventoryRecord.inventoryPlanning.currentLevelType !== 'Non-stocked'">-->
+<!--                    <lc-readonly-label-value-->
+<!--                      [label]="'Level Qty'"-->
+<!--                      [value]="inventoryService.selectedInventoryRecord.inventoryPlanning.currentLevelQty"-->
+<!--                    ></lc-readonly-label-value>-->
+<!--                  </div>-->
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+            <!--          TODO  move inventory planning to item location-->
+<!--                  <div *ngIf="inventoryService.selectedInventoryRecord.inventoryPlanning.currentLevelType!=='Non-stocked'">-->
+<!--                    <div-->
+<!--                      *ngIf="inventoryService.selectedInventoryRecord.inventoryPlanning.currentReorderQty !== null; else naReorder">-->
+<!--                      <lc-readonly-label-value-->
+<!--                        [label]="'Re-order Point Qty'"-->
+<!--                        [value]="inventoryService.selectedInventoryRecord.inventoryPlanning.currentReorderQty"-->
+<!--                      ></lc-readonly-label-value>-->
+<!--                    </div>-->
+<!--                    <ng-template #naReorder>-->
+<!--                      <lc-readonly-label-value-->
+<!--                        [label]="'Re-order Point Qty'"-->
+<!--                        [value]="'N/A'"-->
+<!--                      ></lc-readonly-label-value>-->
+<!--                    </ng-template>-->
+<!--                  </div>-->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card margin-10-n">
+          <div class="card-header">
+            <div class="col-lg-12">
+              <b>New Level</b>
+              <button type="button" class="btn btn-primary btn-sm left-margin-10" title="Edit this section"
+                      id="levelEditButton" (click)="goToLevelEditMode()" *ngIf="!isLvlChangeEditable">
+                <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm left-margin-10"
+                      title="Revert to the recommended level values"
+                      id="restoreRecommendedButton" (click)="revertToSuggestedLevel()" *ngIf="isLvlChangeEditable">
+                <i class="fas fa-recycle"></i> <b>Restore Recommended Level</b>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm left-margin-10" title="Save this section"
+                      id="levelSaveButton" (click)="saveLevelEdit()" *ngIf="isLvlChangeEditable">
+                <i class="fas fa-save"></i> <b>Save</b>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm left-margin-10"
+                      title="Cancel changes to this section"
+                      id="levelCancelButton" (click)="cancelLevelEdit()" *ngIf="isLvlChangeEditable">
+                <i class="fas fa-times"></i> <b>Cancel</b>
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <lc-select-input
+                    [lcValue]="newLevelType"
+                    [inputId]="'newLevelType'"
+                    [label]="'Level Type'"
+                    [isRequired]="isLvlChangeEditable"
+                    [isDisabled]="!isLvlChangeEditable"
+                    (valueChange)="newLevelType = $event"
+                    [options]="levelTypes"
+                  ></lc-select-input>
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <div
+                    *ngIf="newLevelType!=='Non-stocked'">
+                    <lc-text-input
+                      [lcValue]=" newLevelQty"
+                      [inputId]="'newLevelQty'"
+                      [label]="'Level Qty'"
+                      [isRequired]="isLvlChangeEditable"
+                      [isReadOnly]="!isLvlChangeEditable"
+                      (quantityChange)="checkLevelChange()"
+                      (callback)="newLevelQty = $event"
+                      [title]="'The new level quantity'"
+                    ></lc-text-input>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <div
+                    *ngIf="newLevelType!=='Non-stocked'">
+                    <lc-text-input
+                      [lcValue]=" newReorderPointQty"
+                      [inputId]="'newReorderPointQty'"
+                      [label]="'Re-order Point Qty'"
+                      [isRequired]="isLvlChangeEditable"
+                      [isReadOnly]="!isLvlChangeEditable"
+                      (quantityChange)="checkLevelChange()"
+                      (callback)="newReorderPointQty = $event"
+                      [title]="'The new re-order point quantity'"
+                    ></lc-text-input>
+                  </div>
+                </div>
+              </div>
+              <!--
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <div
+                    *ngIf="inventoryService.selectedInventoryRecord.inventoryPlanning.currentLevelType !== 'Non-stocked' && inventoryService.selectedInventoryRecord.itemLocations[0].locationRef && inventoryService.selectedInventoryRecord.itemLocations[0].locationRef.storageAreaRef.name === null">
+                    <lc-text-input
+                      [lcValue]="inventoryService.selectedInventoryRecord.itemLocations[0].locationRef.storageAreaRef.name"
+                      [inputId]="'storageAreaName'"
+                      [label]="'Storage Area'"
+                      [isRequired]="isLvlChangeEditable"
+                      [isReadOnly]="!isLvlChangeEditable"
+                      [title]="'The storage area containing the inventory location'">
+                    </lc-text-input>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <div
+                    *ngIf="inventoryService.selectedInventoryRecord.inventoryPlanning.currentLevelType !== 'Non-stocked' && inventoryService.selectedInventoryRecord.itemLocations[0].locationRef && inventoryService.selectedInventoryRecord.itemLocations[0].locationRef.name === null">
+                    <lc-text-input
+                      [lcValue]="inventoryService.selectedInventoryRecord.itemLocations[0].locationRef.name"
+                      [inputId]="'locationName'"
+                      [label]="'Inventory Location'"
+                      [isRequired]="isLvlChangeEditable"
+                      [isReadOnly]="!isLvlChangeEditable"
+                      [title]="'The inventory location label'">
+                    </lc-text-input>
+                  </div>
+                </div>
+              </div>
+              -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer clearfix border">
+    <div class="col-lg-12">
+      <button type="button" (click)="goToInventoryPlanning()" id="backButtonBottom"
+              uib-popover="Return to Inventory Record Listing" popover-trigger="mouseenter"
+              popover-placement="right"
+              class="btn btn-primary float-left">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn-success float-right margin-10-e"
+              id="accept"
+              uib-popover="Accept Level Changes"
+              popover-trigger="mouseenter"
+              popover-placement="top"
+              (click)="acceptLevelChange()">
+        <i class="fas fa-check"></i> Accept
+      </button>
+      <button class="btn btn-danger float-right margin-10-e"
+              id="reject"
+              uib-popover="Reject Level Changes"
+              popover-trigger="mouseenter"
+              popover-placement="top"
+              (click)="rejectLevelChange()">
+        <i class="fas fa-trash"></i> Reject
+      </button>
+    </div>
+  </div>
+</div>

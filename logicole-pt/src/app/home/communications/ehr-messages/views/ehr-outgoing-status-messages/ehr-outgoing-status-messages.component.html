@@ -1,0 +1,74 @@
+<ui-view>
+  <label class="sr-only">EHR Outgoing Status Messages</label>
+  <div class="card">
+    <div class="card-body" *lcElementChecker="ehrViewElement">
+      <div class="row">
+        <div class="col-12 form-inline">
+          <label for="startEndDateRange" class="mr-1 bold">Start/End Date:</label>
+          <lc-date-range-input
+            class="mr-2"
+            id="startEndDateRange"
+            name="startEndDateRangeSelector"
+            [hideLabel]="true"
+            [isRequired]="true"
+            placement="right"
+            [(ngModel)]="bsRangeValue"
+            (ngModelChange)="onDateRangeChange($event)">
+          </lc-date-range-input>
+          <div class="form-group mr-2">
+            <label for="responseCode" class="mr-1 bold">Http Response Code:</label>
+            <input type="number" class="form-control" id="responseCode"
+                   [(ngModel)]="selectedResponseCode" aria-label="Http Response Code">
+          </div>
+          <lc-button buttonId="searchOutgoingTrafficData"
+                     title="Search Outgoing Ehr Traffic Data"
+                     type="search"
+                     [titleAsTooltip]="true"
+                     (buttonClicked)="getPurchaseOrderStatusMessages()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 animated fadeIn">
+    <lc-data-wrapper
+      #outgoingStatusMessagesWrapper
+      [settings]="outgoingStatusMessagesWrapperSettings"
+      (dataDisplayUpdated)="outgoingStatusMessagesDisplayUpdated($event)"
+      (refreshButtonClicked)="getPurchaseOrderStatusMessages()"
+    >
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="communicationsEhrService.loadingOutgoingMessages"></lc-loading-icon>
+        <table class="table table-hover table-striped table-sm m-0 table-clickable"
+               *ngIf="!communicationsEhrService.loadingOutgoingMessages">
+          <thead>
+          <tr *ngIf="communicationsEhrService.outgoingStatusMessages.length > 0">
+            <th scope="col">Action Date</th>
+            <th scope="col">Site</th>
+            <th scope="col">Customer</th>
+            <th scope="col">PO Number</th>
+            <th scope="col">Order Date</th>
+            <th scope="col">Status Line Count</th>
+            <th scope="col">Last Response Code</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of communicationsEhrService.outgoingStatusMessages; trackBy: trackActiveData"
+              (click)="activeDataSelected(data)">
+            <td>{{data.actionDateFormatted}}</td>
+            <td>{{data.siteOrgId}}</td>
+            <td>{{data.customerOrgId}}</td>
+            <td>{{data.dmlssOrderStatus.PurchaseOrderNumber}}</td>
+            <td>{{data.dmlssOrderStatus.OrderDate}}</td>
+            <td>{{data.statusLineCount}}</td>
+            <td>{{data.lastResponseCode}}</td>
+          </tr>
+          <tr *ngIf="communicationsEhrService.outgoingStatusMessages == null || communicationsEhrService.outgoingStatusMessages.length === 0">
+            <td colspan="8" align="center">No outgoing status messages found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

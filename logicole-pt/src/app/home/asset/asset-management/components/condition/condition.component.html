@@ -1,0 +1,457 @@
+<div class="row mt-1 mb-2">
+  <div class="col">
+    <lc-button
+      *lcElementChecker="assetCreateRequirementButtonElement"
+      type="new"
+      title="Create a new requirement"
+      ariaLabel="Create a new requirement"
+      text="Create Requirement"
+      [isDisabled]="assetService.editingAnyComponent"
+      buttonId="createRequirementButton"
+      (buttonClicked)="createRequirement()"
+    ></lc-button>
+    <lc-button
+      *lcElementChecker="assetCreateWorkOrderButtonElement"
+      type="new"
+      title="Create a new work order"
+      ariaLabel="Create a new work order"
+      text="New Work Order"
+      [isDisabled]="assetService.editingAnyComponent"
+      buttonId="createWorkOrderButton"
+      (buttonClicked)="createWorkOrder()"
+    ></lc-button>
+  </div>
+</div>
+<lc-expand-collapse
+  *ngIf="!isEditingConditionInformation"
+  [collapsed]="conditionInformationCollapsed"
+  [id]="'conditionInformation'"
+  headerTitle='Information'>
+
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="editConditionInformation"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Condition Information"
+                 ariaLabel="Edit Condition Information"
+                 [isDisabled]="isEditingConditionAssessment || assetService.editingAnyComponent"
+                 (click)="editConditionInformation()"
+      ></lc-button>
+    </div>
+  </div>
+
+  <div class="row p-1" section>
+    <div class="col-2">
+      <dl>
+        <dt>Install / Major Upgrade Date</dt>
+        <dd>{{ assetService.selectedAsset?.conditionInformation?.installDate | dmlesDate }}</dd>
+      </dl>
+    </div>
+    <div class="col-2">
+      <dl>
+        <dt>Life Expectancy (Years)</dt>
+        <dd>{{ assetService.selectedAsset?.conditionInformation?.lifeExpectancyInYears }}</dd>
+      </dl>
+    </div>
+    <div class="col-2">
+      <dl>
+        <dt>Age (Years)</dt>
+        <dd>{{ ageInYears }}</dd>
+      </dl>
+    </div>
+    <div class="col-2">
+      <dl>
+        <dt>Life Remaining (Years)</dt>
+        <dd>{{ lifeRemainingInYears }}</dd>
+      </dl>
+    </div>
+    <div class="col-2">
+      <div class="form-group bottom-margin-20">
+        <lc-switch
+          switchId="conditionAssessmentRequired"
+          classes="font-weight-bold"
+          ngDefaultControl
+          [(ngModel)]="assetService.selectedAsset.conditionInformation.isAssessmentRequired"
+          [ngModelOptions]="{standalone: true}"
+          [isDisabled]="true"
+          [label]="'Condition Assessment Required'"
+        ></lc-switch>
+      </div>
+    </div>
+  </div>
+
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isEditingConditionInformation"
+  [collapsed]="conditionInformationCollapsed"
+  [id]="'editConditionInformation'"
+  headerTitle='Edit Information'>
+
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button
+        buttonId="saveConditionInformation"
+        type="save"
+        classes="btn-sm"
+        title="Save Condition Information"
+        ariaLabel="Save Condition Information"
+        (click)="saveConditionInformation()"
+      ></lc-button>
+      <lc-button
+        buttonId="cancelEditConditionInformation"
+        type="cancel"
+        classes="btn-sm"
+        title="Cancel Edit Condition Information"
+        ariaLabel="Cancel Edit Condition Information"
+        (click)="cancelEditConditionInformation()"
+      ></lc-button>
+    </div>
+  </div>
+
+  <div section>
+    <form #editConditionInformationForm="ngForm" id="editConditionInformationForm" name="editConditionInformationForm">
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-date-input
+            inputId="conditionInstallDate"
+            name="conditionInstallDate"
+            label="Install / Major Upgrade Date"
+            title="Enter the date (yyyy-mm-dd) of the install / major upgrade date."
+            [hideLabel]="false"
+            [isRequired]="false"
+            [(ngModel)]="assetEdit.conditionInformation.installDate"
+            #conditionInstallDate="ngModel"
+          ></lc-date-input>
+        </div>
+        <div class="col-2">
+          <lc-number-input
+            inputId="lifeExpectancyInYears"
+            label="Life Expectancy (Years)"
+            name="lifeExpectancyInYears"
+            [(ngModel)]="assetEdit.conditionInformation.lifeExpectancyInYears"
+            #lifeExpectancyInYears="ngModel"
+          ></lc-number-input>
+        </div>
+        <div class="col-2">
+          <dl>
+            <dt>Age (Years)</dt>
+            <dd>{{ ageInYears }}</dd>
+          </dl>
+        </div>
+        <div class="col-2">
+          <dl>
+            <dt>Life Remaining (Years)</dt>
+            <dd>{{ lifeRemainingInYears }}</dd>
+          </dl>
+        </div>
+        <div class="col-2">
+          <div class="form-group bottom-margin-20">
+            <lc-switch
+              switchId="conditionAssessmentRequired"
+              classes="font-weight-bold"
+              ngDefaultControl
+              [(ngModel)]="assetEdit.conditionInformation.isAssessmentRequired"
+              [ngModelOptions]="{standalone: true}"
+              [isDisabled]="false"
+              [label]="'Condition Assessment Required'"
+            ></lc-switch>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="!isEditingConditionAssessment"
+  [collapsed]="conditionAssessmentCollapsed"
+  [id]="'conditionAssessmentInformation'"
+  headerTitle='Condition Assessment'>
+
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="editConditionAssessment"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Condition Assessment"
+                 ariaLabel="Edit Condition Assessment"
+                 [isDisabled]="isEditingConditionInformation || assetService.editingAnyComponent"
+                 (click)="editConditionAssessment()"
+      ></lc-button>
+    </div>
+  </div>
+
+  <div section>
+    <div class="row p-1">
+      <div class="col-2">
+        <dl>
+          <dt>Assessment Organization</dt>
+          <dd>{{ currentAssessment.assessingOrganization }}</dd>
+        </dl>
+      </div>
+      <div class="col-2">
+        <dl>
+          <dt>Contact</dt>
+          <dd>{{ currentAssessment.pointOfContact }}</dd>
+        </dl>
+      </div>
+      <div class="col-2">
+        <dl>
+          <dt>Condition Code</dt>
+          <dd>{{ currentAssessment.condition }}</dd>
+        </dl>
+      </div>
+      <div class="col-2">
+        <dl>
+          <dt>Condition Date</dt>
+          <dd>{{ currentAssessment.conditionDeterminationDate | dmlesDate }}</dd>
+        </dl>
+      </div>
+      <div class="col-2">
+        <dl>
+          <dt>Related Cause</dt>
+          <dd>{{ currentAssessment.relatedCause }}</dd>
+        </dl>
+      </div>
+      <div class="col-2">
+        <dl>
+          <dt>Life Used</dt>
+          <dd>{{ currentAssessment.lifeUsed }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="row p-1">
+      <div class="col-6">
+        <lc-text-area-input
+          inputId="conditionObservation"
+          name="conditionObservation"
+          label="Condition Observation"
+          title="Condition Observation"
+          [isRequired]="false"
+          [isReadOnly]="true"
+          [(ngModel)]="currentAssessment.conditionObservations"
+          [rows]="6"
+          [cols]="50">
+        </lc-text-area-input>
+      </div>
+      <div class="col-6">
+        <lc-text-area-input
+          inputId="conditionRecommendation"
+          name="conditionRecommendation"
+          label="Condition Recommendation"
+          title="Condition Recommendation"
+          [isRequired]="false"
+          [isReadOnly]="true"
+          [(ngModel)]="currentAssessment.conditionRecommendations"
+          [rows]="6"
+          [cols]="50">
+        </lc-text-area-input>
+      </div>
+    </div>
+  </div>
+
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isEditingConditionAssessment"
+  [collapsed]="conditionAssessmentCollapsed"
+  [id]="'editConditionAssessmentInformation'"
+  headerTitle='Edit Condition Assessment'>
+
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button
+        buttonId="saveConditionAssessment"
+        type="save"
+        classes="btn-sm"
+        title="Save Condition Assessment"
+        ariaLabel="Save Condition Assessment"
+        (click)="saveConditionAssessment()"
+      ></lc-button>
+      <lc-button
+        buttonId="cancelEditConditionAssessment"
+        type="cancel"
+        classes="btn-sm"
+        title="Cancel Edit Condition Assessment"
+        ariaLabel="Cancel Edit Condition Assessment"
+        (click)="cancelEditConditionAssessment()"
+      ></lc-button>
+    </div>
+  </div>
+
+  <div section>
+    <form #editConditionAssessmentForm="ngForm" id="editConditionAssessmentForm" name="editConditionAssessmentForm">
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-dropdown
+            inputId="conditionAssessmentOrganization"
+            name="conditionAssessmentOrganization"
+            label="Assessment Organization"
+            placeHolder="Select an Assessment Organization"
+            loadingText="Loading ..."
+            bindLabel="text"
+            [options]="assessmentOrganizationOptions"
+            [loading]="loadingAssessmentOrganizations"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [(ngModel)]="currentAssessmentEdit.assessingOrganization"
+            (valueChange)="assessmentOrganizationChange(currentAssessmentEdit.assessingOrganization)">
+          </lc-dropdown>
+        </div>
+        <div class="col-2">
+          <lc-dropdown
+            inputId="conditionAssessmentPointOfContact"
+            name="conditionAssessmentPointOfContact"
+            label="Contact"
+            placeHolder="Select a Contact"
+            loadingText="Loading ..."
+            bindLabel="text"
+            [options]="pocOptions"
+            [loading]="loadingPocOptions"
+            [disabled]="!currentAssessmentEdit.assessingOrganization"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [(ngModel)]="currentAssessmentEdit.pointOfContact">
+          </lc-dropdown>
+        </div>
+        <div class="col-2">
+          <lc-dropdown
+            inputId="editConditionCode"
+            name="editConditionCode"
+            label="Condition Code"
+            placeHolder="Select a Condition Code"
+            loadingText="Loading ..."
+            bindLabel="text"
+            bindValue="value"
+            [options]="assetService.conditionCodeOptions"
+            [loading]="assetService.loadingConditionCodes"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [isRequired]="true"
+            [(ngModel)]="currentAssessmentEdit.condition">
+          </lc-dropdown>
+        </div>
+        <div class="col-2">
+          <lc-date-input
+            inputId="conditionAssessmentConditionDate"
+            name="conditionAssessmentConditionDate"
+            label="Condition Date"
+            title="Enter the date (yyyy-mm-dd) when the asset's condition was assessed."
+            [hideLabel]="false"
+            [isRequired]="true"
+            [(ngModel)]="currentAssessmentEdit.conditionDeterminationDate"
+            #conditionAssessmentConditionDate="ngModel"
+          ></lc-date-input>
+        </div>
+        <div class="col-2">
+          <lc-dropdown
+            inputId="relatedCause"
+            name="relatedCause"
+            label="Related Cause"
+            placeHolder="Select a Related Cause"
+            loadingText="Loading ..."
+            bindLabel="text"
+            bindValue="value"
+            [options]="assetService.relatedCauses"
+            [loading]="assetService.loadingRelatedCauses"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [(ngModel)]="currentAssessmentEdit.relatedCause">
+          </lc-dropdown>
+        </div>
+        <div class="col-2">
+          <lc-number-input
+            inputId="conditionAssessmentLifeUsed"
+            label="Life Used"
+            title="Life Used"
+            name="conditionAssessmentLifeUsed"
+            [(ngModel)]="currentAssessmentEdit.lifeUsed"
+          ></lc-number-input>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-6">
+          <lc-text-area-input
+            inputId="conditionObservation"
+            name="conditionObservation"
+            label="Condition Observation"
+            title="Condition Observation"
+            [isRequired]="false"
+            [isReadOnly]="false"
+            [(ngModel)]="currentAssessmentEdit.conditionObservations"
+            [rows]="6"
+            [cols]="50">
+          </lc-text-area-input>
+        </div>
+        <div class="col-6">
+          <lc-text-area-input
+            inputId="conditionRecommendation"
+            name="conditionRecommendation"
+            label="Condition Recommendation"
+            title="Condition Recommendation"
+            [isRequired]="false"
+            [isReadOnly]="false"
+            [(ngModel)]="currentAssessmentEdit.conditionRecommendations"
+            [rows]="6"
+            [cols]="50">
+          </lc-text-area-input>
+        </div>
+      </div>
+    </form>
+  </div>
+
+</lc-expand-collapse>
+
+<div class="mt-2">
+  <lc-data-wrapper
+    #conditionHistoryWrapper
+    [settings]="conditionHistoryWrapperSettings"
+    [dataList]="assetService.selectedAsset.conditionInformation.assessments"
+    (dataDisplayUpdated)="conditionHistoryDataDisplayUpdated($event)"
+    (refreshButtonClicked)="refreshConditionHistory()">
+    <div class="table-responsive" tabindex="0">
+      <table id="conditionHistoryTable" class="table table-hover table-striped table-sm m-0 table-clickable"
+             [attr.aria-label]="conditionHistoryWrapperSettings.title"
+             [attr.aria-rowcount]="1">
+        <thead>
+        <tr role="row">
+          <th scope="col">Condition Required</th>
+          <th scope="col">Condition Code</th>
+          <th scope="col">Condition Date</th>
+          <th scope="col">Create By</th>
+          <th scope="col">Create Date</th>
+          <th scope="col">Install/Major Upgrade Date</th>
+          <th scope="col">Life Expectancy</th>
+          <th scope="col">Related Cause</th>
+          <th scope="col">Assessment Organization</th>
+          <th scope="col">Contact</th>
+          <th scope="col">Life Used</th>
+          <th scope="col">Condition Observations</th>
+          <th scope="col">Condition Recommendations</th>
+        </thead>
+        <tbody *ngIf="rowData.length > 0">
+          <tr role="row" *ngFor="let assessment of rowData" (click)="getSelectedAssessment(assessment)">
+            <td role="cell">{{ assessment.isAssessmentRequired ? 'Yes' : 'No' }}</td>
+            <td role="cell">{{ assessment.condition }}</td>
+            <td role="cell">{{ assessment.conditionDeterminationDate | dmlesDate }}</td>
+            <td role="cell">{{ assessment.createdBy }}</td>
+            <td role="cell">{{ assessment.createdDate | dmlesDate }}</td>
+            <td role="cell">{{ assessment.installDate | dmlesDate }}</td>
+            <td role="cell">{{ assessment.lifeExpectancyInYears }}</td>
+            <td role="cell">{{ assessment.relatedCause }}</td>
+            <td role="cell">{{ assessment.assessingOrganization }}</td>
+            <td role="cell">{{ assessment.pointOfContact }}</td>
+            <td role="cell">{{ assessment.lifeUsed }}</td>
+            <td role="cell">{{ assessment.conditionObservations }}</td>
+            <td role="cell">{{ assessment.conditionRecommendations }}</td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="rowData.length < 1">
+          <tr role="row">
+            <td role="cell" colspan="13" align="center">No records found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>

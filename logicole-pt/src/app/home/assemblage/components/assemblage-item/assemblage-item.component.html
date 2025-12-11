@@ -1,0 +1,334 @@
+<div class="card-header lc-card-header" role="heading" aria-level="2">
+  <span class="h5 float-left mt-1 mb-0">Assemblage Item</span>
+  <div class="float-right">
+    <div *ngIf="!isEditing && !isNew && !assemblageService.isEditingDisabled">
+      <lc-button *ngIf="allowEdit"
+        buttonId="editItemDetailsButton"
+        type="edit"
+        classes="btn-sm"
+        title="Edit Assemblage Item Details"
+        ariaLabel="Edit Assemblage Item Details"
+        (click)="editAssemblageItem()">
+      </lc-button>
+    </div>
+    <div *ngIf="isEditing && !isNew">
+      <lc-button
+        buttonId="saveItemDetailsButton"
+        type="save"
+        classes="btn-sm"
+        title="Save Assemblage Item Details"
+        ariaLabel="Save Assemblage Item Details"
+        (click)="saveAssemblageItemClicked()">
+      </lc-button>
+      <lc-button
+        buttonId="cancelItemDetailsButton"
+        type="cancel"
+        classes="btn-sm"
+        title="Cancel Assemblage Item Details"
+        ariaLabel="Cancel Assemblage Item Details"
+        (click)="cancelAssemblageItem()">
+      </lc-button>
+    </div>
+  </div>
+</div>
+
+<form #assemblageItemForm="ngForm" id="assemblageItemForm" name="assemblageItemForm">
+  <div *ngIf="assemblageItem" class="card-body">
+    <div class="row">
+      <div class="form-group col-12">
+        <div class="row">
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="isNew" label="Customer Item Identifier" [value]="assemblageItem.catalogRef.catalogItemIdentifier"></lc-text-value>
+            <div *ngIf="!isNew">
+              <dl>
+                <dt>Customer Item Identifier</dt>
+                <dd>
+                  <a tabindex="0" role="link" (click)="goToCatalogItemDetails(assemblageItem)" (keyup.enter)="goToCatalogItemDetails(assemblageItem)">
+                  <strong><span title="Customer Item Identifier">{{assemblageItem.catalogRef.catalogItemIdentifier}}</span></strong>
+                </a>
+                </dd>
+              </dl>
+            </div>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Enterprise Product Identifier" [value]="assemblageItem.itemRef.enterpriseProductIdentifier"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Item Type" [value]="assemblageItem.itemRef.productType"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Short Item Description" [value]="assemblageItem.itemRef.shortItemDescription"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Authoritative Allowance" [value]="assemblageItem.authoritativeAssemblageProductRef.allowanceQuantity"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="On Hand Quantity" [value]="assemblageItem.onHandQuantity"></lc-text-value>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="form-group col-12">
+        <div class="row">
+          <div class="form-group col-2">
+            <lc-text-value label="Fund Category" [value]="assemblageItem.commodityCodeRef.commodityType"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Expiration Type" [value]="assemblageItem.expirationType"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Device Code" [value]=""></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Special Requirements" [value]=""></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="!isNew && !isEditing" label="Allow Quantity" [value]="assemblageItem.minimumQuantityAllowance"></lc-text-value>
+            <lc-number-input
+              *ngIf="isNew || isEditing"
+              inputId="allowQuantity"
+              name="allowQuantity"
+              label="Allow Quantity" [hideLabel]="false"
+              title="Allow Quantity"
+              [isRequired]="true"
+              [minimumValue]="minAllowQuantityValue"
+              [maximumValue]="maxQuantityValue"
+              [(ngModel)]="assemblageItem.minimumQuantityAllowance"
+              #assemblageAllowQuantity="ngModel">
+            </lc-number-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Due In Quantity" [value]="assemblageItem.dueInQuantity"></lc-text-value>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="form-group col-12">
+        <div class="row">
+          <div class="form-group col-2">
+            <lc-text-value label="Packaging" [value]="assemblageItem.catalogRef.sellerPackageUnitText"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Price" [value]="assemblageItem.catalogRef.price  | currency"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Hazardous Item" [value]="assemblageItem.itemRef.isHazardous ? 'Yes' : 'No'"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Equipment Readiness Code" [value]=""></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Reported Excess" [value]=""></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Potential Excess Quantity" [value]=""></lc-text-value>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="form-group col-12">
+        <div class="row">
+          <div class="form-group col-2">
+            <lc-text-value label="End/Support Item" [value]="assemblageItem.endSupportItemRelationships"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Prime/Substitute Item" [value]="assemblageItem.primeSubType"></lc-text-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value label="Prime/Substitute Ratio" *ngIf="assemblageItem.primeItemRef && assemblageItem.primeItemRef.id" [value]="assemblageItem.primeRatio + ':' + assemblageItem.subRatio"></lc-text-value>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="form-group col-12">
+        <div class="row">
+          <div class="form-group col-2">
+            <lc-switch
+              switchId="commingledIndicator"
+              classes="font-weight-bold"
+              ngDefaultControl
+              [isDisabled]="!isNew && !isEditing"
+              [(ngModel)]="assemblageItem.isCommingled"
+              [ngModelOptions]="{standalone: true}"
+              (valueChange)="onCommingledIndicatorChange()"
+              label="Commingled">
+            </lc-switch>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="(!isNew && !isEditing) && assemblageItem.isCommingled" label="Commingled Code"
+                           [value]="assemblageItem.commingledRef.commingledCode"></lc-text-value>
+            <lc-select-input *ngIf="(isNew || isEditing) && assemblageItem.isCommingled" inputId="commingledCode"
+                             name="commingledCodeSelect"
+                             label="Commingled Code"
+                             ngDefaultControl
+                             [isRequired]="true"
+                             [(ngModel)]="assemblageItem.commingledRef.commingledCode"
+                             [options]="commingledCodeOptions"
+                             [excludeBlankOptionTag]="true"
+                             [optionsAsValueAndText]="true">
+            </lc-select-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="(!isNew && !isEditing) && assemblageItem.isCommingled" label="Commingled Quantity" [value]="assemblageItem.commingledQuantity"></lc-text-value>
+            <lc-number-input
+              *ngIf="(isNew || isEditing) && assemblageItem.isCommingled"
+              inputId="commingledQuantity"
+              name="commingledQuantity"
+              label="Commingled Quantity" [hideLabel]="false"
+              title="Commingled Quantity"
+              [isRequired]="true"
+              [minimumValue]="minQuantityValue"
+              [maximumValue]="maxQuantityValue"
+              [(ngModel)]="assemblageItem.commingledQuantity"
+              #assemblageCommingledQuantity="ngModel">
+            </lc-number-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="(!isNew && !isEditing) && assemblageItem.isCommingled" label="Commingled Note" [value]="assemblageItem.commingledNote"></lc-text-value>
+            <lc-text-input *ngIf="(isNew || isEditing) && assemblageItem.isCommingled" inputId="commingledNote"
+                           name="commingledNote"
+                           label="Commingled Note"
+                           [(ngModel)]="assemblageItem.commingledNote">
+            </lc-text-input>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="form-group col-12">
+        <div class="row">
+          <div class="form-group col-2">
+            <lc-switch
+              switchId="deferredIndicator"
+              classes="font-weight-bold"
+              ngDefaultControl
+              [isDisabled]="!isNew && !isEditing"
+              [(ngModel)]="assemblageItem.isDeferred"
+              [ngModelOptions]="{standalone: true}"
+              (valueChange)="onDeferredIndicatorChange()"
+              label="Deferred">
+            </lc-switch>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="(!isNew && !isEditing) && assemblageItem.isDeferred" label="Deferred Code" [value]="assemblageItem.deferredRef.deferredCode"></lc-text-value>
+            <lc-select-input *ngIf="(isNew || isEditing) && assemblageItem.isDeferred" inputId="deferredCode"
+                             name="deferredCodeSelect"
+                             label="Deferred Code"
+                             ngDefaultControl
+                             [isRequired]="true"
+                             [(ngModel)]="assemblageItem.deferredRef.deferredCode"
+                             [options]="deferredCodeOptions"
+                             [excludeBlankOptionTag]="true"
+                             [optionsAsValueAndText]="true">
+            </lc-select-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="(!isNew && !isEditing) && assemblageItem.isDeferred" label="Deferred Quantity" [value]="assemblageItem.deferredQuantity"></lc-text-value>
+            <lc-number-input
+              *ngIf="(isNew || isEditing)  && assemblageItem.isDeferred"
+              inputId="deferredQuantity"
+              name="deferredQuantity"
+              label="Deferred Quantity" [hideLabel]="false"
+              title="Deferred Quantity"
+              [isRequired]="true"
+              [minimumValue]="minQuantityValue"
+              [maximumValue]="maxQuantityValue"
+              [(ngModel)]="assemblageItem.deferredQuantity"
+              #assemblageDeferredQuantity="ngModel">
+            </lc-number-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="(!isNew && !isEditing) && assemblageItem.isDeferred" label="Deferred Note" [value]="assemblageItem.deferredNote"></lc-text-value>
+            <lc-text-input *ngIf="(isNew || isEditing) && assemblageItem.isDeferred" inputId="deferredNote"
+                           name="deferredNote"
+                           label="Deferred Note"
+                           [(ngModel)]="assemblageItem.deferredNote">
+            </lc-text-input>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="form-group col-12">
+        <div class="row">
+          <div class="form-group col-2">
+            <lc-switch
+              switchId="criticalIndicator"
+              classes="font-weight-bold"
+              ngDefaultControl
+              [isDisabled]="!isNew && !isEditing"
+              [(ngModel)]="assemblageItem.isCritical"
+              [ngModelOptions]="{standalone: true}"
+              (valueChange)="onCriticalIndicatorChange()"
+              label="Critical">
+            </lc-switch>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="(!isNew && !isEditing)  && assemblageItem.isCritical" label="Critical Code" [value]="assemblageItem.criticalRef.criticalCode"></lc-text-value>
+            <lc-select-input *ngIf="(isNew || isEditing) && assemblageItem.isCritical" inputId="criticalCode"
+                             name="criticalCodeSelect"
+                             label="Critical Code"
+                             ngDefaultControl
+                             [isRequired]="true"
+                             [(ngModel)]="assemblageItem.criticalRef.criticalCode"
+                             [options]="criticalCodeOptions"
+                             [excludeBlankOptionTag]="true"
+                             [optionsAsValueAndText]="true">
+            </lc-select-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="(!isNew && !isEditing) && assemblageItem.isCritical" label="Critical Quantity" [value]="assemblageItem.criticalQuantity"></lc-text-value>
+            <lc-number-input
+              *ngIf="(isNew || isEditing) && assemblageItem.isCritical"
+              inputId="criticalQuantity"
+              name="criticalQuantity"
+              label="Critical Quantity" [hideLabel]="false"
+              title="Critical Quantity"
+              [isRequired]="true"
+              [minimumValue]="minQuantityValue"
+              [maximumValue]="maxQuantityValue"
+              [(ngModel)]="assemblageItem.criticalQuantity"
+              #assemblageCriticalQuantity="ngModel">
+            </lc-number-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-value *ngIf="(!isNew && !isEditing) && assemblageItem.isCritical" label="Critical Note" [value]="assemblageItem.criticalNote"></lc-text-value>
+            <lc-text-input *ngIf="(isNew || isEditing) && assemblageItem.isCritical" inputId="criticalNote"
+                           name="criticalNote"
+                           label="Critical Note"
+                           [(ngModel)]="assemblageItem.criticalNote">
+            </lc-text-input>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="isNew" class="card-footer">
+      <lc-button *ngIf="assemblageItem" buttonId="saveNewAssemblageItemButton"
+                 type="save"
+                 ariaLabel="Save"
+                 title="Save"
+                 text="Save"
+                 classes="float-right"
+                 [isDisabled]="this.assemblageItemForm.invalid"
+                 (buttonClicked)="saveAssemblageItemClicked()">
+      </lc-button>
+      <lc-button buttonId="cancelAssemblageItemButton"
+                 type="cancel"
+                 ariaLabel="Cancel"
+                 title="Cancel"
+                 text="Cancel"
+                 (buttonClicked)="cancelAssemblageItem()">
+      </lc-button>
+    </div>
+    <div *ngIf="!isNew && !isEditing">
+      <lc-assemblage-locations [assemblageItem]="this.assemblageItem"></lc-assemblage-locations>
+    </div>
+  </div>
+</form>
+<lc-message-box #yesNoMessageBox messageBoxId="yesNoMessageBox" title="Confirmation" [message]="confirmMessage"
+                [configuration]="yesNoMessageBoxConfig"
+                (buttonClicked)="yesNoMessageBoxButtonClicked($event)"></lc-message-box>

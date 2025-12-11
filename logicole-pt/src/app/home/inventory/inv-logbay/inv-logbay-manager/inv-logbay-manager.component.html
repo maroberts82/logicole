@@ -1,0 +1,603 @@
+<ui-view>
+  <div class="card">
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-orientation="horizontal" tabindex="0"
+          aria-label="Inventory Logbay tabs.  Tabs include Available Items, Shipment Status, Delinquent Status and History">
+        <li class="nav-item" role="presentation">
+          <a id="tabAvailableItems" data-toggle="tab" href="#paneAvailableItems"
+             aria-controls="paneAvailableItems" aria-expanded="true" role="tab"
+             (click)="goToAvailableItems()" title="Available Items">Available Items</a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a id="tabShipmentStatuses" data-toggle="tab" href="#paneShipmentStatuses"
+             aria-controls="paneShipmentStatuses" aria-expanded="true" role="tab"
+             (click)="goToShipmentStatuses()" title="Shipment Status">Shipment Status</a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a id="tabDelinquentShipments" data-toggle="tab" href="#paneDelinquentShipments"
+             aria-controls="paneDelinquentShipments" aria-expanded="true" role="tab"
+             (click)="goToDelinquentShipments()" title="Delinquent Status">Delinquent Shipments</a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a id="tabLogbayHistoryEvents" data-toggle="tab" href="#paneLogbayHistoryEvents"
+             aria-controls="paneLogbayHistoryEvents" aria-expanded="true" role="tab"
+             (click)="goToHistory()" title="History">History </a>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body tab-content p-0">
+      <div class="form-row margin-10-n bottom-margin-5 animated slideInDown">
+        <div class="col-6 form-inline ">
+          <!--
+          <label class="margin-10-e" for="customerView"><b>Customer: </b></label>
+          <div *ngIf="searchingForBuyers">
+            <lc-loading-icon *ngIf="searchingForBuyers"></lc-loading-icon>
+          </div>
+          <div *ngIf="!searchingForBuyers">
+            <select class="form-control padding-bottom-10" id="customerView" name="customerView"
+                    [(ngModel)]="currentBuyer" style="padding-right: 1px" (change)="getOrders()">
+              <option *ngFor="let buyer of buyers" [ngValue]="buyer.id">{{buyer.description}}</option>
+            </select>
+          </div>
+          <select class="form-control margin-10-w" aria-label="Select Fiscal Year">
+            <option>Current Fiscal Year</option>
+            <option>Prior Fiscal Year(s)</option>
+          </select>
+          <label class="h5 margin-10-w">({{(getOrderList() | viewOrdersSearch:searchText).length}}) Orders</label>
+          -->
+        </div>
+        <div class="col-3 form-inline justify-content-end">
+          <label id="sort-by-text" class="margin-10-e" for="sortOrder">Sort by: </label>
+          <select class="form-control margin-left-5px float-right" style="vertical-align: baseline;" id="sortOrder"
+                  [(ngModel)]="sortOrder" aria-labelledby="sort-by-text">
+            <option value="itemDescription"> Description A-Z</option>
+            <option value="-itemDescription"> Description Z-A</option>
+            <option value="itemId"> Item ID Ascending</option>
+            <option value="-itemId"> Item ID Descending</option>
+          </select>
+        </div>
+        <div class="col-3 form-inline">
+          <div class="input-group width-100">
+            <div class="input-group-prepend">
+              <select class="form-control bg-light" id="searchFieldsSelect" aria-label="select search field"
+                      [(ngModel)]="fieldToSearch" style="border-bottom-right-radius: 0;border-top-right-radius: 0">
+                <option *ngFor="let searchField of searchFields" value="{{searchField.field}}">{{searchField.label}}
+                </option>
+              </select>
+            </div>
+            <input type="text" class="form-control" [(ngModel)]="searchText" id="searchText"
+                   title="Filter {{cardTitle}}" aria-label="Filter" placeholder="Filter ...">
+          </div>
+        </div>
+      </div>
+      <div *ngIf="cardShowHeader" class="app-table-header card-header bg-secondary text-white">
+        <div class="d-flex align-items-center justify-content-end">
+          <div class="mr-auto"><i *ngIf="cardTitleIcon" [ngClass]="cardTitleIcon" class="pr-1"></i>{{cardTitle}}</div>
+          <form class="form-inline">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <input #search type="text" *ngIf="cardShowGlobalSearch" class="app-table-search form-control mr-1"
+                         placeholder="Search ..." (keyup)="onSearch(search.value)" aria-label="Search table results">
+                  <button type="button" *ngIf="cardShowDownload" class="btn btn-primary mr-1" (click)="exportClick()"
+                          title="Download to file"><i class="fas fa-download"></i></button>
+                  <button type="button" *ngIf="cardShowRefresh" class="btn btn-primary" (click)="refreshClick()"
+                          title="Refresh {{cardTitle}}"><i class="fas fa-sync"></i></button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div id="paneAvailableItems" class="tab-pane show active" aria-labelledby="tabAvailableItems">
+        <div class="padding-ew-10"
+             *ngIf="!gettingLogbayItems && invExcessService.selectedEnterpriseExcessItems && invExcessService.selectedEnterpriseExcessItems.length == 0">
+          No Items to Display
+        </div>
+        <lc-loading-icon *ngIf="gettingLogbayItems"></lc-loading-icon>
+        <div
+          *ngFor="let availableItem of invExcessService.selectedEnterpriseExcessItems | invLogbayManagementFilterPipe:searchText | filterOn:fieldToSearch:searchText | orderBy:sortOrder | limitTo: listStartIndex: listEndIndex;index as i">
+          <div class="card" id="availableItem">
+            <div class="card-header" id="availableItemList">
+              <div class="row">
+                <a class='col-2 text-dark' data-toggle="collapse" tabindex=""
+                   [attr.aria-expanded]="!collapsedAvailableItemsFlags[i]" (click)="iconChange(i)"
+                   [attr.data-target]="'#collapsedAvailableItemsFlags'+i"
+                   [attr.aria-controls]="'collapsedAvailableItemsFlags'+i">
+                  <i class="fas float-left margin-5-n mr-1"
+                     [ngClass]="(collapsedAvailableItemsFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>{{availableItem.itemDescription}}</b></li>
+                  </ul>
+                </a>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Enterprise Product Identifier</b></li>
+                    <li>{{availableItem.product.enterpriseProductIdentifier}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Service</b></li>
+                    <li>{{availableItem.reportingService}}</li>
+                  </ul>
+                </div>
+                <div class="col-3">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Organization</b></li>
+                    <li>{{availableItem.reportingOrgRef.name}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Quantity</b></li>
+                    <li>{{availableItem.reportedQty}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Unit</b></li>
+                    <li>{{availableItem.unitOfSale}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Unit Price</b></li>
+                    <li>{{availableItem.unitOfSalePriceQty | currency}}
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin text-right">
+                    <li><a tabindex="" (click)="goToLogbayItemDetails(availableItem)">View Details</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div id="{{'collapsedAvailableItemsFlags'+i}}" class="collapse">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-2">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Reported Date</b></li>
+                      <li>{{availableItem.reportedDate | date:'dd MMM yyyy'}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-2">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>All-Services Date</b></li>
+                      <li>{{availableItem.allServicesDate | date:'dd MMM yyyy'}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-2">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Disposition Date</b></li>
+                      <li>{{availableItem.dispositionDate | date:'dd MMM yyyy'}}</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <lc-pagination
+          [align]="'right'"
+          [setPageSize]="PAGE_SIZE"
+          [setListSize]="(invExcessService.selectedEnterpriseExcessItems | invLogbayManagementFilterPipe:searchText | filterOn:fieldToSearch:searchText).length"
+          (listLimitEnd)="listEndIndex = $event"
+          (listLimitStart)="listStartIndex = $event"
+          class="float-right"
+        >
+        </lc-pagination>
+      </div>
+      <div id="paneShipmentStatuses" class="tab-pane" aria-labelledby="tabShipmentStatuses">
+        <div class="padding-ew-10"
+             *ngIf="!gettingLogbayItems && invExcessService.selectedEnterpriseExcessItems && invExcessService.selectedEnterpriseExcessItems.length == 0">
+          No Items to Display
+        </div>
+        <lc-loading-icon *ngIf="gettingLogbayItems"></lc-loading-icon>
+        <div
+          *ngFor="let shipmentStatus of invExcessService.selectedEnterpriseExcessItems | invLogbayManagementFilterPipe:searchText | filterOn:fieldToSearch:searchText | orderBy:sortOrder | limitTo: listStartIndex: listEndIndex;index as i">
+          <div class="card" id="shipmentItem">
+            <div class="card-header" id="shipmentItemList">
+              <div class="row">
+                <a class='col-2 text-dark' data-toggle="collapse" tabindex=""
+                   [attr.aria-expanded]="!collapsedShipmentStatusFlags[i]" (click)="iconChange(i)"
+                   [attr.data-target]="'#collapsedShipmentStatusFlags'+i"
+                   [attr.aria-controls]="'collapsedShipmentStatusFlags'+i">
+                  <i class="fas float-left margin-5-n mr-1"
+                     [ngClass]="(collapsedAvailableItemsFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>{{shipmentStatus.itemDescription}}</b></li>
+                  </ul>
+                </a>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Enterprise Product Identifier</b></li>
+                    <li>{{shipmentStatus.product.enterpriseProductIdentifier}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Service</b></li>
+                    <li>{{shipmentStatus.reportingService}}</li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Organization</b></li>
+                    <li>{{shipmentStatus.reportingOrgRef.name}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Unit Price</b></li>
+                    <li>{{shipmentStatus.unitOfSalePriceQty | currency}}
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Unit</b></li>
+                    <li>{{shipmentStatus.unitOfSale}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Quantity</b></li>
+                    <li>{{shipmentStatus.reportedQty}}</li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin text-right">
+                    <li><a tabindex="" (click)="goToLogbayItemDetails(shipmentStatus)">View Details</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div id="{{'collapsedShipmentStatusFlags'+i}}" class="collapse">
+              <div class="padding-ew-10"
+                   *ngIf="shipmentStatus.excessRequests && shipmentStatus.excessRequests.length == 0">
+                No Request Organizations to Display
+              </div>
+              <div
+                *ngFor="let shipmentStatusRequest of shipmentStatus.excessRequests;index as i">
+                <div class="card" id="shipmentItemRequest">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-3">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Requested Organization</b></li>
+                          <li>{{shipmentStatusRequest.requestingOrgRef.name}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Requested Quantity</b></li>
+                          <li>{{shipmentStatusRequest.requestedQty}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>TCN/GBL</b></li>
+                          <li>{{shipmentStatusRequest.tcnGbl}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Shipment Mode</b></li>
+                          <li>{{shipmentStatusRequest.shipmentMode}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Ship Date</b></li>
+                          <li>{{shipmentStatusRequest.shipmentDate | date:'dd MMM yyyy'}}
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Receipt Date</b></li>
+                          <li>{{shipmentStatusRequest.receiptDate | date:'dd MMM yyyy'}}
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Status Date</b></li>
+                          <li>{{shipmentStatusRequest.shippingStatusDate | date:'dd MMM yyyy'}}
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <lc-pagination
+          [align]="'right'"
+          [setPageSize]="PAGE_SIZE"
+          [setListSize]="(invExcessService.selectedEnterpriseExcessItems | invLogbayManagementFilterPipe:searchText | filterOn:fieldToSearch:searchText).length"
+          (listLimitEnd)="listEndIndex = $event"
+          (listLimitStart)="listStartIndex = $event"
+          class="float-right"
+        >
+        </lc-pagination>
+      </div>
+      <div id="paneDelinquentShipments" class="tab-pane" aria-labelledby="tabDelinquentShipments">
+        <div class="padding-ew-10"
+             *ngIf="!gettingLogbayItems && invExcessService.selectedEnterpriseExcessItems && invExcessService.selectedEnterpriseExcessItems.length == 0">
+          No Items to Display
+        </div>
+        <lc-loading-icon *ngIf="gettingLogbayItems"></lc-loading-icon>
+        <div
+          *ngFor="let delinquentShipment of invExcessService.selectedEnterpriseExcessItems | invLogbayManagementFilterPipe:searchText | filterOn:fieldToSearch:searchText | orderBy:sortOrder | limitTo: listStartIndex: listEndIndex;index as i">
+          <div class="card" id="delinquentShipment">
+            <div class="card-header" id="delinquentShipmentList">
+              <div class="row">
+                <a class='col-2 text-dark' data-toggle="collapse" tabindex=""
+                   [attr.aria-expanded]="!collapsedDelinquentShipmentFlags[i]" (click)="iconChange(i)"
+                   [attr.data-target]="'#collapsedDelinquentShipmentFlags'+i"
+                   [attr.aria-controls]="'collapsedDelinquentShipmentFlags'+i">
+                  <i class="fas float-left margin-5-n mr-1"
+                     [ngClass]="(collapsedDelinquentShipmentFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>{{delinquentShipment.itemDescription}}</b></li>
+                  </ul>
+                </a>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Enterprise Product Identifier</b></li>
+                    <li>{{delinquentShipment.product.enterpriseProductIdentifier}}</li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Organization</b></li>
+                    <li>{{delinquentShipment.reportingOrgRef.name}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Date</b></li>
+                    <li>{{delinquentShipment.reportedDate | date:'dd MMM yyyy'}}
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Available Quantity</b></li>
+                    <li>{{delinquentShipment.availableQty}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Cancelled Quantity</b></li>
+                    <li>{{delinquentShipment.cancelQty}}</li>
+                  </ul>
+                </div>
+                <div class="col-3">
+                  <ul class="list-unstyled no-bottom-margin text-right">
+                    <li><a tabindex="" (click)="goToLogbayItemDetails(delinquentShipment)">View Details</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div id="{{'collapsedDelinquentShipmentFlags'+i}}" class="collapse">
+              <div class="padding-ew-10"
+                   *ngIf="delinquentShipment.excessRequests && delinquentShipment.excessRequests.length == 0">
+                No Request Organizations to Display
+              </div>
+              <div
+                *ngFor="let delinquentShipmentRequest of delinquentShipment.excessRequests;index as i">
+                <div class="card" id="delinquentShipmentRequest">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-3">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Requested Organization</b></li>
+                          <li>{{delinquentShipmentRequest.requestingOrgRef.name}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Requested Date</b></li>
+                          <li>{{delinquentShipmentRequest.requestDate | date:'dd MMM yyyy'}}
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Requested Quantity</b></li>
+                          <li>{{delinquentShipmentRequest.requestedQty}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Delinquent Days</b></li>
+                          <li>{{delinquentShipmentRequest.delinquentDaysQty}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Shipped Quantity</b></li>
+                          <li>{{delinquentShipmentRequest.shippedQty}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Received Quantity</b></li>
+                          <li>{{delinquentShipmentRequest.receivedQty}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Status</b></li>
+                          <li>{{delinquentShipmentRequest.shippingStatus}}</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <lc-pagination
+          [align]="'right'"
+          [setPageSize]="PAGE_SIZE"
+          [setListSize]="(invExcessService.selectedEnterpriseExcessItems | invLogbayManagementFilterPipe:searchText | filterOn:fieldToSearch:searchText).length"
+          (listLimitEnd)="listEndIndex = $event"
+          (listLimitStart)="listStartIndex = $event"
+          class="float-right"
+        >
+        </lc-pagination>
+      </div>
+      <div id="paneLogbayHistoryEvents" class="tab-pane" aria-labelledby="tabLogbayHistoryEvents">
+        <div class="padding-ew-10"
+             *ngIf="!gettingLogbayItems && invExcessService.selectedEnterpriseExcessItems && invExcessService.selectedEnterpriseExcessItems.length == 0">
+          No Items to Display
+        </div>
+        <lc-loading-icon *ngIf="gettingLogbayItems"></lc-loading-icon>
+        <div
+          *ngFor="let logbayHistoryEvent of invExcessService.selectedEnterpriseExcessItems | invLogbayManagementFilterPipe:searchText | filterOn:fieldToSearch:searchText | orderBy:sortOrder | limitTo: listStartIndex: listEndIndex;index as i">
+          <div class="card" id="logbayHistoryEvent">
+            <div class="card-header" id="logbayHistoryEventList">
+              <div class="row">
+                <a class='col-2 text-dark' data-toggle="collapse" tabindex=""
+                   [attr.aria-expanded]="!collapsedLogbayHistoryFlags[i]" (click)="iconChange(i)"
+                   [attr.data-target]="'#collapsedLogbayHistoryFlags'+i"
+                   [attr.aria-controls]="'collapsedLogbayHistoryFlags'+i">
+                  <i class="fas float-left margin-5-n mr-1"
+                     [ngClass]="(collapsedAvailableItemsFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>{{logbayHistoryEvent.itemDescription}}</b></li>
+                  </ul>
+                </a>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Enterprise Product Identifier</b></li>
+                    <li>{{logbayHistoryEvent.product.enterpriseProductIdentifier}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Total Days</b></li>
+                    <li>{{logbayHistoryEvent.totalDays}}</li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Organization</b></li>
+                    <li>{{logbayHistoryEvent.reportingOrgRef.name}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Date</b></li>
+                    <li>{{logbayHistoryEvent.reportedDate | date:'dd MMM yyyy'}}
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Reported Quantity</b></li>
+                    <li>{{logbayHistoryEvent.reportedQty}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Cancelled Quantity</b></li>
+                    <li>{{logbayHistoryEvent.cancelQty}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Unit Price</b></li>
+                    <li>{{logbayHistoryEvent.unitOfSalePriceQty | currency}}
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Unit</b></li>
+                    <li>{{logbayHistoryEvent.unitOfSale}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin text-right">
+                    <li><a tabindex="" (click)="goToLogbayItemDetails(logbayHistoryEvent)">View Details</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div id="{{'collapsedLogbayHistoryFlags'+i}}" class="collapse">
+              <div class="padding-ew-10"
+                   *ngIf="logbayHistoryEvent.excessRequests && logbayHistoryEvent.excessRequests.length == 0">
+                No Request Organizations to Display
+              </div>
+              <div
+                *ngFor="let logbayHistoryEventRequest of logbayHistoryEvent.excessRequests;index as i">
+                <div class="card" id="logbayHistoryEventRequest">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-3">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Requested Organization</b></li>
+                          <li>{{logbayHistoryEventRequest.requestingOrgRef.name}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Requested Date</b></li>
+                          <li>{{logbayHistoryEventRequest.requestDate | date:'dd MMM yyyy'}}
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Requested Quantity</b></li>
+                          <li>{{logbayHistoryEventRequest.requestedQty}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Shipped Quantity</b></li>
+                          <li>{{logbayHistoryEventRequest.shippedQty}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-1">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Received Quantity</b></li>
+                          <li>{{logbayHistoryEventRequest.receivedQty}}</li>
+                        </ul>
+                      </div>
+                      <div class="col-2">
+                        <ul class="list-unstyled no-bottom-margin">
+                          <li><b>Status</b></li>
+                          <li>{{logbayHistoryEventRequest.shippingStatus}}</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <lc-pagination
+          [align]="'right'"
+          [setPageSize]="PAGE_SIZE"
+          [setListSize]="(invExcessService.selectedEnterpriseExcessItems | invLogbayManagementFilterPipe:searchText | filterOn:fieldToSearch:searchText).length"
+          (listLimitEnd)="listEndIndex = $event"
+          (listLimitStart)="listStartIndex = $event"
+          class="float-right"
+        >
+        </lc-pagination>
+      </div>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,146 @@
+<lc-message-box
+  messageBoxId="confirmDeleteFloorPlan"
+  #confirmDeleteFloorPlanBox
+  message="The floor plan will be deleted. Select Yes to continue."
+  title="Delete Floor Plan Confirmation"
+  [configuration]="confirmDeleteFloorPlanConfig"
+  (buttonClicked)="confirmDeleteFloorPlan($event)">
+</lc-message-box>
+
+<div class="card mt-2">
+  <div class="card-header" id="drawingDetailsPaneHeader">
+    <div class="row">
+      <div class="col-lg-6">
+        <a class="h5 text-dark pt-1 mb-0 mr-2 float-left"
+           tabindex="0"
+           (click)="collapsed = !collapsed"
+           (keyup.enter)="collapsed = !collapsed"
+           [attr.aria-expanded]="!collapsed">
+
+          <span class="fas" [ngClass]="(collapsed) ? 'fa-caret-right' : 'fa-caret-down'"></span>
+          Floor Plan
+        </a>
+      </div>
+      <div class="col-lg-6">
+        <ng-container *ngIf="floorService.selectedFloor?.drawing?.fileRef">
+          <lc-button
+            *lcElementChecker="deleteDrawingElement"
+            buttonId="deleteFloorPlanButton"
+            classes="btn-sm float-right ml-1"
+            ariaLabel="delete"
+            type="delete"
+            [titleAsTooltip]=false
+            [title]="'Click to delete the floor plan'"
+            [text]="'Delete Floor Plan'"
+            [isDisabled]="viewUploadComponent"
+            (click)="onDeleteFloorPlanButtonClicked()"
+            [icon]="'fa-unlink'">
+          </lc-button>
+          <lc-button
+            *lcElementChecker="updateDrawingElement"
+            buttonId="replaceFloorPlanButton"
+            classes="btn-sm float-right ml-1"
+            ariaLabel="replace"
+            type="other"
+            [titleAsTooltip]=false
+            [title]="'Click to replace existing floor plan with new floor plan'"
+            [text]="'Replace Floor Plan'"
+            [isDisabled]="viewUploadComponent"
+            (click)="onReplaceFloorPlanButtonClicked()"
+            [icon]="'fa-link'">
+          </lc-button>
+          <lc-button
+            *lcElementChecker="downloadDrawingElement"
+            buttonId="downloadFloorPlanButton"
+            classes="btn-sm float-right ml-1"
+            ariaLabel="download"
+            type="other"
+            [titleAsTooltip]="false"
+            [title]="'Click to download floor plan'"
+            [text]="'Download Floor Plan'"
+            [isDisabled]="viewUploadComponent"
+            (click)="onDownloadFloorPlanButtonClicked()"
+            [icon]="'fa-download'">
+          </lc-button>
+        </ng-container>
+
+        <ng-container *ngIf="!floorService.selectedFloor?.drawing?.fileRef">
+          <lc-button
+            *lcElementChecker="addDrawingElement"
+            buttonId="uploadFloorPlanButton"
+            classes="btn-sm float-right ml-1"
+            ariaLabel="upload"
+            type="other"
+            [titleAsTooltip]=false
+            [title]="'Click to upload a floor plan'"
+            [text]="'Upload Floor Plan'"
+            [isDisabled]="viewUploadComponent"
+            (click)="onUploadFloorPlanButtonClicked()"
+            [icon]="'fa-link'">
+          </lc-button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body collapse"
+       id="drawingDetailsSection"
+       [attr.aria-hidden]="collapsed"
+       [ngClass]="(collapsed) ? '' : 'show'">
+
+    <div *ngIf="!viewUploadComponent">
+      <lc-floor-plan-viewer
+        #floorPlanViewerComponent
+        *ngIf="floorService.selectedFloor"
+        [floor]="floorService.selectedFloor"
+        [legendApi]="'drawing/getDrawingLegend'"
+        [floorPlanLayerApi]="'drawing/getFloorPlanLayers'"
+        [relatedRecordsApi]="'drawing/getRelatedRecordCountsByRoomNumber'"
+        [roomMetadataApi]="'drawing/getRoomMetadataByRoomNumber'">
+      </lc-floor-plan-viewer>
+    </div>
+
+    <div *ngIf="viewUploadComponent" class="row p-1">
+      <div class="col">
+        <div class="row">
+          <div class="col">
+            <strong><em>You may only attach one drawing to this floor.</em></strong>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-attachments
+              #drawingAttachment
+              [label]="'Add Attachments'"
+              [isReadOnly]="!userCanDeleteDrawings"
+              [requiredDescription]="false"
+              [showDescriptionInput]="true"
+              (addAttachment)="onAddAttachment()"
+              [allowedFileExtensions]="drawingService.ALLOWED_FILE_EXTENSIONS"
+              [attachments]="attachments"
+              [maxFileSize]="maxUploadSize"
+              [maxUploads]="1"
+              [uploadApi]="'drawing/uploadDrawingFile?floorId=' + drawingService.selectedDrawingSummary.floorRef.id + (drawingAttachment.description ? '&fileDescription=' + drawingAttachment.description : '')"
+              [documentTypes]="documentTypes"
+              [showDocumentTypeSelection]="false"
+              [documentTypeRequired]="false">
+            </lc-attachments>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="viewUploadComponent" class="card-footer">
+    <lc-button
+      buttonId="cancelButton"
+      classes="btn-sm float-right ml-1"
+      ariaLabel="cancel"
+      type="cancel"
+      [titleAsTooltip]="false"
+      [title]="'Cancel'"
+      [text]="'Cancel'"
+      (click)="onCancelButtonClicked()">
+    </lc-button>
+  </div>
+</div>

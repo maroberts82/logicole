@@ -1,0 +1,699 @@
+<div class="row">
+  <div id="finalizeAuditDetails" class="col-lg-12">
+    <lc-status-bar [statusSettings]="invAuditsService.statusSettings"></lc-status-bar>
+    <div class="card">
+      <div class="card-header bg-gradient-secondary text-white" id="completedAuditDetailsHeading">
+        <div class="row">
+          <div class="col-md-6 col-sm-6 margin-2-n">
+            <span class="float-left title"><i class="fas fa-calculator"></i> Finalize Inventory for {{invAuditsService.selectedAudit.controlNumber}}</span>
+          </div>
+          <div class="col-md-6 col-sm-6">
+            <span class="title"> Inventory Type: {{invAuditsService.selectedAudit.auditTypeRef.name}}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-body border animated fadeIn">
+        <div class="card-header">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-orientation="horizontal" tabindex="0"
+              aria-label="Inventory Audit Finalization Details tabs.  Tabs include No Change, Gain and Loss">
+            <li class="nav-item" role="presentation">
+              <a id="tabNoChangeItems" class="nav-link active" data-toggle="tab" aria-expanded="true" href="#" role="tab"
+                 (click)="goToNoChangeItems()" title="No Change">No Change <span class="badge" [ngClass]="'badge-dark'">{{noChangeItems.length}}</span></a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a id="tabGainItems" data-toggle="tab" aria-expanded="true" href="#" role="tab"
+                 (click)="goToGainItems()" title="Gain">Gain <span class="badge" [ngClass]="'badge-primary'">{{gainItems.length}}</span></a>
+            </li>
+            <li class="nav-item" role="presentation">
+              <a id="tabLossItems" data-toggle="tab" aria-expanded="true" href="#" role="tab"
+                 (click)="goToLossItems()" title="Loss">Loss <span class="badge" [ngClass]="'badge-secondary'">{{lossItems.length}}</span></a>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body no-padding" *ngIf="viewNoChange">
+          <div class="card-header border">
+            <div *ngIf="!gettingFinalizeList && countlist && countlist.length == 0">
+              <strong>None</strong>
+            </div>
+            <lc-loading-icon *ngIf="gettingFinalizeList"></lc-loading-icon>
+            <div class="row" *ngIf="countlist.length > 0">
+              <div class="col-lg-1">
+                <label title="The item's storage area"><strong>Storage Location</strong>
+                </label>
+              </div>
+              <div class="col-lg-1">
+                <label title="The item's enterprise product identifier"><strong>Enterprise Product Identifier</strong>
+                </label>
+              </div>
+              <div class="col-lg-2">
+                <label title="The item's description"><strong>Description</strong>
+                </label>
+              </div>
+              <div class="col-lg-1">
+                <label title="The item's stratification"><strong>Stratification</strong>
+                </label>
+              </div>
+              <div class="col-lg-1">
+                <label title="The item's lot number"><strong>Lot Number</strong>
+                </label>
+              </div>
+              <div class="col-lg-1">
+                <label title="The item's expiration date"><strong>Expiration Date</strong>
+                </label>
+              </div>
+              <div class="col-lg-1">
+                <label title="The item's unit of measure"><strong>Unit of Measure</strong>
+                </label>
+              </div>
+              <div class="col-lg-1">
+                <label title="The item's count quantity"><strong>Count Quantity</strong>
+                </label>
+              </div>
+              <div class="col-lg-1">
+                <label title="The item's research quantity"><strong>Research Quantity</strong>
+                </label>
+              </div>
+              <div class="col-lg-1">
+                <label title="The item's adjusted quantity"><strong>Adjusted Quantity</strong>
+                </label>
+              </div>
+              <div class="col-lg-1">
+                <label title="The item's count date"><strong>Count Date</strong>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div *ngFor="let count of countlist; index as i">
+            <div class="card-body border">
+              <div class="row">
+                <div class="col-lg-1">
+                  <ul class="list-unstyled">
+                    <li>
+                      <label title="The item's storage area">
+                        {{count.storageAreaRef.name}}
+                      </label>
+                    </li>
+                    <li>
+                      <label title="The item's location"><i>{{count.locationRef.name}}</i>
+                      </label>
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's enterprise product identifier">
+                    {{count.product.enterpriseProductIdentifier}}
+                  </label>
+                </div>
+                <div class="col-lg-2">
+                  <label title="The item's description">
+                    {{count.itemDescription}}
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's stratification">
+                    <div *ngIf="(count.stratificationRef.name)==='Operating Serviceable'">
+                      {{count.stratificationRef.name}}
+                    </div>
+                    <div *ngIf="(count.stratificationRef.name)!=='Operating Serviceable'" class="bg-gradient-warning"><i class="fas fa-warning"></i>
+                      {{count.stratificationRef.name}}
+                    </div>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's lot number">
+                    {{count.lotNumber}}
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's expiration date">
+                    {{count.expirationDate | date:'dd MMM yyyy'}}
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's unit of measure">
+                    {{count.unitOfInventoryPrice | currency}} per {{count.unitOfInventory}}
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count quantity">
+                    {{count.countQuantity}}
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's research quantity">
+                    <div *ngIf="count.researchQuantity">{{count.researchQuantity}}</div>
+                    <div *ngIf="!count.researchQuantity">N/A</div>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's adjusted quantity">
+                    {{count.adjustedQuantity}}
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count date">
+                    {{count.countEnteredDate | date: 'dd MMM yyyy'}}
+                  </label>
+                </div>
+              </div>
+              <div class="bg-white" *ngIf="count.createdDuringAudit">
+               <span class="text-success h6" id="createdDuringAuditFlag"
+                     title="This item was added to the count list during the count" *ngIf="count.createdDuringAudit">
+                  This inventory record was added during the inventory count.</span><em
+                  class="float-right">Added by {{count.createdBy}} on {{count.createdDate | date:'dd MMM yyyy'}}</em>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body no-padding" *ngIf="!viewNoChange">
+          <div class="card-header border bg-gradient-secondary margin-10-n" id="lowItemsTitleSection">
+            <div class="row">
+              <div class="col-lg-12">
+                <a class="float-left text-white" data-toggle="collapse" href="#collapseLowItemsSection" aria-expanded="true"
+                   aria-controls="collapseLowItemsSection" (click)="collapseLowItemsSection=!collapseLowItemsSection">
+                  <i class="fas" [ngClass]="(collapseLowItemsSection || lowDollarCounts.length == 0) ? 'fa-caret-right':'fa-caret-down'">
+                  </i> Items Under $1000
+                </a>
+              </div>
+            </div>
+          </div>
+          <div id="collapseLowItemsSection" class="collapse show"
+               aria-labelledby="lowItemsTitleSection" data-parent="#accordion"
+               *ngIf="lowDollarCounts.length > 0">
+            <div class="card-header border">
+              <div class="row">
+                <div class="col-lg-1">
+                  <label title="The item's storage area"><strong>Storage Location</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's enterprise product identifier"><strong>Enterprise Product Identifier</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's description"><strong>Description</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's stratification"><strong>Stratification</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's lot number"><strong>Lot Number</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's expiration date"><strong>Expiration Date</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's unit of measure"><strong>Unit of Measure</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count quantity"><strong>Count Info</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's adjusted quantity"><strong>Adjusted Quantity</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's adjusted value"><strong>Adjusted Value</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count date"><strong>Count Date</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count comments"><strong>Comments</strong>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div *ngFor="let count of lowDollarCounts; index as i">
+              <div class="card-body border">
+                <div class="row">
+                  <div class="col-lg-1">
+                    <ul class="list-unstyled">
+                      <li>
+                        <label title="The item's storage area">
+                          {{count.storageAreaRef.name}}
+                        </label>
+                      </li>
+                      <li>
+                        <label title="The item's location"><i>{{count.locationRef.name}}</i>
+                        </label>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's enterprise product identifier">
+                      {{count.product.enterpriseProductIdentifier}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's description">
+                      {{count.itemDescription}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's stratification">
+                      <div *ngIf="(count.stratificationRef.name)==='Operating Serviceable'">
+                        {{count.stratificationRef.name}}
+                      </div>
+                      <div *ngIf="(count.stratificationRef.name)!=='Operating Serviceable'" class="bg-gradient-warning"><i class="fas fa-warning"></i>
+                        {{count.stratificationRef.name}}
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's lot number">
+                      {{count.lotNumber}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's expiration date">
+                      {{count.expirationDate | date:'dd MMM yyyy'}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's unit of measure">
+                      {{count.unitOfInventoryPrice | currency}} per {{count.unitOfInventory}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <ul class="list-unstyled">
+                      <li>
+                        <label title="The item's count quantity">
+                          Count Qty: {{count.countQuantity}}
+                        </label>
+                      </li>
+                      <li>
+                        <label title="The item's research quantity">
+                          <div *ngIf="count.researchQuantity">Research Qty: {{count.researchQuantity}}</div>
+                        </label>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's adjusted quantity">
+                      <div *ngIf="count.adjustedValue < 0" class="text-danger">
+                        {{count.adjustedQuantity}}
+                      </div>
+                      <div *ngIf="count.adjustedValue > 0" class="text-success">
+                        {{count.adjustedQuantity}}
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's adjusted value">
+                      <div *ngIf="count.adjustedValue < 0" class="text-danger">
+                        {{count.adjustedValue | currency}}
+                      </div>
+                      <div *ngIf="count.adjustedValue > 0" class="text-success">
+                        {{count.adjustedValue | currency}}
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's count date">
+                      {{count.countEnteredDate | date: 'dd MMM yyyy'}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's count comments">
+                      {{count.researchComments}}
+                    </label>
+                  </div>
+                </div>
+                <div class="bg-white" *ngIf="count.createdDuringAudit">
+                 <span class="text-success h6"
+                       title="This item was added to the count list during the count" *ngIf="count.createdDuringAudit">
+                    This inventory record was added during the inventory count.</span><em
+                    class="float-right">Added by {{count.createdBy}} on {{count.createdDate | date:'dd MMM yyyy'}}</em>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-header border bg-gradient-secondary margin-10-n" id="midItemsTitleSection">
+            <div class="row">
+              <div class="col-lg-12">
+                <a class="float-left text-white" data-toggle="collapse" href="#collapseMidItemsSection" aria-expanded="true"
+                   aria-controls="collapseMidItemsSection" (click)="collapseMidItemsSection=!collapseMidItemsSection">
+                  <i class="fas" [ngClass]="(collapseMidItemsSection || midDollarCounts.length == 0) ? 'fa-caret-right':'fa-caret-down'">
+                  </i> Items $1000 to $5000
+                </a>
+              </div>
+            </div>
+          </div>
+          <div id="collapseMidItemsSection" class="collapse show"
+               aria-labelledby="midItemsTitleSection" data-parent="#accordion"
+               *ngIf="midDollarCounts.length > 0">
+            <div class="card-header border">
+              <div class="row">
+                <div class="col-lg-1">
+                  <label title="The item's storage area"><strong>Storage Location</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's enterprise product identifier"><strong>Enterprise Product Identifier</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's description"><strong>Description</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's stratification"><strong>Stratification</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's lot number"><strong>Lot Number</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's expiration date"><strong>Expiration Date</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's unit of measure"><strong>Unit of Measure</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count quantity"><strong>Count Info</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's adjusted quantity"><strong>Adjusted Quantity</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's adjusted value"><strong>Adjusted Value</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count date"><strong>Count Date</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count comments"><strong>Comments</strong>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div *ngFor="let count of midDollarCounts; index as i">
+              <div class="card-body border">
+                <div class="row">
+                  <div class="col-lg-1">
+                    <ul class="list-unstyled">
+                      <li>
+                        <label title="The item's storage area">
+                          {{count.storageAreaRef.name}}
+                        </label>
+                      </li>
+                      <li>
+                        <label title="The item's location"><i>{{count.locationRef.name}}</i>
+                        </label>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's enterprise product identifier">
+                      {{count.product.enterpriseProductIdentifier}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's description">
+                      {{count.itemDescription}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's stratification">
+                      <div *ngIf="(count.stratificationRef.name)==='Operating Serviceable'">
+                        {{count.stratificationRef.name}}
+                      </div>
+                      <div *ngIf="(count.stratificationRef.name)!=='Operating Serviceable'" class="bg-gradient-warning"><i class="fas fa-warning"></i>
+                        {{count.stratificationRef.name}}
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's lot number">
+                      {{count.lotNumber}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's expiration date">
+                      {{count.expirationDate | date:'dd MMM yyyy'}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's unit of measure">
+                      {{count.unitOfInventoryPrice | currency}} per {{count.unitOfInventory}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <ul class="list-unstyled">
+                      <li>
+                        <label title="The item's count quantity">
+                          Count Qty: {{count.countQuantity}}
+                        </label>
+                      </li>
+                      <li>
+                        <label title="The item's research quantity">
+                          <div *ngIf="count.researchQuantity">Research Qty: {{count.researchQuantity}}</div>
+                        </label>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's adjusted quantity">
+                      <div *ngIf="count.adjustedValue < 0" class="text-danger">
+                        {{count.adjustedQuantity}}
+                      </div>
+                      <div *ngIf="count.adjustedValue > 0" class="text-success">
+                        {{count.adjustedQuantity}}
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's adjusted value">
+                      <div *ngIf="count.adjustedValue < 0" class="text-danger">
+                        {{count.adjustedValue | currency}}
+                      </div>
+                      <div *ngIf="count.adjustedValue > 0" class="text-success">
+                        {{count.adjustedValue | currency}}
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's count date">
+                      {{count.countEnteredDate | date: 'dd MMM yyyy'}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's count comments">
+                      {{count.researchComments}}
+                    </label>
+                  </div>
+                </div>
+                <div class="bg-white" *ngIf="count.createdDuringAudit">
+                 <span class="text-success h6"
+                       title="This item was added to the count list during the count" *ngIf="count.createdDuringAudit">
+                    This inventory record was added during the inventory count.</span><em
+                    class="float-right">Added by {{count.createdBy}} on {{count.createdDate | date:'dd MMM yyyy'}}</em>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-header border bg-gradient-secondary margin-10-n" id="highItemsTitleSection">
+            <div class="row">
+              <div class="col-lg-12">
+                <a class="float-left text-white" data-toggle="collapse" href="#collapseHighItemsSection" aria-expanded="true"
+                   aria-controls="collapseHighItemsSection" (click)="collapseHighItemsSection=!collapseHighItemsSection">
+                  <i class="fas" [ngClass]="(collapseHighItemsSection || highDollarCounts.length == 0) ? 'fa-caret-right':'fa-caret-down'">
+                  </i> Items Above $5000
+                </a>
+              </div>
+            </div>
+          </div>
+          <div id="collapseHighItemsSection" class="collapse show"
+               aria-labelledby="highItemsTitleSection" data-parent="#accordion"
+               *ngIf="highDollarCounts.length > 0">
+            <div class="card-header border">
+              <div class="row">
+                <div class="col-lg-1">
+                  <label title="The item's storage area"><strong>Storage Location</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's enterprise product identifier"><strong>Enterprise Product Identifier</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's description"><strong>Description</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's stratification"><strong>Stratification</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's lot number"><strong>Lot Number</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's expiration date"><strong>Expiration Date</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's unit of measure"><strong>Unit of Measure</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count quantity"><strong>Count Info</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's adjusted quantity"><strong>Adjusted Quantity</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's adjusted value"><strong>Adjusted Value</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count date"><strong>Count Date</strong>
+                  </label>
+                </div>
+                <div class="col-lg-1">
+                  <label title="The item's count comments"><strong>Comments</strong>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div *ngFor="let count of highDollarCounts; index as i">
+              <div class="card-body border">
+                <div class="row">
+                  <div class="col-lg-1">
+                    <ul class="list-unstyled">
+                      <li>
+                        <label title="The item's storage area">
+                          {{count.storageAreaRef.name}}
+                        </label>
+                      </li>
+                      <li>
+                        <label title="The item's location"><i>{{count.locationRef.name}}</i>
+                        </label>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's enterprise product identifier">
+                      {{count.product.enterpriseProductIdentifier}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's description">
+                      {{count.itemDescription}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's stratification">
+                      <div *ngIf="(count.stratificationRef.name)==='Operating Serviceable'">
+                        {{count.stratificationRef.name}}
+                      </div>
+                      <div *ngIf="(count.stratificationRef.name)!=='Operating Serviceable'" class="bg-gradient-warning"><i class="fas fa-warning"></i>
+                        {{count.stratificationRef.name}}
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's lot number">
+                      {{count.lotNumber}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's expiration date">
+                      {{count.expirationDate | date:'dd MMM yyyy'}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's unit of measure">
+                      {{count.unitOfInventoryPrice | currency}} per {{count.unitOfInventory}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <ul class="list-unstyled">
+                      <li>
+                        <label title="The item's count quantity">
+                          Count Qty: {{count.countQuantity}}
+                        </label>
+                      </li>
+                      <li>
+                        <label title="The item's research quantity">
+                          <div *ngIf="count.researchQuantity">Research Qty: {{count.researchQuantity}}</div>
+                        </label>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's adjusted quantity">
+                      <div *ngIf="count.adjustedValue < 0" class="text-danger">
+                        {{count.adjustedQuantity}}
+                      </div>
+                      <div *ngIf="count.adjustedValue > 0" class="text-success">
+                        {{count.adjustedQuantity}}
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's adjusted value">
+                      <div *ngIf="count.adjustedValue < 0" class="text-danger">
+                        {{count.adjustedValue | currency}}
+                      </div>
+                      <div *ngIf="count.adjustedValue > 0" class="text-success">
+                        {{count.adjustedValue | currency}}
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's count date">
+                      {{count.countEnteredDate | date: 'dd MMM yyyy'}}
+                    </label>
+                  </div>
+                  <div class="col-lg-1">
+                    <label title="The item's count comments">
+                      {{count.researchComments}}
+                    </label>
+                  </div>
+                </div>
+                <div class="bg-white" *ngIf="count.createdDuringAudit">
+                 <span class="text-success h6"
+                       title="This item was added to the count list during the count" *ngIf="count.createdDuringAudit">
+                    This inventory record was added during the inventory count.</span><em
+                    class="float-right">Added by {{count.createdBy}} on {{count.createdDate | date:'dd MMM yyyy'}}</em>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer clearfix">
+        <div type="button" id="backButtonBottom" title="Return to the list of Physical Inventories"
+             class="btn btn-primary float-left" (click)="goBack()"><i
+          class="fas fa-arrow-left"></i> Back
+        </div>
+        <div class="float-right">
+          <button class="btn btn-success left-margin-10" type="button" id="finalizeButton"
+                  title="Finalize the Physical Inventory" (click)="finalize()"
+                  aria-label="Finalize physical inventory button">
+            <i class="fas fa-check-circle" aria-hidden="true"></i> Finalize
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

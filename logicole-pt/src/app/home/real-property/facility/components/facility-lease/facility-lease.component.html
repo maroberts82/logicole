@@ -1,0 +1,783 @@
+<div class="row">
+  <div class="col-3 pr-0 pl-3 mt-2">
+    <lc-data-wrapper #facilityLeaseWrapper
+                     [settings]="facilityLeaseWrapperSettings"
+                     (headerButtonClicked)="addNewLease()"
+                     (dataDisplayUpdated)="grantsDataDisplayUpdated($event)"
+                     (refreshButtonClicked)="refreshAllFacilityGrant()">
+      <lc-loading-icon *ngIf="isLoadingAllGrants"></lc-loading-icon>
+      <div class="table-responsive" tabindex="0">
+        <table class="table m-0" aria-label="Grant List">
+          <thead>
+          <tr *ngIf="grantList.length > 0">
+            <th scope="col" class="p-1">Instrument Number</th>
+            <th scope="col" class="p-1">Grant Date</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let grant of grantList | orderBy: '-startDate';trackBy: trackByIndex; index as i"
+              [ngClass]="{'bg-primary': !newLease && facilityGrant && grant.id == facilityGrant.id,
+                            'cursor-pointer':!confirmDeleteGrantBox && !editingLease && !editingLeaseAmendments}"
+                 (click)="setFacilityGrant(grant)" (keyup.enter)="setFacilityGrant(grant)">
+              <td role="cell"><strong>{{grant.instrumentNumber}}</strong></td>
+              <td role="cell">{{grant.startDate | dmlesDate}} - {{grant.endDate | dmlesDate}}</td>
+            </tr>
+            <tr>
+              <td colspan="2" *ngIf="!isLoadingAllGrants && grantList.length == 0">No Leases</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+  <div class="col-9" *ngIf="facilityGrant || newLease">
+    <div class="card mt-2 animated fadeIn">
+      <div class="card-header bg-gradient-secondary" id="facilityLeaseHeader">
+        <div class="row">
+          <div class="col-lg-6">
+            <div *ngIf="!confirmDeleteGrantBox">
+              <span class="h5 text-light pt-1 mb-0 mr-2 float-left">Lease Information</span>
+              <lc-button buttonId="facilityLeaseAddButton"
+                         type="delete"
+                         ariaLabel="Delete Lease"
+                         text="Delete Lease"
+                         title="Delete Lease"
+                         classes="btn-sm float-left"
+                         [titleAsTooltip]="true"
+                         (buttonClicked)="showConfirmDeleteGrantBox()"
+                         *ngIf="!newLease && !confirmDeleteGrantBox && !isLoadingAllGrants && !isLoadingGrant && !facilityService.editingAnyFacilitySection && hasEditPermission"
+              >
+              </lc-button>
+            </div>
+            <div *ngIf="confirmDeleteGrantBox">
+              <span class="h5 text-light pt-1 mb-0 mr-1">Are you sure you want to delete this grant?</span>
+              <lc-button
+                buttonId="confirmDeleteGrantYesButton"
+                type="yes"
+                ariaLabel="Confirm Delete"
+                title="Confirm Delete"
+                classes="btn-sm"
+                [titleAsTooltip]="true"
+                [isDisabled]="isDeletingGrant"
+                (buttonClicked)="confirmDelete('Yes')"></lc-button>
+              <lc-button
+                buttonId="confirmDeleteGrantNoButton"
+                type="no"
+                ariaLabel="Cancel Delete"
+                title="Cancel Delete"
+                classes="btn-sm"
+                [titleAsTooltip]="true"
+                [isDisabled]="isDeletingGrant"
+                (buttonClicked)="confirmDelete('No')"></lc-button>
+            </div>
+          </div>
+          <div class="col-lg-6" *ngIf="hasEditPermission && !isDeletingGrant && !isLoadingGrant && !isLoadingAllGrants && !confirmDeleteGrantBox">
+            <lc-button type="edit" classes="btn-sm float-right"
+                       buttonId="editLeaseInfo"
+                       title="Edit Lease Information"
+                       ariaLabel="Edit"
+                       [isDisabled]="!facility.isFacilityActive || facilityService.editingAnyFacilitySection"
+                       (buttonClicked)="editFacilityLeaseInfo()"
+                       *ngIf="!editingLease && facilityGrant"></lc-button>
+
+            <lc-button type="cancel" classes="btn-sm float-right ml-2"
+                       buttonId="cancelLeaseUpdate"
+                       title="Cancel Edit Lease Information"
+                       ariaLabel="Cancel"
+                       (buttonClicked)="cancelEditFacilityLeaseInfo()"
+                       *ngIf="editingLease || newLease"></lc-button>
+
+            <lc-button type="save" classes="btn-sm float-right"
+                       buttonId="saveLeaseInfo"
+                       title="Save Lease Information"
+                       ariaLabel="Save"
+                       (buttonClicked)="saveLease()"
+                       *ngIf="editingLease || newLease"></lc-button>
+          </div>
+        </div>
+      </div>
+      <div class="card-body" id="facilityLeaseSection" aria-labelledby="facilityLeaseHeader">
+        <lc-loading-icon class="float-left" *ngIf="isLoadingGrant || isLoadingAllGrants"></lc-loading-icon>
+          <div class="clearfix" *ngIf="facility.facilityRpuid">
+            <em class="float-right cursor-pointer">
+                <span popoverTitle="Authoritative Data"
+                      placement="left"
+                      aria-label="Authoritative Data"
+                      container="body"
+                      [popover]="popTemplateRpimGrant"
+                      tabindex="0"
+                      triggers="hover focus">
+                    Authoritative Data <em class="fas fa-info-circle" [ngClass]="isDifferencesWithRpim(facilityGrant)?'text-warning':'text-secondary'"></em>
+                </span>
+              <ng-template #popTemplateRpimGrant let-message="message">
+                <div aria-live="polite">
+                  <i>data was last imported: {{facilityService.rpimGrant?._metadata?.modifiedDate | dmlesDate}}</i>
+                  <hr class="mt-sm-1 mb-sm-1">
+                  <div *ngIf="facilityService.rpimGrant">
+                    <strong [ngClass]="{'bg-warning':!newLease && isDifferenceWithRpimDate(facilityGrant.startDate, facilityService.rpimGrant.grantStartDate)}">Grant Start Date:</strong>{{facilityService.rpimGrant?.grantStartDate}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && isDifferenceWithRpimDate(facilityGrant.endDate, facilityService.rpimGrant.grantEndDate)}">Grant End Date:</strong> {{facilityService.rpimGrant?.grantEndDate}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && isDifferenceWithRpimDate(facilityGrant.actualTerminationDate, facilityService.rpimGrant.grantActualTerminationDate)}">Actual Termination Date:</strong> {{facilityService.rpimGrant?.grantActualTerminationDate}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant.grantorOrganizationCode, facilityGrant.grantorOrganization.code)}">Grantor Organization:</strong> {{facilityService.rpimGrant?.grantorOrganizationCode}} - {{facilityService.rpimGrant?.grantorOrganizationName}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant.granteeOrganizationCode, facilityGrant.granteeOrganization.code)}">Grantee Organization:</strong> {{facilityService.rpimGrant?.granteeOrganizationCode}} - {{facilityService.rpimGrant?.granteeOrganizationName}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && isDifferenceWithRpimCostAmount(facilityGrant.annualCostAmt, facilityService.rpimGrant.grantAnnualCostAmount)}">Grant Annual Cost Amount:</strong> {{facilityService.rpimGrant?.grantAnnualCostAmount}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && isDifferenceWithRpimInd(facilityGrant.isGranteeMaintained, facilityService.rpimGrant.grantMaintenanceIndicator)}">Maintenance Indicator:</strong> {{facilityService.rpimGrant?.grantMaintenanceIndicator}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && isDifferenceWithRpimInd(facilityGrant.isTenantImprovementAllowanceIncluded, facilityService.rpimGrant.grantTenantImprovementAllowanceIndicator)}">Tenant Improvement Allowance:</strong> {{facilityService.rpimGrant?.grantTenantImprovementAllowanceIndicator}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && isDifferenceWithRpimInd(facilityGrant.isParkingIncluded, facilityService.rpimGrant.grantParkingIndicator)}">Parking Indicator:</strong> {{facilityService.rpimGrant?.grantParkingIndicator}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant.grantCancellationNotificationPeriodQuantity, facilityGrant.cancellationNotificationTx)}">Cancellation Notification:</strong> {{facilityService.rpimGrant?.grantCancellationNotificationPeriodQuantity}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant.grantAuthorityTypeCode, facilityGrant.authorityTypeRef.code)}">Authority Type:</strong> {{facilityService.rpimGrant?.grantAuthorityTypeCode}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant.grantCapitalLeaseCriteriaCode, facilityGrant.capitalLeaseCriteriaRef.code)}">Capital Lease Criteria:</strong> {{facilityService.rpimGrant?.grantCapitalLeaseCriteriaCode}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant.grantProgramFundCode, facilityGrant.programFundCode.code)}">Program Fund:</strong> {{facilityService.rpimGrant?.grantProgramFundCode}}<br>
+                    <strong [ngClass]="{'bg-warning':!newLease && facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant?.grantStatusCode, facilityGrant.status.code)}">Grant Status:</strong> {{facilityService.rpimGrant?.grantStatusCode}} - {{facilityService.rpimGrant?.grantStatusName}}<br>
+                  </div>
+                  <div *ngIf="!facilityService.rpimGrant">
+                    No Authoritative data found
+                  </div>
+                </div>
+              </ng-template>
+            </em>
+          </div>
+        <div class="animated fadeIn" *ngIf="!editingLease && !newLease && facilityGrant && !isLoadingGrant && !isLoadingAllGrants">
+          <div class="row">
+            <div class="col-4 vertical-line-right">
+              <dl class="row mb-0">
+                <dt class="col-6">Instrument Number</dt>
+                <dd  class="col-6">{{facilityGrant.instrumentNumber}}</dd>
+                <dt class="col-6">Instrument Type</dt>
+                <dd  class="col-6"><span *ngIf="facilityGrant.instrumentTypeCodeRef?.code">{{facilityGrant.instrumentTypeCodeRef.code + '-' + facilityGrant.instrumentTypeCodeRef.name}}</span></dd>
+                <dt class="col-6">Grant Start Date</dt>
+                <dd  class="col-6">{{facilityGrant.startDate | dmlesDate}}</dd>
+                <dt class="col-6">Grant End Date</dt>
+                <dd  class="col-6">{{facilityGrant.endDate | dmlesDate}}</dd>
+                <dt class="col-6">Actual Termination Date</dt>
+                <dd  class="col-6">{{facilityGrant.actualTerminationDate | dmlesDate}}</dd>
+                <dt class="col-6">Capital Lease Criteria</dt>
+                <dd  class="col-6"><span *ngIf="facilityGrant.capitalLeaseCriteriaRef?.code">{{facilityGrant.capitalLeaseCriteriaRef.code + '-' + facilityGrant.capitalLeaseCriteriaRef.description}}</span></dd>
+                <dt class="col-6">Program Fund</dt>
+                <dd  class="col-6"><span *ngIf="facilityGrant.programFundCode?.code">{{facilityGrant.programFundCode.code + '-' + facilityGrant.programFundCode.name}}</span></dd>
+              </dl>
+            </div>
+            <div class="col-4 vertical-line-right">
+              <dl class="row mb-0">
+                <dt class="col-5">Grantor Organization</dt>
+                <dd  class="col-7"><span *ngIf="facilityGrant.grantorOrganization?.code">{{facilityGrant.grantorOrganization.code + '-' + facilityGrant.grantorOrganization.description}}</span></dd>
+                <dt class="col-5">Grantor District</dt>
+                <dd  class="col-7">{{facilityGrant.grantorDistrict}}</dd>
+                <dt class="col-5">Grantee Organization</dt>
+                <dd  class="col-7"><span *ngIf="facilityGrant.granteeOrganization?.code">{{facilityGrant.granteeOrganization.code + '-' + facilityGrant.granteeOrganization.description}}</span></dd>
+                <dt class="col-5">Grant Execution Agent</dt>
+                <dd  class="col-7">{{facilityGrant.grantExecutionAgent}}</dd>
+                <dt class="col-5">Authority Type</dt>
+                <dd  class="col-7"><span *ngIf="facilityGrant.authorityTypeRef?.code">{{facilityGrant.authorityTypeRef.code + '-' + facilityGrant.authorityTypeRef.description}}</span></dd>
+              </dl>
+            </div>
+            <div class="col-4">
+              <dl class="row mb-0">
+                <dt class="col-6">Status</dt>
+                <dd  class="col-6">{{facilityGrant.status?.description}}</dd>
+                <dt class="col-6">Grant Annual Cost Amount</dt>
+                <dd  class="col-6">{{facilityGrant.annualCostAmt | currency}}</dd>
+                <dt class="col-6">Grant Firm</dt>
+                <dd  class="col-6">{{facilityGrant.grantorFirm}}</dd>
+                <dt class="col-6">Grant Option</dt>
+                <dd  class="col-6">{{facilityGrant.grantorOption}}</dd>
+                <dt class="col-6">Cancellation Notification</dt>
+                <dd  class="col-6">{{facilityGrant.cancellationNotificationTx}}</dd>
+                <dt class="col-6">Maintenance Indicator</dt>
+                <dd  class="col-6">{{facilityGrant.isGranteeMaintained | dmlesTrueFalse}}</dd>
+                <dt class="col-6">Tenant Improvement Allowance</dt>
+                <dd  class="col-6">{{facilityGrant.isTenantImprovementAllowanceIncluded | dmlesTrueFalse}}</dd>
+                <dt class="col-6">Parking Indicator</dt>
+                <dd  class="col-6">{{facilityGrant.isParkingIncluded | dmlesTrueFalse}}</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <span role="heading" aria-level="2" class="h5 pt-1 mb-0 mr-2">Lease Costs</span>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive max-height-200" tabindex="0">
+                    <table class="table table-striped table-sm m-0" aria-label="Lease Costs">
+                      <thead>
+                      <tr *ngIf="facilityGrant.leaseCosts.length > 0">
+                        <th scope="col" class="p-1" style="width: 20%">Year</th>
+                        <th scope="col" class="p-1" style="width: 20%">Rent</th>
+                        <th scope="col" class="p-1" style="width: 20%">Fees</th>
+                        <th scope="col" class="p-1" style="width: 20%">Improvements</th>
+                        <th scope="col" class="p-1 bold" style="width: 20%">Total</th>
+                      </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let cost of facilityGrant.leaseCosts;index as i">
+                          <td>{{cost.leaseYear}}</td>
+                          <td>{{cost.rentCost | currency}}</td>
+                          <td>{{cost.feeCost | currency}}</td>
+                          <td>{{cost.improveCosts | currency}}</td>
+                          <td class="bold">{{cost.rentCost + cost.feeCost + cost.improveCosts | currency}}</td>
+                        </tr>
+                        <tr *ngIf="facilityGrant.leaseCosts === null || facilityGrant.leaseCosts.length === 0">
+                          <td colspan="5" class="text-center">No Lease Costs</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="editingLease || newLease">
+          <form #leaseForm="ngForm" id="leaseForm" name="leaseForm">
+            <div class="row">
+              <div class="col-4">
+                <lc-text-input [(ngModel)]="facilityGrantEdit.instrumentNumber"
+                               label="Instrument Number"
+                               name="instrumentNumberInput"
+                               inputId="instrumentNumberInput"
+                               [isRequired]="facilityGrantEdit.instrumentTypeCodeRef">
+                </lc-text-input>
+                <div class="form-group">
+                  <label for="instrumentTypeInput" class="bold no-bottom-margin">
+                    <span class="text-danger" *ngIf="facilityGrantEdit.instrumentNumber">*</span> Instrument Type
+                  </label>
+                  <lc-loading-icon *ngIf="isLoadingInstrumentTypes"></lc-loading-icon>
+                  <select class="form-control"
+                          [(ngModel)]="facilityGrantEdit.instrumentTypeCodeRef"
+                          name="instrumentTypeInput" [compareWith]="compareById"
+                          id="instrumentTypeInput"
+                          [required]="facilityGrantEdit.instrumentNumber != ''">
+                    <option [ngValue]=""></option>
+                    <option *ngFor="let type of instrumentTypes; trackBy: trackByCode" [ngValue]="type">
+                      {{type.code}} - {{type.name}}
+                    </option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantStartDate | dmlesDate"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="isDifferenceWithRpimDate(facilityGrantEdit.startDate, facilityService.rpimGrant?.grantStartDate)"
+                    (click)="setGrantStartDateToRpir()">
+                  </lc-rpim-data-copy>
+                  <lc-date-input
+                    inputId="grantStartDate"
+                    label="Grant Start Date"
+                    name="grantStartDate"
+                    [isRequired]="isStartDateRequired()"
+                    [(ngModel)]="facilityGrantEdit.startDate"
+                    (ngModelChange)="setMinDate()"
+                    [dateFormatAsAriaLabel]="true"
+                    #grantStartDate="ngModel">
+                  </lc-date-input>
+                </div>
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantEndDate | dmlesDate"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="isDifferenceWithRpimDate(facilityGrantEdit.endDate, facilityService.rpimGrant?.grantEndDate)"
+                    (click)="setGrantEndDateToRpir()">
+                  </lc-rpim-data-copy>
+                  <lc-date-input
+                    inputId="grantEndDate"
+                    label="Grant End Date"
+                    name="grantEndDate"
+                    [minDate]="minDate"
+                    [isRequired]="facilityGrantEdit.startDate != null"
+                    [(ngModel)]="facilityGrantEdit.endDate"
+                    [dateFormatAsAriaLabel]="true"
+                    #grantEndDate="ngModel">
+                  </lc-date-input>
+                </div>
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantActualTerminationDate | dmlesDate"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="isDifferenceWithRpimDate(facilityGrantEdit.actualTerminationDate, facilityService.rpimGrant?.grantActualTerminationDate)"
+                    (click)="setGrantTerminationDateToRpir()">
+                  </lc-rpim-data-copy>
+                  <lc-date-input
+                    inputId="grantActualTerminationDate"
+                    label="Actual Termination Date"
+                    name="grantActualTerminationDate"
+                    [isRequired]="false"
+                    [(ngModel)]="facilityGrantEdit.actualTerminationDate"
+                    [dateFormatAsAriaLabel]="true"
+                    #grantActualTerminationDate="ngModel">
+                  </lc-date-input>
+                </div>
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantCapitalLeaseCriteriaCode"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="facilityService.rpimGrant?.grantCapitalLeaseCriteriaCode &&
+                    facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant?.grantCapitalLeaseCriteriaCode,facilityGrantEdit.capitalLeaseCriteriaRef.code)"
+                    (click)="setCapitalLeaseCriteriaToRpir()">
+                  </lc-rpim-data-copy>
+                  <label for="grantCapitalLeaseCriteriaRef" class="bold no-bottom-margin">
+                    <span class="text-danger" *ngIf="isCapitalLeaseCriteriaRequired()">*</span> Capital Lease Criteria
+                  </label>
+                  <lc-loading-icon *ngIf="isLoadingGrantCapitalLeaseCriteria"></lc-loading-icon>
+                  <select class="form-control"
+                          id="grantCapitalLeaseCriteriaRef" [compareWith]="compareById" [disabled]="facilityGrantEdit.startDate == null"
+                          name="grantCapitalLeaseCriteriaRef" [required]="isCapitalLeaseCriteriaRequired()"
+                          [(ngModel)]="facilityGrantEdit.capitalLeaseCriteriaRef">
+                    <option [ngValue]=""></option>
+                    <option class="text-truncate" *ngFor="let type of grantCapitalLeaseCriteriaCodes; trackBy: trackByCode"
+                            [ngValue]="type" >{{type.code}} - {{type.description}}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantProgramFundCode"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="facilityService.rpimGrant?.grantProgramFundCode &&
+                    facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant?.grantProgramFundCode, facilityGrantEdit.programFundCode.code)"
+                    (click)="setProgramFundToRpir()">
+                  </lc-rpim-data-copy>
+                  <label for="programFundCode" class="bold no-bottom-margin">
+                    Program Fund
+                  </label>
+                  <select class="form-control"
+                          id="programFundCode"
+                          name="programFundCode" [compareWith]="compareById"
+                          [(ngModel)]="facilityGrantEdit.programFundCode">
+                    <option [ngValue]=""></option>
+                    <option *ngFor="let code of facilityService.mainAccountCodeRefs | orderBy: 'code'; trackBy: trackByCode"
+                            [ngValue]="code">{{code.code}} - {{code.name}}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantorOrganizationCode"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="facilityService.rpimGrant?.grantorOrganizationCode && facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant?.grantorOrganizationCode, facilityGrantEdit.grantorOrganization.code)"
+                    (click)="setGrantOrganizationToRpir()">
+                  </lc-rpim-data-copy>
+                  <label for="grantorOrganization" class="bold no-bottom-margin">
+                    <span class="text-danger" *ngIf="facilityGrantEdit.startDate">*</span> Grantor Organization
+                  </label>
+                  <lc-loading-icon *ngIf="facilityService.loadingOrganizationCodes"></lc-loading-icon>
+                  <select class="form-control"
+                          id="grantorOrganization" [compareWith]="compareById"
+                          name="grantorOrganization" [required]="facilityGrantEdit.startDate"
+                          [(ngModel)]="facilityGrantEdit.grantorOrganization">
+                    <option [ngValue]=""></option>
+                    <option *ngFor="let component of facilityService.organizationCodeRefs | orderBy: 'code'; trackBy: trackByCode"
+                            [ngValue]="component">{{component.code}} - {{component.description}}</option>
+                  </select>
+                </div>
+                <lc-text-input [(ngModel)]="facilityGrantEdit.grantorDistrict"
+                               label="Grantor District"
+                               name="grantorDistrict"
+                               inputId="grantorDistrict"
+                               [isRequired]="false">
+                </lc-text-input>
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.granteeOrganizationCode"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="facilityService.rpimGrant?.granteeOrganizationCode && facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant?.granteeOrganizationCode, facilityGrantEdit.granteeOrganization.code)"
+                    (click)="setGranteeOrganizationToRpir()">
+                  </lc-rpim-data-copy>
+                  <label for="granteeOrganization" class="bold no-bottom-margin">
+                    <span class="text-danger" *ngIf="facilityGrantEdit.startDate">*</span> Grantee Organization
+                  </label>
+                  <lc-loading-icon *ngIf="facilityService.loadingOrganizationCodes"></lc-loading-icon>
+                  <select class="form-control"
+                          id="granteeOrganization" [compareWith]="compareById"
+                          name="granteeOrganizationation" [required]="facilityGrantEdit.startDate != null"
+                          [(ngModel)]="facilityGrantEdit.granteeOrganization">
+                    <option [ngValue]=""></option>
+                    <option *ngFor="let component of facilityService.organizationCodeRefs | orderBy: 'code'; trackBy: trackByCode"
+                            [ngValue]="component">{{component.code}} - {{component.description}}</option>
+                  </select>
+                </div>
+                <lc-text-input [(ngModel)]="facilityGrantEdit.grantExecutionAgent"
+                               label="Grant Execution Agent"
+                               name="grantExecutionAgent"
+                               inputId="grantExecutionAgent"
+                               [isRequired]="false">
+                </lc-text-input>
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantAuthorityTypeCode"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="facilityService.rpimGrant?.grantAuthorityTypeCode &&
+                    facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant?.grantAuthorityTypeCode, facilityGrantEdit.authorityTypeRef.code)"
+                    (click)="setAuthorityTypeToRpir()">
+                  </lc-rpim-data-copy>
+                  <label for="grantAuthorityTypeRef" class="bold no-bottom-margin">
+                    <span class="text-danger" *ngIf="facilityGrantEdit.startDate">*</span> Authority Type
+                  </label>
+                  <lc-loading-icon *ngIf="isLoadingGrantAuthorityTypes"></lc-loading-icon>
+                  <select class="form-control"
+                          id="grantAuthorityTypeRef" [compareWith]="compareById"
+                          name="grantAuthorityTypeRef" [required]="facilityGrantEdit.startDate"
+                          [(ngModel)]="facilityGrantEdit.authorityTypeRef">
+                    <option [ngValue]=""></option>
+                    <option *ngFor="let type of grantAuthorityTypes; trackBy: trackByCode"
+                            [ngValue]="type">{{type.code}} - {{type.name}}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantStatusName"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="facilityService.rpimGrant?.grantStatusCode && facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant?.grantStatusCode, facilityGrantEdit.status.code)"
+                    (click)="setGrantStatusToRpir()">
+                  </lc-rpim-data-copy>
+                  <label for="grantStatus" class="bold no-bottom-margin">
+                     Status
+                  </label>
+                  <lc-loading-icon *ngIf="isLoadingGrantStatusCode"></lc-loading-icon>
+                  <select class="form-control"
+                          id="grantStatus" [compareWith]="compareById"
+                          name="grantStatus"
+                          [(ngModel)]="facilityGrantEdit.status">
+                    <option [ngValue]=""></option>
+                    <option *ngFor="let status of statusCodes trackBy: trackByCode"
+                            [ngValue]="status">{{status.description}}</option>
+                  </select>
+                </div>
+                <lc-rpim-data-copy
+                  [popoverText]="facilityService.rpimGrant?.grantAnnualCostAmount"
+                  [element]="'real-property-rpim-data-view'"
+                  *ngIf="isDifferenceWithRpimCostAmount(facilityGrantEdit.annualCostAmt, facilityService.rpimGrant?.grantAnnualCostAmount)"
+                  (click)="setGrantOrganizationToRpir()">
+                </lc-rpim-data-copy>
+                <lc-currency-input [(ngModel)]="facilityGrantEdit.annualCostAmt"
+                                   inputId="grantAnnualCostAmount"
+                                   name="grantAnnualCostAmount"
+                                   label="Grant Annual Cost Amount">
+                </lc-currency-input>
+                <lc-text-input [(ngModel)]="facilityGrantEdit.grantorFirm"
+                               label="Grant Firm"
+                               name="grantFirm"
+                               inputId="grantFirm"
+                               [isRequired]="false">
+                </lc-text-input>
+                <lc-text-input [(ngModel)]="facilityGrantEdit.grantorOption"
+                               label="Grant Option"
+                               name="grantOption"
+                               inputId="grantOption"
+                               [isRequired]="false">
+                </lc-text-input>
+                <lc-rpim-data-copy
+                  [popoverText]="facilityService.rpimGrant?.grantCancellationNotificationPeriodQuantity"
+                  [element]="'real-property-rpim-data-view'"
+                  *ngIf="facilityService.rpimGrant?.grantCancellationNotificationPeriodQuantity &&
+                  facilityService.isDifferenceWithRpimValueString(facilityService.rpimGrant?.grantCancellationNotificationPeriodQuantity, facilityGrantEdit.cancellationNotificationTx)"
+                  (click)="facilityGrantEdit.cancellationNotificationTx = facilityService.rpimGrant?.grantCancellationNotificationPeriodQuantity">
+                </lc-rpim-data-copy>
+                <lc-text-input [(ngModel)]="facilityGrantEdit.cancellationNotificationTx"
+                               label="Cancellation Notification"
+                               name="cancellationNotificationTx"
+                               inputId="cancellationNotificationTx"
+                               [isRequired]="false">
+                </lc-text-input>
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantMaintenanceIndicator"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="facilityService.rpimGrant?.grantMaintenanceIndicator && isDifferenceWithRpimInd(facilityGrantEdit.isGranteeMaintained, facilityService.rpimGrant?.grantMaintenanceIndicator)"
+                    (click)="facilityGrantEdit.isGranteeMaintained = getIndicator(facilityService.rpimGrant?.grantMaintenanceIndicator)">
+                  </lc-rpim-data-copy>
+                  <label class="bold no-bottom-margin mr-2">
+                    <span class="text-danger" *ngIf="facilityGrantEdit.startDate">*</span> Maintenance Indicator
+                  </label>
+                  <div class="btn-group btn-group-toggle">
+                    <label class="btn btn-outline-primary" [ngClass]="{'active':facilityGrantEdit.isGranteeMaintained}">
+                      <input type="radio" [(ngModel)]="facilityGrantEdit.isGranteeMaintained" [required]="facilityGrantEdit.startDate"
+                             name="maintenanceInd" id="maintenanceIndYes" [value]="true"> Yes
+                    </label>
+                    <label class="btn btn-outline-primary" [ngClass]="{'active':facilityGrantEdit.isGranteeMaintained == false}">
+                      <input type="radio" [(ngModel)]="facilityGrantEdit.isGranteeMaintained" [required]="facilityGrantEdit.startDate"
+                             name="maintenanceInd" id="maintenanceIndNo" [value]="false"> No
+                    </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantTenantImprovementAllowanceIndicator"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="facilityService.rpimGrant?.grantTenantImprovementAllowanceIndicator && isDifferenceWithRpimInd(facilityGrantEdit.isTenantImprovementAllowanceIncluded, facilityService.rpimGrant?.grantTenantImprovementAllowanceIndicator)"
+                    (click)="facilityGrantEdit.isTenantImprovementAllowanceIncluded = getIndicator(facilityService.rpimGrant?.grantTenantImprovementAllowanceIndicator)">
+                  </lc-rpim-data-copy>
+                  <label class="bold no-bottom-margin mr-2">
+                    <span class="text-danger" *ngIf="isTenantImprovementRequired()">*</span> Tenant Improvement Allowance
+                  </label>
+                  <div class="btn-group btn-group-toggle">
+                    <label class="btn btn-outline-primary" [ngClass]="{'active':facilityGrantEdit.isTenantImprovementAllowanceIncluded}">
+                      <input type="radio" [(ngModel)]="facilityGrantEdit.isTenantImprovementAllowanceIncluded" [required]="isTenantImprovementRequired()"
+                             name="improvementAllowInd" id="improvementAllowIndYes" [value]="true"> Yes
+                    </label>
+                    <label class="btn btn-outline-primary" [ngClass]="{'active':facilityGrantEdit.isTenantImprovementAllowanceIncluded == false}">
+                      <input type="radio" [(ngModel)]="facilityGrantEdit.isTenantImprovementAllowanceIncluded" [required]="isTenantImprovementRequired()"
+                             name="improvementAllowInd" id="improvementAllowIndNo" [value]="false"> No
+                    </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <lc-rpim-data-copy
+                    [popoverText]="facilityService.rpimGrant?.grantParkingIndicator"
+                    [element]="'real-property-rpim-data-view'"
+                    *ngIf="facilityService.rpimGrant?.grantParkingIndicator && isDifferenceWithRpimInd(facilityGrantEdit.isParkingIncluded, facilityService.rpimGrant?.grantParkingIndicator)"
+                    (click)="facilityGrantEdit.isParkingIncluded = getIndicator(facilityService.rpimGrant?.grantParkingIndicator)">
+                  </lc-rpim-data-copy>
+                  <label class="bold no-bottom-margin mr-2">
+                    Parking Indicator
+                  </label>
+                  <div class="btn-group btn-group-toggle">
+                    <label class="btn btn-outline-primary" [ngClass]="{'active':facilityGrantEdit.isParkingIncluded}">
+                      <input type="radio" [(ngModel)]="facilityGrantEdit.isParkingIncluded"
+                             name="parkingInd" id="parkingIndYes" [value]="true"> Yes
+                    </label>
+                    <label class="btn btn-outline-primary" [ngClass]="{'active':facilityGrantEdit.isParkingIncluded == false}">
+                      <input type="radio" [(ngModel)]="facilityGrantEdit.isParkingIncluded"
+                             name="parkingInd" id="parkingIndNo" [value]="false"> No
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+              <div class="card">
+                <div class="card-header">
+                  <span class="h5 text-dark pt-1 mb-0 mr-2">Lease Costs</span>
+                  <lc-button buttonId="leaseCostAddButton"
+                             type="new"
+                             ariaLabel="New"
+                             classes="btn-sm"
+                             [titleAsTooltip]="true"
+                             (buttonClicked)="addLeaseCost()"
+                             *ngIf="newLease || editingLease"
+                  >
+                  </lc-button>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive max-height-200" tabindex="0">
+                    <table class="table table-striped table-sm m-0" aria-label="Lease Costs">
+                      <thead>
+                      <tr *ngIf="facilityGrantEdit.leaseCosts.length > 0">
+                        <th scope="col" class="p-1" style="width: 15%">Year</th>
+                        <th scope="col" class="p-1" style="width: 20%">Rent</th>
+                        <th scope="col" class="p-1" style="width: 20%">Fees</th>
+                        <th scope="col" class="p-1" style="width: 20%">Improvements</th>
+                        <th scope="col" class="p-1 bold" style="width: 15%">Total</th>
+                        <th scope="col" class="p-1"></th>
+                      </tr>
+                      </thead>
+                      <tbody>
+                      <tr *ngFor="let cost of facilityGrantEdit.leaseCosts;trackBy:trackByIndex; index as i">
+                        <td>
+                          <lc-text-input [(ngModel)]="cost.leaseYear"
+                                         [hideLabel]="true"
+                                         charLimit="4"
+                                         label="Lease Year"
+                                         name="leaseYearInput{{i}}"
+                                         inputId="leaseYearInput{{i}}"
+                                         [isRequired]="false">
+                          </lc-text-input>
+                        </td>
+                        <td>
+                          <lc-currency-input [(ngModel)]="cost.rentCost"
+                                         [hideLabel]="true"
+                                         label="Rent"
+                                         name="rentCostInput{{i}}"
+                                         inputId="rentCostInput{{i}}"
+                                         [isRequired]="false">
+                          </lc-currency-input>
+                        </td>
+                        <td>
+                          <lc-currency-input [(ngModel)]="cost.feeCost"
+                                             [hideLabel]="true"
+                                             label="Fees"
+                                             name="feeCostInput{{i}}"
+                                             inputId="feeCostInput{{i}}"
+                                             [isRequired]="false">
+                          </lc-currency-input>
+                        </td>
+                        <td>
+                          <lc-currency-input [(ngModel)]="cost.improveCosts"
+                                             [hideLabel]="true"
+                                             label="Improvements"
+                                             name="improveCostsInput{{i}}"
+                                             inputId="improveCostsInput{{i}}"
+                                             [isRequired]="false">
+                          </lc-currency-input>
+                        </td>
+                        <td class="bold">{{cost.rentCost + cost.feeCost + cost.improveCosts | currency}}</td>
+                        <td>
+                          <lc-delete-button-set
+                            uniqueIdPrefix="leaseCost"
+                            [recordIndex]="i"
+                            [uniqueTextDescription]="'Lease Cost'"
+                            [showMarkedForDeleteAndUndoButton]="cost.isMarkedForDelete"
+                            (undoCallback)="cost.isMarkedForDelete = false;"
+                            [showDeleteButton]="!cost.isMarkedForDelete"
+                            (deleteCallback)="cost.isMarkedForDelete = true;"
+                          >
+                          </lc-delete-button-set>
+                        </td>
+                      </tr>
+                      <tr
+                        *ngIf="facilityGrantEdit.leaseCosts === null || facilityGrantEdit.leaseCosts.length === 0">
+                        <td colspan="5" class="text-center">No Lease Costs</td>
+                      </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-2" *ngIf="!newLease && facilityGrant && !confirmDeleteGrantBox">
+      <div class="card-header bg-gradient-secondary" id="facilityAmendmentHeader">
+        <div class="row">
+          <div class="col-lg-6">
+            <span class="h5 text-light pt-1 mb-0 mr-2 float-left">Amendments</span>
+            <lc-button buttonId="facilityAmendmentAddButton"
+                       type="new"
+                       ariaLabel="New"
+                       classes="btn-sm float-left"
+                       [titleAsTooltip]="true"
+                       (buttonClicked)="addAmendment()"
+                       *ngIf="editingLeaseAmendments"
+            >
+            </lc-button>
+          </div>
+          <div class="col-lg-6" *ngIf="hasEditPermission">
+            <lc-button type="edit" classes="btn-sm float-right"
+                       buttonId="editAmendmentInfo"
+                       title="Edit Amendment Information"
+                       ariaLabel="Edit"
+                       [isDisabled]="!facility.isFacilityActive"
+                       (buttonClicked)="editAmendmentInfo()"
+                       *ngIf="!isLoadingGrant && !facilityService.editingAnyFacilitySection"></lc-button>
+
+            <lc-button type="cancel" classes="btn-sm float-right ml-2"
+                       buttonId="cancelAmendmentUpdate"
+                       title="Cancel Edit Amendment Information"
+                       ariaLabel="Cancel"
+                       (buttonClicked)="cancelEditAmendmentInfo()"
+                       *ngIf="editingLeaseAmendments"></lc-button>
+
+            <lc-button type="save" classes="btn-sm float-right"
+                       buttonId="saveAmendmentInfo"
+                       title="Save Amendment Information"
+                       ariaLabel="Save"
+                       (buttonClicked)="updateFacilityAmendments()"
+                       *ngIf="editingLeaseAmendments"></lc-button>
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-0" id="facilityAmendmentSection" aria-labelledby="facilityAmendmentHeader">
+        <div class="table-responsive" tabindex="0" *ngIf="!editingLeaseAmendments">
+          <table class="table table-striped table-sm m-0" aria-label="Lease Ammendments">
+            <thead>
+            <tr *ngIf="facilityGrant.instrumentAmendmentList.length > 0">
+              <th scope="col" class="p-1">Number</th>
+              <th scope="col" class="p-1">Date</th>
+              <th scope="col" class="p-1">Reason</th>
+              <th scope="col" class="p-1">Note</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let amendment of facilityGrant.instrumentAmendmentList;index as i">
+              <td>{{amendment.amendmentNumber}}</td>
+              <td>{{amendment.amendmentDate | dmlesDate}}</td>
+              <td>{{amendment.amendmentReasonTx}}</td>
+              <td>{{amendment.amendmentNoteTx}}</td>
+            </tr>
+            <tr
+              *ngIf="facilityGrant.instrumentAmendmentList === null || facilityGrant.instrumentAmendmentList.length === 0">
+              <td colspan="4" class="text-center">No Amendments Found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-responsive" tabindex="0" *ngIf="editingLeaseAmendments">
+          <form #amendmentForm="ngForm" id="amendmentForm" name="amendmentForm">
+            <table class="table table-striped table-sm m-0" aria-label="Amendment Form">
+              <thead>
+              <tr *ngIf="facilityGrantEdit.instrumentAmendmentList.length > 0">
+                <th scope="col" class="p-1" style="width: 10%">Number</th>
+                <th scope="col" class="p-1" style="width: 10%">Date</th>
+                <th scope="col" class="p-1" style="width: 25%">Reason</th>
+                <th scope="col" class="p-1" style="width: 45%">Note</th>
+                <th scope="col" class="p-1" style="width: 15%"></th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let amendment of facilityGrantEdit.instrumentAmendmentList;index as i">
+                <td>
+                  <lc-text-input [(ngModel)]="amendment.amendmentNumber"
+                                 [hideLabel]="true"
+                                 label="Amendment Number"
+                                 name="amendmentNumberInput{{i}}"
+                                 [isReadOnly]="!facilityGrantEdit.instrumentNumber"
+                                 inputId="amendmentNumberInput{{i}}"
+                                 [isRequired]="facilityGrantEdit.instrumentNumber">
+                  </lc-text-input>
+                </td>
+                <td>
+                  <lc-date-input
+                    inputId="amendmentDateInput{{i}}"
+                    label="Amendment Date"
+                    [hideLabel]="true"
+                    name="amendmentDateInput{{i}}"
+                    [isRequired]="false"
+                    [(ngModel)]="amendment.amendmentDate"
+                    [dateFormatAsAriaLabel]="true">
+                  </lc-date-input>
+                </td>
+                <td>
+                  <lc-text-input [(ngModel)]="amendment.amendmentReasonTx"
+                                 [hideLabel]="true"
+                                 label="Amendment Reason"
+                                 name="amendmentReasonInput{{i}}"
+                                 inputId="amendmentReasonInput{{i}}"
+                                 [isRequired]="false">
+                  </lc-text-input>
+                </td>
+                <td>
+                  <lc-text-input [(ngModel)]="amendment.amendmentNoteTx"
+                                 [hideLabel]="true"
+                                 label="Amendment Note"
+                                 name="amendmentNoteInput{{i}}"
+                                 inputId="amendmentNoteInput{{i}}"
+                                 [isRequired]="false">
+                  </lc-text-input>
+                </td>
+                <td>
+                  <lc-delete-button-set
+                    uniqueIdPrefix="amendment"
+                    [recordIndex]="i"
+                    [uniqueTextDescription]="'Amendment'"
+                    [showMarkedForDeleteAndUndoButton]="amendment.isMarkedForDelete"
+                    (undoCallback)="amendment.isMarkedForDelete = false;"
+                    [showDeleteButton]="!amendment.isMarkedForDelete"
+                    (deleteCallback)="amendment.isMarkedForDelete = true;"
+                  >
+                  </lc-delete-button-set>
+                </td>
+              </tr>
+              <tr
+                *ngIf="facilityGrantEdit.instrumentAmendmentList === null || facilityGrantEdit.instrumentAmendmentList.length === 0">
+                <td colspan="4" class="text-center">No Amendments Found</td>
+              </tr>
+              </tbody>
+            </table>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

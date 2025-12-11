@@ -1,0 +1,110 @@
+<ui-view>
+  <div class="row">
+    <div class="col-sm-3">
+      <div class="form-group">
+        <lc-select-input inputId="collectionList"
+                         label="Collection to Manage"
+                         [(ngModel)]="abiCollectionManagerService.selectedCollectionName"
+                         (change)="onSelectedCollectionNameChanged()"
+                         [options]="abiCollectionManagerService.abiCollectionList"></lc-select-input>
+      </div>
+    </div>
+  </div>
+  <div class="card mb-2" *ngIf="showSearchPanel()">
+    <div class="card-header">
+      <span class="h4">Search Options</span>
+    </div>
+    <div class="card-body">
+      <dl class="compact-dl">
+        <dt class="mb-0">Total Records in Collection</dt>
+        <dd>{{abiCollectionManagerService.collectionDataRecordCount}}</dd>
+      </dl>
+      <div class="row">
+        <div class="col-sm-2" *ngFor="let key of queryObjectKeys" id="queryObjectKeys{{key}}">
+          <div class="form-group" [ngSwitch]="getInputTypeForColumnName(key)">
+            <lc-text-input *ngSwitchCase="'text'"
+                           inputId="{{key}}data"
+                           [label]="key"
+                           [(ngModel)]="abiCollectionManagerService.collectionQueryObject[key]"></lc-text-input>
+            <lc-number-input *ngSwitchCase="'number'"
+                             [maximumValue]="999999999"
+                             inputId="{{key}}data"
+                             [label]="key"
+                             [(ngModel)]="abiCollectionManagerService.collectionQueryObject[key]">
+            </lc-number-input>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="float-right">
+        <lc-button buttonId="refreshDataButton"
+                   type="search"
+                   (buttonClicked)="onRefreshCollectionData()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div [class.d-none]="!this.abiCollectionManagerService.selectedCollectionName">
+    <div class="float-right mb-1">
+      <lc-button buttonId="downloadAllDataButton"
+                 type="other"
+                 text="Download All Data"
+                 icon="fa-download"
+                 *ngIf="showDownloadAllDataButton()"
+                 (buttonClicked)="onDownloadCollectionDataFileClicked()">
+      </lc-button>
+      <lc-button buttonId="createNewRecordButton"
+                 type="new"
+                 text="Create New Record"
+                 (buttonClicked)="onCreateNewCollectionRecordClicked()">
+      </lc-button>
+    </div>
+    <div style="clear: both">
+      <lc-data-wrapper #collectionDataWrapper [settings]="collectionDataWrapperSettings"
+                       [isLoading]="loadingData"
+                       (dataDisplayUpdated)="dataUpdated($event)">
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-striped">
+            <thead>
+            <tr>
+              <th scope="col" style="width: 10%"></th>
+              <th scope="col"
+                  *ngFor="let column of abiCollectionManagerService.collectionEditorColumns; index as index"
+                  id="manageDataCollectionsUtilityCollectionsEditorColumns{{index}}">{{column.title}}</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let record of abiCollectionManagerService.collectionData; index as index">
+              <td>
+                <button id="editButton{{index}}"
+                        class="btn btn-link pr-1"
+                        title="Click to edit this row"
+                        (click)="onManageCollectionsTableCallback('editCollectionRow', record)">
+                  <i class="fas fa-pencil-alt"></i>
+                </button>
+                <button id="deleteButton{{index}}"
+                        class="btn btn-link"
+                        title="Click to delete this row"
+                        (click)="onManageCollectionsTableCallback('deleteCollectionRow', record)"
+                        [disabled]="!record.allowDelete && !(this.abiCollectionManagerService.selectedCollectionName === 'CriticalItemCategory')">
+                  <i class="fas fa-times-circle"></i>
+                </button>
+              </td>
+              <td
+                *ngFor="let column of abiCollectionManagerService.collectionEditorColumns">{{record[column.field]}}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+  <lc-message-box #confirmationMessageBox messageBoxId="confirmationMessageBox"
+                  title="Confirmation"
+                  message="Are you sure you wish to delete the following record?"
+                  [configuration]="confirmationMessageBoxConfig"
+                  (buttonClicked)="confirmationButtonClicked($event)">
+    {{ collectionRowToDelete }}
+  </lc-message-box>
+</ui-view>

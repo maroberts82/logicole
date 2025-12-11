@@ -1,0 +1,143 @@
+<ui-view>
+    <span class="sr-only" role="alert" aria-live="assertive">Business Contact Details page loaded</span>
+    <div class="card">
+        <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="4" aria-label="Contact Name">
+            <span class="h4" tabindex="0">{{businessContactsService?.currentBusinessContact?.name}}</span>
+        </div>
+        <div class="card-body">
+          <business-contact-information (save)="onSaveIdentification($event)"
+                                        #detailInformationComponent></business-contact-information>
+            <div class="card mt-2">
+                <div class="card-header bg-gradient-secondary"
+                     id="businessContactDetailsTabHeader">
+                    <ul class="nav nav-tabs card-header-tabs"
+                        role="tablist"
+                        aria-orientation="horizontal"
+                        tabindex="0"
+                        aria-label="Business Contact Details tabs.  Tabs include Details and Skills">
+                        <li class="nav-item"
+                            role="presentation">
+                            <a #detailsTabLink
+                               id="mainTab"
+                               class="nav-link"
+                               [class.active]="businessContactsService.tabControl.detailsTabActive"
+                               role="tab"
+                               aria-selected="true"
+                               aria-controls="mainPane"
+                               data-toggle="tab"
+                               href="#mainPane"
+                               (click)="setActiveTabToDetails()">Details</a>
+                        </li>
+                        <li *ngIf="businessContactsService.canShowShopsTab"
+                            class="nav-item"
+                            role="presentation">
+                            <a #servicesTabLink
+                               id="servicesTab"
+                               class="nav-link"
+                               [class.active]="businessContactsService.tabControl.shopsTabActive"
+                               role="tab"
+                               aria-selected="false"
+                               aria-controls="servicesPane"
+                               data-toggle="tab"
+                               href="#servicesPane"
+                               (click)="setActiveTabToSkills()">Shops</a>
+                        </li>
+                        <li class="nav-item"
+                            role="presentation">
+                            <a #notesTabLink
+                               id="notesTab"
+                               class="nav-link"
+                               [class.active]="businessContactsService.tabControl.notesTabActive"
+                               role="tab"
+                               aria-selected="false"
+                               aria-controls="notesPane"
+                               data-toggle="tab"
+                               href="#notesPane"
+                               (click)="setActiveTabToNotes()">Notes</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body tab-content p-0">
+                    <div id="mainPane"
+                         class="tab-pane"
+                         [class.show]="businessContactsService.tabControl.detailsTabActive"
+                         [class.active]="businessContactsService.tabControl.detailsTabActive"
+                         role="tabpanel"
+                         aria-labelledby="mainTab">
+                        <business-contact-contacts (saveBusinessContactContactsClicked)="saveContact()" #detailContactsComponent></business-contact-contacts>
+                        <business-contact-address (saveBusinessContactAddressClicked)="saveAddress()" #detailAddressComponent></business-contact-address>
+                    </div>
+                  <div id="servicesPane"
+                         class="tab-pane"
+                         [class.show]="businessContactsService.tabControl.shopsTabActive"
+                         [class.active]="businessContactsService.tabControl.shopsTabActive"
+                         role="tabpanel"
+                         aria-labelledby="servicesTab">
+                        <business-contact-skills (saveBusinessContactSkillsClicked)="saveServices()" #detailSkillsComponent></business-contact-skills>
+                    </div>
+                    <div id="notesPane"
+                         class="tab-pane"
+                         [class.show]="businessContactsService.tabControl.notesTabActive"
+                         [class.active]="businessContactsService.tabControl.notesTabActive"
+                         role="tabpanel"
+                         aria-labelledby="notesTab">
+                        <lc-notes2 #notesComponent
+                                   notesId="notes"
+                                   [element]="editElement"
+                                   [allowSubmitOnEnterKeyPress]="false"
+                                   [isAscOrder]="false"
+                                   [isReadOnly]="businessContactsService.editingIdentification || businessContactsService.editingContact || businessContactsService.editingAddress || businessContactsService.editingAccess || businessContactsService.editingServices || !canAddNewNotes || !businessContactsService.canEditActiveFlag || !businessContactsService.editAllowed || !businessContactsService.currentBusinessContact.isActive"
+                                   [itemsPerPageOnInit]="20"
+                                   [noteCharLimit]="32000"
+                                   [notes]="businessContactsService?.currentBusinessContact?.notes"
+                                   [isInnerObject]="false"
+                                   [showHeader]="true"
+                                   [showSections]="false"
+                                   [showRefresh]="false"
+                                   [showExport]="false"
+                                   (addCallback)="saveNote($event)"
+                                   (saveCallback)="saveNote($event)"
+                                   (removeCallback)="removeNote($event)"
+                                   exportFileName="BusinessContactNotes">
+                        </lc-notes2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <lc-button buttonId="backButton"
+                       type="back"
+                       (buttonClicked)="goBack()"
+                       title="Return to the Business Contact tab"
+                       ariaLabel="Return to the Business Contact tab"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top">
+            </lc-button>
+            <div class="float-right ml-2" *lcElementChecker="deleteElement">
+                <lc-button buttonId="businessContactIsDeletedButton"
+                           type="delete"
+                           *ngIf="businessContactsService.editAllowed && businessContactsService.canEditActiveFlag &&
+                                  businessContactsService?.currentBusinessContact?.isActive"
+                           [isDisabled]="businessContactsService.editingContact ||
+                                         businessContactsService.editingAccess || businessContactsService.editingAddress ||
+                                         businessContactsService.editingIdentification || businessContactsService.editingServices"
+                           title="Delete the business contact" text="Delete Business Contact"
+                           classes="float-right"
+                           (buttonClicked)="checkBusinessContactIsDeleted()"
+                           [titleAsTooltip]="true"
+                           tooltipPlacement="top">
+                </lc-button>
+            </div>
+        </div>
+    </div>
+  <lc-message-box messageBoxId="confirmBusinessContactIsDeletedBox" #confirmBusinessContactIsDeletedBox
+                  message="This record will be set to deleted. Select Yes to continue."
+                  title="Set Delete Warning"
+                  [configuration]="confirmBusinessContactIsDeletedBoxConfig"
+                  (buttonClicked)="confirmBusinessContactIsDeleted($event)"></lc-message-box>
+    <lc-message-box messageBoxId="confirmExitUnsavedBusinessContactBox" #confirmExitUnsavedBusinessContactBox
+                    message="This record has unsaved changes. Select Yes to continue."
+                    title="Set Confirm Exit Warning"
+                    [configuration]="confirmExitUnsavedBusinessContactConfig"
+                    (buttonClicked)="confirmExitUnsavedBusinessContact($event)"></lc-message-box>
+</ui-view>

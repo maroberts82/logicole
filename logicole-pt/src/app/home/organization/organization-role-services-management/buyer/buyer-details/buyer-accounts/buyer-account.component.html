@@ -1,0 +1,142 @@
+<ui-view>
+<span class="sr-only" role="alert" aria-live="assertive">Manage Supplier Accounts page loaded</span>
+<div class="modal fade" id="deleteCustomerAccountModal" role="dialog">
+  <div class="modal-dialog modal-lg width-size-500" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-gradient-secondary text-light pt-1 pb-1" role="heading" aria-level="5">
+        <h5 class="modal-title">Are you sure?</h5>
+      </div>
+      <div class="modal-body text-left pt-1 pb-1">
+        <form role="form">
+          <div class="form-group">
+            <label class="col-form-label">Are you sure you want to delete Supplier {{(buyerAccountService.currentBuyerSellerAccount ? buyerAccountService.currentBuyerSellerAccount.sellerName : '')}}?</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer pt-1 pb-1" role="navigation">
+        <lc-button buttonId="cancelCustomerAccountDeleteButton"
+                   title="Cancel"
+                   ariaLabel="Cancel"
+                   classes="btn btn-light btn-sm"
+                   type="cancel"
+                   [titleAsTooltip]="true"
+                   data-dismiss="modal">
+        </lc-button>
+        <lc-button classes="btn btn-secondary btn-sm"
+                   type="delete"
+                   ariaLabel="Delete"
+                   text="Delete"
+                   (buttonClicked)="deleteCustomerAccountYesClicked()"
+                   [buttonId]="'confirmCustomerAccountDeleteButton'"
+                   [titleAsTooltip]="true"
+                   data-dismiss="modal"
+                   [title]="'Confirm delete of the Customer Account'">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white" id="manageSupplierAccountsHeading" role="heading" aria-level="5">
+      <h5 class="pull-left title no-bottom-margin">
+        <i class="fas fa-user-edit"></i>
+        Manage Supplier Accounts for Customer {{buyerService.currentBuyer.description}}<br>
+      </h5>
+      <lc-loading-icon *ngIf="buyerService.loadingCustomer"></lc-loading-icon>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-12">
+          <lc-button classes="mb-1"
+                     type="other"
+                     ariaLabel="Create a New Account"
+                     text="Create a New Account"
+                     (buttonClicked)="addCustomerAccount()"
+                     [buttonId]="'createNewAccountButton'"
+                     [titleAsTooltip]="true"
+                     [icon]="'fa-user-plus'"
+                     [title]="'Create a New Account'">
+          </lc-button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-6">
+          <div class="card">
+            <div class="card-body no-padding" aria-label="List of Supplier Accounts">
+              <lc-data-wrapper
+                      #supplierAccountsListComponentWrapper
+                      [settings]="supplierAccountsListWrapperSettings"
+                      [pagingSelections]="supplierAccountsListPagingSelections"
+                      (dataDisplayUpdated)="supplierAccountsListDataDisplayUpdated($event)"
+                      (refreshButtonClicked)="getCustomerAccounts()"
+              >
+                <div class="padding-ew-10" *ngIf="!buyerAccountService.isAssociatedBuyerAccountsLoading && buyerAccountService.associatedBuyerSellerAccounts?.length == 0">No Accounts for this Customer</div>
+                <div class="padding-ew-10" *ngIf="buyerAccountService.isAssociatedBuyerAccountsLoading"><i class="fas fa-spinner fa-pulse"></i> Loading</div>
+                <div *ngIf="!buyerAccountService.isAssociatedBuyerAccountsLoading && buyerAccountService.associatedBuyerSellerAccounts?.length > 0">
+                  <ul class="list-group list-group-flush" role="list" *ngIf="buyerAccountService.currentBuyerSellerAccount">
+                    <li class="list-group-item list-group-item-action cursor-pointer" role="listitem" [ngClass]="{'active text-dark': item.id == buyerAccountService.currentBuyerSellerAccount.id}"
+                        id="{{'supplierAccount' + i}}"
+                        (click)="selectAccount(item)" (keyup.enter)="selectAccount(item)"
+                        *ngFor="let item of buyerAccountService.associatedBuyerSellerAccounts; trackBy: trackById; index as i">
+                      <div class="row">
+                        <div class="col-xl-6 col-lg-6 col-md-6" [attr.aria-label]="'Supplier Account ' + item.sellerName">
+                          {{item.sellerName}}
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6" [attr.aria-label]="'Supplier Account Type ' + item.sellerTypeDescription">
+                          {{item.sellerTypeDescription}}
+                        </div>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </lc-data-wrapper>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="card" *ngIf="buyerAccountService.associatedBuyerSellerAccounts?.length > 0">
+            <div class="card-header bg-gradient-secondary text-white" id="customerAccountNameHeading" role="heading" aria-level="5" *ngIf="buyerAccountService.currentBuyerSellerAccount">
+              <div class="row">
+                <div class="col-9">
+                  <h5 class="float-left padding-top-5 no-bottom-margin"><b>{{buyerAccountService.currentBuyerSellerAccount.sellerName}}</b><lc-loading-icon *ngIf="buyerAccountService.loadingCustomerAccount"></lc-loading-icon></h5>
+                </div>
+                <div class="col-3">
+                  <div class="float-right">
+                    <lc-button buttonId="saveAccountButton"
+                               title="Save Account"
+                               ariaLabel="Save"
+                               classes="btn btn-primary btn-sm"
+                               type="save"
+                               [titleAsTooltip]="true"
+                               (buttonClicked)="saveCustomerAccount()">
+                    </lc-button>
+                    <lc-button classes="btn btn-secondary btn-sm"
+                               type="delete"
+                               text=""
+                               data-toggle="modal" data-target="#deleteCustomerAccountModal"
+                               [buttonId]="'removeItemButton'"
+                               [titleAsTooltip]="true"
+                               [title]="'Delete this Account'">
+                    </lc-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-body" *ngIf="buyerAccountService.currentBuyerSellerAccount && !buyerAccountService.isAssociatedBuyerAccountsLoading">
+              <buyer-account-configuration
+                #buyerAccountConfigurationComponent
+                [sellerLocation]="buyerAccountService.currentBuyerSellerAccount.location"
+                (formCallback)="customerAccountInfoForm = $event">
+              </buyer-account-configuration>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="card-footer" role="navigation">
+      <lc-button buttonId="backButtonBottom" type="back" ariaLabel="Return to Customer Details" [titleAsTooltip]="true" [title]="'Return to Customer Details'"
+                 (buttonClicked)="goBack()"></lc-button>
+    </div>
+  </div>
+</ui-view>

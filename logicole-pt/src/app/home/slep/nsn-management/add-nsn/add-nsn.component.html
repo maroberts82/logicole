@@ -1,0 +1,153 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Add NSN page loaded</span>
+  <div class="row">
+    <div id="addNsnDetails" class="col-lg-12">
+      <div class="card">
+        <div class="card-header bg-gradient-secondary text-white" id="addNsnDetailsHeading">
+          <h5><span class="float-left title"><i class="fas fa-list-ol"></i> NSN Information</span></h5>
+        </div>
+        <div class="card-body">
+          <form #addNsnForm="ngForm" id="addNsnForm" name="addNsnForm">
+
+            <div class="row">
+              <div class="col-4">
+                <div class="form-group">
+                  <lc-slep-nsn-input
+                          inputId="nsn"
+                          label="NSN"
+                          name="nsn"
+                          placeholder="XXXX-XX-XXX-XXXX"
+                          title="The National Stock Number of the new NSN. This is a required field. NSN is in the following format: XXXX-XX-XXX-XXXX"
+                          [charLimit]="16"
+                          [isRequired]="true"
+                          [(ngModel)]="slepNsn.nsn"
+                          #nsn="ngModel">
+                  </lc-slep-nsn-input>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="form-group">
+                  <lc-text-input
+                          classes="text-uppercase"
+                          inputId="nomenclature"
+                          label="Nomenclature"
+                          name="nomenclature"
+                          title="The Nomenclature of the new NSN. This is a required field."
+                          [charLimit]="80"
+                          [isRequired]="true"
+                          (change)="slepNsn.nomenclature = slepNsn.nomenclature.toUpperCase();"
+                          [(ngModel)]="slepNsn.nomenclature"
+                          #nomenclature="ngModel">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="form-group">
+                  <lc-currency-input
+                          inputId="unitPrice"
+                          label="Unit Price"
+                          name="unitPrice"
+                          title="The Unit Price of the new NSN. This is a required field."
+                          [isRequired]="true"
+                          [min]="1"
+                          [max]="9999999999999.99"
+                          [(ngModel)]="slepNsn.unitPrice"
+                          #unitPrice="ngModel">
+                  </lc-currency-input>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-4">
+                <div class="form-group">
+                  <lc-dropdown
+                    inputId="unitOfIssueCode"
+                    bindLabel='optionValue'
+                    label="Unit of Issue Code"
+                    name="unitOfIssueCode"
+                    placeHolder='The Unit of Issue Code of the new NSN. This is a required field.'
+                    [hideLabel]="false"
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [isReadOnly]="false"
+                    [disabled]="false"
+                    [multiple]="false"
+                    [addTag]="false"
+                    [searchUntilTermFound]="true"
+                    [virtualScroll]="true"
+                    [options]="unitOfIssueCodeList"
+                    (ngModelChange)="setUnitOfIssueCode(unitOfIssueCode.value);"
+                    [(ngModel)]="selectedUnitOfIssueCode"
+                    #unitOfIssueCode="ngModel">
+                  </lc-dropdown>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="form-group">
+                  <lc-number-input
+                          inputId="unitOfIssueQty"
+                          label="Unit of Issue Quantity"
+                          name="unitOfIssueQty"
+                          title="The Unit of Issue Quantity of the new NSN. This is a required field."
+                          [minimumValue]="1"
+                          [maximumValue]="99999"
+                          [isRequired]="true"
+                          [(ngModel)]="slepNsn.unitOfIssueQty">
+                  </lc-number-input>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <lc-text-area-input
+                          inputId="comment"
+                          label="Comments"
+                          name="comment"
+                          title="Enter comments. Text limited to 1000 characters. This is an optional field."
+                          [charLimit]="1000"
+                          [rows]="2"
+                          [(ngModel)]="slepNsn.comment"
+                          #comment="ngModel">
+                  </lc-text-area-input>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card-footer">
+          <lc-button
+                  buttonId="goBackFromAddNsnButton"
+                  title="Go back to NSN Management."
+                  tooltipPlacement="top"
+                  type="back"
+                  ariaLabel="Go back to NSN Management."
+                  [titleAsTooltip]="true"
+                  (click)="goToNsnManagement()">
+          </lc-button>
+          <div class="form-inline float-right">
+            <div class="float-right">
+              <div class="alert alert-info readyToBySubmitted bold border-info" role="alert" tabindex="0"
+                   *ngIf="addNsnForm.valid">
+                <span class="sr-only" role="alert" aria-live="assertive">Status: New NSN can be saved</span>
+                <span class="text-italic"><i class="fa fa-check-circle"></i> Ready to be submitted</span>
+              </div>
+            </div>
+            <lc-button
+                    buttonId="submitRequest"
+                    classes="btn-success"
+                    icon="fa-paper-plane"
+                    text="Submit"
+                    title="Submit the new National Stock Number to be added to SLEP."
+                    tooltipPlacement="top"
+                    type="other"
+                    [isDisabled]="submitting || addNsnForm.invalid"
+                    [titleAsTooltip]="true"
+                    (buttonClicked)="submit()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

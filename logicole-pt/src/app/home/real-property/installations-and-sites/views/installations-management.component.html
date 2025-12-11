@@ -1,0 +1,106 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Real Property Installation Management page loaded</span>
+  <div id="installationPane">
+    <div class="row">
+      <div class="col">
+        <lc-button type="new" (buttonClicked)="goToNewInstallationView()"
+                   *lcElementChecker="'real-property-installation-create'"
+                   buttonId="createNewInstallationButton" text="New Installation"
+                   title="Click to create a new installation"
+                   [titleAsTooltip]="false" tooltipPlacement="top">
+        </lc-button>
+        <div class="float-right">
+          <label for="statusButtons" class="mt-1 mr-1"><strong>Record Status:</strong></label>
+          <div id="statusButtons" class="btn-group">
+            <button id="showActiveButton" class="btn pt-1 pb-1"
+                    title="Click to show active records" aria-label="Click to show active records"
+                    [ngClass]="{'btn-primary bold':installationSiteService.selectedInstallationStatus === installationSiteService.ACTIVE,
+                                'btn-outline-dark':installationSiteService.selectedInstallationStatus !== installationSiteService.ACTIVE}"
+                    (click)="installationSiteService.setInstallationStatusFilter(installationSiteService.ACTIVE)">Active
+            </button>
+            <button id="showInactiveButton" class="btn pt-1 pb-1"
+                    title="Click to show inactive records" aria-label="Click to show inactive records"
+                    [ngClass]="{'btn-primary bold':installationSiteService.selectedInstallationStatus === installationSiteService.INACTIVE,
+                                'btn-outline-dark':installationSiteService.selectedInstallationStatus !== installationSiteService.INACTIVE}"
+                    (click)="installationSiteService.setInstallationStatusFilter(installationSiteService.INACTIVE)">
+              Inactive
+            </button>
+            <button id="showAllButton" class="btn pt-1 pb-1"
+                    title="Click to show all records" aria-label="Click to show all records"
+                    [ngClass]="{'btn-primary bold':installationSiteService.selectedInstallationStatus === installationSiteService.ALL,
+                                'btn-outline-dark':installationSiteService.selectedInstallationStatus !== installationSiteService.ALL}"
+                    (click)="installationSiteService.setInstallationStatusFilter(installationSiteService.ALL)">All
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-2 ml-0">
+      <lc-data-wrapper
+        #installationsWrapper
+        [settings]="installationsWrapperSettings"
+        [pagingSelections]="installationsPagingSelections"
+        [isLoading]="installationSiteService.areInstallationsLoading"
+        (allDataUpdated)="installationsAllDataUpdated($event)"
+        (dataDisplayUpdated)="installationsDataDisplayUpdated($event)"
+        (headerButtonClicked)="headerButtonClicked($event)"
+        (refreshButtonClicked)="installationSiteService.loadInstallations()">
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-striped table-sm m-0" role="table"
+                 [attr.aria-label]="installationsWrapperSettings.title"
+                 [attr.aria-rowcount]="installationsWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th *ngIf="isAdvancedOptionsEnabled" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox
+                  checkBoxId="selectAllCheckbox"
+                  ariaLabel="Click to select all or un-select all"
+                  title="Click to select all or un-select all"
+                  (change)="toggleAllCheckboxes(isAllSelected)"
+                  [(ngModel)]="isAllSelected">
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Installation Name</th>
+              <th role="columnheader" scope="col">Installation Identifier</th>
+              <th role="columnheader" scope="col">Installation Creation Date</th>
+              <th role="columnheader" scope="col">Operational Status</th>
+              <th role="columnheader" scope="col">Reporting Component</th>
+              <th role="columnheader" scope="col">Record Status</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr id="{{'installation' + i}}" role="row"
+                *ngFor="let installation of installationSiteService.currentInstallations; trackBy: trackActiveInstallation; index as i">
+              <td *ngIf="isAdvancedOptionsEnabled" role="cell" class="text-center">
+                <lc-checkbox
+                  checkBoxId="installationCheckbox{{i}}"
+                  [(ngModel)]="installation.selected">
+                </lc-checkbox>
+              </td>
+              <td role="cell">
+                <a id="{{'installationName' + i}}"
+                   href="javascript:void(0);"
+                   title="View installation details"
+                   (click)="activeInstallationSelected(installation)">
+                  {{installation.name}}
+                </a>
+              </td>
+              <td role="cell">{{installation.code}}</td>
+              <td role="cell">{{installation.createdDateFormatted}}</td>
+              <td role="cell">{{installation.operationalStatusFormatted}}</td>
+              <td role="cell">{{installation.reportingComponentRef.description}}</td>
+              <td role="cell" [ngClass]="installation.isRecordActive?'text-success':'text-danger'">
+                <b>{{installation.isRecordActive?'Active':'Inactive'}}</b>
+              </td>
+            </tr>
+            <tr role="row"
+              *ngIf="installationSiteService.currentInstallations === null || installationSiteService.currentInstallations.length === 0">
+              <td *ngIf="!isAdvancedOptionsEnabled" colspan="7" class="text-center">No records found</td>
+              <td *ngIf="isAdvancedOptionsEnabled" colspan="8" class="text-center">No records found</td>            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ui-view>

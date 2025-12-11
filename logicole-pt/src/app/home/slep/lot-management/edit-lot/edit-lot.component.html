@@ -1,0 +1,208 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Edit Lot page loaded</span>
+
+  <div class="row">
+    <div id="editSlepLotDetails" class="col-lg-12">
+      <div class="card">
+        <div class="card-header bg-gradient-secondary text-white" id="editSlepLotDetailsHeading">
+          <span class="float-left title"><i class="fas fa-grip-horizontal"></i> Lot Information</span>
+        </div>
+        <div class="card-body">
+          <form #editLotNumberForm="ngForm" id="editLotNumberForm" name="editLotNumberForm">
+            <div *ngIf="slepLot">
+
+              <div class="row">
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-readonly-label-value [label]="'NSN - Nomenclature'"
+                                             [value]="selectedNsnNomenclature">
+                    </lc-readonly-label-value>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-readonly-label-value [label]="'Lot Number'"
+                                             [value]="slepLot.lotNum">
+                    </lc-readonly-label-value>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-4">
+                  <div class="form-group">
+                    <!-- TODO: Show ID - Name -->
+                    <lc-dropdown
+                      inputId="addedDodaacId"
+                      bindLabel='optionValue'
+                      label="DoDAAC"
+                      name="addedDodaacId"
+                      placeHolder='Choose a DoDAAC'
+                      [hideLabel]="false"
+                      [closeOnSelect]="true"
+                      [isRequired]="false"
+                      [isReadOnly]="false"
+                      [disabled]="isApprovedLot"
+                      [multiple]="false"
+                      [addTag]="false"
+                      [searchUntilTermFound]="true"
+                      [virtualScroll]="true"
+                      [options]="dodaacList"
+                      (valueChange)="setDodaac(addedDodaacId.value); detectIfFieldChanged('addedDodaacId')"
+                      [(ngModel)]="selectedDodaac"
+                      #addedDodaacId="ngModel">
+                    </lc-dropdown>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-dropdown
+                      inputId="manufacturer"
+                      label="Manufacturer"
+                      name="manufacturer"
+                      placeHolder='Choose a Manufacturer'
+                      [hideLabel]="false"
+                      [closeOnSelect]="true"
+                      [isRequired]="true"
+                      [isReadOnly]="false"
+                      [disabled]="isApprovedLot"
+                      [multiple]="false"
+                      [addTag]="hasAddManufacturerPermission"
+                      [searchUntilTermFound]="true"
+                      [virtualScroll]="true"
+                      [options]="manufacturerList"
+                      [(ngModel)]="selectedManufacturer"
+                      (valueChange)="setManufacturer($event); detectIfFieldChanged('manufacturer')"
+                      #manufacturer="ngModel">
+                    </lc-dropdown>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-date-input
+                            inputId="origExpDate"
+                            label="Original Expiration Date"
+                            name="origExpDate"
+                            title="Enter the original expiration date (yyyy-mm-dd) of the lot."
+                            [disabled]="isApprovedLot"
+                            [isRequired]="!hasBypassRequiredLotFieldsPermission"
+                            (ngModelChange)="setOrigExpDate($event); detectIfFieldChanged('origExpDate');"
+                            [(ngModel)]="selectedOrigExpDate"
+                            #origExpDate="ngModel">
+                    </lc-date-input>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-readonly-label-value [label]="'Current Expiration Date'"
+                                             [value]="selectedExpDate | dmlesDate">
+                    </lc-readonly-label-value>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-slep-ndc-input
+                            inputId="ndc"
+                            label="NDC"
+                            name="ndc"
+                            placeholder="XXXXX-XXXX-XX"
+                            title="Enter the National Drug Code(NDC) for the product."
+                            [charLimit]="13"
+                            [disabled]="isApprovedLot"
+                            [isRequired]="!hasBypassRequiredLotFieldsPermission"
+                            (ngModelChange)="slepLot.ndc = $event; detectIfFieldChanged('ndc');"
+                            [(ngModel)]="slepLot.ndc"
+                            #ndc="ngModel">
+                    </lc-slep-ndc-input>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-select-input
+                            inputId="status"
+                            label="Lot Status"
+                            name="status"
+                            title="Select a lot status from the dropdown list. This is a required field."
+                            [disabled]="!hasEditApprovedLotPermission || !isApprovedLot"
+                            [excludeBlankOptionTag]="true"
+                            [isRequired]="true"
+                            [options]="lotStatusList"
+                            (change)="detectIfFieldChanged('status');"
+                            [(ngModel)]="slepLot.status"
+                            #status="ngModel">
+                    </lc-select-input>
+                    <span class="pull-left text-danger text-italic" *ngIf="status.dirty">
+                      You are manually overriding the Lot Status. Make sure this is intended before saving.
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <lc-text-area-input
+                            inputId="comment"
+                            label="Comments"
+                            name="comment"
+                            title="Enter comments. Text limited to 200 characters. This is an optional field."
+                            [charLimit]="200"
+                            [disabled]="!hasEditApprovedLotPermission && isApprovedLot"
+                            [rows]="2"
+                            (ngModelChange)="slepLot.comment = $event; detectIfFieldChanged('comment');"
+                            [(ngModel)]="slepLot.comment"
+                            #comment="ngModel">
+                    </lc-text-area-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="!slepLot">
+              <div class="row mb-2">
+                <div class="col">
+                  You have not selected a Lot to edit. Please go back to the Lot Management query page and select a Lot to edit.
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card-footer">
+          <lc-button
+                  buttonId="goBackFromEditLotButton"
+                  title="Back, Return to Lot Management"
+                  tooltipPlacement="top"
+                  type="back"
+                  ariaLabel="Back, Return to Lot Management"
+                  [titleAsTooltip]="true"
+                  (click)="goToLotManagement()">
+          </lc-button>
+          <div class="form-inline float-right" *ngIf="slepLot">
+            <div class="float-right">
+              <div class="alert alert-info readyToBySubmitted bold border-info" role="alert" tabindex="0"
+                   *ngIf="editLotNumberForm.valid && formHasUnsavedChanges">
+                <span class="sr-only" role="alert" aria-live="assertive">Status: Lot Information can be saved</span>
+                <span class="text-italic"><i class="fa fa-check-circle"></i> Ready to be submitted</span>
+              </div>
+            </div>
+            <lc-button
+                    buttonId="submitRequest"
+                    text="Save"
+                    title="Save changes made to the lot number record."
+                    tooltipPlacement="top"
+                    type="save"
+                    [isDisabled]="!formHasUnsavedChanges || submitting || editLotNumberForm.invalid"
+                    [titleAsTooltip]="true"
+                    (buttonClicked)="submit();">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

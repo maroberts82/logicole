@@ -1,0 +1,55 @@
+import {waitForAsync, ComponentFixture, TestBed} from '@angular/core/testing';
+
+import {TypeSpaceRoomsComponent} from './type-space-rooms.component';
+import {LoggerService} from '@lc-logger-service';
+import {FormsModule} from '@angular/forms';
+import {CommonComponentsModule} from '@lc-common-components';
+import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
+import {a11yTests, prettyPrintA11Y} from '@lc-a11y/*';
+
+describe('TypeSpaceRoomsComponent', () => {
+  let component: TypeSpaceRoomsComponent;
+  let fixture: ComponentFixture<TypeSpaceRoomsComponent>;
+  let loggerService: LoggerService;
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
+        CommonComponentsModule.forRoot()
+      ],
+      declarations: [
+        TypeSpaceRoomsComponent
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        LoggerService
+      ]
+    });
+    loggerService = TestBed.inject(LoggerService);
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(TypeSpaceRoomsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('Accessibility Tests', () => {
+    it('should have no a11y violations', waitForAsync(() => {
+      const options: any = {rules: {'label': {enabled: false}}};
+
+      a11yTests(fixture.nativeElement, options)
+        .then((results) => {
+          expect(results.violations.length).toBe(0, `${prettyPrintA11Y(results.violations)}`);
+        })
+        .catch((error) => {
+          loggerService.error(`${error}`);
+        });
+    }));
+  });
+});

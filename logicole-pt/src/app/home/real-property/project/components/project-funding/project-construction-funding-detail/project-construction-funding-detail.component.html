@@ -1,0 +1,67 @@
+<lc-expand-collapse
+  [collapsed]="contractDetailsCollapsed"
+  [id]="'constructionFundingDetails'"
+  headerTitle="Construction Funding Details">
+  <div section>
+    <div class="card-body pt-1">
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="loadingData"></lc-loading-icon>
+        <table class="table table-striped table-sm m-0"
+               *ngIf="!loadingData"
+               [attr.aria-label]="'Construction Funding Details'"
+               [attr.aria-rowcount]="(constructionDetails?.length || 0) + 1">
+          <thead>
+          <tr>
+            <th scope="col">Fiscal Year</th>
+            <th scope="col">Project Center</th>
+            <th scope="col">Expense Center</th>
+            <th scope="col">Commodity Class</th>
+            <th scope="col">Organization Code</th>
+            <th scope="col">Committed</th>
+            <th scope="col">Obligated</th>
+            <th scope="col">Available</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let detail of constructionDetails; index as i">
+            <th scope="row" class="font-weight-normal">{{detail.fiscalYear}}</th>
+            <th scope="row" class="font-weight-normal">
+              {{[detail.funding?.projectFundingNodeRef?.name, detail.funding?.projectFundingNodeRef?.description] | stringArrayConcat: ' - '}}
+              <span *ngIf="detail.funding?.projectFundingNodeRef?.name || '' !== ''" [outsideClick]="true"
+                    [popoverContext]="{fundingNodeRef: detail.funding?.projectFundingNodeRef}"
+                    [popoverTitle]="'Appropriation Information'" [popover]="sloaPopover"
+                    class="fas fa-exclamation-circle"
+                    placement="right" tabindex="0" triggers="mouseenter focus">
+          </span>
+            </th>
+            <td>{{[detail.funding?.expenseFundingNodeRef?.name, detail.funding?.expenseFundingNodeRef?.description] | stringArrayConcat: ' - '}}</td>
+            <td>{{[detail.funding?.commodityCodeRef?.code, detail.funding?.commodityCodeRef?.name] | stringArrayConcat: ' - '}}</td>
+            <td>{{[detail.organizationCodeRef?.code, detail.organizationCodeRef?.name] | stringArrayConcat: ' - '}}</td>
+            <td>{{detail.committedAmount | currency}}</td>
+            <td>{{detail.obligatedAmount | currency}}</td>
+            <td>{{detail.availableAmount | currency}}</td>
+          </tr>
+          <tr *ngIf="(constructionDetails?.length || 0) > 0">
+            <td colspan="4"></td>
+            <th scope="row">Total</th>
+            <td><strong>{{totalCommittedAmount | currency}}</strong></td>
+            <td></td>
+            <td><strong>{{totalAvailableAmount | currency}}</strong></td>
+          </tr>
+          <tr *ngIf="(constructionDetails?.length || 0) < 1" role="row">
+            <td colspan="9" style="text-align: center;">No Construction Funding Details Found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<ng-template #sloaPopover let-fundingNodeRef="fundingNodeRef">
+  <strong>Fund ID:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.mainAccountCode}}<br/>
+  <strong>Functional Area:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.functionalArea}}<br/>
+  <strong>Fund Target:</strong> {{fundingNodeRef.target | currency}}<br/>
+  <strong>Fund Start Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].beginDate | dmlesDate}}<br/>
+  <strong>Fund End Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].endDate | dmlesDate}}
+</ng-template>

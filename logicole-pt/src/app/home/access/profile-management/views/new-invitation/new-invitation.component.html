@@ -1,0 +1,72 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">New Invitation page loaded. The next four pages will allow you to create a new profile and send an invitation for that user to accept the profile.</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="1">
+      <span class="h4" tabindex="0">New Invitation</span>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header" role="heading" aria-level="2">
+              <span class="h5" tabindex="0" aria-label="Profile Lookup panel. Search for other profiles based on the email information you enter. Select one of the profiles found to help define the new profile.">Profile Lookup</span>
+            </div>
+            <div class="card-body">
+              <div class="input-group">
+                <input id="emailSearchInput" type="text" class="form-control" [(ngModel)]="emailSearchInput"
+                       placeholder="Search for user profiles via email..." aria-label="Search via email"
+                       (keyup.enter)="lookupEmailAddress()">
+                <div class="input-group-append">
+                  <lc-button type="search" (buttonClicked)="lookupEmailAddress()"
+                             buttonId="emailSearchButton" [titleAsTooltip]="true"
+                             [isDisabled]="emailSearchInput.length <= 0"></lc-button>
+                </div>
+              </div>
+              <div class="card mt-2" [class.d-none]="!searchExecuted">
+                <lc-data-wrapper #profilesWrapper [settings]="wrapperSettings"
+                                 (dataDisplayUpdated)="profilesDataDisplayUpdated($event)">
+                  <div class="table-responsive" tabindex="0">
+                    <table class="table table-hover table-striped table-sm table-clickable m-0"
+                           tabindex="0"
+                           [attr.aria-label]="wrapperSettings.title"
+                           [attr.aria-rowcount]="profilesWrapper.recordCount + 1">
+                      <thead>
+                      <tr role="row">
+                        <th scope="col" tabindex="0">Profile Name</th>
+                        <th scope="col" tabindex="0">First Name</th>
+                        <th scope="col" tabindex="0">Last Name</th>
+                        <th scope="col" tabindex="0">Email</th>
+                        <th scope="col" tabindex="0">Work Phone Number</th>
+                      </tr>
+                      </thead>
+                      <tbody role="rowgroup">
+                      <tr role="row" *ngFor="let profile of userProfiles; trackBy: trackProfile"
+                          (click)="selectLookupUserProfile(profile)">
+                        <td role="cell" tabindex="0">{{profile.profileName}}</td>
+                        <td role="cell" tabindex="0">{{profile.firstName}}</td>
+                        <td role="cell" tabindex="0">{{profile.lastName}}</td>
+                        <td role="cell" tabindex="0">{{profile.email}}</td>
+                        <td role="cell" tabindex="0">{{profile.phoneNumbers}}</td>
+                      </tr>
+                      <tr role="cell" tabindex="0" *ngIf="userProfiles === null || userProfiles.length === 0">
+                        <td role="cell" tabindex="0" colspan="5" align="center">No records found</td>
+                      </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </lc-data-wrapper>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <lc-profile-identification></lc-profile-identification>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer" role="navigation">
+      <lc-button buttonId="backButton" type="back" [titleAsTooltip]="true" title="Go back to Profile Management" (buttonClicked)="goToUserProfileManagement()"></lc-button>
+      <lc-button buttonId="nextButton" type="next" classes="float-right" [titleAsTooltip]="true" title="Next" tabindex="0" [isDisabled]="this.profileIdentificationComponent.profileIdentificationForm.invalid" (buttonClicked)="goToAccessPage()"></lc-button>
+    </div>
+  </div>
+</ui-view>

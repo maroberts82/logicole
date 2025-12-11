@@ -1,0 +1,70 @@
+<div class="card" >
+  <div class="card-header">
+    <lc-review-status-result-label [reviewName]="reviewName"></lc-review-status-result-label>
+    <div class="float-right" *ngIf="!isPrintView">
+      <lc-notes-attachments-buttons [name]="facilitiesSectionName" [isAttachmentSectionAccumulative]="true"
+                                    [hasPermission]="requestService.hasFacilitiesPermission"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <lc-review-comments [review]="requestService.reviewSelected"
+                      reviewId="facilitiesReviewComments"
+                      *ngIf="requestService.performingReview(reviewName)"></lc-review-comments>
+  <div class="table-responsive" tabindex="0">
+    <table class="table table-striped" id="facilitiesTable">
+      <thead>
+      <tr>
+        <th scope="col">Utility</th>
+        <th scope="col">Specifications</th>
+        <th scope="col" class="text-center" title="Is this a requirement of the equipment?">Required</th>
+        <th scope="col" class="text-center" title="Is it currently available for the equipment?">Available</th>
+        <th scope="col" class="text-center">Comments</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr id="facilities{{index}}"
+          *ngFor="let utility of requestService.request.facilityInformation.utilities; let index=index">
+        <td>{{utility.name}}</td>
+        <td>{{utility.specifications}}</td>
+        <td class="text-center">
+          <label title="{{utility.name}} is required" [attr.aria-label]="utility.name + ' is required'"
+                 *ngIf="utility.required">Yes</label>
+          <label title="{{utility.name}} is not required" [attr.aria-label]="utility.name + ' is not required'"
+                 *ngIf="utility.na">No</label>
+        </td>
+        <td class="text-center">
+          <label title="{{utility.name}} is available" [attr.aria-label]="utility.name + ' is available'"
+                 *ngIf="utility.available">Yes</label>
+          <label title="{{utility.name}} is not available" [attr.aria-label]="utility.name + ' is not available'"
+                 *ngIf="!utility.available && !utility.availableUnknown">No</label>
+          <label title="{{utility.name}} availability unknown"
+                 [attr.aria-label]="utility.name + ' availability unknown'"
+                 *ngIf="utility.availableUnknown">Unknown</label>
+        </td>
+        <td>{{utility.comments}}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <div class="col-sm-6">
+      <div class="form-group">
+        <p id="facilityModification"><label for="facilityModification">Facility Modification: </label>
+          {{(requestService.request.facilityInformation.facilityModifications ? requestService.request.facilityInformation.facilityModifications : 'None')}}
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-sm-6">
+      <div class="form-group">
+        <p id="facilityModificationCosts"><label for="facilityModificationCosts">Estimated Facility Modification
+          Costs: </label>
+          {{(requestService.request.facilityInformation.facilityModificationCost | currency)}}
+          <span class="color-blue text-italic" *ngIf="requestService.request.facilityInformation.includedCost"> - Cost Included in Request</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

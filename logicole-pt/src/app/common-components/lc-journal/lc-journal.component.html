@@ -1,0 +1,349 @@
+<lc-data-wrapper
+  #journalDataWrapper
+  [settings]="journalDataWrapperSettings"
+  [dataList]="journals"
+  (dataDisplayUpdated)="onDataDisplayUpdated($event)"
+  (headerButtonClicked)="onHeaderButtonClicked()"
+  (refreshButtonClicked)="onRefreshButtonClicked()">
+  <div *ngIf="!isReadOnly && journalToAdd">
+    <div class="container-fluid p-2">
+      <div class="row">
+        <div class="col-10">
+          <div class="row">
+            <label class="col-1 font-weight-bold text-nowrap"><em class="fas fa-book"></em> Subject: </label>
+            <lc-text-input class="col-11"
+                           placeholder="Subject"
+                           label="Subject"
+                           [hideLabel]="true"
+                           [inputId]="journalsId + 'journalSubject'"
+                           [charLimit]="60"
+                           [isRequired]="true"
+                           [(ngModel)]="journalToAdd.journalSubject">
+            </lc-text-input>
+          </div>
+          <div class="row">
+            <label class="col-1 font-weight-bold text-nowrap">Entry: </label>
+            <lc-text-area-input class="col-11"
+                                placeholder="Entry"
+                                title="Entry"
+                                [hideLabel]="true"
+                                [inputId]="journalsId + 'journalEntry'"
+                                [charLimit]="journalCharLimit"
+                                [isRequired]="true"
+                                [rows]="6"
+                                [(ngModel)]="journalToAdd.journalEntry">
+            </lc-text-area-input>
+          </div>
+        </div>
+        <div class="col-2 text-right">
+          <lc-button buttonId="{{'saveNewJournalButton' + journalsId}}"
+                     type="save" text="Save" title="Save New Journal"
+                     [isDisabled]="!journalToAdd.journalEntry || journalToAdd.journalEntry === '' || !journalToAdd.journalSubject || journalToAdd.journalSubject === ''"
+                     (click)="onSaveNewJournal()"></lc-button>
+          <lc-button buttonId="{{'cancelSaveNewJournalButton' + journalsId}}"
+                     type="cancel" title="Cancel New Journal"
+                     (click)="onCancelSaveNewJournal()"></lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div *ngFor="let journal of displayJournals; trackBy: trackJournals; index as i"
+       class="border-bottom-journals" [class.striped-row]="i%2 !== 0"
+       id="{{'journal' + journalsId + i}}">
+    <div class="container-fluid p-2">
+      <div class="row">
+        <div class="col-10">
+          <ng-container *ngIf="!journal.isMarkedForEditing">
+            <div class="row">
+              <label class="col-1 font-weight-bold text-nowrap"><em class="fas fa-book"></em> Subject: </label>
+              <span class="col-11 text-left">{{journal.journalSubject}}</span>
+            </div>
+            <div class="row mb-2">
+              <label class="col-1 font-weight-bold text-nowrap">Entry: </label>
+              <span class="col-11 text-left">{{journal.journalEntry}}</span>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="!isReadOnly && journal.isMarkedForEditing && journal.canBeEdited">
+            <div class="row">
+              <label class="col-1 font-weight-bold text-nowrap"><em class="fas fa-book"></em> Subject: </label>
+              <lc-text-input class="col-11"
+                             [hideLabel]="true"
+                             placeholder="Subject"
+                             [inputId]="'journalSubject' + journalsId + i"
+                             [charLimit]="60"
+                             [isRequired]="true"
+                             [(ngModel)]="journal.journalSubject">
+              </lc-text-input>
+            </div>
+            <div class="row mb-2">
+              <label class="col-1 font-weight-bold text-nowrap">Entry: </label>
+              <lc-text-area-input class="col-11"
+                                  [hideLabel]="true"
+                                  placeholder="Entry"
+                                  [inputId]="'journalEntry' + journalsId + i"
+                                  [isRequired]="true"
+                                  [charLimit]="journalCharLimit"
+                                  [rows]="6"
+                                  [(ngModel)]="journal.journalEntry">
+              </lc-text-area-input>
+            </div>
+          </ng-container>
+          <div class="row">
+            <span class="col-3">
+              <label class="font-weight-bold">Date Entered: </label>
+              <em>{{journal.createdDate | dmlesDateTime}}</em>
+            </span>
+            <span *ngIf="journal.modifiedDate && journal.modifiedDate !== journal.createdDate" class="col-3 text-primary">
+              <label class="font-weight-bold">Date Modified: </label>
+              <em>{{journal.modifiedDate | dmlesDateTime}}</em>
+            </span>
+            <span *ngIf="journal.firstName && journal.lastName" class="col-3">
+              <label class="font-weight-bold text-right ">Author: </label>
+              <span class="text-secondary">{{journal.firstName}} {{journal.lastName}}</span>
+            </span>
+          </div>
+        </div>
+        <div *ngIf="!isReadOnly && journal.canBeEdited" class="col-2 text-right">
+          <div *ngIf="!journal.isMarkedForDelete" class="btn-group center-block" role="group"
+               aria-label="journalActions">
+            <ng-container *ngIf="journal.isMarkedForEditing">
+              <lc-button buttonId="{{'saveJournalButton' + journalsId + i}}"
+                         type="save" title="Save Journal"
+                         [isDisabled]="!journal.journalEntry || journal.journalEntry === '' || !journal.journalSubject || journal.journalSubject === ''"
+                         (click)="onSaveJournal(journal)"></lc-button>
+              <lc-button buttonId="{{'cancelSaveJournalButton' + journalsId + i}}"
+                         type="cancel" title="Cancel"
+                         (click)="onCancelSaveJournal(journal)"></lc-button>
+            </ng-container>
+            <ng-container *ngIf="!isRemovingJournal && !isEditingJournal && !isReadOnly && !isEditingAction">
+              <a class="float-right vertical-line-right pr-2 cursor-pointer"
+                 id="{{'editJournalButton' + journalsId + i}}"
+                 title="Edit Journal"
+                 (click)="onEditJournal(journal)">
+                <em class="fas fa-edit"></em>
+              </a>
+              <a class="float-right pl-2 cursor-pointer"
+                 id="{{'removeJournalButton' + journalsId + i}}"
+                 title="Delete Journal"
+                 (click)="onRemoveJournal(journal)">
+                <em class="fas fa-trash"></em>
+              </a>
+            </ng-container>
+          </div>
+          <div *ngIf="journal.isMarkedForDelete && !isReadOnly" class="btn-group center-block" role="group"
+               aria-label="journalActions">
+            <a class="float-right vertical-line-right pr-2 cursor-pointer"
+               id="{{'cancelDeleteJournalButton' + journalsId + i}}"
+               title="Cancel Delete" tabindex="0"
+               aria-label="Click to cancel removing this journal"
+               (click)="onCancelRemoveJournal(journal)">
+              <em class="fas fa-times text-danger"></em>
+            </a>
+            <a class="float-right pl-2 cursor-pointer"
+               id="{{'confirmRemoveJournalButton' + journalsId + i}}"
+               title="Confirm Delete"
+               aria-label="Click to confirm removing this journal"
+               (click)="onConfirmRemoveJournal(journal)">
+              <em class="fas fa-check"></em>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <div class="action-wrapper">
+            <lc-expand-collapse
+              #lcExpandCollapse
+              headerTitle='Actions ({{journal.journalActions.length}})'
+              id="{{'journalActions' + i + journalsId}}"
+              [collapsed]="true">
+              <div header="descriptionHeader">
+                <ng-container *ngIf="!isReadOnly && !isNewAction && !isEditingAction">
+                  <lc-button type="new" classes="btn-sm float-left"
+                             buttonId="{{'newActionButton' + journalsId + i}}"
+                             title=""
+                             text="New"
+                             ariaLabel="New Action"
+                             (click)="lcExpandCollapse.collapsed=false; onNewAction(journal)">
+                  </lc-button>
+                </ng-container>
+                <ng-container
+                  *ngIf="!isReadOnly && isNewAction && journal.journalId === journalBeingEdited.journalId">
+                  <lc-button type="cancel" classes="btn-sm float-right ml-2"
+                             buttonId="{{'cancelActionButton' + journalsId + i}}"
+                             title=""
+                             ariaLabel="Cancel"
+                             (click)="cancelNewAction()">
+                  </lc-button>
+                  <lc-button type="save" classes="btn-sm float-right"
+                             buttonId="{{'saveActionButton' + journalsId + i}}"
+                             title=""
+                             ariaLabel="Save"
+                             [isDisabled]="!newJournalAction.journalAction || newJournalAction.journalAction === ''"
+                             (click)="onSaveNewAction(journal)">
+                  </lc-button>
+                </ng-container>
+              </div>
+              <div section>
+                <div class="card-body">
+                  <div *ngIf="isNewAction && journal.journalId === journalBeingEdited.journalId"
+                       [class.striped-row]="i%2 !== 0">
+                    <div class="container-fluid p-0 pb-2">
+                      <div class="row">
+                        <span class="col-3">
+                          <lc-date-input
+                            label="Date Required:"
+                            [inputId]="'requestedDate' + journalsId + i"
+                            [(ngModel)]="newJournalAction.requiredDate">
+                          </lc-date-input>
+                        </span>
+                        <span class="col-3">
+                          <lc-date-input
+                            label="Date Completed:"
+                            [inputId]="'completedDate' + journalsId + i"
+                            [(ngModel)]="newJournalAction.completedDate">
+                          </lc-date-input>
+                        </span>
+                      </div>
+                      <div class="row">
+                        <lc-text-area-input class="col-12"
+                                            label="Action:"
+                                            placeholder="Action"
+                                            [isRequired]="true"
+                                            [inputId]="'journalAction' + journalsId + i"
+                                            [rows]="6"
+                                            [(ngModel)]="newJournalAction.journalAction">
+                        </lc-text-area-input>
+                      </div>
+                    </div>
+                  </div>
+                  <div *ngFor="let action of journal.journalActions; index as j" class="action-borders action-padding"
+                       [class.striped-row]="i%2 !== 0" id="{{'action' + journalsId + i + '-' + j}}">
+                    <div class="container-fluid p-0 pre-wrap" aria-label="journal text">
+                      <div class="row">
+                        <div class="col-10">
+                          <ng-container *ngIf="!action.isMarkedForEditing">
+                            <div class="row">
+                              <span class="col-3">
+                                <label class="font-weight-bold">Date Required: </label>
+                                <span>{{action.requiredDate | dmlesDateTime}}</span>
+                              </span>
+                              <span class="col-3">
+                                <label class="font-weight-bold">Date Completed: </label>
+                                <span>{{action.completedDate | dmlesDateTime}}</span>
+                              </span>
+                              <span *ngIf="action.modifiedDate && action.modifiedDate !== action.createdDate" class="col-3 text-primary">
+                                <label class="font-weight-bold">Date Modified: </label>
+                                <em>{{action.modifiedDate | dmlesDateTime}}</em>
+                              </span>
+                              <span *ngIf="action.firstName && action.lastName" class="col-3">
+                                <label class="font-weight-bold text-right ">Author: </label>
+                                <span class="text-secondary">{{action.firstName}} {{action.lastName}}</span>
+                              </span>
+                            </div>
+                            <div class="row">
+                              <label class="col-1 font-weight-bold text-nowrap">Action: </label>
+                              <span class="col-11 text-left">{{action.journalAction}}</span>
+                            </div>
+                          </ng-container>
+                          <ng-container *ngIf="action.isMarkedForEditing">
+                            <div class="row mb-2">
+                              <span class="col-4">
+                                <label class="font-weight-bold">Date Required: </label>
+                                <em>{{action.requiredDate | dmlesDateTime}}</em>
+                              </span>
+                              <span class="col-3">
+                                <lc-date-input
+                                  label="Date Completed:"
+                                  [inputId]="action.journalActionId + 'completedDate'"
+                                  [(ngModel)]="action.completedDate">
+                                </lc-date-input>
+                              </span>
+                            </div>
+                            <div class="row">
+                              <lc-text-area-input class="col-12"
+                                                  label="Action:"
+                                                  placeholder="Add a action"
+                                                  [inputId]="action.journalActionId + 'actionText'"
+                                                  [(ngModel)]="action.journalAction"
+                                                  [charLimit]="journalCharLimit"
+                                                  [rows]="6">
+                              </lc-text-area-input>
+                            </div>
+                          </ng-container>
+                        </div>
+                        <div class="col-2 text-right">
+                          <div *ngIf="action.isMarkedForDelete" class="btn-group center-block" role="group"
+                               aria-label="journalActions">
+                            <a class="float-right vertical-line-right pr-2 cursor-pointer"
+                               id="{{'cancelRemoveActionButton' + journalsId + i + '-' + j}}"
+                               title="Cancel Delete" tabindex="0"
+                               aria-label="Click to cancel removing this action"
+                               (click)="onCancelRemoveAction(action)">
+                              <em class="fas fa-times text-danger"></em>
+                            </a>
+                            <a class="float-right pl-2 cursor-pointer"
+                               id="{{'confirmRemoveActionButton' + journalsId + i + '-' + j}}"
+                               title="Confirm Delete"
+                               aria-label="Click to confirm removing this action"
+                               (click)="onConfirmRemoveAction(journal, action)">
+                              <em class="fas fa-check"></em>
+                            </a>
+                          </div>
+                          <div *ngIf="!action.isMarkedForDelete" class="btn-group center-block" role="group"
+                               aria-label="journalActions">
+                            <ng-container *ngIf="action.isMarkedForEditing">
+                              <a class="float-right vertical-line-right pr-2 cursor-pointer"
+                                 id="{{'saveEditActionButton' + journalsId + i + '-' + j}}"
+                                 title="Save Action"
+                                 aria-label="Click to save this action"
+                                 (click)="onSaveAction(journal, action)">
+                                <em class="fas fa-save"></em>
+                              </a>
+                              <a class="float-right pl-2 cursor-pointer"
+                                 id="{{'cancelEditActionButton' + journalsId + i + '-' + j}}"
+                                 title="Cancel Save Action"
+                                 aria-label="Click to cancel saving this action"
+                                 (click)="onCancelEditAction(journal, action)">
+                                <em class="fas fa-window-close text-danger"></em>
+                              </a>
+                            </ng-container>
+                            <ng-container *ngIf="!isReadOnly && !isRemovingAction && !isEditingAction">
+                              <a class="float-right vertical-line-right pr-2 cursor-pointer"
+                                 id="{{'editActionButton' + journalsId + i + '-' + j}}"
+                                 title="Edit Action"
+                                 aria-label="Click to edit this action"
+                                 (click)="onEditAction(action)">
+                                <em class="fas fa-edit"></em>
+                              </a>
+                              <a class="float-right pl-2 cursor-pointer"
+                                 id="{{'removeActionButton' + journalsId + i + '-' + j}}"
+                                 title="Delete Action"
+                                 aria-label="Click to remove this action"
+                                 (click)="onRemoveAction(action)">
+                                <em class="fas fa-trash"></em>
+                              </a>
+                            </ng-container>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </lc-expand-collapse>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div *ngIf="displayJournals === null || displayJournals.length === 0" class="container-fluid p-2">
+    <div class="row">
+      <div class="col-12 text-center">
+        No journals found
+      </div>
+    </div>
+  </div>
+
+</lc-data-wrapper>

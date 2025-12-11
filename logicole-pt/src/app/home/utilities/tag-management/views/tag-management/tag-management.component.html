@@ -1,0 +1,138 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Tag Management Search page loaded</span>
+  <div class="container-fluid">
+    <div class="row mb-3">
+      <div class="col-4">
+        <div class="form-group">
+          <lc-dropdown
+            inputId="businessAreaOptions"
+            name="businessAreaOptions"
+            label="Business Area"
+            placeHolder="Select a Business Area"
+            loadingText="Loading ..."
+            bindLabel="text"
+            [options]="businessAreaOptions"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [isRequired]="true"
+            [loading]="isBusinessAreaOptionsLoading"
+            [(ngModel)]="selectedBusinessArea"
+            (valueChange)="onSelectedBusinessAreaChanged()">
+          </lc-dropdown>
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="selectedBusinessArea">
+      <ng-container *ngIf="!showTagCard">
+        <lc-button type="new"
+                   buttonId="createNewTagButton" text="New Tag"
+                   title="Click to create a new tag"
+                   tooltipPlacement="top"
+                   aria-label="Click to create a new tag"
+                   (buttonClicked)="createTag()"
+                   *ngIf="canCreate"
+                   [titleAsTooltip]="false">
+        </lc-button>
+      </ng-container>
+
+      <div class="card mb-2" *ngIf="showTagCard">
+        <div class="card-header" tabindex="0">{{title}}</div>
+        <div class="card-body row">
+          <div class="col">
+            <form #tagForm="ngForm" id="tagForm" name="tagForm">
+              <div class="row">
+                <div class="col-3">
+                  <div class="form-group">
+                    <lc-text-input
+                      inputId="name"
+                      name="name"
+                      label="Name"
+                      [isRequired]="true"
+                      [(ngModel)]="tagCopy.name">
+                    </lc-text-input>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            buttonId="cancelTagBtn"
+            type="cancel"
+            (buttonClicked)="cancel()">
+          </lc-button>
+          <div class="float-right">
+            <lc-button
+              buttonId="saveTagBtn"
+              type="save"
+              (buttonClicked)="saveTag()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-2">
+        <lc-data-wrapper #tagDataWrapper [settings]="tagWrapperSettings"
+                         [isLoading]="isSearchLoading"
+                         (dataDisplayUpdated)="tagSearchResults=$event"
+                         (refreshButtonClicked)="loadTags()">
+          <table id="assetsTable" class="table table-striped" role="table"
+                 [attr.aria-label]="tagWrapperSettings.title"
+                 [attr.aria-rowcount]="tagDataWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Tag</th>
+              <th role="columnheader" scope="col">Business Area</th>
+              <th role="columnheader" scope="col">Managed By</th>
+              <th role="columnheader" scope="col"></th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" *ngFor="let tag of tagSearchResults; trackBy: trackTags; index as i" id="{{'tag' + i}}">
+              <td role="cell">
+                <a *ngIf="canEdit" href="javascript:void(0);"
+                   aria-label="View tag details"
+                   title="View tag details"
+                   (click)="viewTagDetails(tag)">
+                  {{tag.name}}
+                </a>
+                <div *ngIf="!canEdit">{{tag.name}}</div>
+              </td>
+              <td role="cell">
+                {{tag.businessArea}}
+              </td>
+              <td role="cell">
+                {{tag.tagManagedByNodeRef.name}}
+              </td>
+              <td>
+                <span *ngIf="currentNodeId == tag.tagManagedByNodeRef.id || isRootUser">
+                  <lc-button *ngIf="canDelete"
+                             buttonId="deleteTagButton{{i}}"
+                             type="delete"
+                             class="float-right"
+                             text="" (buttonClicked)="onConfirmDeleteTag(tag)">
+                  </lc-button>
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="tagSearchResults === null || tagSearchResults.length === 0">
+              <td colspan="4" class="text-center" >
+                No tags found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </ng-container>
+  </div>
+</ui-view>
+<lc-message-box2 messageBoxId="confirmDeleteTagBox"
+                 #confirmDeleteTagBox
+                 title="Warning: Confirm Tag Deletion"
+                 [configuration]="confirmDeleteTagBoxConfig"
+                 (buttonClicked)="onConfirmDeleteTagBox($event)">
+  <span>If deleted, this Tag will no longer be available for selection. Are you sure you want to delete the Tag?</span>
+</lc-message-box2>

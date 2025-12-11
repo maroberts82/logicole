@@ -1,0 +1,150 @@
+<span class="sr-only" role="alert" aria-live="assertive">{{pageTitle}} loaded</span>
+<div class="card">
+  <div class="card-header bg-gradient-secondary text-white lc-card-header">
+    <span class="h4 lc-card-header-text" id="pageTitle">{{pageTitle}}</span>
+    <div class="float-right">
+      <lc-button buttonId="finalizeMaintenanceProcedure" type="finalize"
+                 title="Finalize Maintenance Procedure"
+                 ariaLabel="Finalize Maintenance Procedure"
+                 (buttonClicked)="onFinalizeClicked()"
+                 *ngIf="maintenanceProcedure.isDraft && isAllowedToFinalize"
+                 [isDisabled]="isEditDisabled">
+      </lc-button>
+      <lc-button buttonId="inactivateMaintenanceProcedure" type="close"
+                 text="Set Inactive"
+                 title="Set Maintenance Procedure Inactive"
+                 ariaLabel="Inactivate Maintenance Procedure"
+                 (buttonClicked)="onInactivateClicked()"
+                 *ngIf="!maintenanceProcedure.isDraft && maintenanceProcedure.isActive && isAllowedToInactivate"
+                 [isDisabled]="isEditDisabled">
+      </lc-button>
+      <lc-button buttonId="promoteMaintenanceProcedure" type="promote"
+                 title="Promote Maintenance Procedure to Agency"
+                 ariaLabel="Promote Maintenance Procedure"
+                 (buttonClicked)="onPromoteClicked()"
+                 *ngIf="!maintenanceProcedure.isDraft && isAllowedToPromote"
+                 [isDisabled]="isEditDisabled">
+      </lc-button>
+      <ng-container *ngIf="isAllowedToEdit && !maintenanceProcedure.isDraft">
+        <lc-button buttonId="newMaintenanceProcedureVersion" type="new"
+                   text="New Version"
+                   title="New Maintenance Procedure Version"
+                   ariaLabel="New Maintenance Procedure Version"
+                   (buttonClicked)="onNewVersion()"
+                   *ngIf="!isInEdit"
+                   [isDisabled]="isEditDisabled"></lc-button>
+      </ng-container>
+      <ng-container *ngIf="isAllowedToCloneAgency && isAgencyLevel && !maintenanceProcedure.isDraft">
+        <lc-button buttonId="cloneAgencyMaintenanceProcedure" type="new"
+                   text="Clone"
+                   title="Clone Maintenance Procedure to Site"
+                   ariaLabel="Clone Agency Maintenance Procedure"
+                   (buttonClicked)="onCloneAgencyMaintenanceProcedure()"
+                   *ngIf="!isInEdit"
+                   [isDisabled]="isEditDisabled"></lc-button>
+      </ng-container>
+      <lc-button buttonId="maintenanceProcedureChecklist" type="other"
+                 text="Checklist"
+                 icon="fa-clipboard-check"
+                 title="View Maintenance Procedure Checklist"
+                 ariaLabel="Maintenance Procedure Checklist"
+                 (buttonClicked)="onViewChecklist()"
+                 *ngIf="isAllowedToViewChecklist"
+                 [isDisabled]="isEditDisabled">
+      </lc-button>
+      <ng-container *ngIf="isAllowedToEdit && maintenanceProcedure.isDraft">
+        <lc-button buttonId="editMaintenanceProcedureHeader" type="edit"
+                   ariaLabel="Edit Maintenance Procedure Header"
+                   (buttonClicked)="onEdit()"
+                   *ngIf="!isInEdit"
+                   [isDisabled]="isEditDisabled"></lc-button>
+        <lc-button buttonId="saveMaintenanceProcedureHeader" type="save"
+                   ariaLabel="Save Edits to Maintenance Procedure Header"
+                   (buttonClicked)="onUpdate()"
+                   *ngIf="isInEdit"></lc-button>
+        <lc-button buttonId="cancelEditMaintenanceProcedureHeader" type="cancel"
+                   ariaLabel="Cancel Edits to Maintenance Procedure Header"
+                   (buttonClicked)="onCancelEdit()"
+                   *ngIf="isInEdit"></lc-button>
+      </ng-container>
+    </div>
+  </div>
+  <div class="card-body">
+    <form #maintenanceProcedureForm="ngForm" id="maintenanceProcedureForm" name="maintenanceProcedureForm">
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value *ngIf="!isInEdit"
+                                   id="procedureTitle"
+                                   label="Procedure Title"
+                                   [value]="maintenanceProcedure.procedureTitle"></lc-readonly-label-value>
+          <lc-text-input *ngIf="isInEdit"
+                         inputId="procedureTitle"
+                         name="procedureTitle"
+                         label="Procedure Title"
+                         [isRequired]="true"
+                         [(ngModel)]="maintenanceProcedure.procedureTitle"></lc-text-input>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value id="procedureNumber"
+                                   label="Procedure Number"
+                                   [value]="maintenanceProcedure.procedureIdentifier"></lc-readonly-label-value>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value id="versionNumber"
+                                   label="Version Number"
+                                   [value]="maintenanceProcedure.versionNumber"></lc-readonly-label-value>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value id="versionDate"
+                                   label="Version Date"
+                                   [value]="maintenanceProcedure._metadata?.modifiedDate | dmlesDate"></lc-readonly-label-value>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value id="draft"
+                                   label="Draft"
+                                   [value]="maintenanceProcedure.isDraft | dmlesTrueFalse"></lc-readonly-label-value>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value id="activeIndicator"
+                                   label="Active"
+                                   [value]="maintenanceProcedure.isActive | dmlesTrueFalse"></lc-readonly-label-value>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<lc-message-box2 #confirmFinalizeMessageBox
+                 messageBoxId="confirmFinalizeMessageBox"
+                 title="Confirmation"
+                 (buttonClicked)="onConfirmFinalize($event)"
+                 [configuration]="confirmMessageBoxConfiguration"
+                 message="Are you sure you want to finalize this Maintenance Procedure?"></lc-message-box2>
+
+<lc-message-box2 #confirmPromoteMessageBox
+                 messageBoxId="confirmPromoteMessageBox"
+                 title="Confirmation"
+                 (buttonClicked)="onConfirmPromote($event)"
+                 [configuration]="confirmMessageBoxConfiguration"
+                 message="Are you sure you want to promote this Maintenance Procedure to a new Agency-level Maintenance Procedure?"></lc-message-box2>
+
+<lc-message-box2 #confirmCloneMessageBox
+                 messageBoxId="confirmCloneMessageBox"
+                 title="Confirmation"
+                 (buttonClicked)="onConfirmClone($event)"
+                 [configuration]="confirmMessageBoxConfiguration"
+                 message="Are you sure you want to clone this Maintenance Procedure?"></lc-message-box2>
+
+<lc-message-box2 #confirmNewVersionMessageBox
+                 messageBoxId="confirmNewVersionMessageBox"
+                 title="Confirmation"
+                 (buttonClicked)="onConfirmNewVersionButtonClicked($event)"
+                 [configuration]="confirmMessageBoxConfiguration"
+                 message="Are you sure you want to create a new version of this Maintenance Procedure?"></lc-message-box2>
+
+<lc-message-box2 #confirmInactivateMessageBox
+                 messageBoxId="confirmInactivateMessageBox"
+                 title="Confirmation"
+                 (buttonClicked)="onConfirmInactivateButtonClicked($event)"
+                 [configuration]="confirmMessageBoxConfiguration"
+                 message="Are you sure you want to inactivate this Maintenance Procedure?"></lc-message-box2>

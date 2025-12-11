@@ -1,0 +1,77 @@
+<lc-data-wrapper
+    #drawingsWrapper
+    [isLoading]="isLoading"
+    [settings]="drawingsWrapperSettings"
+    [pagingSelections]="drawingsPagingSelections"
+    (allDataUpdated)="allDataUpdated($event)"
+    (dataDisplayUpdated)="dataDisplayUpdated($event)"
+    (headerButtonClicked)="headerButtonClicked($event)"
+    (refreshButtonClicked)="onRefreshButtonClicked()">
+  <div
+    aria-label="The table below lists the results of the search. View drawing details by clicking on a row."
+    tabindex="0">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped table-sm m-0"
+             [attr.aria-label]="drawingsWrapperSettings.title"
+             [attr.aria-rowcount]="drawingsWrapper.recordCount + 1">
+        <thead>
+        <tr>
+          <th *ngIf="isAdvancedOptionsEnabled" scope="col" class="text-center no-padding switch-column">
+            <lc-checkbox
+              checkBoxId="selectAllCheckbox"
+              ariaLabel="Click to select all or un-select all"
+              title="Click to select all or un-select all"
+              (change)="toggleAllCheckboxes(isAllSelected)"
+              [(ngModel)]="isAllSelected"
+            >
+            </lc-checkbox>
+          </th>
+          <th scope="col">Drawing Name</th>
+          <th scope="col">Unit of Measure</th>
+          <th scope="col">File Size</th>
+          <th scope="col">Uploaded Date</th>
+          <th scope="col">Uploaded By</th>
+          <th scope="col">Installation Name</th>
+          <th scope="col">Site Name</th>
+          <th scope="col">Facility Name</th>
+          <th scope="col">Facility Number</th>
+          <th scope="col">Floor Number</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr id="{{'drawingSummary' + i}}"
+            *ngFor="let drawingSummary of displayedDrawingSummaries; index as i">
+          <td *ngIf="isAdvancedOptionsEnabled" class="text-center">
+            <lc-checkbox
+              ariaLabel="Click to select the row"
+              checkBoxId="drawingSummaryCheckbox{{i}}"
+              title="Click to select the row"
+              [(ngModel)]="drawingSummary.selected">
+            </lc-checkbox>
+          </td>
+          <th scope="row">
+            <a id="{{'drawingName' + i}}"
+               href="javascript:void(0);"
+               title="View drawing details"
+               (click)="onDrawingRowClicked(drawingSummary)">
+              {{drawingSummary.drawingName ? drawingSummary.drawingName : 'No Floor Plan'}}
+            </a>
+          </th>
+          <td>{{drawingSummary.unitOfMeasure}}</td>
+          <td>{{drawingSummary.fileSizeStr}}</td>
+          <td>{{drawingSummary.drawing?.fileRef?.uploadDateTime | dmlesDateTime }}</td>
+          <td>{{drawingSummary.drawing?.fileRef?.uploadedByName}}</td>
+          <td>{{drawingSummary.installationName}}</td>
+          <td>{{drawingSummary.siteRef?.name}}</td>
+          <td>{{drawingSummary.facilityRef?.name}}</td>
+          <td>{{drawingSummary.facilityRef?.facilityNumber}}</td>
+          <th scope="row">{{drawingSummary.floorRef?.identifier}}</th>
+        </tr>
+        <tr *ngIf="displayedDrawingSummaries === null || displayedDrawingSummaries.length === 0">
+          <td [attr.colspan]="isAdvancedOptionsEnabled ? '11' : '10'" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-data-wrapper>

@@ -1,0 +1,103 @@
+<div class="row">
+  <div class="col-6">
+    <div class="form-group">
+      <div class="input-group">
+        <label for="itemSearchInput" class="mr-2"><b><span class="text-danger mr-1">*</span>Product Identifier: </b></label>
+        <input id="itemSearchInput"
+               name="itemSearchInput"
+               type="search"
+               class="form-control" style="padding-right: 60px"
+               aria-label="Search for a Product"
+               placeholder="Search for a Product"
+               [required]="true"
+               [(ngModel)]="searchText"
+               #itemSearchInput="ngModel"
+               (keyup.enter)="searchItems()"/>
+        <div class="input-group-append">
+          <button id="catalogSearchButton" class="btn btn-primary" type="button" (click)="searchItems()">
+            <i class="fas fa-search"></i> Search
+          </button>
+        </div>
+      </div>
+      <div *ngIf="itemSearchInput.invalid && (itemSearchInput.dirty || itemSearchInput.touched)"
+           class="alert">
+        <div *ngIf="itemSearchInput.errors?.required">
+          <span style="color:#AC2925"><i>Product Identifier is required.</i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6">
+    <button type="button" class="btn btn-primary pull-left left-margin-10" (click)="clearSearchResults()"
+            *ngIf="itemSearchResults?.length >0" id="clearResultsButton">
+      <i class="fa fa-list"></i> Clear Search Results
+    </button>
+  </div>
+</div>
+<div tabindex="0" class="max-height-150 border-primary bottom-margin-5 width-100" *ngIf="isSearchClicked && !selectedItem">
+  <table role="table" class="table table-striped table-hover" *ngIf="!isSearchingItem">
+    <thead role="rowgroup">
+    <tr role="row">
+      <th role="columnheader" scope="col" class="p-1">Enterprise Product Identifier</th>
+      <th role="columnheader" scope="col" class="p-1">Description</th>
+      <th role="columnheader" scope="col" class="p-1">Nomenclature</th>
+      <th role="columnheader" scope="col" class="p-1">Manufacturer</th>
+    </tr>
+    </thead>
+    <tbody role="rowgroup">
+    <tr tabindex="0" role="row" *ngFor="let item of itemSearchResults; let index=index" class="cursor-pointer"
+        (click)="selectItem(item)" (keyup.enter)="selectItem(item)" id="product{{index}}">
+      <td role="cell" class="bold p-1">{{item.enterpriseProductIdentifier}}</td>
+      <td role="cell" class="p-1">{{item.longItemDescription | dmlesTitleCase}}</td>
+      <td role="cell" class="p-1">{{item.deviceCode + ' - ' + item.deviceText}}</td>
+      <td role="cell" class="p-1">{{item.manufacturer}}</td>
+    </tr>
+    <tr role="row" *ngIf="itemSearchResults?.length === 0" >
+      <td role="cell" colspan="4" class="p-1" >No products found</td>
+    </tr>
+    </tbody>
+  </table>
+  <lc-loading-icon *ngIf="isSearchingItem"></lc-loading-icon>
+</div>
+<div class="card" *ngIf="selectedItem">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-3">
+        <lc-readonly-label-value label="Enterprise Product Identifier"
+                                 [value]="selectedItem.enterpriseProductIdentifier"></lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Product Description"
+                                 [value]="selectedItem.shortItemDescription | dmlesTitleCase"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Nomenclature Code"
+                                 [value]="selectedItem.deviceCode"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Nomenclature Name"
+                                 [value]="selectedItem.deviceText"></lc-readonly-label-value>
+      </div>
+      <div class="col-sm-2">
+        <lc-button type="other" (buttonClicked)="clearItemSelection()"
+                   icon="fa-times" text="Clear Product Selection"
+                   buttonId="clearItemSelectionButton">
+        </lc-button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-3">
+        <lc-readonly-label-value label="Common Model"
+                                 [value]="selectedItem.commonModel"></lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Manufacturer"
+                                 [value]="selectedItem.manufacturer"></lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Commodity Type"
+                                 [value]="selectedItem.commodityType"></lc-readonly-label-value>
+      </div>
+    </div>
+  </div>
+</div>

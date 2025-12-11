@@ -1,0 +1,213 @@
+<lc-expand-collapse
+  [id]="'facilityAssetReview'"
+  [collapsed]="collapsed"
+  headerTitle='Asset Reviews'>
+  <div header="facilityAssetReviewHeading" *ngIf="canEdit">
+    <lc-button
+      buttonId="assetReviewsAddButton"
+      type="new"
+      ariaLabel="New"
+      classes="btn-sm float-left"
+      [titleAsTooltip]="false"
+      (buttonClicked)="addAsset()"
+      *ngIf="editingAssetReviews"
+    >
+    </lc-button>
+    <lc-button
+      buttonId="assetReviewsEditButton"
+      type="edit"
+      ariaLabel="Edit"
+      [titleAsTooltip]="false"
+      classes="btn-sm float-right"
+      (buttonClicked)="editAssetReviews()"
+      [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+      *ngIf="!editingAssetReviews"
+    >
+    </lc-button>
+    <lc-button
+      buttonId="assetReviewsCancelEditButton"
+      type="cancel"
+      ariaLabel="Cancel"
+      [titleAsTooltip]="false"
+      classes="btn-sm float-right ml-2"
+      (buttonClicked)="cancelEditAssetReviews()"
+      *ngIf="editingAssetReviews"
+    >
+    </lc-button>
+    <lc-button
+      buttonId="assetReviewsSaveButton"
+      type="save"
+      ariaLabel="Save"
+      [titleAsTooltip]="false"
+      classes="btn-sm float-right"
+      (buttonClicked)="save()"
+      *ngIf="editingAssetReviews"
+    >
+    </lc-button>
+  </div>
+  <div section class="card-body" tabindex="0">
+    <div class="d-flex justify-content-end" *ngIf="facilityService.selectedFacility.facilityRpuid">
+      <em class="cursor-pointer">
+          <span class="btn-link"
+                popoverTitle="Authoritative Data"
+                placement="left"
+                container="body"
+                [popover]="popTemplateRpimAssetReview"
+                tabindex="0"
+                triggers="hover focus"
+                data-toggle="collapse" data-target="#rpimAssetReviewsSection" aria-expanded="false"
+                aria-controls="rpimAssetReviewsSection">
+            Authoritative Data <span class="fas fa-info-circle"></span>
+          </span>
+        <ng-template #popTemplateRpimAssetReview let-message="message">
+          <div *ngIf="facilityService.currentRpimAssetReviews.length > 0">
+            Click to view
+          </div>
+          <div
+            *ngIf="facilityService.currentRpimAssetReviews.length === 0">
+            No Authoritative data found
+          </div>
+        </ng-template>
+      </em>
+    </div>
+    <div class="table-responsive border border-primary collapse" tabindex="0" id="rpimAssetReviewsSection">
+      <table class="table table-striped small m-0" aria-label="Authoritative Data">
+        <thead>
+        <tr *ngIf="facilityService.currentRpimAssetReviews.length > 0">
+          <th scope="col" class="text-italic p-1">Review/Event Date</th>
+          <th scope="col" class="text-italic p-1">Type</th>
+          <th scope="col" class="text-italic p-1">Fair Market Value Amount</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr
+          *ngFor="let rpimAssetReview of facilityService.currentRpimAssetReviews | orderBy:'assetReviewDate'; index as i">
+          <td class="p-1">{{rpimAssetReview.assetReviewDate | dmlesDate}}</td>
+          <td class="p-1">{{rpimAssetReview.assetReviewTypeCode}} - {{rpimAssetReview.assetReviewTypeName}}</td>
+          <td class="p-1">{{rpimAssetReview.assetReviewFairMarketValueAmount | currency}}</td>
+        </tr>
+        <tr
+          *ngIf="facilityService.currentRpimAssetReviews === null || facilityService.currentRpimAssetReviews.length === 0">
+          <td colspan="3" class="text-center">No RPIM asset reviews found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped table-sm m-0" *ngIf="!editingAssetReviews" aria-label="Asset Reviews">
+        <thead>
+        <tr *ngIf="facilityService.currentFacilityAssetReviews.length > 0">
+          <th scope="col">Review/Event Date</th>
+          <th scope="col">Type</th>
+          <th scope="col">Description</th>
+          <th scope="col">Identifier</th>
+          <th scope="col">Fair Market Value Amount</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr
+          *ngFor="let facilityAssetReview of facilityService.currentFacilityAssetReviews | orderBy:'reviewDate'; index as i">
+          <td>{{facilityAssetReview.reviewDate | dmlesDate}}</td>
+          <td>{{facilityAssetReview.assetReviewTypeRef?.title}}</td>
+          <td>{{facilityAssetReview.assetReviewDescription}}</td>
+          <td>{{facilityAssetReview.assetReviewIdentifier}}</td>
+          <td *ngIf="facilityAssetReview.assetReviewTypeRef.code === 'APPR'">{{facilityAssetReview.fairMarketValue |
+            currency}}
+          </td>
+          <td *ngIf="facilityAssetReview.assetReviewTypeRef.code !== 'APPR'"></td>
+        </tr>
+        <tr
+          *ngIf="facilityService.currentFacilityAssetReviews === null || facilityService.currentFacilityAssetReviews.length === 0">
+          <td colspan="5" class="text-center">No asset reviews found</td>
+        </tr>
+        </tbody>
+      </table>
+      <table class="table table-striped table-sm m-0" *ngIf="editingAssetReviews" aria-label="Asset Reviews">
+        <thead>
+        <tr *ngIf="assetReviewsToEdit.length > 0">
+          <th scope="col"><span class="text-danger">*</span> Review/Event Date</th>
+          <th scope="col"><span class="text-danger">*</span> Type</th>
+          <th scope="col">Description</th>
+          <th scope="col">Identifier</th>
+          <th scope="col" colspan="2">Fair Market Value Amount</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let facilityAssetReview of assetReviewsToEdit | orderBy:'reviewDate';index as i">
+          <td *ngIf="facilityAssetReview.isReadOnly" style="background-color: #e9ecef">
+            {{facilityAssetReview.reviewDate | dmlesDate}}
+          </td>
+          <td *ngIf="!facilityAssetReview.isReadOnly">
+            <lc-date-input inputId="reviewDate{{i}}" label="Review/Event Date"
+                           title="Enter the date (yyyy-mm-dd) when the asset was reviewed. This is a required field."
+                           [hideLabel]="true" [isRequired]="true"
+                           [(ngModel)]="facilityAssetReview.reviewDate"
+            ></lc-date-input>
+          </td>
+          <td *ngIf="facilityAssetReview.isReadOnly" style="background-color: #e9ecef">
+            {{facilityAssetReview.assetReviewTypeRef?.title}}
+          </td>
+          <td *ngIf="!facilityAssetReview.isReadOnly">
+            <select class="form-control" id="reviewType{{i}}" name="reviewType{{i}}" aria-label="Review Type" [required]="true"
+                    [(ngModel)]="facilityAssetReview.assetReviewTypeRef.id"
+                    (mouseup)="setAssetReviewType(i, facilityAssetReview.assetReviewTypeRef.id)"
+                    (keyup)="setAssetReviewType(i, facilityAssetReview.assetReviewTypeRef.id)"
+                    (change)="setAssetReviewType(i, facilityAssetReview.assetReviewTypeRef.id)">
+              <option [ngValue]=""></option>
+              <option *ngFor="let type of assetReviewTypes | orderBy:'title'" [ngValue]="type.id">
+                {{type.title }}
+              </option>
+            </select>
+          </td>
+          <td *ngIf="facilityAssetReview.isReadOnly && !facilityAssetReview.assetReviewTypeRef.id" style="background-color: #e9ecef">
+            {{facilityAssetReview.assetReviewDescription}}
+          </td>
+          <td *ngIf="!facilityAssetReview.isReadOnly || facilityAssetReview.assetReviewTypeRef.id">
+            <lc-text-input [(ngModel)]="facilityAssetReview.assetReviewDescription"
+                           inputId="assetReviewDescription{{i}}"
+                           [isRequired]="false"
+                           title="Description of Review">
+            </lc-text-input>
+          </td>
+          <td>
+            <lc-text-input [(ngModel)]="facilityAssetReview.assetReviewIdentifier"
+                           inputId="assetReviewIdentifier{{i}}"
+                           [isRequired]="false"
+                           title="Review Identifier">
+            </lc-text-input>
+          </td>
+          <td>
+            <lc-currency-input
+              inputId="assetReviewfairMarketValue{{i}}"
+              label="Fair Market Value Amount"
+              [hideLabel]="true"
+              [(ngModel)]="facilityAssetReview.fairMarketValue"
+              [isRequired]="facilityAssetReview.assetReviewTypeRef.code === 'APPR'"
+              [min]="facilityAssetReview.assetReviewTypeRef.code === 'APPR' ? 0.01 : null"
+              [isReadOnly]="facilityAssetReview.assetReviewTypeRef.code !== 'APPR'">
+            </lc-currency-input>
+          </td>
+          <td>
+            <lc-delete-button-set
+              [uniqueIdPrefix]="'facilityAssetReview'"
+              [uniqueTextDescription]="'Facility Asset Review'"
+              [recordIndex]="i"
+              [showMarkedForDeleteAndUndoButton]="facilityAssetReview.isMarkedForDelete"
+              (undoCallback)="facilityAssetReview.isMarkedForDelete = false"
+              [showDeleteButton]="!facilityAssetReview.isMarkedForDelete && !utilService.isNullOrEmpty(facilityAssetReview.id)"
+              [shouldDeleteButtonBeDisabled]="false"
+              (deleteCallback)="facilityAssetReview.isMarkedForDelete = true"
+              [showRemoveButton]="!facilityAssetReview.isMarkedForDelete && utilService.isNullOrEmpty(facilityAssetReview.id)"
+              (removeCallback)="removeFacilityAssetReview(i)">
+            </lc-delete-button-set>
+          </td>
+        </tr>
+        <tr
+          *ngIf="assetReviewsToEdit === null || assetReviewsToEdit.length === 0">
+          <td colspan="8" class="text-center">No asset reviews</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-expand-collapse>

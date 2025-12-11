@@ -1,0 +1,82 @@
+<div class="mt-2 pl-2">
+  <h4>You have selected</h4>
+  <div *ngIf="secondarySearchBreadcrumb.length > 0">
+    <span>Secondary Search: {{secondarySearchBreadcrumb}}</span>
+    <button id="breadboxClearSecondarySearchButton"
+       (click)="clearSecondarySearchBreadcrumb()"
+       title="Click here to clear this breadcrumb"
+       class="btn btn-link fas fa-times text-danger">
+    </button>
+  </div>
+  <div *ngFor="let selectedCategoryOption of selectedCategoryBreadcrumbs; let i=index" class="pb-1">
+    {{selectedCategoryOption.type}}:
+    <span *ngFor="let option of selectedCategoryOption.selectedOptions; let l=last"> {{option.optionValue}} <span
+      *ngIf="!l" class="fas fa-long-arrow-right"></span></span>
+    <button id="breadboxClearCategoryOptionButton{{i}}"
+       (click)="clearCategoryBreadcrumb(selectedCategoryOption)"
+       title="Click here to clear this category option"
+       class="btn btn-link fas fa-times text-danger pl-0">
+    </button>
+  </div>
+  <div *ngFor="let selectedFacetOption of selectedFacetOptions; let i=index" class="pb-1">
+    {{selectedFacetOption.type}}: {{selectedFacetOption.value}}
+    <button id="breadboxClearFacetOptionButton{{i}}"
+       (click)="clearFacetOption(selectedFacetOption)"
+       title="Click here to clear {{selectedFacetOption.type}} facet option: {{selectedFacetOption.value}}"
+       class="btn btn-link fas fa-times text-danger pl-0">
+    </button>
+  </div>
+  <div *ngFor="let keyword of searchWithinResultsKeywords; let i=index" class="pb-1">
+    Keyword: {{keyword}}
+    <button id="breadboxClearKeywordButton{{i}}"
+       (click)="clearKeyword(keyword)"
+       title="Click here to clear this keyword"
+       class="btn btn-link fas fa-times text-danger pl-0">
+    </button>
+  </div>
+  <div
+    *ngIf="selectedCategoryBreadcrumbs.length > 0 || selectedFacetOptions.length > 0 || secondarySearchBreadcrumb.length > 0 || searchWithinResultsKeywords.length > 0">
+    <button id="breadboxClearAllButton" type="button"
+            (click)="clear()"
+            title="Click here to clear all selected category and facet option values"
+            aria-label="Clear All Button. Click here to clear all selected category and facet option values"
+            class="btn btn-primary"
+            role="button">Clear All
+    </button>
+  </div>
+  <div
+    *ngIf="selectedCategoryBreadcrumbs.length === 0 && selectedFacetOptions.length === 0 && secondarySearchBreadcrumb.length === 0 && searchWithinResultsKeywords.length === 0">
+    No current selections
+  </div>
+</div>
+
+<div *ngIf="showSearchWithinResults === true">
+  <div class="row mt-3" *ngIf="hasResults">
+    <div class="col">
+      <label for="searchWithinResultsInput">Search Within Results</label>
+      <div class="input-group">
+        <input id="searchWithinResultsInput" type="text" class="form-control"
+               title="Enter the keyword(s) that you want to search for within the current results"
+               placeholder="Enter search keyword"
+               (keyup.enter)="addKeywordToSearchWithinResults()"
+               [(ngModel)]="searchWithinResultsInput">
+        <div class="input-group-append">
+          <button id="searchWithinResultsButton" type="button" class="btn btn-primary"
+                  title="Click here to search for this keyword within results"
+                  role="button"
+                  (click)="addKeywordToSearchWithinResults()">Go
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<lc-category *ngFor="let category of categories" [configuration]="category"
+             (optionClicked)="categoryOptionClicked($event)"
+             (optionsCleared)="categoryOptionsCleared($event)"></lc-category>
+
+<lc-facet *ngFor="let facet of facets"
+          [configuration]="facet.config"
+          (optionClicked)="facetOptionClicked($event)"
+          (optionsCleared)="facetOptionsCleared($event)"></lc-facet>

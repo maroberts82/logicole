@@ -1,0 +1,137 @@
+<div class="mt-2">
+  <lc-data-wrapper #assignmentCostDataWrapper [settings]="assignmentCostDataWrapperSettings"
+                   [dataList]="assignment?.actualCosts"
+                   (dataDisplayUpdated)="displayedActualCosts=$event"
+                   (headerButtonClicked)="actualCostButtonClicked($event)">
+    <div class="table-responsive" tabindex="0">
+      <table id="assignmentCosts" class="table table-striped" aria-label="Assignment Costs"
+             [attr.aria-rowcount]="assignment?.actualCosts?.length">
+        <thead>
+        <tr>
+          <td></td>
+          <th scope="col">Cost Type</th>
+          <th scope="col">Equipment</th>
+          <th scope="col">Service Performed Date</th>
+          <th scope="col">Labor Hours</th>
+          <th scope="col">Labor Costs</th>
+          <th scope="col">Parts Costs</th>
+          <th scope="col">Material Costs</th>
+          <th scope="col">Total</th>
+          <td></td>
+        </tr>
+        </thead>
+        <tbody>
+        <ng-container *ngFor="let cost of displayedActualCosts; index as index" role="row">
+          <ng-container [ngTemplateOutlet]="costRowTemplate"
+                        [ngTemplateOutletContext]="{cost: cost, index: index}"></ng-container>
+        </ng-container>
+        <tr *ngIf="assignment?.actualCosts == null || assignment?.actualCosts.length == 0">
+          <td colspan="10" class="text-center">
+            No record selected
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+
+<ng-template #costRowTemplate let-cost="cost" let-index="index">
+  <tr id="assignment-cost-row{{index}}" class="cursor-pointer"
+      (click)="costRowClick(cost)"
+      [ngClass]="cost.actualCostId === selectedCost?.actualCostId ? 'bg-primary': ''">
+    <td class="align-middle">
+      <ng-container *ngIf="isAllowedToProrateCostsElement">
+        <lc-button
+          (buttonClicked)="onProrateCost(cost)"
+          *ngIf="!cost.inEdit && workOrder?.assetRefs?.length > 1
+             && !costToProrate && !cost.isProrated
+             && cost.costType === 'Actual'"
+          [isDisabled]="isEditDisabled"
+          buttonId="prorateCost{{index}}"
+          classes="btn-sm" icon="fa-list" text="Prorate"
+          title="The hours and costs entered for this record will be distributed across each Equipment item associated with this work order. "
+          type="other"></lc-button>
+      </ng-container>
+    </td>
+    <td class="align-middle">{{cost?.costType}}</td>
+    <td class="align-middle">{{cost.assetRef?.identifier}}
+      <ng-container *ngIf="isAllowedToAddCostsElement">
+        <lc-button buttonId="cloneCostButton{{index}}" type="new" classes="ml-2 btn-sm"
+                   text="Clone"
+                   ariaLabel="Clone actual cost"
+                   (buttonClicked)="cloneCost(cost)"
+                   [isDisabled]="isEditDisabled"
+                   *ngIf="!cost.inEdit"></lc-button>
+      </ng-container>
+    </td>
+    <td class="align-middle">{{cost.servicePerformedDate | dmlesDate}}</td>
+    <td class="align-middle">{{cost.laborHours}}</td>
+    <td class="align-middle">{{cost.costSummary?.labor | currency}}</td>
+    <td class="align-middle">{{cost.costSummary?.parts | currency}}</td>
+    <td class="align-middle">{{cost.costSummary?.material | currency}}</td>
+    <td class="align-middle">
+      {{cost.costSummary?.material + cost.costSummary?.parts + cost.costSummary?.labor | currency}}
+      <span class="cursor-pointer" *ngIf="cost.isProrated">
+      <span placement="bottom"
+            aria-label="Prorated Cost Warning"
+            container="body"
+            aria-haspopup="true"
+            [popover]="proratedCostWarningTemplate"
+            tabindex="0"
+            triggers="hover focus">
+            <em class="fas fa-info-circle"></em>
+      </span>
+        <ng-template #proratedCostWarningTemplate>
+          <div aria-live="polite">
+            This cost has been previously prorated.
+          </div>
+        </ng-template>
+      </span>
+    </td>
+    <td class="text-right align-middle">
+      <ng-container *ngIf="!cost.inEdit && !cost.isMarkedForDelete && !isEditDisabled">
+        <div class="align-self-center">
+          <button (click)="costRowClick(cost)" *ngIf="isAllowedToRemoveCostsElement"
+                  aria-label="Click to view this actual cost" class="btn-link fas fa-eye border-0 pr-2"
+                  id="viewActualCost{{index}}" tabindex="0" title="View Actual Cost">
+          </button>
+          <span class="vertical-line-right"></span>
+          <button (click)="onDeleteActualCost(cost)" *ngIf="isAllowedToRemoveCostsElement"
+                  aria-label="Click to delete this actual cost" class="btn-link fa-trash fas border-0 pl-2"
+                  id="deleteActualCost{{index}}" tabindex="0" title="Delete Actual Cost">
+          </button>
+        </div>
+      </ng-container>
+      <div *ngIf="cost.isMarkedForDelete" class="btn-group center-block" role="group"
+           aria-label="cost delete actions">
+        <span (click)="onCancelDeleteActualCost(cost)" aria-label="Click to cancel removing this actual cost"
+              class="btn-link fas fa-times border-0 pr-2" id="cancelRemoveCostButton{{index}}" tabindex="0"
+              title="Cancel Delete">
+        </span>
+        <span class="vertical-line-right"></span>
+        <button (click)="onConfirmRemoveActualCost(cost)" aria-label="Click to confirm removing this actual cost"
+                class="btn-link fas fa-check border-0 pl-2" id="confirmRemoveCostButton{{index}}" tabindex="0"
+                title="Confirm Delete">
+        </button>
+      </div>
+    </td>
+  </tr>
+</ng-template>
+
+<lc-work-order-assignment-edit-actual-cost *ngIf="selectedCost"
+                                           [workOrder]="workOrder"
+                                           [assignment]="assignment"
+                                           [cost]="selectedCost"
+                                           [isEditDisabled]="isEditDisabled"
+                                           (editTriggered)="onEditTriggered($event)"
+                                           (costsUpdated)="costsUpdated.emit()">
+</lc-work-order-assignment-edit-actual-cost>
+
+<lc-work-order-assignment-prorate-actual-cost *ngIf="costToProrate"
+                                              [workOrder]="workOrder"
+                                              [costToProrate]="costToProrate"
+                                              [assignmentId]="assignment.assignmentId"
+                                              (update)="onUpdateProrateCost()"
+                                              (cancel)="onCancelProrateCost()">
+</lc-work-order-assignment-prorate-actual-cost>

@@ -1,0 +1,68 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Site Management page loaded</span>
+
+  <div class="card mt-2" >
+    <div class="sr-only">This page will allow you to Add, Review and Edit Sites configured for the Shelf Life Extension Program - SLEP</div>
+    <lc-data-wrapper
+      #siteManagementDataWrapperComponent
+      [isLoading]="isLoading"
+      [settings]="siteManagementDataWrapperSettings"
+      (refreshButtonClicked)="loadSites()"
+      (headerButtonClicked)="goToAddSite()"
+      (allDataUpdated)="allDataUpdatedSites($event)"
+      (dataDisplayUpdated)="dataDisplayUpdatedSites($event)">
+      <div class="table-responsive" tabindex="0">
+        <div class="sr-only">A table listing the Sites configured follows</div>
+        <table role="table" class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="siteManagementDataWrapperSettings.title"
+               [attr.aria-rowcount]="(siteManagementDataWrapperComponent.recordCount ? siteManagementDataWrapperComponent.recordCount + 1 : 0)">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Site</th>
+            <th role="columnheader" scope="row">Site Name</th>
+            <th role="columnheader" scope="col">Service/Agency</th>
+            <th role="columnheader" scope="col">Is Active Site</th>
+            <th role="columnheader" scope="col">Is LogiCole Inventory</th>
+            <th role="columnheader" scope="col">Attention To Name</th>
+            <th role="columnheader" scope="col">Attention To Phone Number</th>
+            <th role="columnheader" scope="col">Attention To Email</th>
+            <th role="columnheader" scope="col">Attention To Address</th>
+            <th role="columnheader" scope="col">Updated Date</th>
+            <th role="columnheader" scope="col">Actions</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup" >
+          <tr role="row" id="{{'siteManagementRecord' + i}}" *ngFor="let record of siteManagementStateService.displayedSites; trackBy: trackById; index as i">
+            <td role="cell"><div class="sr-only">Site ID</div>{{record.dodaacId | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Site Name</div>{{record.dodaacName | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Service or Agency</div>{{record.customerId | uppercase}}</td>
+            <td role="cell" style="text-transform:uppercase"><div class="sr-only">Is this site Active?</div>{{record.isActive}}</td>
+            <td role="cell" style="text-transform:uppercase"><div class="sr-only">Does the site use LogiCole to track its Inventory?</div>{{record.isLogicoleInventory}}</td>
+            <td role="cell"><div class="sr-only">Contact Name</div>{{record.attnToName | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Contact Phone Number</div>{{record.attnToPhoneNum | uppercase}}</td>
+            <td role="cell" ><div class="sr-only">Contact Email</div>{{record.attnToEmail | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Contact Address</div>{{record.attnToAddress | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Last Updated Date</div>{{record.updatedDate | dmlesDate}}</td>
+            <td role="cell" class="pt-1 pr-0 pb-0 pl-0">
+              <lc-button *ngIf="hasEditPermission"
+                buttonId="edit{{i}}"
+                type="edit"
+                title="Update Site"
+                text=""
+                class="float-right"
+                tooltipPlacement="top"
+                [titleAsTooltip]="true"
+                (buttonClicked)="goToEditSite(record)">
+              </lc-button>
+            </td>
+          </tr>
+          <tr *ngIf="!siteManagementStateService.displayedSites || siteManagementStateService.displayedSites.length === 0">
+            <td colspan="11" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+
+</ui-view>

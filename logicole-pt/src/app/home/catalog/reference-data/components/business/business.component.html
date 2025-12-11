@@ -1,0 +1,79 @@
+<ui-view>
+
+  <lc-business-detail #businessDetailComponent
+                      (canceled)="hidePanels()" (saved)="submit($event)"
+                      (deleted)="delete($event)"
+                      [business]="selectedBusiness">
+  </lc-business-detail>
+
+  <lc-business-merge *ngIf="showMergePanel" #businessMergeComponent (canceled)="hidePanels()" (merged)="merge($event)"
+                      (deleted)="delete($event)"
+                     [businessesToMerge]="mergeBusinesses">
+  </lc-business-merge>
+
+  <lc-business-search-input #lcBusinessSearchInputComponent
+        newButtonTitle="Click to add a new Business"
+        inputPlaceholder="Enter search text for Business"
+        newButtonText="New Business"
+        (newCallback)="addNewBusinessName()"
+        (searchCallback)="search($event)"
+        (searchAllCallback)="searchAll()"
+        (needsReviewCallback)="needsReview()">
+  </lc-business-search-input>
+  <p *ngIf="showMaxRecordInfoMessage()" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+    {{maxRecordInfoMessage}}</p>
+  <div class="mt-2">
+    <lc-data-wrapper #businessNameWrapper
+                     [isLoading]="isLoading"
+                     [settings]="wrapperSettings"
+                     (refreshButtonClicked)="onRefreshClick()"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                     (headerButtonClicked)="headerButtonClicked($event)">
+      <div class="table-responsive" *ngIf="businesses">
+        <table role="table" class="table table-hover table-striped table-sm m-0 table-clickable"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="businessNameWrapperComponent.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader" class="text-center" aria-label="Selected" title="Selected">Selected</th>
+            <th role="columnheader" scope="col" aria-label="Business Name" title="Business Name">Name</th>
+            <th role="columnheader" scope="col" class="text-center" aria-label="Manufacturer" title="Manufacturer">Manufacturer</th>
+            <th role="columnheader" scope="col" class="text-center" aria-label="Verified" title="Verified">Verified</th>
+            <th role="columnheader" scope="col" class="text-center" aria-label="Active" title="Active">Active</th>
+            <th role="columnheader" scope="col" class="text-center" aria-label="Item Records" title="Item Records">Item Records</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row"
+              *ngFor="let business of businesses; let rowIndex=index">
+            <td role="cell" class="text-center" aria-label="Selected" title="Selected">
+              <lc-checkbox
+                checkBoxId="checkbox{{rowIndex}}"
+                ariaLabel="Click to select row for BusinessIdentifier {{business.id}}"
+                checkBoxId="abiProduct{{rowIndex}}"
+                title="Click to select row for BusinessIdentifier {{business.id}}"
+                (change)="onCheckboxClicked(business)"
+                [(ngModel)]="business.selected"
+                tabindex="0">
+              </lc-checkbox>
+            </td>
+            <td role="cell" title="{{ business.businessName }}">{{business.businessName}}</td>
+            <td role="cell" class="text-center"><i title="{{ business.isManufacturer ? business.businessName + ' is a Manufacturer' : '' }}" [ngClass]="business.isManufacturer ? 'fa solid fa-check' : ''"></i></td>
+            <td role="cell" class="text-center"><i title="{{ business.isVerified ? business.businessName + ' is Verified' : '' }}" [ngClass]="business.isVerified ? 'fa solid fa-check' : ''"></i></td>
+            <td role="cell" class="text-center"><i title="{{ business.isActive ? business.businessName + ' is Active' : '' }}" [ngClass]="business.isActive ? 'fa solid fa-check' : ''"></i></td>
+            <td class="text-center" *ngIf="business.itemRecordReferenceCount !== null" role="cell" title="{{ business.itemRecordReferenceCount !== null ? business.businessName + ' has ' + business.itemRecordReferenceCount + ' Item Records': '' }}">{{business.itemRecordReferenceCount}}</td>
+            <td class="text-center" *ngIf="business.itemRecordReferenceCount === null" role="cell" title="{{ business.businessName + ' has 0 Item Records'}}">0</td>
+          </tr>
+          <tr role="row"
+              *ngIf="businesses?.length === 0">
+            <td role="cell" colspan="12" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+  <lc-message-box messageBoxId="maxResultsMessageBox" #maxResultsMessageBox [title]="'Maximum Search Results Exceeded.'"
+                  [message]="maxRecordInfoMessage"
+                  [configuration]="maxResultsMessageBoxConfig" ></lc-message-box>
+</ui-view>

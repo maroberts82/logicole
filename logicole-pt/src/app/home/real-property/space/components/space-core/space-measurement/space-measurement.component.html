@@ -1,0 +1,364 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'roomMeasurementHeader'"
+  headerTitle='Measurement'>
+  <div header="descriptionHeader">
+    <lc-button
+      buttonId="roomMeasurementEditButton"
+      type="edit"
+      ariaLabel="Edit"
+      [titleAsTooltip]="true"
+      [isDisabled]="!spaceService.selectedRoom.isRecordActive || spaceService.editingAnyRoomComponent"
+      classes="btn-sm float-right"
+      (click)="editRoomMeasurementInfo()"
+      *ngIf="canUpdate && !newRoom && !editingMeasurement">
+    </lc-button>
+    <lc-button
+      buttonId="roomMeasurementCancelButton"
+      type="cancel"
+      ariaLabel="Cancel"
+      [titleAsTooltip]="true"
+      classes="btn-sm ml-2 float-right"
+      (click)="cancelEditRoomMeasurementInfo()"
+      *ngIf="!newRoom && editingMeasurement">
+    </lc-button>
+    <lc-button
+      buttonId="roomMeasurementSaveButton"
+      type="save"
+      ariaLabel="Save"
+      [isDisabled]="spaceService.loadingSpaceMeasurementUnits"
+      [titleAsTooltip]="true"
+      classes="btn-sm ml-2 float-right"
+      (click)="save()"
+      *ngIf="!newRoom && editingMeasurement">
+    </lc-button>
+  </div>
+  <div section>
+    <div *ngIf="!newRoom && !editingMeasurement">
+      <div class="row p-1">
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Size'"
+            [value]="(spaceService.selectedRoom.measurement.size) ?
+                  (spaceService.selectedRoom.measurement.size | number:'1.0-6':'en_US') +
+                   ' ' + removeCodeFromUnitString(spaceService.selectedRoom.measurement.sizeUnit) : ''">
+          </lc-readonly-label-value>
+          <lc-readonly-label-value
+            [value]="(spaceService.selectedRoom.measurement.size) ?
+            (spaceService.selectedRoom.measurement.size / spaceService.FEET_PER_METER / spaceService.FEET_PER_METER | number:'1.0-6':'en_US') +
+             ' Square Meter' : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Perimeter'"
+            [value]="(spaceService.selectedRoom.measurement.perimeter) ?
+            (spaceService.selectedRoom.measurement.perimeter | number:'1.0-6':'en_US') +
+             ' ' + removeCodeFromUnitString(spaceService.selectedRoom.measurement.perimeterUnit) : ''">
+          </lc-readonly-label-value>
+          <lc-readonly-label-value
+            [value]="(spaceService.selectedRoom.measurement.size) ?
+            (spaceService.selectedRoom.measurement.perimeter / spaceService.FEET_PER_METER | number:'1.0-6':'en_US') +
+             ' Meter' : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Ceiling Height'"
+            [value]="(spaceService.selectedRoom.measurement.ceilingHeight) ?
+            (spaceService.selectedRoom.measurement.ceilingHeight | number:'1.0-6':'en_US') +
+             ' ' + removeCodeFromUnitString(spaceService.selectedRoom.measurement.ceilingHeightUnit) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Length'"
+            [value]="(spaceService.selectedRoom.measurement.length) ?
+            (spaceService.selectedRoom.measurement.length | number:'1.0-6':'en_US') +
+             ' ' + removeCodeFromUnitString(spaceService.selectedRoom.measurement.lengthUnit) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Width'"
+            [value]="(spaceService.selectedRoom.measurement.width) ?
+            (spaceService.selectedRoom.measurement.width | number:'1.0-6':'en_US') +
+            ' ' + removeCodeFromUnitString(spaceService.selectedRoom.measurement.widthUnit) : ''">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Usable Height'"
+            [value]="(spaceService.selectedRoom.measurement.usableHeight) ?
+            (spaceService.selectedRoom.measurement.usableHeight | number:'1.0-6':'en_US') +
+             ' ' + removeCodeFromUnitString(spaceService.selectedRoom.measurement.usableHeightUnit) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Exterior Gross Area'"
+            [value]="(spaceService.selectedRoom.measurement.exteriorGrossArea) ?
+            (spaceService.selectedRoom.measurement.exteriorGrossArea | number:'1.0-6':'en_US') +
+             ' ' + removeCodeFromUnitString(spaceService.selectedRoom.measurement.exteriorGrossAreaUnit) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Interior Gross Area'"
+            [value]="(spaceService.selectedRoom.measurement.interiorGrossArea) ?
+            (spaceService.selectedRoom.measurement.interiorGrossArea | number:'1.0-6':'en_US') +
+             ' ' + removeCodeFromUnitString(spaceService.selectedRoom.measurement.interiorGrossAreaUnit) : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value
+            [label]="'Net Area'"
+            [value]="(spaceService.selectedRoom.measurement.netArea) ?
+            (spaceService.selectedRoom.measurement.netArea | number:'1.0-6':'en_US') +
+             ' ' + removeCodeFromUnitString(spaceService.selectedRoom.measurement.netAreaUnit) : ''">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newRoom || editingMeasurement">
+      <form #editRoomMeasurementForm="ngForm" id="editRoomMeasurementForm"
+            name="editRoomMeasurementForm">
+        <div class="row p-1">
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-number-formatted-input
+              [(ngModel)]="spaceRoomMeasurementEdit.size"
+              [ngModelOptions]="{standalone: true}"
+              inputId="editSize"
+              [isRequired]="false"
+              [min]="minMeasurementValue"
+              [max]="maxMeasurementValue"
+              [maxDecimalPlaces]="maxDecimalPlaces"
+              label="Size" [hideLabel]="false"
+              title="Size">
+            </lc-number-formatted-input>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <b>Unit of Measure</b>
+            <select id="editSizeUnit"
+                    aria-label="Size Unit of Measure"
+                    class="form-control"
+                    name="editSizeUnit"
+                    disabled
+                    [(ngModel)]="spaceRoomMeasurementEdit.sizeUnit">
+              <option [ngValue]=""></option>
+              <option *ngFor="let unit of spaceService.spaceMeasurementUnits | orderBy:'unit'"
+                      label="{{unit}}" [ngValue]="unit"></option>
+            </select>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-number-formatted-input
+              [(ngModel)]="spaceRoomMeasurementEdit.perimeter"
+              [ngModelOptions]="{standalone: true}"
+              inputId="editPerimeter"
+              [isRequired]="false"
+              [min]="minMeasurementValue"
+              [max]="maxMeasurementValue"
+              [maxDecimalPlaces]="maxDecimalPlaces"
+              label="Perimeter" [hideLabel]="false"
+              title="Perimeter">
+            </lc-number-formatted-input>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <b>Unit of Measure</b>
+            <select id="editPerimeterUnit"
+                    aria-label="Perimeter Unit of Measure"
+                    class="form-control"
+                    name="editPerimeterUnit"
+                    disabled
+                    [(ngModel)]="spaceRoomMeasurementEdit.perimeterUnit">
+              <option [ngValue]=""></option>
+              <option *ngFor="let unit of spaceService.spaceMeasurementUnits | orderBy:'unit'"
+                      label="{{unit}}" [ngValue]="unit"></option>
+            </select>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-number-formatted-input
+              [(ngModel)]="spaceRoomMeasurementEdit.ceilingHeight"
+              [ngModelOptions]="{standalone: true}"
+              inputId="editCeilingHeight"
+              [isRequired]="false"
+              [min]="minMeasurementValue"
+              [max]="maxMeasurementValue"
+              [maxDecimalPlaces]="maxDecimalPlaces"
+              label="Ceiling Height" [hideLabel]="false"
+              title="Ceiling Height">
+            </lc-number-formatted-input>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <b>Unit of Measure</b>
+            <select id="editCeilingHeightUnit"
+                    aria-label="Ceiling Height Unit of Measure"
+                    class="form-control"
+                    name="editCeilingHeightUnit"
+                    [(ngModel)]="spaceRoomMeasurementEdit.ceilingHeightUnit">
+              <option [ngValue]=""></option>
+              <option *ngFor="let unit of spaceService.spaceMeasurementUnits | orderBy:'unit'"
+                      label="{{unit}}" [ngValue]="unit"></option>
+            </select>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-number-formatted-input
+              [(ngModel)]="spaceRoomMeasurementEdit.length"
+              [ngModelOptions]="{standalone: true}"
+              inputId="editLength"
+              [isRequired]="false"
+              [min]="minMeasurementValue"
+              [max]="maxMeasurementValue"
+              [maxDecimalPlaces]="maxDecimalPlaces"
+              label="Length" [hideLabel]="false"
+              title="Length">
+            </lc-number-formatted-input>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <b>Unit of Measure</b>
+            <select id="editLengthUnit"
+                    aria-label="Length Unit of Measure"
+                    class="form-control"
+                    name="editLengthUnit"
+                    [(ngModel)]="spaceRoomMeasurementEdit.lengthUnit">
+              <option [ngValue]=""></option>
+              <option *ngFor="let unit of spaceService.spaceMeasurementUnits | orderBy:'unit'"
+                      label="{{unit}}" [ngValue]="unit"></option>
+            </select>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-number-formatted-input
+              [(ngModel)]="spaceRoomMeasurementEdit.width"
+              [ngModelOptions]="{standalone: true}"
+              inputId="editWidth"
+              [isRequired]="false"
+              [min]="minMeasurementValue"
+              [max]="maxMeasurementValue"
+              [maxDecimalPlaces]="maxDecimalPlaces"
+              label="Width" [hideLabel]="false"
+              title="Width">
+            </lc-number-formatted-input>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <b>Unit of Measure</b>
+            <select id="editWidthUnit"
+                    aria-label="Width Unit of Measure"
+                    class="form-control"
+                    name="editWidthUnit"
+                    [(ngModel)]="spaceRoomMeasurementEdit.widthUnit">
+              <option [ngValue]=""></option>
+              <option *ngFor="let unit of spaceService.spaceMeasurementUnits | orderBy:'unit'"
+                      label="{{unit}}" [ngValue]="unit"></option>
+            </select>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-number-formatted-input
+              [(ngModel)]="spaceRoomMeasurementEdit.usableHeight"
+              [ngModelOptions]="{standalone: true}"
+              inputId="editUsableHeight"
+              [isRequired]="false"
+              [min]="minMeasurementValue"
+              [max]="maxMeasurementValue"
+              [maxDecimalPlaces]="maxDecimalPlaces"
+              label="Usable Height" [hideLabel]="false"
+              title="Usable Height">
+            </lc-number-formatted-input>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <b>Unit of Measure</b>
+            <select id="editUsableHeightUnit"
+                    aria-label="Usable Height Unit of Measure"
+                    class="form-control"
+                    name="editUsableHeightUnit"
+                    [(ngModel)]="spaceRoomMeasurementEdit.usableHeightUnit">
+              <option [ngValue]=""></option>
+              <option *ngFor="let unit of spaceService.spaceMeasurementUnits | orderBy:'unit'"
+                      label="{{unit}}" [ngValue]="unit"></option>
+            </select>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-number-formatted-input
+              [(ngModel)]="spaceRoomMeasurementEdit.exteriorGrossArea"
+              [ngModelOptions]="{standalone: true}"
+              inputId="editExteriorGrossArea"
+              [isRequired]="false"
+              [min]="minMeasurementValue"
+              [max]="maxMeasurementValue"
+              [maxDecimalPlaces]="maxDecimalPlaces"
+              label="Exterior Gross Area" [hideLabel]="false"
+              title="Exterior Gross Area">
+            </lc-number-formatted-input>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <b>Unit of Measure</b>
+            <select id="editExteriorGrossAreaUom"
+                    aria-label="Exterior Gross Area Unit of Measure"
+                    class="form-control"
+                    name="editExteriorGrossAreaUom"
+                    [(ngModel)]="spaceRoomMeasurementEdit.exteriorGrossAreaUnit">
+              <option [ngValue]=""></option>
+              <option *ngFor="let unit of spaceService.spaceMeasurementUnits | orderBy:'unit'"
+                      label="{{unit}}" [ngValue]="unit"></option>
+            </select>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-number-formatted-input
+              [(ngModel)]="spaceRoomMeasurementEdit.interiorGrossArea"
+              [ngModelOptions]="{standalone: true}"
+              inputId="editInteriorGrossArea"
+              [isRequired]="false"
+              [min]="minMeasurementValue"
+              [max]="maxMeasurementValue"
+              [maxDecimalPlaces]="maxDecimalPlaces"
+              label="Interior Gross Area" [hideLabel]="false"
+              title="Interior Gross Area">
+            </lc-number-formatted-input>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <b>Unit of Measure</b>
+            <select id="editInteriorGrossAreaUnit"
+                    aria-label="Interior Gross Area Unit of Measure"
+                    class="form-control"
+                    name="editInteriorGrossAreaUnit"
+                    [(ngModel)]="spaceRoomMeasurementEdit.interiorGrossAreaUnit">
+              <option [ngValue]=""></option>
+              <option *ngFor="let unit of spaceService.spaceMeasurementUnits | orderBy:'unit'"
+                      label="{{unit}}" [ngValue]="unit"></option>
+            </select>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <lc-number-formatted-input
+              [(ngModel)]="spaceRoomMeasurementEdit.netArea"
+              [ngModelOptions]="{standalone: true}"
+              inputId="editNetArea"
+              [isRequired]="false"
+              [min]="minMeasurementValue"
+              [max]="maxMeasurementValue"
+              [maxDecimalPlaces]="maxDecimalPlaces"
+              label="Net Area" [hideLabel]="false"
+              title="Net Area">
+            </lc-number-formatted-input>
+          </div>
+          <div class="form-group col-xl-2 col-lg-2 col-md-2 col-sm-2">
+            <b>Unit of Measure</b>
+            <select id="editNetAreaUnit"
+                    aria-label="Net Area Unit of Measure"
+                    class="form-control"
+                    name="editNetAreaUnit"
+                    [(ngModel)]="spaceRoomMeasurementEdit.netAreaUnit">
+              <option [ngValue]=""></option>
+              <option *ngFor="let unit of spaceService.spaceMeasurementUnits | orderBy:'unit'"
+                      label="{{unit}}" [ngValue]="unit"></option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

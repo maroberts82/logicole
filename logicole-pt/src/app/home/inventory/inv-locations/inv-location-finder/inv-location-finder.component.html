@@ -1,0 +1,71 @@
+<div class="row mb-2">
+  <div class="col">
+    <a href="#" (click)="updateCollapse($event)" role="button">{{collapseExpandFindTxt}}</a>
+  </div>
+</div>
+
+<div class="row mb-2 animated fadeIn" [collapse]="isFindCollapsed">
+  <div class="col">
+    <form name="findRecordForm" (submit)="inventoryService.findInventoryRecords()">
+      <div class="input-group">
+        <input #findInput
+               type="text"
+               class="form-control"
+               [required]="inventoryService.searchStringRequired"
+               placeholder="Find an inventory record"
+               aria-label="Find an inventory record"
+               [(ngModel)]="inventoryService.recordSearchString"
+               name="findRecordInput">
+        <div class="input-group-append">
+          <button id="searchForInventoryRecordButton" type="submit" class="btn btn-primary"
+                  title="Click to find another inventory record"
+                  aria-label="Search for another inventory record"
+                  role="button">
+            <i class="fas fa-search input-group-fa" id="findRecordButton"></i>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row mb-2 animated fadeIn" [collapse]="isFindCollapsed" *ngIf="inventoryService.findSubmitted">
+  <div class="col">
+    <div class="card">
+      <div class="card-body" style="max-height: 15em; overflow: auto; overflow-x: hidden;">
+        <div *ngIf="inventoryService.recordsFound.length>0; else noItems">
+          <ul class="list-group list-group-flush" [attr.aria-label]="'inventory search results:' + inventoryService.recordsFound.length + ' returned'" role="list">
+            <li class="list-group-item list-group-item-action" tabindex="0" role="listitem"
+                *ngFor="let record of inventoryService.recordsFound | orderBy:'itemDescription'"
+                (click)="useRecordFound(record)" (dblclick)="useRecordFound(record)"
+                (keyup.enter)="useRecordFound(record)">
+                        <span popoverTitle="Summary"
+                              placement="{{popoverPlacement}}"
+                              container="body"
+                              [popover]="popTemplate"
+                              triggers="hover">
+                          {{record.itemDescription}}
+                        </span>
+              <ng-template #popTemplate let-message="message">
+                <i>Click the inventory to view its tree location and further details.</i>
+                <hr class="mt-sm-1 mb-sm-1">
+                <b>Id:</b> {{record.itemId}}<br>
+                <b>Commodity:</b> {{record.commodityType}}<br>
+                <b>Owner:</b> {{record.inventoryOwnerRef.name}}
+              </ng-template>
+            </li>
+          </ul>
+        </div>
+
+        <ng-template #noItems>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              No matching inventory items found
+            </li>
+          </ul>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>
+

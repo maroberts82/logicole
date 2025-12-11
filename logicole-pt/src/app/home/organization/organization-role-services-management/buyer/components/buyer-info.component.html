@@ -1,0 +1,194 @@
+<lc-expand-collapse
+        [collapsed]="collapsed"
+        [id]="'customerDetailsCustomerInformationSection'"
+        headerTitle='Customer Information'>
+  <div header="customerDetailsCustomerInformationHeader">
+    <div class="d-flex justify-content-end">
+      <lc-button type="edit"
+                 [isDisabled]="buyerService.confirmingDelete || buyerService.associatedBuyerAccountsSectionEditable || buyerService.contactSectionEditable || buyerService.addressSectionEditable"
+                 title="Edit Customer Information"
+                 ariaLabel="Edit"
+                 classes="btn-sm float-right"
+                 [titleAsTooltip]="true"
+                 buttonId="accountInfoEditButton"
+                 *ngIf="buyerService.isAccountInfoFormEnabled && !buyerService.informationSectionEditable"
+                 (click)="goToInformationEditMode()"></lc-button>
+      <lc-button buttonId="accountInfoSaveButton"
+                 title="Save this section"
+                 ariaLabel="Save"
+                 classes="btn-sm float-right"
+                 type="save"
+                 [titleAsTooltip]="true"
+                 [isDisabled]="buyerService.confirmingDelete"
+                 *ngIf="buyerService.informationSectionEditable"
+                 (click)="saveInformationSection()"></lc-button>
+      <lc-button buttonId="accountInfoCancelButton"
+                 title="Cancel editing this section"
+                 ariaLabel="Cancel"
+                 classes="btn-sm float-right"
+                 type="cancel"
+                 [titleAsTooltip]="true"
+                 [isDisabled]="buyerService.confirmingDelete"
+                 *ngIf="buyerService.informationSectionEditable"
+                 (click)="cancelInformationEdit()"></lc-button>
+    </div>
+  </div>
+  <div section>
+    <form #editCustomerAccountForm="ngForm">
+      <div id="customerInfo">
+        <div class="card-body">
+          <div *ngIf="!buyerService.informationSectionEditable">
+            <div class="row">
+              <div class="col-sm-4">
+                <lc-readonly-label-value [label]="'Organization'" [value]="buyerService.currentBuyer.organizationRef.name"></lc-readonly-label-value>
+              </div>
+              <div class="col-sm-4">
+                <lc-readonly-label-value [label]="'Name'" [value]="buyerService.currentBuyer.description"></lc-readonly-label-value>
+              </div>
+              <div class="col-sm-4">
+                <lc-readonly-label-value [label]="'Identifier'" [value]="buyerService.currentBuyer.name"></lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-4">
+                <lc-readonly-label-value [label]="'Accepted Document Type'" [value]="buyerService.currentBuyer.acceptedDocumentType"></lc-readonly-label-value>
+              </div>
+              <div class="col-sm-4">
+                <lc-readonly-label-value [label]="'Maximum Order Limit'" [value]="buyerService.currentBuyer.maxOrderLimit | currency"></lc-readonly-label-value>
+              </div>
+              <div class="col-sm-4" *ngIf="buyerService.currentBuyer.drugEnforcementData">
+                <lc-readonly-label-value [label]="'Drug Enforcement Data'" [value]="buyerService.currentBuyer.drugEnforcementData"></lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-4">
+                <lc-readonly-label-value [label]="'Cost Center'" [value]="buyerService.currentBuyer.costCenter"></lc-readonly-label-value>
+              </div>
+              <div class="col-sm-2">
+                <lc-switch switchId="verifyOrdersSwitch" name="verifyOrdersSwitch" [classes]="'bold'"
+                           [(ngModel)]="buyerService.currentBuyer.isVerifyOrders" ngDefaultControl
+                           [isDisabled]="true"
+                           [label]="'Verify Orders'">
+                </lc-switch>
+              </div>
+              <div class="col-sm-2">
+                <lc-switch switchId="AutoReceiptsSwitch" name="AutoReceiptsSwitch" [classes]="'bold'"
+                           [(ngModel)]="buyerService.currentBuyer.isAutoReceipts" ngDefaultControl
+                           [isDisabled]="true"
+                           [label]="'Auto Receipts'">
+                </lc-switch>
+              </div>
+              <div class="col-sm-4">
+                <lc-switch switchId="manageFulfillmentSwitch" name="manageFulfillmentSwitch" [classes]="'bold'"
+                           [(ngModel)]="buyerService.currentBuyer.isIssueIndicator" ngDefaultControl
+                           [isDisabled]="true"
+                           [label]="'Manage Fulfillment'">
+                </lc-switch>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="buyerService.informationSectionEditable">
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="row">
+                  <div class="col-sm-4">
+                    <lc-readonly-label-value [label]="'Organization'" [value]="buyerService.currentBuyer.organizationRef.name"></lc-readonly-label-value>
+                  </div>
+                  <div class="col-sm-4">
+                    <div class="form-group">
+                      <lc-text-area-input
+                              [(ngModel)]="buyerService.currentBuyer.description"
+                              inputId="description" name="description"
+                              [label]="'Name'"
+                              [isRequired]="buyerService.informationSectionEditable"
+                              [title]="'Name and Description of the Customer'">
+                      </lc-text-area-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-4">
+                    <div class="form-group">
+                      <lc-text-input inputId="accountName" name="accountName" label="Identifier"
+                                     [isRequired]="buyerService.informationSectionEditable"
+                                     title="The identifier of the Customer"
+                                     [(ngModel)]="buyerService.currentBuyer.name">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-4">
+                    <div class="form-group">
+                      <lc-dropdown
+                              bindLabel='text'
+                              inputId="acceptedDocumentType"
+                              label="Accepted Document Type"
+                              loadingText="Loading ..."
+                              name="acceptedDocumentType"
+                              placeHolder='Choose an Accepted Document Type'
+                              [closeOnSelect]="true"
+                              [isRequired]="buyerService.informationSectionEditable"
+                              [isReadOnly]="!buyerService.informationSectionEditable"
+                              [multiple]="false"
+                              [addTag]="true"
+                              [options]="buyerService.acceptedDocumentTypes"
+                              [searchUntilTermFound]="true"
+                              [virtualScroll]="true"
+                              [(ngModel)]="buyerService.currentBuyer.acceptedDocumentType">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-sm-4">
+                    <div class="form-group">
+                      <lc-currency-input
+                              name="maxOrderLimit"
+                              [(ngModel)]="buyerService.currentBuyer.maxOrderLimit"
+                              inputId="maxOrderLimit"
+                              label="Maximum Order Limit"
+                              [isRequired]="buyerService.informationSectionEditable"
+                              title="The maximum amount of the order">
+                      </lc-currency-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-4">
+                    <lc-readonly-label-value [label]="'Drug Enforcement Data'" [value]="buyerService.currentBuyer.drugEnforcementData"></lc-readonly-label-value>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-4">
+                    <div class="form-group">
+                      <lc-text-input
+                              [(ngModel)]="buyerService.currentBuyer.costCenter"
+                              inputId="costCenter" name="costCenter"
+                              [label]="'Cost Center'"
+                              [isRequired]="buyerService.currentBuyer.isCostCenterRequired"
+                              [title]="'The Customer Cost Center'">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-2 h6 d-flex align-items-center justify-content-start">
+                    <lc-switch switchId="verifyOrdersSwitch" name="verifyOrdersSwitch" [classes]="'bold'"
+                               [(ngModel)]="buyerService.currentBuyer.isVerifyOrders" ngDefaultControl
+                               [label]="'Verify Orders'">
+                    </lc-switch>
+                  </div>
+                  <div class="col-sm-2 h6 d-flex align-items-center justify-content-start">
+                    <lc-switch switchId="autoReceiptsSwitch" name="autoReceiptsSwitch" [classes]="'bold'"
+                               [(ngModel)]="buyerService.currentBuyer.isAutoReceipts" ngDefaultControl
+                               [label]="'Auto Receipts'">
+                    </lc-switch>
+                  </div>
+                  <div class="col-sm-4 h6 d-flex align-items-center justify-content-start">
+                    <lc-switch switchId="manageFulfillmentSwitch" name="manageFulfillmentSwitch" [classes]="'bold'"
+                               [(ngModel)]="buyerService.currentBuyer.isIssueIndicator" ngDefaultControl
+                               [label]="'Manage Fulfillment'">
+                    </lc-switch>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

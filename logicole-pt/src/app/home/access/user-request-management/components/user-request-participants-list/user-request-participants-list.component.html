@@ -1,0 +1,66 @@
+<ui-view>
+  <div class="mt-2 ml-0">
+    <lc-data-wrapper
+            #participantListWrapper
+            [settings]="participantListWrapperSettings"
+            [pagingSelections]="participantListPagingSelections"
+            (dataDisplayUpdated)="participantDetailsDataDisplayUpdated($event)"
+            (refreshButtonClicked)="userRequestManagementService.getParticipantDetails()">
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="userRequestManagementService.loadingParticipantDetails"></lc-loading-icon>
+        <table role="table" id="userRequestParticipantsTable"
+               class="table table-hover table-striped table-sm m-0"
+               *ngIf="!userRequestManagementService.loadingParticipantDetails"
+               [attr.aria-label]="'User Request participants'"
+               [attr.aria-rowcount]="(participantListWrapperComponent.recordCount ? participantListWrapperComponent.recordCount + 1 : 0)">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Participant Type</th>
+            <th role="columnheader" scope="col">Primary Access Manager</th>
+              <th role="columnheader" scope="col">Name</th>
+              <th role="columnheader" scope="col">Work Phone Number</th>
+              <th role="columnheader" scope="col">Email</th>
+              <th role="columnheader" scope="col" class="p-1"></th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row" id="{{'participant' + i}}"
+                *ngFor="let participant of userRequestManagementService.participantDetails; trackBy: trackByRecordId; index as i">
+              <td role="cell">{{participant.participantType}}</td>
+              <td role="cell" [ngClass]="participant.participantType === this.userRequestManagementService.PARTICIPANT_PRIMARY_ACCESS_MANAGER?'text-success':''">
+                <b>{{participant.isPrimaryAccessManagerAsString}}</b>
+              </td>
+              <td role="cell">{{participant.fullName}}</td>
+              <td role="cell">{{participant.workPhoneNumber}}</td>
+              <td role="cell">{{participant.email}}</td>
+              <td role="cell" class="p-1">
+                <lc-button type="delete" classes="btn-light" text=""
+                           *ngIf="canManageParticipants && currentUserIsThePrimaryAccessManager && participant.participantType !== this.userRequestManagementService.PARTICIPANT_SUPERVISOR
+                            && participant.participantType !== this.userRequestManagementService.PARTICIPANT_PRIMARY_ACCESS_MANAGER"
+                           (buttonClicked)="removeParticipantConfirm(participant)"
+                           buttonId="removeParticipantButton{{i}}"
+                           title="Remove this Participant"
+                           [titleAsTooltip]="true"
+                           tooltipPlacement="top">
+                </lc-button>
+              </td>
+            </tr>
+            <tr role="row" *ngIf="userRequestManagementService.participantDetails == null || userRequestManagementService.participantDetails.length < 1">
+              <td role="cell" colspan="8" align="center">No records found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+
+  <lc-message-box messageBoxId="removeConfirmMessageBox" #removeConfirmMessageBox [title]="'Remove Participant Confirmation'"
+                  [message]="'Are you sure you want to remove this Participant? Any requirements assigned to this participant will also be deleted.'"
+                  [configuration]="removeConfirmMessageConfig" (buttonClicked)="removeParticipant($event)"></lc-message-box>
+
+  <lc-user-request-participants-message-box #removeParticipantWhoAddedRequirementsMessageBox
+                  [requirementsAddedByParticipant]="requirementsAddedByParticipant"
+                  (reassignButtonClicked)="reassignRequirementsToPrimaryAccessManager()"
+                  (deleteButtonClicked)="deleteRequirementsAssignedToParticipant()">
+  </lc-user-request-participants-message-box>
+</ui-view>

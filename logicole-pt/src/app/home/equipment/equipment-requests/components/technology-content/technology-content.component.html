@@ -1,0 +1,197 @@
+<div class="card">
+  <div class="card-header">
+    <lc-button buttonId="saveTechButton" type="save" title="Save this request"
+               [titleAsTooltip]="true" tooltipPlacement="top" classes="float-left mr-2"
+               (buttonClicked)="saveTechnology()">
+    </lc-button>
+    <lc-review-submit-buttons [reviewName]="reviewName"
+                              (submitReviewClicked)="submitReview(techForm.valid && requestService.isTechnologiesComplete)"
+                              (holdReviewClicked)="holdReview()"></lc-review-submit-buttons>
+    <lc-button buttonId="technologiesRefreshRequestButton" type="refresh"
+               [isDisabled]="requestService.refreshing" classes="float-left"
+               title="Refresh the request" [titleAsTooltip]="true" tooltipPlacement="top"
+               *ngIf="requestService.workflowProcessing && !requestService.workflowProcessing.isCompleted"
+               (buttonClicked)="requestService.refreshNer()">
+    </lc-button>
+    <lc-review-status-result-label [reviewName]="reviewName"></lc-review-status-result-label>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="technologyContentName" [isAttachmentSectionAccumulative]="true"
+                                    [hasPermission]="requestService.hasTechnologyPermission"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <lc-review-comments [review]="requestService.reviewSelected"
+                      reviewId="techReviewComments"
+                      *ngIf="requestService.workflowProcessing != null && requestService.workflowProcessing.currentLevelId == 0"></lc-review-comments>
+  <form name="techForm" #techForm="ngForm">
+    <div class="table-responsive" tabindex="0">
+      <table class="table mb-0">
+        <thead>
+        <tr>
+          <th scope="col" style="width:20%">Technology</th>
+          <th scope="col">Specifications</th>
+          <th scope="col" class="text-center" title="Is this a requirement of the equipment?">
+            <span class="text-danger" *ngIf="requestService.workflowProcessing">*</span>
+            Required
+          </th>
+          <th scope="col" class="text-center" title="Is it currently available for the equipment?">Available</th>
+          <th scope="col">Comments
+            <i class="fas fa-exclamation-circle" popover="Comments are required if 'Required' is set to 'Yes'"
+               triggers="hover" placement="top" container="body" aria-haspopup="true"></i>
+            <span class="sr-only">Comments are required if 'Required' is set to 'Yes'</span>
+          </th>
+          <th scope="col" class="text-center" title="Attachments specific to each utility">Attachments</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr
+          *ngFor="let option of requestService.request.technologyInformation.technologyRequirements; let index=index">
+          <td>
+            {{option.name}}
+          </td>
+          <td>{{option.specifications}}</td>
+          <td class="text-center">
+            <label id="techOptionRequired{{index}}" class="sr-only">{{option.name}} required</label>
+            <div [attr.aria-labelledby]="'techOptionRequired' + index" role="radiogroup">
+              <div class="form-check form-check-inline">
+                <input type="radio" class="form-check-input"
+                       id="techRequired{{index}}" title="Required"
+                       [checked]="option.required" name="techOptionRequired{{index}}"
+                       (click)="option.required = true; option.na = false; requestService.verifySystemsComplete()"
+                       [required]="!option.na && requestService.workflowProcessing">
+                <label class="form-check-label cursor-pointer" for="techRequired{{index}}">
+                  Yes
+                </label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input type="radio" class="form-check-input"
+                       id="techNA{{index}}" title="Not Required"
+                       [checked]="option.na" name="techOptionRequired{{index}}"
+                       (change)="option.na = true; option.required = false; requestService.verifySystemsComplete()"
+                       [required]="!option.required && requestService.workflowProcessing">
+                <label class="form-check-label cursor-pointer" for="techNA{{index}}">
+                  No
+                </label>
+              </div>
+            </div>
+          </td>
+          <td class="text-center">
+            <label id="techOptionAvailable{{index}}" class="sr-only">{{option.name}} available</label>
+            <div [attr.aria-labelledby]="'techOptionAvailable' + index" role="radiogroup">
+              <div class="form-check form-check-inline">
+                <input type="radio" class="form-check-input"
+                       id="techAvailable{{index}}" name="techOptionAvailable{{index}}"
+                       title="{{option.name}} Available"
+                       [checked]="option.available"
+                       (click)="setAvailability(option, true)">
+                <label class="form-check-label cursor-pointer" for="techAvailable{{index}}">
+                  Yes
+                </label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input type="radio" class="form-check-input"
+                       id="techNotAvailable{{index}}" name="techOptionAvailable{{index}}"
+                       title="{{option.name}} Not Available"
+                       [checked]="!option.available && !option.availableUnknown"
+                       (click)="setAvailability(option, false)">
+                <label class="form-check-label cursor-pointer" for="techNotAvailable{{index}}">
+                  No
+                </label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input type="radio" class="form-check-input"
+                       id="techAvailableUnknown{{index}}" name="techOptionAvailable{{index}}"
+                       title="{{option.name}} Unknown Availability"
+                       [checked]="option.availableUnknown"
+                       (click)="setAvailabilityUnknown(option)">
+                <label class="form-check-label cursor-pointer" for="techAvailableUnknown{{index}}">
+                  Unknown
+                </label>
+              </div>
+            </div>
+          </td>
+          <td>
+            <lc-text-input inputId="optionsComment{{index}}"
+                           name="optionsComment{{index}}"
+                           [(ngModel)]="option.comments"
+                           [classes]="'hasQuantityDivisibleError'"
+                           [isRequired]="option.required"
+                           (change)="requestService.verifySystemsComplete()"
+                           label="{{option.name}} Comments" [hideLabel]="true"
+                           title="{{option.name}} Comments">
+            </lc-text-input>
+          </td>
+          <td class="text-center">
+            <lc-notes-attachments-buttons name="{{technologyContentName}} - {{option.name}}" [showNotes]="false"
+                                          [hasPermission]="requestService.hasTechnologyPermission"
+                                          [isAttachmentRequired]="option.name === 'Risk Management Framework (RMF)' && option.required"></lc-notes-attachments-buttons>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-2">
+      <h4>Software
+        <lc-button type="new" text="Add" buttonId="addSoftwareButton"
+                   title="Add software requirements for this equipment" classes="ml-2"
+                   (buttonClicked)="requestService.addSoftware(); requestService.verifySystemsComplete()">
+        </lc-button>
+      </h4>
+      <div class="table-responsive" tabindex="0">
+        <table class="table" id="software"
+               *ngIf="requestService.request.technologyInformation.software.length>0">
+          <thead>
+          <tr>
+            <th scope="col"><span class="text-danger">*</span> Type</th>
+            <th scope="col"><span class="text-danger">*</span> Title</th>
+            <th scope="col"><span class="text-danger">*</span> Version</th>
+            <th scope="col" style="width: 20px" aria-hidden="true"></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr id="software{{index}}"
+              *ngFor="let soft of requestService.request.technologyInformation.software; let index=index">
+            <td>
+              <lc-select-input inputId="softwareType{{index}}"
+                               name="softwareType{{index}}"
+                               [(ngModel)]="soft.type"
+                               title="What type of software"
+                               [isRequired]="true"
+                               (change)="requestService.verifySystemsComplete()"
+                               label="Type" [hideLabel]="true"
+                               [options]="softwareTypeOptions"></lc-select-input>
+            </td>
+            <td>
+              <lc-text-input inputId="softTitle{{index}}"
+                             name="softTitle{{index}}"
+                             [(ngModel)]="soft.title"
+                             [isRequired]="true"
+                             (change)="requestService.verifySystemsComplete()"
+                             label="Title" [hideLabel]="true"
+                             title="Title of the software">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-input inputId="version{{index}}"
+                             name="version{{index}}"
+                             [(ngModel)]="soft.version"
+                             [isRequired]="true"
+                             (change)="requestService.verifySystemsComplete()"
+                             label="Version" [hideLabel]="true"
+                             title="Version of the software">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-button type="delete" text="" classes="btn-light" (buttonClicked)="removeSoftware(soft)"
+                         buttonId="softwareRemoveButton{{index}}"
+                         title="Remove this software from the list">
+              </lc-button>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </form>
+</div>

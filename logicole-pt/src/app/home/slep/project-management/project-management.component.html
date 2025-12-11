@@ -1,0 +1,84 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Project Management page loaded</span>
+
+  <div class="row padding-bottom-5">
+    <div class="col-2">
+      <lc-checkbox
+        checkBoxId="showVerifiableProjectsCheckbox"
+        ariaLabel="Check this option to include only projects with Lot(s) ready for verification. Lots ready to verified have a New Lot Status not equal to TESTING, and have a valid value for FDA Decision and FDA Decision Date."
+        label="Show Only Projects Requiring Lot Verification"
+        [(ngModel)]="showOnlyVerifiableProjects" ngDefaultControl
+        (change)="loadProjects()">
+      </lc-checkbox>
+    </div>
+  </div>
+
+  <span class="sr-only">
+    The Add Lots to Project table shows all lots that are available to be added to the current project.
+    There are filters beneath each column header that can be used to reduce the rows in the table.
+  </span>
+
+  <div class="card mt-2" >
+    <lc-data-wrapper
+      #projectManagementDataWrapperComponent
+      [isLoading]="isLoading"
+      [settings]="projectManagementDataWrapperSettings"
+      (refreshButtonClicked)="loadProjects()"
+      (allDataUpdated)="allDataUpdated($event)"
+      (dataDisplayUpdated)="dataDisplayUpdated($event)"
+      (headerButtonClicked)="goToAddProject()">
+      <div class="table-responsive" tabindex="0">
+        <table role="table" class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="projectManagementDataWrapperSettings.title"
+               [attr.aria-rowcount]="(projectManagementDataWrapperComponent.recordCount ? projectManagementDataWrapperComponent.recordCount + 1 : 0)">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="row">Project ID</th>
+            <th role="columnheader" scope="col">Start Date</th>
+            <th role="columnheader" scope="col">End Date</th>
+            <th role="columnheader" scope="col">FDA Estimated Testing Cost</th>
+            <th role="columnheader" scope="col">FDA Final Testing Cost</th>
+            <th role="columnheader" scope="col">Comments</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup" >
+          <tr role="row" id="{{'projectManagementRecord' + i}}" *ngFor="let record of projectManagementStateService.displayedProjectsView; trackBy: trackById; index as i">
+            <div role="application">
+            <td role="cell"><a tabindex="0" (click)="goToViewProject(record)">
+              <strong><span title="Project ID">{{record.projectId}}</span></strong></a></td>
+            </div>
+            <td role="cell">{{record.startDate | dmlesDate}}</td>
+            <td role="cell">{{record.endDate | dmlesDate}}</td>
+            <td role="cell">{{record.estimatedFdaCostAmt | currency}}</td>
+            <td role="cell">{{record.finalFdaCostAmt | currency}}</td>
+            <td role="cell">{{record.comment}}</td>
+            <td role="cell" class="pt-1 pr-0 pb-0 pl-0">
+                <lc-button *ngIf="record.status !== 'Completed Testing'"
+                  buttonId="edit{{i}}"
+                  type="edit"
+                  title="Update project and product dates, FDA decisions, cost data, and add/edit comments. Assigned lot numbers can be edited, added, or removed from the project."
+                  text=""
+                  tooltipPlacement="bottom"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="goToEditProject(record)">
+                </lc-button>
+                <lc-button *ngIf="needsVerification(record)"
+                  buttonId="verify{{i}}"
+                  type="approve"
+                  title="Verify Lots assigned to the project. Provides visibility of lot numbers requiring verification and lots previously verified."
+                  text =""
+                  tooltipPlacement="bottom"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="goToVerifyProject(record)">
+                </lc-button>
+              </td>
+          </tr>
+          <tr *ngIf="!projectManagementStateService.displayedProjectsView || projectManagementStateService.displayedProjectsView.length === 0">
+            <td colspan="7" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

@@ -1,0 +1,150 @@
+<ui-view>
+  <span class="sr-only" role="alert"
+        aria-live="assertive">Confirm Bulk Update page loaded</span>
+  <div class="card mt-2">
+    <div class="card-header bg-gradient-secondary lc-card-header text-white" id="sectionBulkUpdateConfirmHeader">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="h5 pt-1 mb-0 mr-2 float-left">
+            {{projectBulkUpdateService.projectBulkUpdateConfirmHeaderText}}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body" id="sectionBulkUpdateConfirmSection">
+      <lc-data-wrapper
+        #fieldsWrapper
+        [settings]="fieldsWrapperSettings"
+      >
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-striped table-sm m-0"
+                 [attr.aria-label]="'Bulk Fields'">
+            <thead>
+            <tr
+              *ngIf="projectBulkUpdateService.isRecordStatusActiveSelected || projectBulkUpdateService.isRecordStatusInactiveSelected">
+              <th scope="col">Field</th>
+              <th scope="col">Action</th>
+              <th scope="col">New Value(s)</th>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngIf="projectBulkUpdateService.isRecordStatusActiveSelected">
+              <td>{{projectBulkUpdateService.RECORD_STATUS}}</td>
+              <td>{{'Update'}}</td>
+              <td>{{projectBulkUpdateService.recordStatusLabel + ': '}}{{'Active'}}</td>
+              <td>
+                <lc-switch
+                  [label]="'Cascade set to Active'"
+                  switchId="cascadeSetActive"
+                  [(ngModel)]="cascadeActive">
+                </lc-switch>
+              </td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr *ngIf="projectBulkUpdateService.isRecordStatusInactiveSelected">
+              <td>{{projectBulkUpdateService.RECORD_STATUS}}</td>
+              <td>{{'Update'}}</td>
+              <td>
+                {{projectBulkUpdateService.recordStatusLabel + ': '}}
+                {{'Inactive'}}
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+      <div class="mt-3">
+        <lc-data-wrapper
+          #sectionsWrapper
+          [settings]="projectsWrapperSettings"
+          [pagingSelections]="projectsPagingSelections"
+        >
+          <div class="table-responsive" tabindex="0">
+            <lc-loading-icon *ngIf="projectService.areProjectsLoading"></lc-loading-icon>
+            <table class="table table-striped table-sm m-0"
+                   *ngIf="!projectService.areProjectsLoading"
+                   [attr.aria-label]="projectsWrapperSettings.title"
+                   [attr.aria-rowcount]="projectsWrapperComponent.recordCount + 1">
+              <thead>
+              <tr>
+                <th role="columnheader" scope="col">Project Number</th>
+                <th role="columnheader" scope="col">Project Title</th>
+                <th role="columnheader" scope="col">Project Type</th>
+                <th role="columnheader" scope="col">Project Code</th>
+                <th role="columnheader" scope="col">Site Name</th>
+                <th role="columnheader" scope="col">Design Fiscal Year</th>
+                <th role="columnheader" scope="col">Construction Fiscal Year</th>
+                <th role="columnheader" scope="col">Last Completed Milestone</th>
+                <th scope="col"
+                    *ngIf="projectBulkUpdateService.isRecordStatusActiveSelected || projectBulkUpdateService.isRecordStatusInactiveSelected">
+                  {{projectBulkUpdateService.recordStatusLabel}}
+                </th>
+                <th scope="col" *ngIf="cascadeActive">Associated Requirements</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr id="{{'section' + i}}"
+                  *ngFor="let project of projectBulkUpdates; index as i">
+                <td role="cell">{{project.projectNumber}}</td>
+                <td role="cell">{{project.projectTitle}}</td>
+                <td role="cell">{{project.projectType}}</td>
+                <td role="cell">{{project.projectCode}}</td>
+                <td role="cell">{{project.siteName}}</td>
+                <td role="cell">{{project.designFiscalYear}}</td>
+                <td role="cell">{{project.constructionFiscalYear}}</td>
+                <td role="cell">{{project.lastCompletedMilestoneCode}}</td>
+                <td role="cell" [ngClass]="project.isProjectActive?'text-success':'text-danger'"
+                    *ngIf="projectBulkUpdateService.isRecordStatusActiveSelected || projectBulkUpdateService.isRecordStatusInactiveSelected">
+                  <strong>{{project.isProjectActiveFormatted}}</strong>
+                </td>
+                <td role="cell" *ngIf="cascadeActive">
+                  <ng-container *ngIf="(project.requirementRefList?.length || 0) > 0">
+                    {{project.requirementRefList?.length}} associated Requirement(s) will be set to <span class="text-success"><strong>Active</strong></span>:
+                    <ul *ngIf="(project.requirementRefList?.length || 0) > 0">
+                      <li *ngFor="let requirementRef of project.requirementRefList; index as j">{{requirementRef.requirementNumber}}</li>
+                    </ul>
+                  </ng-container>
+                  <span *ngIf="(project.requirementRefList?.length || 0) === 0">
+                    This Project contains no associated Requirements
+                  </span>
+                </td>
+              </tr>
+              <tr
+                *ngIf="projectBulkUpdates === null || (projectBulkUpdates?.length || 0)  === 0">
+                <td colspan="12" class="text-center">No records found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button
+        buttonId="backButton"
+        type="back"
+        ariaLabel="Back"
+        text="Back"
+        (click)="goBack()">
+      </lc-button>
+      <lc-button
+        buttonId="goToBulkUpdateConfirmButton"
+        type="other"
+        text="Confirm"
+        icon="fa-check"
+        ariaLabel="Confirm"
+        title="Click here to confirm the Bulk Updates"
+        [titleAsTooltip]="true"
+        (buttonClicked)="confirmBulkUpdates()"
+        classes="float-right">
+      </lc-button>
+    </div>
+  </div>
+</ui-view>

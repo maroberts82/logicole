@@ -1,0 +1,312 @@
+<ui-view>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h5">Add Rooms</span>
+    </div>
+
+    <div class="card-body">
+      <div class="row">
+        <div class="col mb-2">
+          <strong class="float-left mr-3">
+            <a class="float-left mr-2"
+               tabindex="0"
+               (click)="goToInstallationDetails()">
+              {{drawingService.selectedDrawingSummary?.installationName}}
+            </a>
+            <span class="float-left mr-2">/</span>
+            <a class="float-left mr-2"
+               tabindex="0"
+               (click)="goToSiteDetails()">
+              {{drawingService.selectedDrawingSummary?.siteRef.name}}
+            </a>
+            <span class="float-left mr-2">/</span>
+            <a class="float-left mr-2"
+               tabindex="0"
+               (click)="goToFacilityDetails()">
+              {{drawingService.selectedDrawingSummary?.facilityRef.name}}
+            </a>
+            <span class="float-left mr-2">/</span>
+            <div class="float-left mr-2">
+              {{drawingService.selectedDrawingSummary?.floorRef.name}}
+            </div>
+            <span class="float-left mr-2">/</span>
+            <div class="float-left mr-2">
+              {{drawingService.selectedDrawingSummary?.drawingName}}
+            </div>
+          </strong>
+        </div>
+      </div>
+
+      <form #addRoomsForm="ngForm" id="addRoomsForm" name="addRoomsForm">
+        <div>
+          <lc-data-wrapper
+              #addRoomsWrapper
+              [dataList]="displayedDiscrepancyRooms"
+              [pagingSelections]="addRoomsPagingSelections"
+              [settings]="addRoomsWrapperSettings"
+              (allDataUpdated)="addRoomsAllDisplayUpdated($event)"
+              (dataDisplayUpdated)="addRoomsDataDisplayUpdated($event)"
+              (headerButtonClicked)="headerButtonClicked($event)">
+            <ng-container>
+              <div class="table-responsive" tabindex="0">
+                <table
+                  role="table"
+                  class="table table-hover table-striped table-sm m-0"
+                  [attr.aria-label]="addRoomsWrapperSettings.title"
+                  [attr.aria-rowcount]="getRecordCount(addRoomsWrapper)">
+                  <thead role="rowgroup">
+                  <tr role="row">
+                    <th *ngIf="isAdvancedOptionsEnabled" scope="col" class="text-center no-padding switch-column">
+                      <lc-checkbox
+                        checkBoxId="selectAllCheckbox"
+                        ariaLabel="Click to select all or un-select all"
+                        name="selectAllCheckbox"
+                        title="Click to select all or un-select all"
+                        (change)="toggleAllCheckboxes(isAllSelected)"
+                        [(ngModel)]="isAllSelected"
+                      >
+                      </lc-checkbox>
+                    </th>
+                    <th role="columnheader" scope="col">Defer</th>
+                    <th role="columnheader" scope="col">Room Number</th>
+                    <th role="columnheader" scope="col">Room Name</th>
+                    <th role="columnheader" scope="col">Area</th>
+                    <th role="columnheader" scope="col">Perimeter</th>
+                    <th role="columnheader" scope="col">Current Room Type</th>
+                    <th role="columnheader" scope="col">Current Code</th>
+                    <th role="columnheader" scope="col">Design Room Type</th>
+                    <th role="columnheader" scope="col">Design Code</th>
+                    <th role="columnheader" scope="col">Defense Medical Information System ID - Name</th>
+                    <th role="columnheader" scope="col">Category Code</th>
+                    <th role="columnheader" scope="col">Occupancy - Service Name</th>
+                  </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                  <tr role="row" id="{{'addRoom' + i}}"
+                      *ngFor="let room of displayedDiscrepancyRooms; index as i">
+                    <td *ngIf="isAdvancedOptionsEnabled" role="cell">
+                      <lc-checkbox
+                        checkBoxId="selectCheckbox{{i}}"
+                        name="{{'selectCheckbox' + i}}"
+                        [(ngModel)]="room.selected">
+                      </lc-checkbox>
+                    </td>
+                    <td role="cell">
+                      <lc-checkbox
+                        ariaLabel="When checked a new room will not be created."
+                        checkBoxId="{{'deferCheckbox' + i}}"
+                        name="{{'deferCheckbox' + i}}"
+                        title="When checked a new room will not be created."
+                        [(ngModel)]="room.defer">
+                      </lc-checkbox>
+                    </td>
+
+                    <td role="cell">{{room.identifier}}</td>
+                    <td role="cell">{{room.localName}}</td>
+                    <td role="cell">{{room.measurement.size + ' ' + room.measurement.sizeUnit}}</td>
+                    <td role="cell">{{room.measurement.perimeter + ' ' + room.measurement.perimeterUnit}}</td>
+
+                    <td role="cell">
+                      <div class="form-group">
+                        <select
+                            #currentSpaceType="ngModel"
+                            class="form-control"
+                            id="{{'currentSpaceType' + i}}"
+                            name="{{'currentSpaceType' + i}}"
+                            title="Current Space Type"
+                            [disabled]="room.defer"
+                            [required]="!room.defer"
+                            [(ngModel)]="room.selectedCurrentSpaceType"
+                            (change)="currentRoomTypeChanged(room)">
+
+                          <option [ngValue]=""></option>
+                          <option *ngFor="let spaceType of spaceTypeList | orderBy:'name'; index as j"
+                                  id="{{'currentSpaceTypeOption' + j}}"
+                                  label="{{spaceType.name}}"
+                                  [ngValue]="spaceType"></option>
+                        </select>
+                        <div class="validation-error"
+                             *ngIf="currentSpaceType.invalid && (currentSpaceType.dirty || currentSpaceType.touched)">
+                          Field is required.
+                        </div>
+                      </div>
+                    </td>
+
+                    <td role="cell">
+                      <div class="form-group">
+                        <select
+                            #currentCode="ngModel"
+                            class="form-control"
+                            id="{{'currentCode' + i}}"
+                            name="{{'currentCode' + i}}"
+                            title="Current Code"
+                            [disabled]="room.defer"
+                            [required]="!room.defer"
+                            [(ngModel)]="room.currentCode"
+                            (change)="currentCodeChanged(room)">
+
+                          <option [ngValue]=""></option>
+                          <option
+                            *ngFor="let subtype of room.selectedCurrentSpaceType?.subtypes | orderBy:'name'; index as j"
+                            id="{{'currentCodeOption' + j}}"
+                            label="{{subtype.code + ' - ' + subtype.description}}"
+                            [ngValue]="subtype.code"></option>
+                        </select>
+                        <div class="validation-error"
+                             *ngIf="currentCode.invalid && (currentCode.dirty || currentCode.touched)">
+                          Field is required.
+                        </div>
+                      </div>
+                    </td>
+
+                    <td role="cell">
+                      <div class="form-group">
+                        <select
+                            #designSpaceType="ngModel"
+                            class="form-control"
+                            id="{{'designSpaceType' + i}}"
+                            name="{{'designSpaceType' + i}}"
+                            title="Design Space Type"
+                            [disabled]="room.defer"
+                            [required]="!room.defer"
+                            [(ngModel)]="room.selectedDesignSpaceType"
+                            (change)="designRoomTypeChanged(room)">
+
+                          <option [ngValue]=""></option>
+                          <option *ngFor="let spaceType of spaceTypeList | orderBy:'name'; index as j"
+                                  id="{{'designRoomTypeOption' + j}}"
+                                  label="{{spaceType.name}}"
+                                  [ngValue]="spaceType"></option>
+                        </select>
+                        <div class="validation-error"
+                             *ngIf="designSpaceType.invalid && (designSpaceType.dirty || designSpaceType.touched)">
+                          Field is required.
+                        </div>
+                      </div>
+                    </td>
+
+                    <td role="cell">
+                      <div class="form-group">
+                        <select
+                            #designCode="ngModel"
+                            class="form-control"
+                            id="{{'designCode' + i}}"
+                            name="{{'designCode' + i}}"
+                            title="Design Code"
+                            [disabled]="room.defer"
+                            [required]="!room.defer"
+                            [(ngModel)]="room.designCode">
+
+                          <option [ngValue]=""></option>
+                          <option
+                            *ngFor="let subtype of room.selectedDesignSpaceType?.subtypes | orderBy:'name'; index as j"
+                            id="{{'designCodeOption' + j}}"
+                            label="{{subtype.code + ' - ' + subtype.description}}"
+                            [ngValue]="subtype.code"></option>
+                        </select>
+                        <div class="validation-error"
+                             *ngIf="designCode.invalid && (designCode.dirty || designCode.touched)">
+                          Field is required.
+                        </div>
+                      </div>
+                    </td>
+
+                    <td role="cell">
+                      <lc-dropdown
+                        bindLabel='optionValue'
+                        id="{{'selectedDmisIdRef' + i}}"
+                        loadingText="Loading ..."
+                        name="{{'selectedDmisIdRef' + i}}"
+                        [closeOnSelect]="true"
+                        [disabled]="room.defer"
+                        [isReadOnly]="room.defer"
+                        [isRequired]="!room.defer"
+                        [loading]="loadingDmisIds"
+                        [multiple]="false"
+                        [options]="dmisIdList"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        (valueChange)="dmisIdChanged(room)"
+                        [(ngModel)]="room.selectedDmisIdRef">
+                      </lc-dropdown>
+                    </td>
+
+                    <td role="cell">
+                      <div class="form-group">
+                        <select
+                            #categoryCode="ngModel"
+                            class="form-control"
+                            id="{{'categoryCode' + i}}"
+                            name="{{'categoryCode' + i}}"
+                            title="Category Code"
+                            [disabled]="room.defer"
+                            [required]="!room.defer"
+                            [(ngModel)]="room.selectedCategoryCodeRef"
+                            (change)="categoryCodeChanged(room)">
+
+                          <option [ngValue]=""></option>
+                          <option
+                            *ngFor="let categoryCode of categoryCodeList | orderBy:'code'; index as j"
+                            id="{{'categoryCodeOption' + j}}"
+                            label="{{categoryCode.code + ' - ' + categoryCode.name}}"
+                            [ngValue]="categoryCode"></option>
+                        </select>
+                        <div class="validation-error"
+                             *ngIf="categoryCode.invalid && (categoryCode.dirty || categoryCode.touched)">
+                          Field is required.
+                        </div>
+                      </div>
+                    </td>
+
+                    <td role="cell">
+                      <lc-dropdown
+                        bindLabel='customerName'
+                        id="{{'customerName' + i}}"
+                        loadingText="Loading ..."
+                        name="{{'customerName' + i}}"
+                        [closeOnSelect]="true"
+                        [disabled]="room.defer"
+                        [isReadOnly]="room.defer"
+                        [isRequired]="!room.defer"
+                        [multiple]="false"
+                        [options]="occupantList"
+                        [searchUntilTermFound]="true"
+                        [virtualScroll]="true"
+                        (valueChange)="customerNameChanged(room)"
+                        [(ngModel)]="room.selectedOccupant">
+                      </lc-dropdown>
+                    </td>
+                  </tr>
+
+                  <tr role="row"
+                      *ngIf="displayedDiscrepancyRooms === null || displayedDiscrepancyRooms === undefined || displayedDiscrepancyRooms.length === 0">
+                    <td role="cell" colspan="12" class="text-center">No rooms to be added.</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </ng-container>
+          </lc-data-wrapper>
+        </div>
+      </form>
+    </div>
+
+    <div class="card-footer">
+      <lc-button
+        ariaLabel="Back"
+        buttonId="backButton"
+        type="back"
+        (click)="goBack()">
+      </lc-button>
+      <lc-button
+        ariaLabel="Confirm"
+        buttonId="confirmAddRoomButton"
+        classes="float-right"
+        icon="fa-check"
+        text="Confirm"
+        type="other"
+        (click)="addRooms()">
+      </lc-button>
+    </div>
+  </div>
+</ui-view>

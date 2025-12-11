@@ -1,0 +1,121 @@
+<div class="row">
+  <div class="col">
+    <lc-button *ngIf="!newMiscellaneousSupply && isAllowedToCreate"
+               buttonId="newMiscellaneousSupply"
+               type="new"
+               text="New {{dataReferenceTitle}}"
+               [isDisabled]="isInEdit"
+               classes="mb-2" (buttonClicked)="onNewMiscellaneousSupply()"></lc-button>
+    <form *ngIf="newMiscellaneousSupply" #newMiscellaneousSupplyForm="ngForm" id="newMiscellaneousSupplyForm">
+      <div class="card">
+        <div class="card-header">{{dataReferenceTitle}}</div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-8">
+              <lc-text-input
+                inputId="newDescription"
+                label="Description"
+                name="description"
+                [trim]="false"
+                [isRequired]="true"
+                [(ngModel)]="newMiscellaneousSupply.description"></lc-text-input>
+            </div>
+            <div class="col-4 pt-3">
+              <lc-special-character-select targetId="newDescription"
+                                           [(value)]="newMiscellaneousSupply.description"
+                                           [specialCharacters]="specialCharacters$ | async"></lc-special-character-select>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            buttonId="cancelNewMiscellaneousSupply"
+            type="cancel"
+            (buttonClicked)="onCancelNewMiscellaneousSupply()">
+          </lc-button>
+          <lc-button
+            classes="float-right"
+            buttonId="saveNewMiscellaneousSupply"
+            type="save"
+            (buttonClicked)="onSaveNewMiscellaneousSupply()">
+          </lc-button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <lc-data-wrapper #miscellaneousSuppliesDataWrapper
+                     [settings]="miscellaneousSuppliesDataWrapperSettings"
+                     [dataList]="displayedMiscellaneousSupplies"
+                     (dataDisplayUpdated)="onDataDisplayUpdated($event)">
+      <div id="miscellaneousSuppliesTable" class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="miscellaneousSuppliesDataWrapperSettings.title"
+               [attr.aria-rowcount]="miscellaneousSuppliesDataWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th id="descriptionHeader" scope="col">Description</th>
+            <th id="managedByHeader" scope="col">Managed By</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr *ngFor="let miscellaneousSupply of displayedMiscellaneousSupplies; index as i; trackBy: trackBy"
+              role="row">
+            <td role="cell">
+              <ng-container *ngIf="editMiscellaneousSupply?.id !== miscellaneousSupply.id">
+                {{miscellaneousSupply.description}}
+              </ng-container>
+              <ng-container *ngIf="editMiscellaneousSupply?.id === miscellaneousSupply.id">
+                <div class="row">
+                  <div class="col-8">
+                    <lc-text-input
+                      inputId="editDescription"
+                      name="description"
+                      label="Description"
+                      [trim]="false"
+                      [hideLabel]="true"
+                      [isRequired]="true"
+                      [(ngModel)]="editMiscellaneousSupply.description"></lc-text-input>
+                  </div>
+                  <div class="col">
+                    <lc-special-character-select targetId="editDescription"
+                                                 [(value)]="editMiscellaneousSupply.description"
+                                                 [specialCharacters]="specialCharacters$ | async"></lc-special-character-select>
+                  </div>
+                </div>
+              </ng-container>
+            </td>
+            <td role="cell">
+              {{miscellaneousSupply.managedByNodeRef?.name || 'N/A'}}
+              <div class="float-right">
+                <lc-inline-edit-delete-buttons
+                  buttonId="editMiscellaneousSupply{{i}}"
+                  message="Miscellaneous Supply"
+                  label="Miscellaneous Supply"
+                  [isAllowedToEdit]="isAllowedToEdit  && !isInEdit"
+                  [isAllowedToDelete]="isAllowedToDelete  && !isInEdit"
+                  [record]="miscellaneousSupply"
+                  (edit)="onEditMiscellaneousSupply(miscellaneousSupply)"
+                  (cancelEdit)="onCancelEditMiscellaneousSupply()"
+                  (save)="onSaveEdit()"
+                  (remove)="onRemove()"
+                  (cancelRemove)="onCancelRemove()"
+                  (confirmRemove)="onConfirmRemove($event)">
+                </lc-inline-edit-delete-buttons>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="displayedMiscellaneousSupplies && displayedMiscellaneousSupplies.length === 0"
+              role="row">
+            <td role="cell" tabindex="0"
+                class="text-center" colspan="4">No records found
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</div>

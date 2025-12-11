@@ -1,0 +1,85 @@
+<div class="row align-top">
+  <div class="col-sm-4">
+    <div class="form-group">
+      <label for="{{slpId}}" class="bold no-bottom-margin">{{slpLabel}}</label>
+      <select id={{slpId}} size="6" multiple class="form-control" [(ngModel)]="leftSelectedItems">
+        <option *ngFor="let value of leftList; index as index" id="joinStringListPickerLeft{{index}}" [value]="index">{{value}}</option>
+      </select>
+    </div>
+    <div *ngIf="displayMode === 'add'">
+      <div class="form-group">
+        <lc-text-input inputId="addValueTextBox{{slpId}}"
+                       label="New Value"
+                       [(ngModel)]="valueToAdd"></lc-text-input>
+      </div>
+      <div class="text-right">
+        <lc-button classes="btn-sm" [isDisabled]="valueToAdd === ''"
+                   buttonId="addButton{{slpId}}"
+                   type="new"
+                   text="Add"
+                   (buttonClicked)="addValueToLeftList()"></lc-button>
+        <lc-button classes="btn-sm" [isDisabled]="leftSelectedItems.length != 1"
+                   buttonId="editButton{{slpId}}"
+                   type="edit"
+                   (buttonClicked)="editSelectedLeftListValue()"></lc-button>
+        <lc-button classes="btn-sm" [isDisabled]="leftSelectedItems.length <= 0"
+                   buttonId="deleteButton{{slpId}}"
+                   type="delete"
+                   (buttonClicked)="deleteSelectedLeftListValues()"></lc-button>
+      </div>
+    </div>
+    <div *ngIf="displayMode === 'delete'">
+      <p>Are you sure you wish to delete {{valueToDelete}}?</p>
+      <lc-button classes="btn-sm"
+                 type="yes"
+                 buttonId="yesButton{{slpId}}"
+                 (buttonClicked)="onConfirmDelete()"></lc-button>
+      <lc-button classes="btn-sm"
+                 type="no"
+                 buttonId="noButton{{slpId}}"
+                 (buttonClicked)="onCancelDelete()"></lc-button>
+    </div>
+    <div *ngIf="displayMode === 'edit'">
+      <div class="text-right">
+        <div class="form-group">
+          <lc-text-input inputId="editValueTextBox{{slpId}}"
+                         label="Updated Value"
+                         [(ngModel)]="valueToUpdate"></lc-text-input>
+        </div>
+        <lc-button classes="btn-sm"
+                   buttonId="updateButton{{slpId}}"
+                   type="save"
+                   text="Update"
+                   (buttonClicked)="onConfirmUpdate()"></lc-button>
+        <lc-button classes="btn-sm"
+                   type="cancel"
+                   buttonId="cancelEditButton{{slpId}}"
+                   (buttonClicked)="onCancelUpdate()"></lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-1 col-xs-1">
+    <button id="{{slpId}}moveRightButton" class="btn btn-primary btn-block"
+            [disabled]="(leftSelectedItems.length === 0)"
+            title="Move selected items in the left list to the right list"
+            (click)="moveSelectedRight()"><span class="bold">></span></button>
+    <button id="{{slpId}}moveLeftButton" class="btn btn-primary btn-block"
+            [disabled]="(rightSelectedItems.length === 0)"
+            title="Move selected items in the right list to the left list"
+            (click)="moveSelectedLeft()"><span class="bold"><</span></button>
+    <button id="{{slpId}}moveAllRightButton" class="btn btn-primary btn-block" [disabled]="(leftList.length === 0)"
+            title="Move all of the items in the left list to the right list"
+            (click)="moveAllRight()"><span class="bold">>></span></button>
+    <button id="{{slpId}}moveAllLeftButton" class="btn btn-primary btn-block" [disabled]="(rightList.length === 0)"
+            title="Move all of the items in the right list to the left list"
+            (click)="moveAllLeft()"><span class="bold"><<</span></button>
+  </div>
+  <div class="col-sm-4">
+    <div class="form-group">
+      <label for="rightListbox{{slpId}}" class="bold no-bottom-margin">Additional Values</label>
+      <select id="rightListbox{{slpId}}" size="6" multiple class="form-control" [(ngModel)]="rightSelectedItems">
+        <option *ngFor="let value of rightList; index as index" id="joinStringListPickerRight{{index}}" [value]="index">{{value}}</option>
+      </select>
+    </div>
+  </div>
+</div>

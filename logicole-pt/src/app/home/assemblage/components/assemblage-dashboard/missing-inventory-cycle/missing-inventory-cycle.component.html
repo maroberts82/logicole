@@ -1,0 +1,123 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Missing Inventory Cycle page loaded</span>
+  <lc-left-side-panel id="AssemblageSearchLeftSidePanel" panelWidth="400px">
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <div class="mt-2" >
+        <lc-data-wrapper
+          #assemblageSearchWrapper
+          [isLoading]="areResultsLoading"
+          [settings]="assemblageSearchWrapperSettings"
+          [pagingSelections]="assemblageSearchPagingSelections"
+          (allDataUpdated)="allDataUpdated($event)"
+          (dataDisplayUpdated)="dataDisplayUpdated($event)"
+          (refreshButtonClicked)="executeSearch()">
+          <div class="table-responsive" tabindex="0">
+            <form #missingInventoryCycleForm="ngForm" id="missingInventoryCycleForm" name="missingInventoryCycleForm">
+              <table id="assemblageSearchResultsTable" class="table table-striped table-sm m-0" *ngIf="!areResultsLoading"
+                 [attr.aria-label]="assemblageSearchWrapperSettings.title"
+                 [attr.aria-rowcount]="assemblageSearchWrapper.recordCount + 1">
+            <thead>
+              <tr>
+                <th scope="col">Assemblage</th>
+                <th scope="col">Associated Organization</th>
+                <th scope="col">Inventory Cycle</th>
+                <th scope="col">Last Inventory Date</th>
+                <th scope="col">Next Inventory Date</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Build Control Number</th>
+                <th scope="col">Description</th>
+                <th scope="col">Type</th>
+                <th scope="col">Owner</th>
+                <th scope="col">Managed By</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr id="{{'section' + i}}"
+                *ngFor="let assemblage of assemblageDashboardService.displayMissingInventoryCycleSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+              <td>
+                <a id="{{'assemblageName' + i}}"
+                   href="javascript:void(0);"
+                   title="View Assemblage details"
+                   (click)="onAssemblageSummaryClick(assemblage)">
+                  {{assemblage.assemblage}}
+                </a>
+              </td>
+              <td>{{assemblage.displayAssociatedOrganization}}</td>
+              <td>
+                <lc-select-input *ngIf="allowEdit"
+                  label="Inventory Cycle"
+                  name="inventoryCycle{{i}}"
+                  inputId="inventoryCycleSelect{{i}}"
+                  title="Select the Inventory Cycle"
+                  ngDefaultControl
+                  [hideLabel]="true"
+                  [isRequired]="assemblage.inventory.lastDate"
+                  [options]="assemblageInventoryCycleService.inventoryCycleOptions"
+                  [excludeBlankOptionTag]="true"
+                  [(ngModel)]="assemblage.inventory.cycle"
+                  (valueChange)="setNextInventoryDue(assemblage.inventory.cycle, assemblage.inventory.lastDate, i)">
+                </lc-select-input>
+              </td>
+              <td>
+                <lc-date-input *ngIf="allowEdit"
+                  label="Last Inventory Date"
+                  name="lastInventoryDate{{i}}"
+                  inputId="lastInventoryDate{{i}}"
+                  title="Select the Last Inventory Date"
+                  ngDefaultControl
+                  [hideLabel]="true"
+                  [isRequired]="assemblage.inventory.cycle.length > 0"
+                  [(ngModel)]="assemblage.inventory.lastDate"
+                  (ngModelChange)="setNextInventoryDue(assemblage.inventory.cycle, assemblage.inventory.lastDate, i)">
+                </lc-date-input>
+              </td>
+              <td>{{assemblage.inventory.nextDate | dmlesDate}}</td>
+              <td>{{assemblage.customerNodeRef.name}}</td>
+              <td>{{assemblage.buildControlNumber}}</td>
+              <td>{{assemblage.description}}</td>
+              <td>{{assemblage.type}}</td>
+              <td>{{assemblage.scope}}</td>
+              <td>{{assemblage.managed}}</td>
+            </tr>
+            <tr *ngIf="assemblageDashboardService.displayMissingInventoryCycleSearchSummaries?.length === 0">
+              <td class="text-center" colspan="11">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </form>
+      </div>
+      </lc-data-wrapper>
+      </div>
+      <div class="card-footer">
+        <lc-button
+          buttonId="onBackButton"
+          type="back"
+          ariaLabel="Back"
+          title="Back"
+          text="Back"
+          (click)="goBack()">
+        </lc-button>
+        <lc-button *ngIf="allowEdit"
+                   buttonId="onApplyChangesButton"
+                   type="save"
+                   ariaLabel="Apply Changes"
+                   title="Apply Changes"
+                   text="Apply Changes"
+                   classes="float-right"
+                   [isDisabled]="dirtyRows.length === 0 || !missingInventoryCycleForm.valid"
+                   (click)="applyChanges()">
+        </lc-button>
+      </div>
+
+    </div>
+  </div>
+</ui-view>

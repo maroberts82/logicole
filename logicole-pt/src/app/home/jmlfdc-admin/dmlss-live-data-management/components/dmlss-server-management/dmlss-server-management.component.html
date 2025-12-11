@@ -1,0 +1,301 @@
+<div class="card animated fadeIn mt-2">
+  <div id="detailsCardHeader" class="card-header text-white bg-gradient-secondary">
+    <h5 class="float-left mt-1 mb-0">DMLSS Server Management</h5>
+  </div>
+  <div class="card-body">
+    <div class="row mb-2" *ngIf="hasDmlssLiveDataEditPermission">
+      <div class="col">
+        <lc-button *ngIf="!newSelected"
+                   type="new" text="New DMLSS Server" title="Create a New DMLSS Server" buttonId="newDmlssServer"
+                   [titleAsTooltip]="false" tooltipPlacement="top" (buttonClicked)="createNewDmlssServer()">
+        </lc-button>
+        <lc-button *ngIf="!newSelected"
+                   type="flip" text="Test All MyBatis Connectivity" title="Test All MyBatis Connectivity"
+                   buttonId="testAllConnectivity"
+                   [titleAsTooltip]="false" tooltipPlacement="top" (buttonClicked)="testAllMyBatisConnectivity()">
+        </lc-button>
+
+        <lc-button *ngIf="!newSelected"
+                   type="flip" text="Enable All CII Server Pulls"
+                   title="Enable critical item inventory pull for all servers"
+                   buttonId="enableAllCriticalItemInventoryServerPulls"
+                   [titleAsTooltip]="false" tooltipPlacement="top" (buttonClicked)="enableAllCriticalItem()">
+        </lc-button>
+        <lc-button *ngIf="!newSelected"
+                   type="flip" text="Disable All CII Server Pulls "
+                   title="Disable critical item inventory pull for all servers"
+                   buttonId="disableAllCriticalItemInventoryServerPulls"
+                   [titleAsTooltip]="false" tooltipPlacement="top" (buttonClicked)="disableAllCriticalItem()">
+        </lc-button>
+
+        <lc-button *ngIf="!newSelected"
+                   type="flip" text="Enable All Equipment Record Server Pull"
+                   title="Enable equipment record pull for all servers" buttonId="enableAllEquipmentRecordServerPulls"
+                   [titleAsTooltip]="false" tooltipPlacement="top"
+                   (buttonClicked)="enableAllEquipmentRecordServerPulls()">
+        </lc-button>
+        <lc-button *ngIf="!newSelected"
+                   type="flip" text="Disable Equipment Record Server Pulls"
+                   title="Disable equipment record pull for all servers" buttonId="disableAllEquipmentRecordServerPulls"
+                   [titleAsTooltip]="false" tooltipPlacement="top"
+                   (buttonClicked)="disableAllEquipmentRecordServerPulls()">
+        </lc-button>
+
+      </div>
+    </div>
+    <div class="card mb-2" *ngIf="newSelected">
+      <div class="card-header lc-card-header">
+        <h6 class="lc-card-header-text">New DMLSS Server</h6>
+        <div class="btn-group float-right p-1">
+          <lc-button type="cancel" classes="btn-sm" title="Cancel new DMLSS Server"
+                     [titleAsTooltip]="false" tooltipPlacement="top" buttonId="cancelCreateNewButton"
+                     (buttonClicked)="cancelCreateNew()">
+          </lc-button>
+          <lc-button type="save" classes="btn-sm" title="Create new DMLSS Server"
+                     [titleAsTooltip]="false" tooltipPlacement="top" buttonId="saveNewDmlssServerButton"
+                     (buttonClicked)="saveDmlssServer(newDmlssServer)">
+          </lc-button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="form form-row">
+          <div class="col-3 form-group">
+            <lc-text-input inputId="dodaac"
+                           label="Dodaac"
+                           [(ngModel)]="newDmlssServer.dodaac"
+                           [isRequired]="true">
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-text-input inputId="hostname"
+                           label="Hostname"
+                           [(ngModel)]="newDmlssServer.hostname"
+                           [isRequired]="false">
+            </lc-text-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-text-input inputId="ip"
+                           label="IP"
+                           [(ngModel)]="newDmlssServer.ip"
+                           [isRequired]="false">
+            </lc-text-input>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-data-wrapper #dmlssServerWrapper [settings]="dmlssServerWrapperSettings"
+                     (refreshButtonClicked)="getAllDmlssServers()"
+                     (dataDisplayUpdated)="dmlssServerDataDisplayUpdated($event)"
+    >
+      <lc-loading-icon *ngIf="loadingDmlssServer"></lc-loading-icon>
+      <ul class="list-group" *ngIf="!loadingDmlssServer">
+        <li class="list-group-item p-0 card " *ngFor="let dmlssServer of dmlssServers; trackBy: trackDmlssHosts; index as i">
+          <div class="card-header lc-card-header pt-1 pb-1" role="heading">
+            <div class="row">
+
+              <div class="col-3 lc-card-header-text d-flex align-items-center">
+                <span class="d-flex align-items-center" *ngIf="selectedDmlssServer !== dmlssServer.id"
+                      aria-label="Collapse panel"
+                      (click)="dmlssServer.collapsed = !dmlssServer.collapsed"
+                      (keyup.enter)="dmlssServer.collapsed = !dmlssServer.collapsed"
+                      [attr.aria-expanded]=!dmlssServer.collapsed>
+                    <i class="fas" [ngClass]="(!dmlssServer.collapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+                    <button class="btn btn-link btn-lg ml-1 p-0 text-left text-dark bold" type="button"
+                            title="DODAAC">{{dmlssServer.dodaac}}</button>
+                </span>
+
+                <div *ngIf="selectedDmlssServer === dmlssServer.id">
+                  <lc-text-input
+                    [inputId]="dmlssServer.id + 'dodaac'"
+                    label="DODAAC"
+                    [(ngModel)]="dmlssServer.dodaac"
+                    [isRequired]="true"
+                  >
+                  </lc-text-input>
+                </div>
+              </div>
+
+              <div class="col-3 lc-card-header-text d-flex align-items-center">
+                <div *ngIf="selectedDmlssServer !== dmlssServer.id && dmlssServer.hostname">
+                  <label class="mr-1 mb-0">Hostname:</label><span title="Hostname">{{dmlssServer.hostname}} </span>
+                </div>
+                <div *ngIf="selectedDmlssServer === dmlssServer.id">
+                  <lc-text-input
+                    [inputId]="dmlssServer.id + 'hostname'"
+                    label="Hostname"
+                    [(ngModel)]="dmlssServer.hostname"
+                    [isRequired]="false"
+                  >
+                  </lc-text-input>
+                </div>
+              </div>
+
+              <div class="col-3 lc-card-header-text d-flex align-items-center">
+                <div *ngIf="selectedDmlssServer !== dmlssServer.id && dmlssServer.ip">
+                  <label class="mr-1 mb-0">IP:</label><span title="IP Address">{{dmlssServer.ip}}</span>
+                </div>
+                <div *ngIf="selectedDmlssServer === dmlssServer.id">
+                  <lc-text-input
+                    [inputId]="dmlssServer.id + 'ip'"
+                    label="IP Address"
+                    [(ngModel)]="dmlssServer.ip"
+                    [isRequired]="false"
+                  >
+                  </lc-text-input>
+                </div>
+              </div>
+
+              <div class="col-3">
+                <div class="btn-group float-right p-1">
+                  <lc-button type="cancel" classes="btn-sm" title="Cancel changes"
+                             *ngIf="selectedDmlssServer === dmlssServer.id"
+                             [buttonId]="'cancelChangesButton'+i" [titleAsTooltip]="false" tooltipPlacement="top"
+                             (buttonClicked)="cancelRowEdit(i)">
+                  </lc-button>
+                  <lc-button type="save" classes="btn-sm" title="Save DMLSS Server"
+                             *ngIf="selectedDmlssServer === dmlssServer.id"
+                             [buttonId]="'saveChangesButton'+i" [titleAsTooltip]="false" tooltipPlacement="top"
+                             (buttonClicked)="saveDmlssServer(dmlssServer)">
+                  </lc-button>
+                  <lc-button type="flip" classes="btn-sm" title="Test MyBatis" text="Test MyBatis"
+                             *ngIf="selectedDmlssServer.length === 0 && hasDmlssLiveDataEditPermission"
+                             [buttonId]="'testMyBatisButton'+i"
+                             [titleAsTooltip]="false" tooltipPlacement="top"
+                             (buttonClicked)="testMyBatisConnectivity(dmlssServer)">
+                  </lc-button>
+                  <lc-button type="cancel" classes="btn-sm" title="Clear Critical Item Inventory Records"
+                             text="Clear CIIP Records"
+                             *ngIf="selectedDmlssServer.length === 0"
+                             [buttonId]="'clearCriticalItemButton'+i"
+                             [titleAsTooltip]="false" tooltipPlacement="top"
+                             (buttonClicked)="clearCriticalItemInventoryRecords(dmlssServer)">
+                  </lc-button>
+                  <lc-button type="edit" classes="btn-sm" title="Edit DMLSS Server"
+                             *ngIf="selectedDmlssServer.length === 0 && hasDmlssLiveDataEditPermission"
+                             [buttonId]="'editServerButton'+i"
+                             [titleAsTooltip]="false" tooltipPlacement="top"
+                             (buttonClicked)="toggleRowEdit(dmlssServer)">
+                  </lc-button>
+                  <lc-button type="delete" classes="btn-sm" title="Delete DMLSS Server" text=""
+                             *ngIf="selectedDmlssServer.length === 0 && hasDmlssLiveDataEditPermission"
+                             [buttonId]="'deleteServerButton'+i" [titleAsTooltip]="false" tooltipPlacement="top"
+                             (buttonClicked)="deleteDmlssServer(dmlssServer)">
+                  </lc-button>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-3 lc-card-header-text d-flex align-items-center">
+                <div
+                  *ngIf="selectedDmlssServer !== dmlssServer.id && dmlssServer.lastConnectivityResult?.connectivityDate">
+                  <label class="mr-1 mb-0">Last Connection:</label><span
+                  title="Last Connection">{{dmlssServer.lastConnectivityResult?.connectivityDate | dmlesDateTime}}</span>
+                </div>
+              </div>
+
+              <div class="col-3 lc-card-header-text d-flex align-items-center">
+                <div *ngIf="selectedDmlssServer !== dmlssServer.id && dmlssServer.lastConnectivityResult?.status">
+                  <label class="mr-1 mb-0">Last Connection:</label><span
+                  title="Status:">{{dmlssServer.lastConnectivityResult?.status}}</span>
+                </div>
+              </div>
+
+              <div class="col-3 lc-card-header-text d-flex align-items-center">
+                <div *ngIf="selectedDmlssServer !== dmlssServer.id && dmlssServer.lastConnectivityResult?.errorMessage">
+                  <label class="mr-1 mb-0">Error:</label><span
+                  title="Last Error">{{dmlssServer.lastConnectivityResult?.errorMessage}}</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="card-body p-0 collapse" [ngClass]="!dmlssServer.collapsed ? '':'show'">
+            <table class="table table-sm m-0">
+              <thead>
+              <tr>
+                <th scope="col">Function</th>
+                <th scope="col">Allowed</th>
+                <th scope="col">Last Pull</th>
+                <th scope="col">Last Pull Status</th>
+                <th scope="col" style="width:20%">Error Message</th>
+                <th scope="col">Last Successful Attempt</th>
+                <th scope="col">Next pull from</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr
+                *ngFor="let dmlssServerFunction of dmlssServer.dmlssServerFunctions; trackBy: trackDmlssFunction; index as f">
+                <td role="cell">{{dmlssServerFunction.dmlssFunctionRef.name}}</td>
+                <td class="form-inline" role="cell">
+                  <lc-switch [switchId]="dmlssServerFunction.dmlssFunctionRef.id + dmlssServer.dodaac + 'isAllowed'"
+                             [hideLabel]="'true'"
+                             [(ngModel)]="dmlssServerFunction.serverConfiguration.isAllowed"
+                             (valueChange)="setAllowDmlssServerFunction(dmlssServer, dmlssServerFunction)"
+                  >
+                  </lc-switch>
+                </td>
+                <td role="cell">{{dmlssServerFunction.lastTransaction?.requestDate | dmlesDateTime}}</td>
+                <td role="cell">{{dmlssServerFunction.lastTransaction?.status}}</td>
+                <td role="cell">{{dmlssServerFunction.lastTransaction?.errorMessage}}</td>
+                <td role="cell">{{dmlssServerFunction.lastSuccessfullTransaction?.requestDate | dmlesDateTime}}</td>
+
+                <td role="cell">
+                  <div class="form-group"
+                       *ngIf="editableDmlssServerFunctionId === dmlssServerFunction.dmlssFunctionRef.id
+                      && editableDmlssServerFunctionDmlssServerId === dmlssServer.id;
+                      then edit_content
+                      else non_edit_content"
+                  >
+                  </div>
+
+                  <ng-template #edit_content>
+                    <lc-date-input inputId="startingPullDate" name="startingPullDate" label="Starting Pull Date"
+                                   [isRequired]="true"
+                                   [(ngModel)]="editableDmlssServerFunctionCopy.serverConfiguration.startingPullDate"
+                                   [dateFormatAsAriaLabel]="true"
+                                   #editableDmlssServerFunctionId="ngModel">
+                    </lc-date-input>
+                  </ng-template>
+
+                  <ng-template #non_edit_content>
+                    {{dmlssServerFunction.serverConfiguration.startingPullDate | dmlesDateTime}}
+                  </ng-template>
+
+                </td>
+
+                <td>
+                  <div class="btn-group float-right p-1">
+                    <lc-button type="edit" classes="btn-sm" title="Edit Server Function"
+                               *ngIf="editableDmlssServerFunctionId.length === 0 && hasDmlssLiveDataEditPermission"
+                               [buttonId]="'editServerFunctionButton'+i"
+                               [titleAsTooltip]="false" tooltipPlacement="top"
+                               (buttonClicked)="toggleServerFunctionRowEdit(dmlssServer.id, dmlssServerFunction)">
+                    </lc-button>
+
+                    <lc-button type="save" classes="btn-sm" title="Save DMLSS Server"
+                               *ngIf="editableDmlssServerFunctionId === dmlssServerFunction.dmlssFunctionRef.id && editableDmlssServerFunctionDmlssServerId === dmlssServer.id"
+                               [buttonId]="'saveServerFunctionChangesButton'+i" [titleAsTooltip]="false"
+                               tooltipPlacement="top"
+                               (buttonClicked)="saveDmlssServerFunctionConfiguration(dmlssServer.id, editableDmlssServerFunctionCopy)">
+                    </lc-button>
+
+                    <lc-button type="cancel" classes="btn-sm" title="Cancel changes"
+                               *ngIf="editableDmlssServerFunctionId === dmlssServerFunction.dmlssFunctionRef.id && editableDmlssServerFunctionDmlssServerId === dmlssServer.id"
+                               [buttonId]="'cancelServerFunctionChangesButton'+i" [titleAsTooltip]="false"
+                               tooltipPlacement="top"
+                               (buttonClicked)="cancelServerFunctionRowEdit(i)">
+                    </lc-button>
+
+                  </div>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </li>
+      </ul>
+    </lc-data-wrapper>
+  </div>
+</div>

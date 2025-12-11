@@ -1,0 +1,275 @@
+<ui-view>
+  <ng-container *ngIf="workOrder as workOrder">
+    <div class="row" *ngIf="workOrder.workflowState" style="height: 90px">
+      <div class="col">
+        <lc-workflow-steps [workflowItem]="workOrder"
+                           [workflowApiService]="workOrderService.workOrdersApiService"
+                           workflowItemName="Work Order"></lc-workflow-steps>
+      </div>
+    </div>
+    <lc-work-order-detail-header [workOrder]="workOrder" (itemPaged)="loadPagedWorkOrder($event)"
+                                 [totalItemsToPage]="selectedWorkOrderIds"
+                                 [isEditDisabled]="isChildInEdit"
+                                 (editTriggered)="isChildInEdit=$event"></lc-work-order-detail-header>
+    <div class="card mt-2">
+      <div class="card-header bg-gradient-secondary">
+        <ul class="nav nav-tabs card-header-tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <a id="detailsTab" class="nav-link"
+               [class.active]="activeTab == DETAILS_TAB" data-toggle="tab"
+               href="#detailsPane" role="tab"
+               aria-controls="detailsPane"
+               aria-label="Details tab"
+               [attr.aria-expanded]="activeTab == DETAILS_TAB"
+               title="View Details"
+               (click)="activeTab=DETAILS_TAB">Details</a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a id="equipmentTab" class="nav-link"
+               [class.active]="activeTab == EQUIPMENT_TAB" data-toggle="tab"
+               href="#equipmentPane" role="tab"
+               aria-controls="equipmentPane"
+               aria-label="Equipment tab"
+               [attr.aria-expanded]="activeTab == EQUIPMENT_TAB"
+               title="View Real Property Equipment"
+               (click)="activeTab=EQUIPMENT_TAB">Equipment</a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a id="spaceTab" class="nav-link"
+               [class.active]="activeTab == SPACE_TAB" data-toggle="tab"
+               href="#spacePane" role="tab"
+               aria-controls="spacePane"
+               aria-label="Space tab"
+               [attr.aria-expanded]="activeTab == SPACE_TAB"
+               title="View Real Property Rooms and Spaces"
+               (click)="activeTab=SPACE_TAB">Space</a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a id="costAssignmentTab" class="nav-link"
+               [class.active]="activeTab == COST_ASSIGNMENT_TAB" data-toggle="tab"
+               href="#costAssignmentPane" role="tab"
+               aria-controls="costAssignmentPane"
+               aria-label="Cost/Assignment tab, Costs and Assignments are listed here."
+               [attr.aria-expanded]="activeTab == COST_ASSIGNMENT_TAB"
+               title="View Costs and Assignments"
+               (click)="activeTab=COST_ASSIGNMENT_TAB">Costs/Assignment</a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a id="impactsTab" class="nav-link"
+               [class.active]="activeTab == IMPACTS_TAB" data-toggle="tab"
+               href="#impactsPane" role="tab"
+               aria-controls="impactsPane"
+               aria-label="View Environment Impacts"
+               [attr.aria-expanded]="activeTab == IMPACTS_TAB"
+               title="View Impacts"
+               (click)="activeTab=IMPACTS_TAB">Impacts</a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a id="partsAndMaterialTab" class="nav-link"
+               [class.active]="activeTab == PARTS_AND_MATERIAL_TAB" data-toggle="tab"
+               href="#partsAndMaterialPane" role="tab"
+               aria-controls="partsAndMaterialPane"
+               aria-label="Parts/Material tab, Parts and Material are listed here."
+               [attr.aria-expanded]="activeTab == PARTS_AND_MATERIAL_TAB"
+               title="View Parts and Material"
+               (click)="activeTab=PARTS_AND_MATERIAL_TAB">Parts/Material</a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a id="associatedRecordsTab" class="nav-link"
+               [class.active]="activeTab == ASSOCIATED_RECORDS_TAB" data-toggle="tab"
+               href="#associatedRecordsPane" role="tab"
+               aria-controls="associatedRecordsPane"
+               aria-label="Associated Records tab, Associated Records are listed here."
+               [attr.aria-expanded]="activeTab == ASSOCIATED_RECORDS_TAB"
+               title="View Associated Records"
+               (click)="activeTab=ASSOCIATED_RECORDS_TAB">Associated Records</a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a id="workflowHistoryTab" class="nav-link"
+               [class.active]="activeTab == WORKFLOW_HISTORY_TAB" data-toggle="tab"
+               href="#workflowHistoryPane" role="tab"
+               aria-controls="workflowHistoryPane"
+               aria-label="History tab, displays workflow and history related information"
+               [attr.aria-expanded]="activeTab == WORKFLOW_HISTORY_TAB"
+               title="View Workflow and History"
+               (click)="activeTab=WORKFLOW_HISTORY_TAB">Workflow/History</a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a id="notesTab" class="nav-link"
+               [class.active]="activeTab == NOTES_TAB" data-toggle="tab"
+               href="#notesPane" role="tab"
+               aria-controls="notesPane"
+               aria-label="Notes tab, Notes are listed here."
+               [attr.aria-expanded]="activeTab == NOTES_TAB"
+               title="View Notes"
+               (click)="activeTab=NOTES_TAB">Notes</a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a id="attachmentsTab" class="nav-link"
+               [class.active]="activeTab == ATTACHMENTS_TAB" data-toggle="tab"
+               href="#attachmentsPane" role="tab"
+               aria-controls="attachmentsPane"
+               aria-label="Attachments tab, Attachments are listed here."
+               [attr.aria-expanded]="activeTab == ATTACHMENTS_TAB"
+               title="View Attachments"
+               (click)="activeTab=ATTACHMENTS_TAB">Attachments</a>
+          </li>
+          <li class="nav-item" role="presentation" *ngIf="hasServiceRequestSurveyPermission">
+            <a id="surveyTab" class="nav-link"
+               [class.active]="activeTab == SURVEY_TAB" data-toggle="tab"
+               href="#surveyPane" role="tab"
+               aria-controls="surveyPane"
+               aria-label="Survey tab, Work Order Survey information"
+               [attr.aria-expanded]="activeTab == SURVEY_TAB"
+               title="View Survey"
+               (click)="activeTab=SURVEY_TAB">Survey</a>
+          </li>
+        </ul>
+      </div>
+      <div class="card-body tab-content p-0">
+        <div id="detailsPane" class="tab-pane"
+             [ngClass]="{'show active': activeTab == DETAILS_TAB}">
+          <lc-work-order-detail-tab-content [workOrder]="workOrder"
+                                            [isEditDisabled]="isChildInEdit"
+                                            (refreshNeeded)="refreshWorkOrder()"
+                                            (editTriggered)="isChildInEdit=$event"></lc-work-order-detail-tab-content>
+        </div>
+        <div id="equipmentPane" class="tab-pane"
+             [ngClass]="{'show active': activeTab == EQUIPMENT_TAB}">
+          <lc-work-order-equipment-tab-content [workOrder]="workOrder"
+                                               (refreshNeeded)="refreshWorkOrder()"
+                                               [isEditDisabled]="isChildInEdit"
+                                               (editTriggered)="isChildInEdit=$event"
+                                               #workOrderEquipmentTabContentComponent
+                                               lcObserveVisibility
+                                               (visible)="workOrderEquipmentTabContentComponent.loadData()">
+          </lc-work-order-equipment-tab-content>
+        </div>
+        <div id="spacePane" class="tab-pane"
+             [ngClass]="{'show active': activeTab == SPACE_TAB}">
+          <lc-work-order-space-tab-content [workOrder]="workOrder"
+                                           [isEditDisabled]="isChildInEdit"
+                                           (editTriggered)="isChildInEdit=$event"
+                                           #workOrderSpaceTabContentComponent
+                                           lcObserveVisibility
+                                           (visible)="workOrderSpaceTabContentComponent.loadData()"></lc-work-order-space-tab-content>
+        </div>
+        <div id="costAssignmentPane" class="tab-pane"
+             [ngClass]="{'show active': activeTab == COST_ASSIGNMENT_TAB}">
+          <lc-work-order-cost-assignment [workOrder]="workOrder"
+                                         [isEditDisabled]="isChildInEdit"
+                                         (editTriggered)="isChildInEdit=$event"
+                                         (costsUpdated)="refreshWorkOrder()"
+                                         #workOrderCostAssignmentComponent
+                                         lcObserveVisibility
+                                         (visible)="workOrderCostAssignmentComponent.loadData()"></lc-work-order-cost-assignment>
+        </div>
+        <div id="impactsPane" class="tab-pane"
+             [ngClass]="{'show active': activeTab == IMPACTS_TAB}">
+          <div class="row">
+            <div class="col">
+              <lc-work-order-impact [workOrder]="workOrder"
+                                    [isEditDisabled]="isChildInEdit"
+                                    (editTriggered)="isChildInEdit=$event"
+                                    #workOrderImpactComponent
+                                    lcObserveVisibility
+                                    (visible)="workOrderImpactComponent.loadData()"></lc-work-order-impact>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col">
+              <lc-work-order-environmental-impacts [workOrder]="workOrder"
+                                                   [isEditDisabled]="isChildInEdit"
+                                                   (editTriggered)="isChildInEdit=$event"
+                                                   #workOrderEnvironmentalImpactsComponent
+                                                   lcObserveVisibility
+                                                   (visible)="workOrderEnvironmentalImpactsComponent.loadData()"></lc-work-order-environmental-impacts>
+            </div>
+          </div>
+        </div>
+        <div id="partsAndMaterialPane" class="tab-pane"
+             [ngClass]="{'show active': activeTab == PARTS_AND_MATERIAL_TAB}">
+          <lc-work-order-parts-and-material [workOrder]="workOrder"
+                                            [isEditDisabled]="isChildInEdit"
+                                            (editTriggered)="isChildInEdit=$event"></lc-work-order-parts-and-material>
+        </div>
+        <div id="associatedRecordsPane" class="tab-pane"
+             [ngClass]="{'show active': activeTab == ASSOCIATED_RECORDS_TAB}">
+          <lc-work-order-associated-records [workOrder]="workOrder"
+                                            [isEditDisabled]="isChildInEdit"
+                                            (editTriggered)="isChildInEdit=$event"
+                                            #workOrderAssociatedRecordsComponent
+                                            lcObserveVisibility
+                                            (visible)="workOrderAssociatedRecordsComponent.loadData()"></lc-work-order-associated-records>
+        </div>
+        <div id="workflowHistoryPane" class="tab-pane"
+             [ngClass]="{'show active': activeTab == WORKFLOW_HISTORY_TAB}">
+          <lc-work-order-manage [workOrder]="workOrder" (refreshNeeded)="refreshWorkOrder()"
+                                [isEditDisabled]="isChildInEdit"
+                                (editTriggered)="isChildInEdit=$event"
+                                #workOrderManageComponent
+                                lcObserveVisibility
+                                (visible)="workOrderManageComponent.loadData()"></lc-work-order-manage>
+        </div>
+        <div id="surveyPane" class="tab-pane" *ngIf="hasServiceRequestSurveyPermission"
+             [ngClass]="{'show active': activeTab == SURVEY_TAB}">
+          <lc-work-order-survey [workOrder]="workOrder"
+                                [isEditDisabled]="isChildInEdit"
+                                (editTriggered)="isChildInEdit=$event"
+                                #workOrderSurveyComponent
+                                lcObserveVisibility
+                                (visible)="workOrderSurveyComponent.loadData()"></lc-work-order-survey>
+        </div>
+        <div id="notesPane" class="tab-pane"
+             [ngClass]="{'show active': activeTab == NOTES_TAB}">
+          <lc-notes2 notesId="workOrderNotes"
+                     [isReadOnly]="!hasNotesAddPermission || isChildInEdit"
+                     [itemsPerPageOnInit]="20"
+                     [noteCharLimit]="32000"
+                     [notes]="workOrder.notes"
+                     [showSections]="false"
+                     [showRefresh]="false"
+                     [isInnerObject]="true"
+                     [isAscOrder]="false"
+                     [showExport]="false"
+                     (addCallback)="onAddNote($event)"
+                     (saveCallback)="onSaveNote($event)"
+                     (removeCallback)="onRemoveNote($event)"></lc-notes2>
+        </div>
+        <div id="attachmentsPane" class="tab-pane"
+             [ngClass]="{'show active': activeTab == ATTACHMENTS_TAB}">
+          <lc-attachments [showDescriptionInput]="true"
+                          [isReadOnly]="!hasAttachmentsAddPermission"
+                          [isInnerObject]="true"
+                          (saveAttachment)="saveAttachment($event)"
+                          (addAttachment)="addAttachment($event)"
+                          (removeAttachment)="removeAttachment($event)"
+                          [attachments]="workOrder.attachments"
+                          [maxFileSize]="maxFileSize"
+                          [uploadApi]="'workOrder/uploadFile'"
+                          [documentTypes]="documentTypes"
+                          [showDocumentTypeSelection]="true"
+                          [documentTypeRequired]="false">
+          </lc-attachments>
+        </div>
+      </div>
+      <div class="card-footer">
+        <lc-button buttonId="backButton"
+                   type="back"
+                   (buttonClicked)="onBack()"></lc-button>
+
+        <div class="float-right">
+          <lc-button
+            buttonId="generateUnscheduledWorkRequestForm"
+            classes="btn-primary"
+            icon="fas fa-file-pdf"
+            text="Generate Form"
+            title="Click to generate Unscheduled Work Request form"
+            type="other"
+            (buttonClicked)="generateUnscheduledWorkRequestForm()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</ui-view>

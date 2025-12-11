@@ -1,0 +1,328 @@
+<lc-add-new-list-message-box #messageBox (saveList)="catalogSearchService.addToNewWishList($event)"></lc-add-new-list-message-box>
+<ui-view>
+  <div *ngIf="application !== 'AM'">
+    <span class="sr-only" role="alert" aria-live="assertive">Search Catalog page loaded</span>
+    <lc-left-side-panel id="catalogSearchLeftSidePanel" panelwidth="400px">
+      <lc-search-filters #searchFiltersComponent [facets]="searchFacets" (searchFiltersUpdated)="searchFacetsUpdated($event)" [showSearchWithinResults]="false"></lc-search-filters>
+    </lc-left-side-panel>
+  </div>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <lc-search-input
+        *ngIf="application !== 'AM'"
+        inputPlaceholder="Enter enterprise product identifier or other descriptive text for the catalog item(s) you would like to see"
+        [inputSearchText]= "searchInput"
+        [searchDisabled]= "searchingForCatalogItems"
+        (searchCallback)="onSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <div *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><em class="fas fa-info-circle"></em> {{maxRecordInfoMessage}}</p>
+        <lc-data-wrapper
+          #catalogSearchWrapper
+          [isLoading]="searchingForCatalogItems"
+          [dataList]="groupedCatalogItems"
+          [settings]="catalogSearchWrapperSettings"
+          [pagingSelections]="catalogSearchPagingSelections"
+          (dataDisplayUpdated)="catalogSearchDataDisplayUpdated($event)">
+          <div *ngIf="!searchingForCatalogItems && (catalogSearchService.catalogPurchaseItems === undefined || catalogSearchService.catalogPurchaseItems === null || catalogSearchService.catalogPurchaseItems.length === 0)">
+            <div class="row">
+              <div class="col-lg-4 col-md-12">
+                <strong>No items found</strong>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div [ngClass]="{'card-deck':currentView === 'Card'}">
+              <div *ngFor="let catalogItem of groupedCatalogItems; trackBy: trackById; index as i">
+                <div *ngIf="currentView === 'List'">
+                  <hr class="m-1"/>
+                  <div class="row">
+                    <div class="col-xl-5 col-lg-5 col-md-12 vertical-line-right">
+                      <a tabindex="0" role="link" (click)="goToCatalogItemDetails(catalogItem)" (keyup.enter)="goToCatalogItemDetails(catalogItem)">
+                        <strong><span title="Item Description">{{catalogItem.key?.shortItemDescription | dmlesTitleCase}}</span></strong>
+                      </a>
+                      <span *ngIf="catalogItem.key?.latexCode === 'Latex'" class="badge badge-primary latex-item-warning-font ml-1" >
+                          Contains Latex
+                      </span>
+                      by <span title="Manufacturer">{{catalogItem.key?.manufacturer}}</span>
+                      <span class="badge badge-primary ml-1 margin-2-n align-self-start" *ngIf="catalogItem.key?.isPreferredItem"
+                            tooltip="This is a preferredItem" placement="bottom">
+                            PREFERRED
+                      </span>
+                      <div class="row">
+                        <div class="col-lg-6 col-md-12" *ngIf="catalogItem.key?.enterpriseProductIdentifier">
+                          Enterprise Product Identifier : <span title="Enterprise Product Identifier">{{catalogItem.key?.enterpriseProductIdentifier}}</span><br/>
+                        </div>
+                        <div class="col-lg-3 col-md-12" *ngIf="catalogItem.key?.manufacturerCatalogNumber">
+                          Catalog # : <span title="Manufacturer Catalog Number">{{catalogItem.key?.manufacturerCatalogNumber}}</span>
+                        </div>
+                        <div class="col-lg-3 col-md-12" *ngIf="catalogItem.key?.ndc">
+                          NDC : <span title="NDC">{{catalogItem.key?.ndc}}</span>
+                        </div>
+                      </div>
+  <!--                    <div class="row">-->
+  <!--                      <div class="ml-2">-->
+  <!--                        <lc-button [classes]="'btn-sm btn-link float-left'"-->
+  <!--                                   [otherUseBtnPrimary]="false"-->
+  <!--                                   type="other"-->
+  <!--                                   ariaLabel="Add to inventory"-->
+  <!--                                   text="Add to inventory"-->
+  <!--                                   (click)="addItemToInventory(catalogItem)"-->
+  <!--                                   [icon]="(addingItemToInventory[i]) ? 'fa-spinner fa-spin':''"-->
+  <!--                                   [isDisabled]="addingItemToInventory[i]"-->
+  <!--                                   [buttonId]="'addItemToInventoryButton'+i"-->
+  <!--                                   [titleAsTooltip]="true"-->
+  <!--                                   [title]="'Click to add this item to the inventory'">-->
+  <!--                        </lc-button>-->
+  <!--                      </div>-->
+  <!--                    </div>-->
+                    </div>
+                    <div class="col-xl-7 col-lg-7 col-md-12">
+                      <div class="row">
+                      <div class="col-md-8">
+                            <div class="navbar-text p-0 mr-3 no-cursor-pointer" *ngIf="catalogItem.value.length>1 || (catalogItem.value.length==1 && catalogItem.selectedCatalogRecord.catalog.sellerRef)">
+                              <strong>Supplier <span *ngIf="catalogItem.value.length>1">Options</span>:</strong>
+                            </div>
+                            <div class="dropdown mr-3">
+                              <a class="hover-orange" id="changeSupplier{{i}}" data-toggle="dropdown"
+                                 aria-haspopup="true" aria-expanded="false" title="Select Supplier" tabindex="0"
+                                 style="text-decoration: none" *ngIf="catalogItem.value.length>1">
+                                {{catalogItem.selectedCatalogRecord.text}}<br/>
+                                Catalog Item Identifier: {{catalogItem.selectedCatalogRecord.catalog.catalogItemIdentifier}}
+                                <span class="badge badge-primary ml-1" *ngIf="catalogItem.selectedCatalogRecord.catalog.preferredPurchaseRecord"
+                                      tooltip="This is preferred" placement="bottom">
+                                      PREFERRED
+                                    </span>
+                                <em class="fas fa-caret-down"></em>
+                              </a>
+                              <div *ngIf="catalogItem.value.length==1">
+                                <span class="no-cursor-pointer" *ngIf="catalogItem.selectedCatalogRecord.catalog.sellerRef">
+                                  {{catalogItem.selectedCatalogRecord.text}}<br/>
+                                  Catalog Item Identifier: {{catalogItem.selectedCatalogRecord.catalog.catalogItemIdentifier}}
+                                </span>
+                                <span class="no-cursor-pointer" *ngIf="!catalogItem.selectedCatalogRecord.catalog.sellerRef">
+                                  Item is not in your Customer Catalog
+                                </span>
+                              </div>
+                              <ul class="dropdown-menu" role="menu">
+                                <li role="menuitem"
+                                  *ngFor="let cis of catalogItem.value">
+                                  <a class="dropdown-item" (click)="pickCatalogRecord(cis, catalogItem)" (keyup.enter)="pickCatalogRecord(cis, catalogItem)"
+                                     title="{{cis.text}}" tabindex="0">
+                                    {{cis.catalog.price | currency}} - {{cis.catalog.itemPackaging.packageUnitDescription}}, <strong>{{cis.catalog.sellerRef?.sellerName}}</strong><br/>
+                                    Catalog Item Identifier: {{cis.catalog.catalogItemIdentifier}}
+                                    <span class="badge badge-primary ml-1" *ngIf="cis.catalog.preferredPurchaseRecord"
+                                          tooltip="This is preferred" placement="bottom">
+                                      PREFERRED
+                                    </span>
+                                  </a>
+                                </li>
+                              </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-2" *ngIf="catalogItem.selectedCatalogRecord.catalog.sellerRef && catalogItem.selectedCatalogRecord.catalog.buyerRef">
+                            <div>
+                              <lc-number-input
+                                inputId="orderQuantity{{i}}"
+                                name="orderQuantity{{i}}"
+                                label="Order Quantity:"
+                                title="Order Quantity"
+                                [minimumValue]="minOrderQuantity"
+                                [maximumValue]="maxOrderQuantity"
+                                [(ngModel)]="catalogItem.selectedCatalogRecord.orderQuantity"
+                              >
+                              </lc-number-input>
+                            </div>
+                        </div>
+                        <div class="col-md-1 btn-group-vertical d-flex align-content-between" role="group" aria-label="Buttons for action on items">
+                          <div style="margin-top:10px;" *ngIf="catalogItem.selectedCatalogRecord.catalog.sellerRef && catalogItem.selectedCatalogRecord.catalog.buyerRef && catalogSearchService.canAddToCart">
+                            <lc-button [classes]="'btn-sm btn-primary'"
+                                       type="other"
+                                       ariaLabel="Add {{catalogItem.selectedCatalogRecord.catalog.catalogItemIdentifier}} to cart"
+                                       text="Add to cart"
+                                       (buttonClicked)="addItemToCart(catalogItem, i)"
+                                       [icon]="(addingItemToCart[i]) ? 'fa-spinner fa-spin':'fa-cart-plus'"
+                                       [isDisabled]="addingItemToCart[i] || (catalogItem.selectedCatalogRecord.orderQuantity === null || catalogItem.selectedCatalogRecord.orderQuantity < minOrderQuantity || catalogItem.selectedCatalogRecord.orderQuantity > maxOrderQuantity)"
+                                       [buttonId]="'addItemToCartButton'+i">
+                            </lc-button>
+                            <div *ngIf="application === 'AM' && (!utilService.isNullOrUndefined(catalogItem.selectedCatalogRecord.inventoryRecords) && catalogItem.selectedCatalogRecord.inventoryRecords.length > 0)">
+                              <lc-button [classes]="'btn-sm btn-primary mt-2 mb-2'"
+                                         type="other"
+                                         title="Asset Review : Internal Transfer"
+                                         ariaLabel="Transfer"
+                                         text="Transfer"
+                                         (buttonClicked)="transferItem(catalogItem)"
+                                         [icon]="'fa-random'"
+                                         [isDisabled]="catalogItem.selectedCatalogRecord.orderQuantity === null || catalogItem.selectedCatalogRecord.orderQuantity < minOrderQuantity || catalogItem.selectedCatalogRecord.orderQuantity > maxOrderQuantity"
+                                         [buttonId]="'internalTransferButton'+i">
+                              </lc-button>
+                            </div>
+                          </div>
+  <!--                        <div class="btn-group dropdown">-->
+  <!--                        <lc-button [classes]="'btn-sm btn-secondary dropdown-toggle'"-->
+  <!--                                   [otherUseBtnPrimary]="false"-->
+  <!--                                   type="other"-->
+  <!--                                   ariaLabel="Add to List"-->
+  <!--                                   aria-haspopup="true"-->
+  <!--                                   data-toggle="dropdown"-->
+  <!--                                   aria-expanded="false"-->
+  <!--                                   text="Add to Wishlist"-->
+  <!--                                   [buttonId]="'addToListButton'+i"-->
+  <!--                                   [titleAsTooltip]="false"-->
+  <!--                                   [title]="'Click to Add to Wishlist'">-->
+  <!--                          </lc-button>-->
+  <!--                          <div class="dropdown-menu dropdown-menu-right" aria-labelledby="addToListButton">-->
+  <!--                            <a class="dropdown-item" tabindex="" *ngFor="let list of listService.wishLists;index as l"-->
+  <!--                               id="listSelection{{l}}" (click)="catalogSearchService.addToWishList(list, catalogItem.selectedCatalogRecord)">{{list.name}}</a>-->
+  <!--                            <div class="dropdown-divider" *ngIf="listService.wishLists.length > 0"></div>-->
+  <!--                            <a class="dropdown-item" tabindex="" id='createNewListAction' *ngIf="!searchingForBuyers"-->
+  <!--                               (click)="createList(catalogItem.selectedCatalogRecord)">-->
+  <!--                              <i class="fas fa-plus"></i> Create New List-->
+  <!--                            </a>-->
+  <!--                          </div>-->
+  <!--                        </div>-->
+                        </div>
+                        <div class="col-md-2 btn-group-vertical pl-5 margin-left-5px" *ngIf="(!catalogItem.selectedCatalogRecord.catalog.sellerRef || !catalogItem.selectedCatalogRecord.catalog.buyerRef) && catalogSearchService.canAddToCatalog">
+                          <lc-button [classes]="'btn-sm btn-primary'" *lcElementChecker="'create-customer-catalog-record'"
+                                     type="add"
+                                     ariaLabel="Add to My Catalog"
+                                     text="Add to My Catalog"
+                                     (buttonClicked)="addItemToCustomerCatalog(catalogItem)"
+                                     [buttonId]="'addItemToCatalogButton'+i"
+                                     [titleAsTooltip]="false"
+                                     [title]="'Click to add this item to My Catalog'">
+                          </lc-button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card d-inline-block height-100 catalog-width-size" *ngIf="currentView === 'Card'">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-md-9">
+                        <a class="h5 btn-link" tabindex="0" (click)="goToCatalogItemDetails(catalogItem.key)">
+                          <strong><span title="Item Description">{{catalogItem.key.shortItemDescription | dmlesTitleCase}}</span></strong>
+                        </a>
+                        by <span title="Manufacturer">{{catalogItem.key.manufacturer}}</span>
+                      </div>
+                      <div class="col-md-3">
+                        <lc-button [classes]="'btn-sm btn-link float-left'"
+                                   [otherUseBtnPrimary]="false"
+                                   type="other"
+                                   ariaLabel="Add to inventory"
+                                   text="Add to inventory"
+                                   (click)="addItemToInventory(catalogItem)"
+                                   [icon]="(addingItemToInventory[i]) ? 'fa-spinner fa-spin':''"
+                                   [isDisabled]="addingItemToInventory[i]"
+                                   [buttonId]="'addItemToInventoryCardButton'+i"
+                                   [titleAsTooltip]="true"
+                                   [title]="'Click to add this item to the inventory'">
+                        </lc-button>
+                      </div>
+                    </div>
+  <!--                  <div class="row">-->
+  <!--                    <div class="col-md-12 d-flex">-->
+  <!--                      sold by <b><span class="ml-1" title="Supplier Name" aria-label="Supplier Name">{{catalogItem.sellerRef.sellerName}}</span></b>-->
+  <!--                      <span class="badge badge-primary ml-1 margin-2-n align-self-start" *ngIf="catalogItem.sellerRef.sellerName == catalogItem.enterpriseSourcingRef.itemRef.isPreferredItem"-->
+  <!--                            tooltip="This is a preferred item" placement="bottom" aria-label="This is a preferred item">-->
+  <!--                          PREFERRED-->
+  <!--                        </span>-->
+  <!--                    </div>-->
+  <!--                  </div>-->
+                    <div class="row">
+                      <div class="col-md-12">Enterprise Product Identifier : <span aria-label="Enterprise Product Identifier">{{catalogItem.key.enterpriseProductIdentifier}}</span></div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-12"><span title="Commodity Class" aria-label="Commodity Class">{{catalogItem.key.commodityClass?.name}}</span></div>
+                    </div>
+                    <div class="row">
+                      <div class="col-12">
+                        <div class="form-group">
+                          <lc-dropdown
+                            bindLabel='text'
+                            inputId="customerItemSourcingDropdownInput"
+                            label="Supplier Options"
+                            name="customerItemSourcingDropdownInput"
+                            [closeOnSelect]="true"
+                            [isRequired]="true"
+                            [multiple]="false"
+                            [options]="catalogItem.value"
+                            [searchUntilTermFound]="true"
+                            [virtualScroll]="true"
+                            (valueChange)="pickCatalogRecord($event, catalogItem)"
+                            [(ngModel)]="catalogItem.selectedCatalogRecord.text">
+                          </lc-dropdown>
+                        </div>
+                      </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                      <div class="col-md-7">
+                        <img class="d-block img-fluid" style="vertical-align: middle;box-sizing: content-box;height: auto;width: auto;" [src]="catalogItem.key.image" (load)="loadCatalogItemImage(catalogItem.key)" alt="Product Image" title="Product Image" aria-label="Product Image">
+                      </div>
+                      <div class="col-md-5">
+                        <div class="row">
+                          <div class="col-md-12 d-flex justify-content-center">
+                            <div class="clearfix margin-2-n">
+                              <lc-quantity-ticker
+                                      [index] = "i"
+                                      [quantity] = "catalogItem.selectedCatalogRecord.orderQuantity"
+                                      (quantityChange)="catalogItem.selectedCatalogRecord.orderQuantity = $event"
+                              >
+                              </lc-quantity-ticker>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="col-md-12" role="group" aria-label="Buttons for action on items">
+                            <div class="d-flex justify-content-center">
+                              <lc-button [classes]="'btn-sm btn-primary margin-10-n'"
+                                         type="other"
+                                         ariaLabel="Add to cart"
+                                         aria-expanded="false"
+                                         text="Add to cart"
+                                         (click)="addItemToCart(catalogItem, i)"
+                                         [icon]="(addingItemToCart[i]) ? 'fa-spinner fa-spin':'fa-cart-plus'"
+                                         [isDisabled]="addingItemToCart[i]"
+                                         [buttonId]="'addCardItemToCartButton'+i">
+                              </lc-button>
+                            </div>
+                            <div class="btn-group btn-group-sm dropdown d-flex justify-content-center">
+                              <lc-button [classes]="'btn-sm btn-secondary dropdown-toggle'"
+                                         [otherUseBtnPrimary]="false"
+                                         type="other"
+                                         ariaLabel="Add to List"
+                                         aria-haspopup="true"
+                                         data-toggle="dropdown"
+                                         aria-expanded="false"
+                                         text="Add to Wishlist"
+                                         [buttonId]="'addCardItemToListButton'+i"
+                                         [titleAsTooltip]="true"
+                                         [title]="'Click to Add to Wishlist'">
+                              </lc-button>
+                              <div class="dropdown-menu dropdown-menu-right" aria-labelledby="addToListButton">
+                                <a class="dropdown-item" tabindex="" *ngFor="let list of listService.wishLists;index as l"
+                                   id="cardItemlistSelection{{l}}" (click)="catalogSearchService.addToWishList(list, catalogItem.selectedCatalogRecord)">{{list.name}}</a>
+                                <div class="dropdown-divider" *ngIf="listService.wishLists.length > 0"></div>
+                                <a class="dropdown-item" tabindex="" id='createCardItemNewListAction'
+                                   (click)="createList(catalogItem.selectedCatalogRecord)" data-toggle="modal" data-target="#newListModal">
+                                  <em class="fas fa-plus"></em> Create New List
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

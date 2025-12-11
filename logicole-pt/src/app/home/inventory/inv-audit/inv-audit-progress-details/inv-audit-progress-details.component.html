@@ -1,0 +1,156 @@
+<ui-view>
+  <lc-status-bar [statusSettings]="invAuditsService.statusSettings"></lc-status-bar>
+  <div class="row">
+    <div class="col-2 vertical-line-right">
+      <div class="card animated fadeIn">
+        <div class="card-header bg-gradient-secondary text-white">
+          <h5 class="float-left margin-5-n no-bottom-margin"><i class="fas fa-pencil-alt-square-o"></i> {{invAuditsService.selectedAudit.controlNumber + ' - Storage Locations'}}</h5>
+        </div>
+        <div class="card-body no-padding">
+          <ul class="list-group list-group-flush" *ngIf="invAuditsService.selectedCountListByStorageArea">
+            <li class="list-group-item animated" [ngClass]="{'active bg-gradient-primary text-dark': storageArea.id == invAuditsService.selectedCountStorageArea.id}"
+                (click)="invAuditsService.setSelectCountStorageArea(storageArea)" *ngFor="let storageArea of invAuditsService.selectedCountListStorageAreas | orderBy: 'storageArea.name'; index as i">
+              <div class="row">
+                <div class="col-xl-9 col-lg-9 col-md-9">
+                  <b>{{storageArea.name}}</b>
+                </div>
+                <div class="col-xl-3 col-lg-3 col-md-3">
+                  <span class="badge" [ngClass]="'badge-warning'">{{invAuditsService.selectedCountListByStorageArea[storageArea.id].length}} Item(s)</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-10">
+      <div class="card animated fadeIn">
+        <div class="card-header bg-gradient-secondary text-white" id="storageAreaNameHeading" *ngIf="invAuditsService.selectedCountStorageArea">
+          <h5 class="float-left padding-top-5 no-bottom-margin"><i class="fas fa-cubes"></i><b> {{invAuditsService.selectedCountStorageArea.name}}</b></h5>
+          <button type="button" id="addItemButton" class="btn btn-primary btn-sm float-right mr-1"
+                  (click)="resetItemAdd()" data-toggle="modal" data-target="#addItemModal" title="Add a missing inventory record to the physical inventory">
+            <i class="fas fa-plus-square"></i> Add Inventory Item
+          </button>
+        </div>
+        <div class="card-body" *ngIf="invAuditsService.selectedCountStorageArea">
+          <div class="row">
+            <div class="col-lg-12">
+              <inv-audit-countlist-info
+                [countType]="'In Progress'">
+              </inv-audit-countlist-info>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer clearfix">
+        <div type="button" id="backButtonBottom" title="Return to the list of Physical Inventories"
+             class="btn btn-primary float-left" (click)="goBack()"><i
+          class="fas fa-arrow-left"></i> Back
+        </div>
+        <div class="float-right">
+          <button class="btn btn-primary float-right" type="button" id="saveButton" title="Save Changes"
+                  (click)="saveChanges()" aria-label="Save changes"><i class="fas fa-save"></i> Save
+          </button>
+          <button class="btn btn-secondary float-right margin-10-e" type="button" id="printCountButton"
+                  title="Print the Count List" aria-label="Print the Count List" (click)="printCountlist()"><i
+            class="fas fa-print"></i> Count List
+          </button>
+          <button id="cancelInProgressInventory" type="button" class="btn btn-danger float-right margin-10-e"
+                  data-toggle="modal" data-target="#cancelModal">
+            <i class="fas fa-times"></i> Cancel In Progress Inventory
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="cancelModal">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-gradient-secondary text-light pt-1 pb-1">
+          <h5 class="modal-title"><i class="fas fa-trash"></i> Cancel In Progress Inventory</h5>
+        </div>
+        <div class="modal-body text-left pt-1 pb-1">
+          <p>Are you sure you want to cancel this Physical Inventory?</p>
+          <form role="form">
+            <div class="form-group">
+              <label for="cancelReason" class="col-form-label">Comments:</label>
+              <input type="text" class="form-control" id="cancelReason" name="cancelReason"
+                     [(ngModel)]="cancelReason">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer pt-1 pb-1">
+          <button type="button" class="btn btn-success btn-sm" data-dismiss="modal"
+                  (click)="cancel()" id="confirm" title="Confirm"><i class="fas fa-check"></i> Confirm</button>
+          <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal"
+                  id="revertCancelButton" title="revertCancel"><i class="fas fa-times"></i> Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="addItemModal">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-gradient-secondary text-light pt-1 pb-1">
+          <h5 class="modal-title"><i class="fas fa-plus"></i> Add Inventory Item</h5>
+        </div>
+        <div class="modal-body text-left pt-1 pb-1">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="form-inline justify-content-end input-group input-group-lg">
+                  <input id="searchInput2" type="search"
+                         placeholder="Search for a catalog item ..."
+                         class="form-control ng-valid ng-dirty" style="padding-right: 60px"
+                         title="Search Criteria" aria-label="Search Criteria"
+                         aria-describedby="searchButton3" [(ngModel)]="searchText" [ngModelOptions]="{standalone: true}">
+                  <span class="input-group-btn input-group-append">
+                    <button id="searchButton3" class="btn btn-primary btn-lg" type="submit"
+                            title="Click to search the catalog" placement="bottom" aria-label="Click to search the catalog" aria-haspopup="true" triggers="mouseenter:mouseleave"
+                            (click)="onSearch()">
+                      <i class="fas fa-search"></i> Search
+                    </button>
+                </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body" *ngIf="catalogItems.length > 0">
+            <div class="row">
+              <div class="col-lg-12 dropdown">
+                <div class="dropdown">
+                  <label for="itemSelect"><strong>Select an Item: </strong></label>
+                  <a class="dropdown-toggle" id="itemSelect" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                     title="Select Item">
+                    {{selectedItem.product.shortItemDescription + " (" + selectedItem.packageUnitDescription + ")"}}
+                  </a>
+                  <ul class="dropdown-menu" aria-labelledby="itemSelect"
+                      style="overflow-x: hidden;
+                      overflow-y: scroll;
+                      max-height: 500px;
+                      max-width: 500px;">
+                    <li class="padding-right-5 padding-left-5">
+                      <input class="dropdown-item" name="itemSearch" type="text" [(ngModel)]="itemSearchText" placeholder="Filter ..." aria-label="Search for an item">
+                    </li>
+                    <li class="dropdown-divider"></li>
+                    <li *ngFor="let item of catalogItems | filterOn:'product.shortItemDescription':itemSearchText | orderBy:'product.shortItemDescription'">
+                      <a class="dropdown-item" [hidden]="item.id == selectedItem.id" (click)="selectedItem=item" title="{{item.product.shortItemDescription}}">
+                        {{item.product.shortItemDescription + " (" + item.packageUnitDescription + ")"}}
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer pt-1 pb-1">
+          <button type="button" class="btn btn-success btn-sm" data-dismiss="modal"
+                  (click)="addItem()" id="addItem" title="addItem"><i class="fas fa-check"></i> Add Item</button>
+          <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal"
+                  id="cancelAddItem" title="cancelAddItem"><i class="fas fa-times"></i> Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,191 @@
+<ng-container *ngIf="technician$ | async as technician">
+  <div class="sr-only" role="alert" aria-live="assertive">{{pageTitle}} loaded</div>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white lc-card-header">
+      <span class="h4 lc-card-header-text" id="pageTitle">{{pageTitle}}</span>
+      <div class="float-right" *lcElementChecker="MAINTENANCE_TECHNICIAN_EDIT">
+        <lc-button buttonId="editTechnicianButton"
+                   type="edit"
+                   ariaLabel="Edit Technician"
+                   (buttonClicked)="onEditTechnician(technician)"
+                   [isDisabled]="isEditDisabled"
+                   *ngIf="!isInEdit"></lc-button>
+        <lc-button buttonId="saveTechnicianButton"
+                   type="save"
+                   ariaLabel="Save Technician"
+                   (buttonClicked)="onSaveTechnician()"
+                   *ngIf="isInEdit"></lc-button>
+        <lc-button buttonId="cancelEditTechnicianButton"
+                   type="cancel"
+                   ariaLabel="Cancel Technician Edit"
+                   (buttonClicked)="onCancelEditTechnician()"
+                   *ngIf="isInEdit"></lc-button>
+      </div>
+    </div>
+    <div class="card-body">
+      <form #technicianForm="ngForm" id="technicianForm" name="technicianForm">
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value id="fullName"
+                                     label="Full Name"
+                                     [value]="technician.fullName"></lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="rankGrade"
+                                     label="Rank/Grade"
+                                     [value]="technician.rankGrade"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <lc-text-input inputId="rankGrade"
+                           name="rankGrade"
+                           label="Rank/Grade"
+                           [(ngModel)]="editTechnician.rankGrade"
+                           *ngIf="isInEdit"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="title"
+                                     label="Title"
+                                     [value]="technician.title"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <lc-text-input inputId="title"
+                           name="title"
+                           label="Title"
+                           [(ngModel)]="editTechnician.title"
+                           *ngIf="isInEdit"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="status"
+                                     label="Status"
+                                     [value]="technician.technicianNodes[0].isActive | lcActiveInactive"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <div class="form-group" *ngIf="isInEdit">
+              <label class="mb-0 bold">Status</label>
+              <lc-switch switchId="status"
+                         name="status"
+                         [label]="editTechnician.technicianNodes[0].isActive ? 'Active' : 'Inactive'"
+                         [(ngModel)]="editTechnician.technicianNodes[0].isActive"
+                         (valueChange)="onStatusChange()">
+              </lc-switch>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value id="jobClass"
+                                     label="Job Class"
+                                     [value]="technician.jobClassRef?.description"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <div class="form-group" *ngIf="isInEdit">
+              <lc-dropdown inputId="jobClass"
+                           name="jobClass"
+                           label="Job Class"
+                           loadingText="Loading ..."
+                           bindLabel="displayText"
+                           [loading]="isJobClassOptionsLoading"
+                           [options]="jobClassOptions$ | async"
+                           [isRequired]="true"
+                           [virtualScroll]="true"
+                           [searchUntilTermFound]="true"
+                           [(ngModel)]="editTechnician.jobClassRef"></lc-dropdown>
+            </div>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="employeeType"
+                                     label="Employee Type"
+                                     [value]="technician.employeeType"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <div class="form-group" *ngIf="isInEdit">
+              <lc-dropdown inputId="employeeType"
+                           name="employeeType"
+                           label="Employee Type"
+                           loadingText="Loading ..."
+                           [loading]="isEmployeeTypeOptionsLoading"
+                           [options]="employeeTypeOptions$ | async"
+                           [isRequired]="true"
+                           [virtualScroll]="true"
+                           [searchUntilTermFound]="true"
+                           [(ngModel)]="editTechnician.employeeType"></lc-dropdown>
+            </div>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="arrivalDate"
+                                     label="Arrival Date"
+                                     [value]="primaryNode.arrivalDate | dmlesDate"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <div class="form-group" *ngIf="isInEdit">
+              <lc-date-input [(ngModel)]="editTechnician.technicianNodes[0].arrivalDate"
+                             [isRequired]="true"
+                             inputId="arrivalDate"
+                             label="Arrival Date"
+                             name="arrivalDate"
+                             [maxDate]="maxArrivalDate"
+                             *ngIf="isInEdit">
+              </lc-date-input>
+            </div>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="departureDate"
+                                     label="Departure Date"
+                                     [value]="primaryNode.departureDate | dmlesDate"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <div class="form-group" *ngIf="isInEdit">
+              <lc-date-input inputId="departureDate"
+                             name="departureDate"
+                             label="Departure Date"
+                             [isRequired]="!editTechnician.technicianNodes[0].isActive"
+                             [maxDate]="maxDepartureDate"
+                             [(ngModel)]="editTechnician.technicianNodes[0].departureDate">
+              </lc-date-input>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value id="email"
+                                     label="E-mail"
+                                     [value]="technician.email"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <lc-text-input [(ngModel)]="editTechnician.email"
+                           [isRequired]="true"
+                           inputId="email"
+                           name="email"
+                           label="E-mail"
+                           *ngIf="isInEdit"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value id="workPhoneNumber"
+                                     label="Work Phone"
+                                     [value]="technician.workPhoneNumber"
+                                     *ngIf="!isInEdit"></lc-readonly-label-value>
+            <lc-text-input [(ngModel)]="editTechnician.workPhoneNumber"
+                           inputId="workPhoneNumber"
+                           name="workPhoneNumber"
+                           label="Work Phone"
+                           *ngIf="isInEdit"></lc-text-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="mt-2">
+    <lc-tabs>
+      <lc-tab tabId="teams" text="Teams">
+        <lc-technician-teams [technician]="technician"
+                             [(isEditDisabled)]="isChildInEdit || isInEdit"
+                             (edit)="onChildEditChange($event)"
+                             (refresh)="loadTechnician(technician.id)"></lc-technician-teams>
+      </lc-tab>
+      <lc-tab tabId="notes" text="Notes">
+        <lc-technician-notes-tab-content [technician]="technician"
+                                         [(isEditDisabled)]="isChildInEdit || isInEdit"
+                                         (edit)="onChildEditChange($event)"></lc-technician-notes-tab-content>
+      </lc-tab>
+      <lc-tab-footer>
+        <lc-button buttonId="backButton"
+                   type="back"
+                   (buttonClicked)="onBack()"></lc-button>
+      </lc-tab-footer>
+    </lc-tabs>
+  </div>
+</ng-container>
+
+

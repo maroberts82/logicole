@@ -1,0 +1,64 @@
+<div class="card">
+  <div class="card-header">
+    <lc-review-status-result-label [reviewName]="reviewName"></lc-review-status-result-label>
+    <div class="float-right" *ngIf="!isPrintView">
+      <lc-notes-attachments-buttons [name]="safetyContentName" [hasPermission]="requestService.hasSafetyPermission"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <lc-review-comments [review]="requestService.reviewSelected"
+                      reviewId="safetyReviewComments"
+                      *ngIf="requestService.performingReview(reviewName)"></lc-review-comments>
+  <div class="table-responsive" tabindex="0">
+    <table class="table table-striped" id="safetyEnvironmentalTable">
+      <thead>
+      <tr>
+        <th scope="col" style="width:20%">Environmental</th>
+        <th scope="col" class="text-center">Uses</th>
+        <th scope="col" class="text-center">Generates</th>
+        <th scope="col" class="text-center">N/A</th>
+        <th scope="col">Comments</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr id="safetyEnvironmental{{index}}"
+          *ngFor="let env of requestService.request.safetyInformation.environmentalConcerns; let index=index"
+          id="{{'environmental-concerns' + index}}">
+        <td>{{env.name}}</td>
+        <td class="text-center">
+          <input type='checkbox' id="{{env.name}}Uses"
+                 title="Uses" aria-label="Uses" [(ngModel)]="env.uses" disabled>
+        </td>
+        <td class="text-center">
+          <input type='checkbox' id="{{env.name}}Generates"
+                 title="Generates" aria-label="Generates" [(ngModel)]="env.generates" disabled>
+        </td>
+        <td class="text-center">
+          <input type='checkbox' id="{{env.name}}NA"
+                 title="Not Applicable" aria-label="Not Applicable" [(ngModel)]="env.na" disabled></td>
+        <td>{{env.comments}}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-responsive" tabindex="0">
+    <table class="table table-striped" id="safetyIssueTable">
+      <thead>
+      <tr>
+        <th scope="col" style="width:20%">Safety Concerns</th>
+        <th scope="col" class="text-center">Value</th>
+        <th scope="col" class="text-center">Comments</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr id="safetyIssue{{index}}"
+          *ngFor="let issue of requestService.request.safetyInformation.safetyConcerns; let index=index">
+        <td>{{issue.name}}</td>
+        <td class="text-center">{{(issue.na ? 'N/A' : (issue.required ? 'Yes' : 'No'))}}</td>
+        <td class="text-center">{{issue.comments}}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,76 @@
+<div class="card">
+  <div class="card-header bg-gradient-secondary text-white">
+    <span class="h4">New Service Request</span>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-info" role="alert">
+      <i class="fas fa-info-circle"></i> Contact Facility Management Department directly for Urgent or Emergency service
+      requests.
+    </div>
+    <lc-service-request-details-content [serviceRequest]="serviceRequest"
+                                        [isActionButtonsAvailable]="false"
+                                        [isEditMode]="true"></lc-service-request-details-content>
+    <div class="mt-2">
+      <lc-service-request-location-content [serviceRequest]="serviceRequest"
+                                           [isActionButtonsAvailable]="false"
+                                           [isEditMode]="true"
+                                           (locationValueChanged)="refreshAvailableAssets()"></lc-service-request-location-content>
+    </div>
+    <div class="mt-2">
+      <div class="card">
+        <div class="card-header bg-gradient-secondary">
+          <ul class="nav nav-tabs card-header-tabs">
+            <li class="nav-item">
+              <a id="equipmentTab" class="nav-link"
+                 [class.active]="activeTab == EQUIPMENT_TAB" data-toggle="tab"
+                 href="#equipmentPane"
+                 aria-controls="equipmentPane"
+                 aria-label="Equipment tab"
+                 [attr.aria-expanded]="activeTab == EQUIPMENT_TAB"
+                 title="View Real Property Equipment"
+                 (click)="activeTab=EQUIPMENT_TAB">Equipment</a>
+            </li>
+            <li class="nav-item">
+              <a id="attachmentsTab" class="nav-link"
+                 [class.active]="activeTab == ATTACHMENTS_TAB" data-toggle="tab"
+                 href="#attachmentsPane"
+                 aria-controls="attachmentsPane"
+                 aria-label="Attachments tab, Attachments are listed here."
+                 [attr.aria-expanded]="activeTab == ATTACHMENTS_TAB"
+                 title="View Attachments"
+                 (click)="activeTab=ATTACHMENTS_TAB">Attachments</a>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body tab-content p-0">
+          <div id="equipmentPane" class="tab-pane"
+               [ngClass]="{'show active': activeTab == EQUIPMENT_TAB}"
+               aria-labelledby="equipmentTab">
+            <lc-service-request-equipment-content [serviceRequest]="serviceRequest"
+                                                  [isActionButtonsAvailable]="false"
+                                                  (equipmentSelected)="equipmentSelected($event)"
+                                                  [isEditMode]="true"></lc-service-request-equipment-content>
+          </div>
+          <div id="attachmentsPane" class="tab-pane"
+               [ngClass]="{'show active': activeTab == ATTACHMENTS_TAB}"
+               aria-labelledby="attachmentsTab">
+            <lc-service-request-attachments-content [attachments]="serviceRequest.attachments"
+                                                    (saveAttachment)="saveAttachment($event)"
+                                                    (addAttachment)="addAttachment($event)"
+                                                    (removeAttachment)="removeAttachment($event)"></lc-service-request-attachments-content>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer">
+    <lc-button buttonId="cancelButton" type="cancel" (buttonClicked)="onCancel()"></lc-button>
+    <div class="float-right">
+      <lc-button buttonId="saveButton"
+                 type="save"
+                 ariaLabel="Save Service Request"
+                 (buttonClicked)="onCreateServiceRequest()">
+      </lc-button>
+    </div>
+  </div>
+</div>

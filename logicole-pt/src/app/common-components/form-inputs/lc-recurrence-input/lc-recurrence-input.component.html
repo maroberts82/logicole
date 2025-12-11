@@ -1,0 +1,50 @@
+<form>
+  <label class="bold" *ngIf="!hideLabel">Recurrence</label>
+  <div *ngIf="isAnnual()">
+    Recur every <strong>{{recurrence.recurEvery}}</strong> year(s) on
+    <strong>{{getMonth() || '-'}}/{{getDay() || '-'}}</strong>.
+  </div>
+  <div *ngIf="isMonthly()">
+    Recur every <strong>{{recurrence.recurEvery}}</strong> month(s) on Day <strong>{{getDay() || '-'}}</strong>.
+  </div>
+  <div *ngIf="isWeekly()">
+    Recur every <strong>{{recurrence.recurEvery}}</strong> week(s) on:
+    <ng-container *ngIf="isEditable else weeklyDaysReadonly">
+      <br>
+      <div class="form-check form-check-inline" *ngFor="let dayOption of dayOptions">
+        <input type="radio" class="form-check-input"
+               id="{{dayOption.value}}Only" name="dayOfWeek"
+               [title]="dayOption.text"
+               [checked]="recurrence.selectedDaysOfWeek.indexOf(dayOption.value) > -1"
+               (click)="recurrence.selectedDaysOfWeek = [dayOption.value]">
+        <label class="form-check-label cursor-pointer" for="{{dayOption.value}}Only">
+          {{dayOption.text}}
+        </label>
+      </div>
+    </ng-container>
+    <ng-template #weeklyDaysReadonly>
+      <strong>{{getSelectedDaysAsString()}}</strong>
+    </ng-template>
+  </div>
+  <div *ngIf="isDaily()">
+    Recur every:
+    <ng-container *ngIf="isEditable else daysReadonly">
+      <div class="row">
+        <div class="col-3" *ngFor="let dayOption of dayOptions; index as index">
+          <lc-switch switchId="{{componentId}}{{dayOption.value}}"
+                     name="{{componentId}}{{dayOption.value}}"
+                     [(ngModel)]="placeholderDaySelections[index]"
+                     [ngModelOptions]="{standalone: true}"
+                     [lcValue]="isDayEnabled(dayOption.value)"
+                     (change)="dayOfWeekChanged(dayOption.value)"
+                     [isDisabled]="!isEditable"
+                     [label]="dayOption.text">
+          </lc-switch>
+        </div>
+      </div>
+    </ng-container>
+    <ng-template #daysReadonly>
+      <strong>{{getSelectedDaysAsString()}}</strong>
+    </ng-template>
+  </div>
+</form>

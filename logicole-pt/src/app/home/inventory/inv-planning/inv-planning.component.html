@@ -1,0 +1,166 @@
+<ui-view>
+  <div class="container-fluid">
+    <div>
+      <div class="col-12 form-inline ">
+        <label class="margin-10-e" for="inventoryOwnerView"><b>Inventory Owner: </b></label>
+        <div *ngIf="searchingForInventoryOwners">
+          <lc-loading-icon *ngIf="searchingForInventoryOwners"></lc-loading-icon>
+        </div>
+        <div *ngIf="!searchingForInventoryOwners">
+          <select class="form-control padding-bottom-10" id="inventoryOwnerView" name="inventoryOwnerView"
+                  [compareWith]="compareInventoryOwnersById" [(ngModel)]="locationService.selectedInventorySystem"
+                  style="padding-right: 1px" (change)="getRecommendedLevelChanges()">
+            <option *ngFor="let inventoryOwner of inventoryOwners" [ngValue]="inventoryOwner">
+              {{inventoryOwner.description}}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-2">
+        <lc-data-wrapper [dataList]="inventoryService.recommendedLevelChanges" [settings]="wrapperSettings"
+                         (dataDisplayUpdated)="dataDisplayUpdated($event)">
+          <div *ngFor="let inventoryRecord of inventoryService.recommendedLevelChanges;index as i">
+            <div class="card" id="inventoryRecord">
+              <div class="card-header" id="inventoryRecordList">
+                <div class="row">
+                  <a class='col-2 text-dark' data-toggle="collapse" tabindex=""
+                     [attr.aria-expanded]="!collapsedInventoryRecordFlags[i]" (click)="iconChange(i)"
+                     [attr.data-target]="'#collapseInventoryRecords'+i"
+                     [attr.aria-controls]="'collapseInventoryRecords'+i">
+                    <i class="fas float-left margin-5-n mr-1"
+                       [ngClass]="(collapsedInventoryRecordFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>{{inventoryRecord.itemRef.shortItemDescription}}</b></li>
+                    </ul>
+                  </a>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Item ID</b></li>
+                      <li>{{inventoryRecord.itemRef.enterpriseProductIdentifier}}</li>
+                    </ul>
+                  </div>
+                  <div class='col-1'>
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Unit of Inventory</b></li>
+                      <li>{{inventoryRecord.unitOfInventory?.name}}</li>
+                    </ul>
+                  </div>
+                  <div class='col-1'>
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Unit of Inventory Price</b></li>
+                      <li>{{inventoryRecord.movingAverageCost | currency}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Current Level Type</b></li>
+                      <li>{{inventoryRecord.inventoryPlanning.currentLevelType}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Current Level Quantity</b></li>
+                      <li>{{inventoryRecord.inventoryPlanning.currentLevel}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Current Reorder Point Quantity</b></li>
+                      <li>{{inventoryRecord.inventoryPlanning.currentReorder}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Recommended Level Type</b></li>
+                      <li>{{inventoryRecord.inventoryPlanning.recommendedLevelType}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Recommended Level Quantity</b></li>
+                      <li>{{inventoryRecord.inventoryPlanning.recommendedLevel}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Recommended Reorder Point Quantity</b></li>
+                      <li>{{inventoryRecord.inventoryPlanning.recommendedReorder}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin text-right">
+                      <li><b></b></li>
+                      <li><a tabindex="" (click)="goToDetails(inventoryRecord)">View Details</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div id="{{'collapseInventoryRecords'+i}}" class="collapse">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-2">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Inventory Owner</b></li>
+                        <li>{{inventoryRecord.inventoryOwnerRef.name}}</li>
+                      </ul>
+                    </div>
+                    <div class='col-2'>
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Enterprise Product Identifier</b></li>
+                        <li>{{inventoryRecord.itemRef.enterpriseProductIdentifier}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Maximum Release Quantity</b></li>
+                        <li>{{inventoryRecord.maximumReleaseQty}}</li>
+                      </ul>
+                    </div>
+<!--                    <div class="col-1">-->
+<!--                      <ul class="list-unstyled no-bottom-margin">-->
+<!--                        <li><b>Critical?</b></li>-->
+<!--                        <li>{{inventoryRecord.itemRef.? 'Yes' : 'No'}}</li>-->
+<!--                      </ul>-->
+<!--                    </div>-->
+<!--                    <div class="col-1">-->
+<!--                      <ul class="list-unstyled no-bottom-margin">-->
+<!--                        <li><b>Hazardous?</b></li>-->
+<!--                        <li>{{inventoryRecord.isHazardousMaterial? 'Yes' : 'No'}}</li>-->
+<!--                      </ul>-->
+<!--                    </div>-->
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Active?</b></li>
+                        <li>{{!inventoryRecord._isDeleted? 'Yes' : 'No'}}</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="row" *ngFor="let itemLocation of inventoryRecord.itemLocations; index as j">
+                    <div class='col-2'>
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Storage Area</b></li>
+                        <li>{{itemLocation.locationRef.name}}</li>
+                      </ul>
+                    </div>
+                    <div class='col-2'>
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Location</b></li>
+                        <li>{{itemLocation.locationRef.name}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-1" *ngFor="let itemStorage of itemLocation.itemStorage; index as k">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>On-Hand Qty</b></li>
+                        <li>{{itemStorage.onHandQty}}</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

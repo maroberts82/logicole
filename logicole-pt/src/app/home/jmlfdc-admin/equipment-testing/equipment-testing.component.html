@@ -1,0 +1,271 @@
+<ui-view>
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <div class="card-header text-white bg-gradient-secondary">
+          <span class="title">Submit LogiCole Equipment Request to DMLSS</span>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-8">
+              <lc-text-input-button [lcValue]="requestNumber"
+                                    inputId="requestNumber"
+                                    placeholder=""
+                                    (callback)="lookupNerViaReqNum($event)"
+                                    label="Request Number"
+                                    buttonIcon="fa-search"
+                                    buttonText="Lookup"
+                                    buttonTooltip="Lookup"
+                                    buttonPosition="right">
+              </lc-text-input-button>
+            </div>
+            <div class="col-4 mt-3">
+              <lc-button type="save"
+                         [isDisabled]="!requestNumber"
+                         class="ml-2"
+                         title="Lookup, then send to DMLSS"
+                         text="Send to DMLSS"
+                         (buttonClicked)="submitRequestViaReqNum()"
+                         buttonId="SubmitReqByReqNumButton">
+              </lc-button>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-8">
+              <lc-text-input-button [lcValue]="objectId"
+                                    inputId="objectId"
+                                    placeholder=""
+                                    (callback)="lookupNerViaObjId($event)"
+                                    label="Object ID"
+                                    buttonIcon="fa-search"
+                                    buttonText="Lookup"
+                                    buttonTooltip="Lookup"
+                                    buttonPosition="right">
+              </lc-text-input-button>
+            </div>
+            <div class="col-4 mt-3">
+              <lc-button type="save"
+                         [isDisabled]="!objectId"
+                         class="ml-2"
+                         title="Lookup, then send to DMLSS"
+                         text="Send to DMLSS"
+                         (buttonClicked)="submitRequestViaObjId()"
+                         buttonId="SubmitReqByIdButton">
+              </lc-button>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col">
+              <div class="card">
+                <div class="card-header lc-card-header">
+                  <span class="h5 lc-card-header-text">DMLSS Status</span>
+                </div>
+                <div class="card-body">
+                  <lc-loading-icon *ngIf="isLoading"></lc-loading-icon>
+                  <div class="form-group">
+                    <lc-readonly-label-value label="Status"
+                                             [value]= dmlssStatus></lc-readonly-label-value>
+                  </div>
+                  <lc-readonly-label-value label="Date"
+                                           [value]= dmlssReceivedDate></lc-readonly-label-value>
+                  <lc-readonly-label-value label="Message"
+                                           [value]= dmlssStatusMsg></lc-readonly-label-value>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col">
+              <div class="card">
+                <div class="card-header lc-card-header">
+                  <span class="h5 lc-card-header-text">NER</span>
+                </div>
+                <div class="card-body">
+                  <lc-loading-icon *ngIf="isLoading"></lc-loading-icon>
+                  <lc-text-area-input
+                    *ngIf="showJson"
+                    label="Equipment Request JSON"
+                    inputId="nerJson"
+                    [isReadOnly]="true"
+                    [rows]="20"
+                    placeholder=""
+                    [lcValue]="equipmentReqJson">
+                  </lc-text-area-input>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header text-white bg-gradient-secondary">
+          <span class="pull-left title">Equipment Request Rules</span>
+        </div>
+        <div class="panel-body padding-10" id="equipmentReqRules">
+          <div class="form-group">
+            <lc-button type="search"
+                       text="Reload Workflow State Rules"
+                       (buttonClicked)="reloadWorkflowStateRules()"
+                       buttonId="reloadWorkflowStateRules">
+            </lc-button>
+            <lc-loading-icon *ngIf="isLoading"></lc-loading-icon>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2" *lcElementChecker="'equip-request-pull-customer-dmlss'">
+        <div class="card-header text-white bg-gradient-secondary">
+          <span class="title">Get Customers from DMLSS</span>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col">
+                <lc-text-input-button [lcValue]="dodaacToPullFrom"
+                                      placeholder="DODAAC"
+                                      [charLimit]="6"
+                                      inputId="dodaacToPullFromInput"
+                                      (callback)="getDmlssSiteNerCustomer($event)"
+                                      [hideLabel]="true"
+                                      buttonIcon="fa-download"
+                                      buttonText="Pull Customers"
+                                      buttonTooltip="Get the Customers"
+                                      buttonPosition="right">
+                </lc-text-input-button>
+              </div>
+            </div>
+            <div class="row mt-2">
+              <div class="col">
+                <div class="alert alert-warning" role="alert" *ngIf="requestsToBeUpdated?.length > 0">
+                  <h5 class="alert-heading mb-1"><i class="fas fa-exclamation-triangle"></i>
+                    <b>Some Customers were deleted</b> <br/>
+                    The following Equipment Requests need to be updated with a new Customer
+                  </h5>
+                  <ul class="list-unstyled mb-0">
+                    <li *ngFor="let request of requestsToBeUpdated">
+                      {{request.requestInformation.requestNumber}} - {{request.requestInformation.requestTitle}}
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="card">
+        <div class="card-header text-white bg-gradient-secondary">
+          <span class="title">Get Equipment Records from DMLSS</span>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col">
+                <lc-text-input inputId="meIDdodaac" label="DODAAC" [(ngModel)]="meIDdodaac"></lc-text-input>
+            </div>
+            <div class="col">
+                <lc-text-input inputId="meId" label="Medical Equipment ID" [(ngModel)]="meId"></lc-text-input>
+            </div>
+            <div class="col mt-3">
+                <lc-button type="search"
+                           [isDisabled]="!meIDdodaac || !meId"
+                           class="lc-vertical-center"
+                           text="Get Equipment Record"
+                           title="Get Equipment Record by DODAAC & ME ID"
+                           (buttonClicked)="getEquipmentRecordByMeId()"
+                           buttonId="getEquipmentRecordByMeIdButton">
+                </lc-button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-text-input inputId="itemDodaac" label="DODAAC" [(ngModel)]="itemdodaac"></lc-text-input>
+            </div>
+            <div class="col">
+              <lc-text-input inputId="itemId" label="Item ID" [(ngModel)]="itemId"></lc-text-input>
+            </div>
+            <div class="col mt-3">
+              <lc-button type="search"
+                         [isDisabled]="!itemdodaac || !itemId"
+                         text="Get Equipment Record"
+                         title="Get Equipment Record by DODAAC and Item Id"
+                         (buttonClicked)="getEquipmentRecordByItemId()"
+                         buttonId="getEquipmentRecordByItemId">
+              </lc-button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-text-input inputId="datedodaac" label="DODAAC" [(ngModel)]="datedodaac"></lc-text-input>
+            </div>
+            <div class="col">
+              <lc-date-input inputId="lastModifiedDateDatePicker" label="Modified Date" [(ngModel)]="modifiedDate"></lc-date-input>
+            </div>
+            <div class="col mt-3">
+              <lc-button type="search"
+                         [isDisabled]="!datedodaac || !modifiedDate"
+                         text="Get Equipment Record"
+                         title="Get Equipment Record by DODAAC and Last Modified Date"
+                         (buttonClicked)="getSiteEquipmentRecordAfterDate()"
+                         buttonId="getSiteEquipmentRecordAfterDate">
+              </lc-button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header text-white bg-gradient-secondary">
+          <span class="title">Equipment Record Uploader</span>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col">
+              The size for an equipment record must not exceed: {{maxFileText}}
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-file-upload
+                [uniqueElementIndex]="0"
+                [label]="'Select Equipment Records to upload'"
+                [maxFileSize]="maxFileSize"
+                [maxUploads]=10
+                [uploadUrl]="'system/processUploadedEquipmentRecordFile?fileType='+fileType">
+              </lc-file-upload>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header text-white bg-gradient-secondary">
+          <span class="title">Equipment Count Sync</span>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col">
+              <lc-button type="search"
+                         text="Sync Equipment Record Counts"
+                         title="Click here to sync equipment record counts"
+                         (buttonClicked)="syncEquipmentRecordCounts()"
+                         buttonId="syncEquipmentRecordCounts">
+              </lc-button>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col">
+              <lc-loading-icon *ngIf="isLoading"></lc-loading-icon>
+              <lc-text-area-input
+                *ngIf="showJson"
+                label="Equipment Record Delta Counts"
+                inputId="equipmentRecordCounts"
+                [isReadOnly]="true"
+                [rows]="20"
+                placeholder=""
+                [lcValue]="equipmentRecordCountsJson">
+              </lc-text-area-input>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>
+
+

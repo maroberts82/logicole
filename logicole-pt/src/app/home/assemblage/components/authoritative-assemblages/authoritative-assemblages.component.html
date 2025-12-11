@@ -1,0 +1,94 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Authoritative Assemblage Search page loaded</span>
+  <lc-left-side-panel id="AuthoritativeAssemblageSearchLeftSidePanel" panelWidth="400px">
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <lc-search-input
+        inputId="authoritativeAssemblageSearchInput"
+        inputPlaceholder="Enter search text for Authoritative Assemblage"
+        [inputSearchText]="searchInput"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <div class="mt-2" *ngIf="searchButtonClicked">
+        <lc-data-wrapper
+          #assemblageSearchWrapper
+          [isLoading]="areResultsLoading"
+          [settings]="assemblageSearchWrapperSettings"
+          [pagingSelections]="assemblageSearchPagingSelections"
+          (allDataUpdated)="assemblageSearchAllDataUpdated($event)"
+          (dataDisplayUpdated)="assemblageSearchDataDisplayUpdated($event)"
+          (refreshButtonClicked)="executeSearch()">
+          <table id="sectionTable" role="table" class="table table-striped table-sm m-0"
+                 *ngIf="!areResultsLoading"
+                 [attr.aria-label]="assemblageSearchWrapperSettings.title"
+                 [attr.aria-rowcount]="assemblageSearchWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr>
+              <th></th>
+              <th role="columnheader" scope="col">Identifier</th>
+              <th role="columnheader" scope="col">Increment</th>
+              <th role="columnheader" scope="col">Sub Assemblage</th>
+              <th role="columnheader" scope="col">Associated Organization</th>
+              <th role="columnheader" scope="col">Stock Number</th>
+              <th role="columnheader" scope="col">Description</th>
+              <th role="columnheader" scope="col">Published Date</th>
+              <th role="columnheader" scope="col">Update Date</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" id="{{'section' + i}}"
+                *ngFor="let assemblage of assemblageService.displayedAssemblageSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+              <td>
+                <em title="New Authoritative Assemblage!"
+                   class="fas fa-star" style="color:orange" *ngIf="(assemblage.publishedDate | dmlesDate) > (this.newAuthoritativeAssemblageIndicatorDate | dmlesDate)"></em>
+              </td>
+              <td role="cell">
+                <a id="{{'assemblageName' + i}}"
+                   href="javascript:void(0);"
+                   title="View Authoritative Assemblage details"
+                   (click)="onAssemblageSummaryClick(assemblage)">
+                  {{assemblage.identifier}}
+                </a>
+              </td>
+              <td role="cell">
+                {{assemblage.increment}}
+              </td>
+              <td role="cell">
+                {{assemblage.subAssemblage}}
+              </td>
+              <td role="cell">
+                {{assemblage.displayAssociatedOrganization}}
+              </td>
+              <td role="cell">
+                {{assemblage.stockNumber}}
+              <td role="cell">
+                {{assemblage.description}}
+              </td>
+              <td role="cell">
+                {{assemblage.publishedDate | dmlesDate}}
+              </td>
+              <td role="cell">
+                {{assemblage.updateDate | dmlesDate}}
+              </td>
+            </tr>
+            <tr *ngIf="assemblageService.displayedAssemblageSearchSummaries?.length === 0">
+              <td class="text-center" colspan="8">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>
+
+

@@ -1,0 +1,38 @@
+<!-- Remove this restriction, if a schedule can eventually be created without a procedure -->
+<!-- The nomenclature ties the asset, schedule and procedure together -->
+<div id="procedureAlert" class="alert alert-warning" role="alert" *ngIf="!isProcedureFound">
+  This asset's nomenclature is a {{assetNomenclatureAlert}}. A procedure with the same nomenclature is needed before a
+  schedule can be created.
+</div>
+
+<lc-new-schedule *ngIf="canCreate" #newSchedule [isOpen]="isNewScheduleOpen" isSecondaryTable="true" [asset]="asset" [assetGroup]="assetGroup"
+                 [assets]="assets" (closeEmit)="isNewScheduleOpen=$event"></lc-new-schedule>
+
+<lc-schedule-calendar #scheduleCalendar [multiple]="true">
+  <div scheduleButton class="mr-2">
+    <lc-button type="new" id="newScheduleButton"
+               tabindex="0"
+               *ngIf="isNewButtonShown$ | async"
+               title="Click to create a new Schedule"
+               (buttonClicked)="onNewScheduleOpen()"></lc-button>
+    <lc-button buttonId="refreshSchedulesButton" type="refresh"  tabindex="0"
+               (buttonClicked)="loadData()" text=""></lc-button>
+  </div>
+  <ng-container schedule
+                *ngFor="let schedule of maintenanceScheduleService.schedules; index as index">
+    <lc-procedure-schedule [index]="index"
+                           [calendar]="scheduleCalendar?.calendar"
+                           [isSummary]="true"
+                           [isReadOnly]="isReadOnly"
+                           [isScheduleFound]="true"
+                           (scheduleDeleted)="loadData()"
+                           (nextScheduleOpened)="nextScheduleOpened.emit()"
+                           (workOrderDateLoaded)="workOrderDateLoaded($event)"></lc-procedure-schedule>
+
+  </ng-container>
+  <div noSchedules
+       *ngIf="maintenanceScheduleService.schedules == null || maintenanceScheduleService.schedules.length == 0"
+       class="text-center">
+    No schedules assigned
+  </div>
+</lc-schedule-calendar>

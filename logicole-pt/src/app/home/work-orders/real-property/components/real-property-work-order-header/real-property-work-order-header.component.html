@@ -1,0 +1,91 @@
+<div class="col-md">
+  <lc-readonly-label-value label="Work Order #"
+                           [value]="workOrder.workOrderNumber"></lc-readonly-label-value>
+</div>
+<div class="col-md" *ngIf="workOrder.dmlssWorkRequestNumber">
+  <lc-readonly-label-value label="Legacy Identifier"
+                           [value]="workOrder.dmlssWorkRequestNumber"></lc-readonly-label-value>
+</div>
+<div class="col-md">
+  <lc-readonly-label-value label="Status"
+                           [value]="(workOrder.workflowState?.currentStep?.name || 'Closed')"></lc-readonly-label-value>
+</div>
+<div class="col-md">
+  <ng-container *ngIf="!isInEdit"
+                [ngTemplateOutlet]="qualityLabelValue"
+                [ngTemplateOutletContext]="{label: 'Quality Control',
+                                                value: workOrder.isQualityControlRequired ? 'Required' : 'No',
+                                                qualitySelection: workOrder.qualityControlSelection}"></ng-container>
+  <lc-switch *ngIf="isInEdit"
+             switchId="qualityControl"
+             name="qualityControl"
+             [isDisabled]="isQualityControlReadOnly"
+             [(ngModel)]="workOrder.isQualityControlRequired"
+             label="Quality Control">
+  </lc-switch>
+</div>
+<div class="col-md">
+  <ng-container *ngIf="!isInEdit"
+                [ngTemplateOutlet]="qualityLabelValue"
+                [ngTemplateOutletContext]="{label: 'Quality Assurance',
+                                                value: workOrder.isQualityAssuranceRequired ? 'Required' : 'No',
+                                                qualitySelection: workOrder.qualityAssuranceSelection}"></ng-container>
+  <lc-switch *ngIf="isInEdit"
+             switchId="qualityAssurance"
+             name="qualityAssurance"
+             [isDisabled]="isQualityAssuranceReadOnly"
+             [(ngModel)]="workOrder.isQualityAssuranceRequired"
+             label="Quality Assurance">
+  </lc-switch>
+</div>
+<div class="col-md" *ngIf="workOrder.externalWorkOrderId">
+  <dl class="mb-0">
+    <dt class="mb-0">
+      External CMMS Work Order Identifier
+      <span class="ml-1 cursor-pointer"
+            popover="External Computerized Maintenance Management System/Maximo Work Order Identifier"
+            tabindex="0"
+            triggers="hover focus"
+            container="body"
+            placement="top">
+            <i class="fas fa-info-circle"></i>
+          </span>
+    </dt>
+    <dd>{{workOrder.externalWorkOrderId}}</dd>
+  </dl>
+</div>
+<div class="col-md" *ngIf="workOrder.isServiceRequest">
+  <lc-readonly-label-value label="Service Request" value="Yes"></lc-readonly-label-value>
+</div>
+
+
+<ng-template #qualityLabelValue let-qualitySelection="qualitySelection" let-label="label" let-value="value">
+  <dl class="mb-0" [attr.label]="label">
+    <dt class="mb-0">{{label}}</dt>
+    <dd>
+      {{value}}
+      <i class="cursor-pointer" *ngIf="!isInEdit && value === 'Required' && qualitySelection">
+        <span placement="bottom"
+              container="body"
+              aria-haspopup="true"
+              [popover]="qualitySelectorPopover"
+              [popoverContext]="{qualitySelection: qualitySelection}"
+              tabindex="0"
+              triggers="hover focus">
+              <i class="fas fa-info-circle"></i>
+        </span>
+      </i>
+    </dd>
+  </dl>
+</ng-template>
+
+<ng-template #qualitySelectorPopover let-qualitySelection="qualitySelection">
+  <div aria-live="polite">
+    <b>Method of Selection: </b> {{qualitySelection?.selectionCriteria}}<br/>
+    <b>Selection Date: </b> {{qualitySelection?.selectionDate | dmlesDate}}<br/>
+
+    <ng-container *ngIf="qualitySelection?.samplePercent">
+      <b>Sample Percentage: </b> {{qualitySelection?.samplePercent | percent}} <br/>
+    </ng-container>
+  </div>
+</ng-template>

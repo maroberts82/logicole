@@ -1,0 +1,165 @@
+<lc-left-side-panel id="AssemblageSearchLeftSidePanel" panelWidth="400px">
+  <lc-search-filters
+    [facets]="searchFacets"
+    (searchFiltersUpdated)="searchFacetsUpdated()"
+    [showSearchWithinResults]="false">
+  </lc-search-filters>
+</lc-left-side-panel>
+
+<div [ngStyle]="sidePanelService.leftOuterStyle">
+
+  <div class="card-body">
+    <lc-data-wrapper
+      #assemblageSearchWrapper
+      [isLoading]="loadingResults"
+      [settings]="assemblageSearchWrapperSettings"
+      [pagingSelections]="assemblageSearchPagingSelections"
+      (allDataUpdated)="assemblageSearchAllDataUpdated($event)"
+      (dataDisplayUpdated)="assemblageSearchDataDisplayUpdated($event)">
+      <table id="assemblageSearchResultsTable" role="table" class="table table-striped table-sm m-0"
+             *ngIf="!loadingResults"
+             [attr.aria-label]="assemblageSearchWrapperSettings.title"
+             [attr.aria-rowcount]="assemblageSearchWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr>
+          <th role="columnheader" scope="col" style="width:1px; white-space:nowrap;">Fund Associated</th>
+          <th role="columnheader" scope="col">Assemblage</th>
+          <th role="columnheader" scope="col">Customer</th>
+          <th role="columnheader" scope="col">Funding</th>
+          <th role="columnheader" scope="col">Fiscal Year</th>
+          <th role="columnheader" scope="col">Fund Number</th>
+          <th role="columnheader" scope="col">Funding Type</th>
+          <th role="columnheader" scope="col">Build Control Number</th>
+          <th role="columnheader" scope="col">Stock Number</th>
+          <th role="columnheader" scope="col">Description</th>
+          <th role="columnheader" scope="col">Type</th>
+          <th role="columnheader" scope="col">Owner</th>
+          <th role="columnheader" scope="col">Managed By</th>
+          <th role="columnheader" scope="col">Action</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr role="row" id="{{'fundingRow' + i}}"
+            *ngFor="let assemblage of assemblageService.displayAssemblageFundAssociationSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+          <td role="cell" class="text-center">
+            <lc-checkbox
+              name="fundedCheckBoxName{{i}}​​​​​​​​"
+              id="fundedCheckBoxId{{i}}​​​​​​​​"
+              checkBoxId="fundedCheckBox{{i}}"
+              ariaLabel="Select check box {{i}} to associate or disassociate a fund"
+              title="Select to associate or disassociate a fund"
+              [disabled]="!assemblage.isEditing"
+              [(ngModel)]="assemblage.hasFunding"
+              (change)="clickFundCheckbox(assemblage)">
+            </lc-checkbox>
+          </td>
+          <td role="cell">
+            {{assemblage.assemblage}}
+          </td>
+          <td role="cell">
+            {{assemblage.customerNodeRef.name}}
+          </td>
+          <td role="cell" *ngIf="assemblage.isEditing">
+            <div class="form-group">
+              <lc-dropdown
+                inputId="funding{{i}}"
+                name="funding{{i}}"
+                label="Funding"
+                bindLabel="displayText"
+                ngDefaultControl
+                [disabled]="!assemblage.hasFunding"
+                [hideLabel]="true"
+                [options]="fundingOptions"
+                [(ngModel)]="selectedFunding"
+                [virtualScroll]="true"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                [loading]="loadingFunding"
+                (valueChange)="setFundValuesOnSelect(i, $event)">
+              </lc-dropdown>
+            </div>
+          </td>
+          <td role="cell" *ngIf="!assemblage.isEditing">
+            <lc-text-value [value]="assemblage.expenseCenter.name"></lc-text-value>
+          </td>
+          <td role="cell">
+            <lc-text-value [value]="assemblage.financeData.fiscalYear"></lc-text-value>
+          </td>
+          <td role="cell">
+            <lc-text-value [value]="assemblage.financeData.fundNumber"></lc-text-value>
+          </td>
+          <td role="cell">
+            <lc-text-value [value]="assemblage.financeData.fundType"></lc-text-value>
+          </td>
+          <td role="cell">
+            <lc-text-value [value]="assemblage.buildControlNumber"></lc-text-value>
+          </td>
+          <td role="cell">
+            <lc-text-value [value]="assemblage.stockNumber"></lc-text-value>
+          </td>
+          <td role="cell">
+            <lc-text-value [value]="assemblage.description"></lc-text-value>
+          </td>
+          <td role="cell">
+            <lc-text-value [value]="assemblage.type"></lc-text-value>
+          </td>
+          <td role="cell">
+            <lc-text-value [value]="assemblage.scope"></lc-text-value>
+          </td>
+          <td role="cell">
+            <lc-text-value [value]="assemblage.managed"></lc-text-value>
+          </td>
+          <td role="cell">
+            <lc-button *ngIf="!assemblage.isEditing"
+                       buttonId="editButton{{i}}"
+                       type="edit"
+                       title="Edit Fund Association"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       classes="btn-sm float-center"
+                       text=""
+                       (buttonClicked)="edit(i)">
+            </lc-button>
+            <lc-button *ngIf="assemblage.scope === 'LOG' && !assemblage.isEditing && assemblage.hasFunding"
+                       buttonId="viewButton{{i}}"
+                       type="view"
+                       title="View Fund Association"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       classes="btn-sm float-center"
+                       text=""
+                       (buttonClicked)="view(assemblage)">
+            </lc-button>
+            <lc-button *ngIf="assemblage.isEditing"
+                       buttonId="saveButton{{i}}"
+                       type="save"
+                       title="Save"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       classes="btn-sm float-center"
+                       text=""
+                       (buttonClicked)="save(i, assemblage)">
+            </lc-button>
+            <lc-button *ngIf="assemblage.isEditing"
+                       buttonId="cancelButton{{i}}"
+                       type="cancel"
+                       title="cancel"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       classes="btn-sm float-center"
+                       text=""
+                       (buttonClicked)="cancel(i)">
+            </lc-button>
+          </td>
+        </tr>
+        <tr *ngIf="assemblageService.displayAssemblageFundAssociationSearchSummaries?.length === 0">
+          <td class="text-center" colspan="12">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </lc-data-wrapper>
+  </div>
+</div>

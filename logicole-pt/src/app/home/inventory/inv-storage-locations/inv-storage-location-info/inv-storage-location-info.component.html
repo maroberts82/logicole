@@ -1,0 +1,484 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'storageLocationInfoSection'"
+  headerTitle='Location Information'>
+  <div section>
+    <div class="ml-2 mt-2 table" tabindex="0">
+      <div *ngIf="!(locationService.storageLocationEdit || locationService.storageLocationAdd)">
+        <div class="row">
+          <div class="col-sm">
+            <lc-readonly-label-value [label]="'Building'"
+                                     [value]="locationService.selectedStorageLocation.building"></lc-readonly-label-value>
+          </div>
+          <div class="col-sm">
+            <lc-readonly-label-value [label]="'Room'"
+                                     [value]="locationService.selectedStorageLocation.room"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm">
+            <lc-readonly-label-value [label]="'Name'"
+                                     [value]="locationService.selectedStorageLocation.name"></lc-readonly-label-value>
+          </div>
+          <div class="col-sm">
+            <lc-readonly-label-value [label]="'Description'"
+                                     [value]="locationService.selectedStorageLocation.description"></lc-readonly-label-value>
+          </div>
+          <div class="col-md">
+            <lc-readonly-label-value [label]="'Location Hierarchy'"
+                                     [value]="locationService.selectedStorageLocation.hierarchy">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-sm" *ngIf="locationService.selectedStorageLocation.allowItemStorage">
+            <lc-readonly-label-value [label]="'Location Type'"
+                                     [value]="locationService.selectedStorageLocation.locationTypeRef?.name"></lc-readonly-label-value>
+          </div>
+          <div class="col-sm">
+            <lc-readonly-label-value [label]="'Square Footage'"
+                                     [value]="locationService.selectedStorageLocation?.squareFootage?.toString()"></lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm col-sm-2">
+            <lc-switch
+              switchId="allowItemStorageReadOnly"
+              name="allowItemStorageReadOnly"
+              [(ngModel)]="locationService.selectedStorageLocation.allowItemStorage"
+              [isDisabled]="true"
+              title="{{locationService.selectedStorageLocation.allowItemStorage ? 'Allow Item Storage checked'
+               : 'Allow Item Storage not checked'}}"
+              ngDefaultControl
+              [hideLabel]="false"
+              [classes]="'bold'"
+              [disabled]="allowItemStorageDisabled"
+              [label]="'Allow Item Storage'">
+            </lc-switch>
+          </div>
+          <div class="col-sm col-sm-2">
+            <lc-switch
+              switchId="isActiveCheckboxReadOnly"
+              name="isActiveCheckboxReadOnly"
+              [(ngModel)]="locationService.selectedStorageLocation.isActive"
+              ngDefaultControl
+              [isDisabled]="true"
+              title="{{locationService.selectedStorageLocation.isActive ? 'Location is Active'
+              : 'Location is not Active'}}"
+              [hideLabel]="false"
+              [classes]="'bold'"
+              [disabled]="activeDisabled"
+              [label]="'Active'">
+            </lc-switch>
+          </div>
+        </div>
+        <!--<div class='col-md margin-10-n' *ngIf="locationService.isRootNode">
+          <div *ngIf="!this.locationService.selectedStorageLocation.managingInventorySystemRefs
+            || this.locationService.selectedStorageLocation.managingInventorySystemRefs.length===0" class="container">
+            <lc-inv-storage-location-search
+              [inventorySystemRefs]="this.allCustomersInventorySystems"
+              [showFilterSort]="false">
+            </lc-inv-storage-location-search>
+          </div>
+          <div *ngIf="this.locationService.selectedStorageLocation.managingInventorySystemRefs
+            && this.locationService.selectedStorageLocation.managingInventorySystemRefs.length>0" class="container">
+            <lc-inv-storage-location-search
+              [inventorySystemRefs]="this.locationService.selectedStorageLocation.managingInventorySystemRefs"
+              [showFilterSort]="true">
+            </lc-inv-storage-location-search>
+          </div>
+        </div>-->
+        <!--<div *ngIf="!this.locationService.selectedStorageLocation.managingInventorySystemRefs
+            || this.locationService.selectedStorageLocation.managingInventorySystemRefs.length===0" class="container">
+          <div class="row">
+            <div class="col-lg-4 text-left pt-1 pb-1">
+              <span></span>
+            </div>
+          </div>
+        </div>-->
+        <div>
+          <div class="col-md margin-10-n" *ngIf="locationService.selectedStorageLocation.pointOfContact !== null
+          && locationService.selectedStorageLocation.pointOfContact.contactId !== undefined
+          && (!!locationService.selectedStorageLocation.pointOfContact.title
+             || !!locationService.selectedStorageLocation.pointOfContact.firstName
+             || !!locationService.selectedStorageLocation.pointOfContact.lastName
+             || !!locationService.selectedStorageLocation.pointOfContact.dutyTitle
+             || !!locationService.selectedStorageLocation.pointOfContact.email
+             )">
+            <ul class="list-unstyled">
+              <li><strong>Point Of Contact</strong></li>
+              <li>
+                <ul class="list-unstyled">
+                  <li class="list-inline-item">
+                    <div>
+                      {{locationService.selectedStorageLocation.pointOfContact?.title}}
+                      {{locationService.selectedStorageLocation.pointOfContact?.firstName}}
+                      {{locationService.selectedStorageLocation.pointOfContact?.lastName}}
+                      <i
+                        *ngIf="locationService.selectedStorageLocation.pointOfContact?.dutyTitle">-{{locationService.selectedStorageLocation.pointOfContact.dutyTitle}}</i>
+                    </div>
+                    <div>{{locationService.selectedStorageLocation.pointOfContact?.email}}</div>
+                    <div
+                      *ngFor="let phoneNumber of locationService.selectedStorageLocation.pointOfContact?.phoneNumbers; index as i">
+                      <div *ngIf="!!phoneNumber.value">
+                        <lc-readonly-label-value [label]="phoneNumber.phoneNumberType"
+                                                 [value]="phoneNumber.value"></lc-readonly-label-value>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <div class="col-md margin-10-n" *ngIf="locationService.selectedStorageLocation.address !== null
+          && locationService.selectedStorageLocation.address.title !== undefined
+          && (!!locationService.selectedStorageLocation.address?.title
+            || !!locationService.selectedStorageLocation.address.line1
+            || !!locationService.selectedStorageLocation.address.line2
+            || !!locationService.selectedStorageLocation.address.city
+            || !!locationService.selectedStorageLocation.address.state
+            || !!locationService.selectedStorageLocation.address.zip)">
+            <ul class="list-unstyled">
+              <li><strong>Address</strong></li>
+              <li>
+                <ul class="list-unstyled">
+                  <li class="list-inline-item">
+                    <div> {{locationService.selectedStorageLocation.address?.title}}</div>
+                    <div>{{locationService.selectedStorageLocation.address?.line1}},<span
+                      *ngIf="locationService.selectedStorageLocation.address?.line2">
+                      {{locationService.selectedStorageLocation.address?.line2}},</span>
+                      {{locationService.selectedStorageLocation.address?.city}},
+                      {{locationService.selectedStorageLocation.address?.state}},
+                      {{locationService.selectedStorageLocation.address?.zip}}
+                    </div>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <form #storageLocationInfoForm="ngForm">
+      <div *ngIf="locationService.storageLocationEdit || locationService.storageLocationAdd">
+        <div class="ml-2 mt-2">
+          <div class="row mr-0">
+            <div class="col-sm">
+              <div class="form-group">
+                <lc-text-input inputId="building"
+                               [title]="'Building'"
+                               label="Building"
+                               name="building"
+                               [hideLabel]="false"
+                               [isRequired]="false"
+                               [isReadOnly]="((!locationService.storageLocationAdd)
+                             && !utilService.isNullOrUndefined(locationService.selectedStorageLocation.building) &&
+                             locationService.selectedStorageLocation.building.length > 0)"
+                               [(ngModel)]="locationService.storageLocationCopy.building">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm">
+              <div class="form-group">
+                <lc-text-input inputId="room"
+                               [title]="'Room'"
+                               label="Room"
+                               name="room"
+                               [hideLabel]="false"
+                               [isRequired]="false"
+                               [isReadOnly]="((!locationService.storageLocationAdd)
+                             && !utilService.isNullOrUndefined(locationService.selectedStorageLocation.room) &&
+                             locationService.selectedStorageLocation.room.length > 0)"
+                               [(ngModel)]="locationService.storageLocationCopy.room">
+                </lc-text-input>
+              </div>
+            </div>
+          </div>
+          <div class="row mr-0">
+            <div class="col-sm">
+              <div class="form-group">
+                <lc-text-input inputId="name"
+                               name="name"
+                               [isRequired]="true"
+                               label="Name"
+                               [title]="'Name'"
+                               [(ngModel)]="locationService.storageLocationCopy.name">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm">
+              <div class="form-group">
+                <lc-text-input inputId="description"
+                               name="description"
+                               [isRequired]="false"
+                               label="Description"
+                               [title]="'Description'"
+                               [(ngModel)]="locationService.storageLocationCopy.description">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm">
+              <div class="form-group">
+                <lc-dropdown
+                  [bindLabel]="'name'"
+                  inputId="locType"
+                  [label]="'Location Type'"
+                  name="locType"
+                  placeHolder='Choose A Location Type'
+                  [closeOnSelect]="true"
+                  [isRequired]="true"
+                  [multiple]="false"
+                  [options]="locationService.locationTypeRefs"
+                  [searchUntilTermFound]="true"
+                  [virtualScroll]="true"
+                  [(ngModel)]="locationService.storageLocationCopy.locationTypeRef">
+                </lc-dropdown>
+              </div>
+            </div>
+            <div class="col-sm">
+              <lc-readonly-label-value [label]="'Location Hierarchy'"
+                                       [value]="locationService.selectedStorageLocation.hierarchy">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-sm">
+              <div class="form-group">
+                <lc-number-input inputId="squareFootage"
+                                 [title]="'Square Footage'"
+                                 label="Square Footage"
+                                 name="squareFootage"
+                                 [hideLabel]="false"
+                                 [isRequired]="false"
+                                 minimumValue="0"
+                                 maximumValue="9999999"
+                                 [(ngModel)]="locationService.storageLocationCopy.squareFootage">
+                </lc-number-input>
+              </div>
+            </div>
+          </div>
+          <div class="row mr-0">
+            <div class="col-sm col-sm-2">
+              <lc-switch
+                switchId="isActiveCheckbox"
+                name="isActiveCheckbox"
+                [(ngModel)]="locationService.storageLocationCopy.isActive"
+                ngDefaultControl
+                [isDisabled]="(inventoryService.inventoryRecordsAtSelectedLocation.length > 0 && !locationService.storageLocationAdd)"
+                title="Is the storage area active?"
+                [hideLabel]="false"
+                [classes]="'bold'"
+                [disabled]="activeDisabled"
+                [label]="'Active'">
+              </lc-switch>
+            </div>
+            <div class='col-sm col-sm-2'>
+              <lc-switch
+                switchId="allowItemStorageReadOnly"
+                name="allowItemStorageReadOnly"
+                [(ngModel)]="locationService.storageLocationCopy.allowItemStorage"
+                [isDisabled]="(canDisableAllowItemStorage() && !locationService.storageLocationAdd)"
+                title="Allow Item Storage"
+                ngDefaultControl
+                [hideLabel]="false"
+                [classes]="'bold'"
+                [disabled]="allowItemStorageDisabled"
+                [label]="'Allow Item Storage'">
+              </lc-switch>
+            </div>
+          </div>
+          <!--<div class='col-md margin-10-n form-group'>
+            <lc-dropdown inputId="associatedCustomers"
+                         name="associatedCustomers"
+                         label="Associated Customers"
+                         title="Associated Customers"
+                         bindLabel="name"
+                         ngDefaultControl
+                         [isReadOnly]="locationService.isManagingSystemRefReadOnly"
+                         [isRequired]="false"
+                         [options]="subordinateInventorySystems"
+                         [virtualScroll]="false"
+                         [multiple]="true"
+                         [closeOnSelect]="false"
+                         [preSelectedValue]=""
+                         [(ngModel)]="subordinateInventorySystemsSelected"
+                         (valueChange)="onManagingOrganizationChange()"
+                         [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>-->
+        </div>
+        <div class="card mt-2 mr-2 margin-5">
+          <div class="card-header" id="pocEditHeading">
+            <span class="float-left title"> {{"Point of Contact"}}</span>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-dropdown
+                    bindLabel='name'
+                    inputId="contactTitle"
+                    [label]="'Title'"
+                    name="contactTitle"
+                    placeHolder='Choose A Title'
+                    [closeOnSelect]="true"
+                    [isRequired]="false"
+                    [multiple]="false"
+                    [addTag]="true"
+                    [options]="titleOptions"
+                    [preSelectedValue]=""
+                    [searchUntilTermFound]="true"
+                    [virtualScroll]="true"
+                    [(ngModel)]="locationService.storageLocationCopy.pointOfContact.title">
+                  </lc-dropdown>
+                </div>
+              </div>
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="firstName"
+                                 name="firstName"
+                                 [isRequired]="false"
+                                 label="First Name"
+                                 [title]="'First Name'"
+                                 [(ngModel)]="locationService.storageLocationCopy.pointOfContact.firstName">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="lastName"
+                                 name="lastName"
+                                 [isRequired]="false"
+                                 label="Last Name"
+                                 [title]="'Last Name'"
+                                 [(ngModel)]="locationService.storageLocationCopy.pointOfContact.lastName">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="dutyTitle"
+                                 name="dutyTitle"
+                                 [isRequired]="false"
+                                 label="Duty Title"
+                                 [title]="'Duty Title'"
+                                 [(ngModel)]="locationService.storageLocationCopy.pointOfContact.dutyTitle">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-email-input inputId="email"
+                                  name="email"
+                                  [isRequired]="false"
+                                  label="Email Address"
+                                  placeholder="user@example.gov"
+                                  [title]="'Email Address'"
+                                  [(ngModel)]="locationService.storageLocationCopy.pointOfContact.email">
+                  </lc-email-input>
+                </div>
+              </div>
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="workPhone"
+                                 name="workPhone"
+                                 [isRequired]="false"
+                                 label="Work Phone Number"
+                                 [title]="'Work Phone Number'"
+                                 [(ngModel)]="locationService.storageLocationCopy.pointOfContact.selectedWorkPhone">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="mobilePhone"
+                                 name="mobilePhone"
+                                 [isRequired]="false"
+                                 label="Mobile Phone Number"
+                                 [title]="'Mobile Phone Number'"
+                                 [(ngModel)]="locationService.storageLocationCopy.pointOfContact.selectedMobilePhone">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card mt-2 mr-2 mb-2 margin-5">
+          <div class="card-header" id="addressEditHeading">
+            <span class="float-left title"> {{"Address"}}</span>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="addressTitle"
+                                 name="addressTitle"
+                                 [isRequired]="false"
+                                 label="Title"
+                                 [title]="'Title'"
+                                 [(ngModel)]="locationService.storageLocationCopy.address.title">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="line1"
+                                 name="line1"
+                                 [isRequired]="false"
+                                 label="Line 1"
+                                 [title]="'Line 1'"
+                                 [(ngModel)]="locationService.storageLocationCopy.address.line1">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="line2"
+                                 name="line2"
+                                 [isRequired]="false"
+                                 label="Line 2"
+                                 [title]="'Line 2'"
+                                 [(ngModel)]="locationService.storageLocationCopy.address.line2">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="city"
+                                 name="city"
+                                 [isRequired]="false"
+                                 label="City"
+                                 [title]="'City'"
+                                 [(ngModel)]="locationService.storageLocationCopy.address.city">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="state"
+                                 name="state"
+                                 [isRequired]="false"
+                                 label="State"
+                                 [title]="'State'"
+                                 [(ngModel)]="locationService.storageLocationCopy.address.state">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm">
+                <div class="form-group">
+                  <lc-text-input inputId="zip"
+                                 name="zip"
+                                 [isRequired]="false"
+                                 label="Zip Code"
+                                 [title]="'Zip Code'"
+                                 [(ngModel)]="locationService.storageLocationCopy.address.zip">
+                  </lc-text-input>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

@@ -1,0 +1,164 @@
+<ui-view>
+  <label class="sr-only" aria-live="polite">External Computerized Maintenance Management System (CMMS)/Maximo Errors
+    loaded</label>
+  <div class="card">
+    <form #cmmsErrorSearchForm="ngForm" id="cmmsErrorSearchForm" name="cmmsErrorSearchForm">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-3">
+            <lc-date-range-input inputId="selectedDateRange"
+                                 name="selectedDateRange"
+                                 label="Date Range"
+                                 placement="right"
+                                 placeholder="Date Range"
+                                 [isRequired]="true"
+                                 [(ngModel)]="selectedDateRange"
+                                 (ngModelChange)="onSearchFilterChange()">
+            </lc-date-range-input>
+          </div>
+          <div class="col-3">
+            <lc-dropdown inputId="installationDropdown"
+                         name="installationDropdown"
+                         label="Installation"
+                         placeHolder="Installation"
+                         bindLabel="name"
+                         [options]="installations"
+                         [(ngModel)]="selectedInstallation"
+                         [loading]="isInstallationsLoading"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true"
+                         (valueChange)="onInstallationSelected()"></lc-dropdown>
+          </div>
+          <div class="col-3">
+            <lc-dropdown inputId="siteDropdown"
+                         name="siteDropdown"
+                         label="Site"
+                         placeHolder="Site"
+                         bindLabel="name"
+                         [options]="sites"
+                         [isReadOnly]="!selectedInstallation"
+                         [(ngModel)]="selectedSite"
+                         [loading]="isSitesLoading"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true"
+                         (valueChange)="onSiteSelected()"></lc-dropdown>
+          </div>
+          <div class="col-3">
+            <lc-dropdown inputId="facilityDropdown"
+                         name="facilityDropdown"
+                         label="Facility"
+                         placeHolder="Facility"
+                         bindLabel="displayName"
+                         [options]="facilities"
+                         [isReadOnly]="!selectedSite"
+                         [(ngModel)]="selectedFacility"
+                         [loading]="isFacilitiesLoading"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true"
+                         (valueChange)="onSearchFilterChange()"></lc-dropdown>
+          </div>
+        </div>
+        <div class="row mt-2">
+          <div class="col">
+            <button id="searchButton" class="btn btn-primary" type="submit" role="button"
+                    aria-label="Search Button. Search for External CMMS Errors using the criteria you entered."
+                    title="Search External CMMS Errors"
+                    [disabled]="cmmsErrorSearchForm.invalid"
+                    (click)="onSearch()">
+              <i class="fas fa-search"></i> Search
+            </button>
+            <button id="clearButton" class="btn ml-2" role="button"
+                    aria-label="Clears search criteria"
+                    title="Clear search criteria"
+                    (click)="onClearSearchInput()">
+              <i class="fas fa-times"></i> Clear
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="mt-2">
+    <lc-data-wrapper #cmmsErrorDataWrapper [settings]="cmmsErrorDataWrapperSettings"
+                     [isLoading]="isSearching" [dataList]="displayData"
+                     (dataDisplayUpdated)="updateDisplayData($event)"
+                     (refreshButtonClicked)="onSearch()">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped"
+               role="table" [attr.aria-label]="cmmsErrorDataWrapperSettings.title"
+               [attr.aria-rowcount]="cmmsErrorDataWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Action Date</th>
+            <th role="columnheader" scope="col">Action Type</th>
+            <th role="columnheader" scope="col">Action Failed</th>
+            <th role="columnheader" scope="col">Error Type</th>
+            <th role="columnheader" scope="col">Error Description</th>
+            <th role="columnheader" scope="col">Work Order #</th>
+            <th role="columnheader" scope="col">External Work Order ID</th>
+            <th role="columnheader" scope="col">Site</th>
+            <th role="columnheader" scope="col">Facility</th>
+            <th role="columnheader" scope="col"></th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <ng-container *ngFor="let record of displayData; index as index; trackBy: trackById">
+            <tr
+              role="row" id="procedure-row{{index}}">
+              <td role="cell">{{record.actionDate | dmlesDate}}</td>
+              <td role="cell">{{record.eCmmsActionType}}</td>
+              <td role="cell">{{record.cmmsErrorTypeRef?.actionFailed | dmlesTrueFalse}}</td>
+              <td role="cell">{{record.cmmsErrorTypeRef?.errorType}}</td>
+              <td role="cell">{{record.cmmsErrorTypeRef?.description}}</td>
+              <td role="cell">
+                <a href="#" title="View work order"
+                   (click)="onWorkOrderClicked($event, record.workOrderId)">{{record.workOrderNumber}}</a>
+              </td>
+              <td role="cell">{{record.externalWorkOrderId}}</td>
+              <td role="cell">{{record.siteRef?.name}}</td>
+              <td role="cell">{{record.facility}}</td>
+              <td role="cell">
+                <ng-container *ngIf="!record.isMarkedForDelete">
+                  <a class="pl-2 cursor-pointer" (click)="record.isMarkedForDelete = true"
+                     id="deleteCmmsError{{index}}"
+                     title="Delete External CMMS Error" tabindex="0"
+                     aria-label="Delete this External CMMS Error">
+                    <i class="fas fa-trash"></i>
+                  </a>
+                </ng-container>
+                <div *ngIf="record.isMarkedForDelete" class="btn-group center-block" role="group"
+                     aria-label="error delete actions">
+                  <a class="float-right vertical-line-right pr-2 cursor-pointer"
+                     (click)="record.isMarkedForDelete = false"
+                     id="cancelDeleteErrorButton{{index}}"
+                     title="Cancel Delete" tabindex="0"
+                     aria-label="Cancel deleting this External CMMS Error">
+                    <i class="fas fa-times"></i>
+                  </a>
+                  <a class="float-right pl-2 cursor-pointer" (click)="onRemove(record.id)"
+                     id="confirmDeleteErrorButton{{index}}"
+                     title="Confirm Delete" tabindex="0"
+                     aria-label="Confirm deleting this External CMMS Error">
+                    <i class="fas fa-check"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+          <tr
+            *ngIf="!displayData || displayData.length === 0">
+            <td colspan="10" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

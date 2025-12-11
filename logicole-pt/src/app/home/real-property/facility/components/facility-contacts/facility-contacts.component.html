@@ -1,0 +1,202 @@
+<lc-expand-collapse
+  [id]="'facilityContactsSection'"
+  [collapsed]="collapsed"
+  headerTitle='Business Contacts'>
+  <div header="contactHeader" *ngIf="hasEditContactsPermission && facilityService.showRPFuncRelatedTab">
+    <div *ngIf="editingContacts">
+      <lc-button
+        buttonId="contactAddButton"
+        type="new"
+        [text]="'New'"
+        classes="btn-sm float-left"
+        [isDisabled]="showAddFacilityContactForm"
+        (buttonClicked)="addFacilityContact()">
+      </lc-button>
+    </div>
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editContact"
+      title="Edit Contact"
+      ariaLabel="Edit"
+      [isDisabled]="!facility.isFacilityActive || facilityService.editingAnyFacilitySection"
+      (click)="editFacilityContacts()"
+      *ngIf="!newFacility && !editingContacts">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelContactUpdate"
+      title="Cancel Edit Contact"
+      ariaLabel="Cancel"
+      (click)="cancelEditFacilityContacts()"
+      *ngIf="!newFacility && editingContacts">
+    </lc-button>
+    <lc-button
+      buttonId="contactsSaveButton"
+      type="save"
+      title="Click to Save Contacts"
+      ariaLabel="Save"
+      classes="btn-sm float-right"
+      [titleAsTooltip]="false"
+      (buttonClicked)="saveFacilityContacts('Contacts saved successfully.')"
+      *ngIf="editingContacts">
+    </lc-button>
+  </div>
+  <div section class="card-body" tabindex="0">
+    <div *ngIf="editingContacts">
+      <form #facilityContactAddForm="ngForm" id="facilityContactAddForm" name="facilityContactAddForm">
+        <div class="card mt-2" *ngFor="let facilityBusinessContact of contactsToEdit; index as i">
+          <div class="container-fluid">
+            <div class="card-body">
+              <div class="row" *ngIf="facilityBusinessContact.isNewRecord">
+                <span class="text-italic text-success" style="...">NEW</span>
+              </div>
+              <div class="row mb-2">
+                <div class="col-md-3">
+                  <lc-dropdown
+                      inputId="businessContactDropdown{{i}}"
+                      name="businessContactDropdown{{i}}"
+                      label="Business Name"
+                      bindLabel="name"
+                      loadingText="Loading..."
+                      placeHolder='Select a Business Contact'
+                      [isReadOnly] = "facilityBusinessContact.isBusinessContactDeleted"
+                      [searchUntilTermFound]="true"
+                      [closeOnSelect]="true"
+                      [options]="businessOptions"
+                      [loading]="isBusinessOptionsLoading"
+                      [isRequired]="true"
+                      [(ngModel)]="facilityBusinessContact.businessContactRef"
+                      (valueChange)="businessContactValueChanged($event, i)">
+                  </lc-dropdown>
+                </div>
+                <div class="col-md-3">
+                  <lc-dropdown
+                      inputId="personnelDropdown{{i}}"
+                      name="personnelDropdown{{i}}"
+                      label="Contact"
+                      bindLabel='text'
+                      loadingText="Loading..."
+                      placeHolder=""
+                      [searchUntilTermFound]="true"
+                      [isReadOnly] = "facilityBusinessContact.isBusinessContactDeleted"
+                      [options]="facilityBusinessContact.businessContactOptions"
+                      [loading]="isPersonnelLoading"
+                      [isRequired]="false"
+                      [(ngModel)]="facilityBusinessContact.dropdownContact"
+                      (ngModelChange)="setSelectedContact($event, i)">>
+                  </lc-dropdown>
+                </div>
+                <div class="col-md-3">
+                  <lc-dropdown
+                    inputId="editFunctionList{{i}}"
+                    label="Function"
+                    placeHolder='Select a Function'
+                    loadingText="Loading ..."
+                    name="editFunctionList{{i}}"
+                    bindLabel='description'
+                    [isReadOnly] = "facilityBusinessContact.isBusinessContactDeleted"
+                    [options]="facilityOrgFunctionRefs"
+                    [loading]="loadingFacilityOrgFunctionRefs"
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [(ngModel)]="facilityBusinessContact.facilityOrgFunctionRef">
+                  </lc-dropdown>
+                </div>
+                <div class="col-3">
+                  <lc-delete-button-set
+                    class="btn-sm float-right"
+                    uniqueIdPrefix="removeFacilityContactButton{{i}}"
+                    [showRemoveButton]="facilityBusinessContact.isNewRecord"
+                    [showDeleteButton]="!facilityBusinessContact.isMarkedForDelete && !facilityBusinessContact.isNewRecord"
+                    [showMarkedForDeleteAndUndoButton]="facilityBusinessContact.isMarkedForDelete && !facilityBusinessContact.isNewRecord"
+                    [uniqueTextDescription]="'contact'"
+                    (removeCallback)="removeFacilityContact(i)"
+                    (deleteCallback)="deleteFacilityContact(i)"
+                    (undoCallback)="undoDeleteFacilityContact(i)"
+                    *ngIf="!newFacility && editingContacts"
+                  >
+                  </lc-delete-button-set>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <div>
+                    <lc-readonly-label-value label="Address"></lc-readonly-label-value>
+                    <div [innerHTML]="formatAddress(facilityBusinessContact?.address)"></div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div>
+                    <lc-readonly-label-value label="Phone Numbers"></lc-readonly-label-value>
+                    <div [innerHTML]="formatPhones((facilityBusinessContact.selectedContact?.phoneNumbers || []))"></div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div>
+                    <lc-readonly-label-value label="Email"></lc-readonly-label-value>
+                    <span *ngIf="facilityBusinessContact.selectedContact?.email"><a
+                      href="mailto:{{facilityBusinessContact.selectedContact?.email}}">{{facilityBusinessContact.selectedContact?.email}}</a></span>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div>
+                    <lc-readonly-label-value label="Website"></lc-readonly-label-value>
+                    <div [innerHTML]="formatWebSite(facilityBusinessContact.selectedContact?.website)"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card mt-2"
+         *ngIf="!editingContacts && (facility.businessContacts?.length === 0 || facility.businessContacts?.length == null)">
+      <div class="card-body">
+        No contacts found.
+      </div>
+    </div>
+    <div *ngIf="!editingContacts">
+      <div *ngFor="let facilityContact of existingContacts; index as i;">
+        <div class="card mt-2">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-5 pr-0 pl-3 pt-0">
+                <div>
+                  <lc-readonly-label-value label="{{facilityContact.businessContactRef?.name}}"></lc-readonly-label-value>
+                  <div>Function: {{facilityContact.facilityOrgFunctionRef?.description}}</div>
+                  <div [innerHTML]="formatAddress(facilityContact?.address)"></div>
+                </div>
+              </div>
+              <div class="col-7">
+                <div *ngFor="let contact of facilityContact.contacts; index as j;">
+                      <div>
+                        <div>
+                          {{contact?.title}} {{contact?.firstName}} {{contact?.lastName}}
+                          <em *ngIf="contact?.dutyTitle"> - {{contact?.dutyTitle}}</em>
+                          <em *ngIf="contact?.rankGrade"> - {{contact?.rankGrade}}</em>
+                          <em *ngIf="contact?.division"> - {{contact?.division}}</em>
+                          <em *ngIf="contact?.isDeleted"> (DELETED)</em>
+                        </div>
+                        <div><em *ngIf="contact?.email"><a
+                          href="mailto:{{contact?.email}}">{{contact?.email}}</a></em>
+                          <em *ngIf="contact?.website"> - <a target="_blank"
+                            href="{{(contact?.website.toLowerCase().indexOf('https') > -1 ? contact?.website : 'https://'+contact?.website)}}">{{contact?.website}}</a></em>
+                        </div>
+                        <div>
+                          <div [innerHTML]="formatPhones(contact?.phoneNumbers)"></div>
+                        </div>
+                        <div *ngIf="contact?.isPrimary">
+                          <span class="h6 text-italic">Primary Contact</span>
+                        </div>
+                      </div>
+                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+

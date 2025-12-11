@@ -1,0 +1,890 @@
+<ui-view>
+  <span class="sr-only" aria-live="assertive">User Request page loaded</span>
+  <progress-timeline *ngIf="userRequestManagementService.userRequest"
+    timelineId="userRequestDetail"
+    [previousStatus]="previousState"
+    [status]="userRequestManagementService.userRequest.state"
+    [steps]="userRequestManagementService.progressTimelineSteps">
+  </progress-timeline>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="1">
+      <span class="h4">User Request</span>
+      <div class="float-right">
+        <button id="expandCollapseAllPanelsButton" class="text-white mr-1 p-0 btn btn-link" role="button"
+          (click)="updateCollapse()"
+          [attr.aria-label]="isAllExpanded ? 'Collapse All Panels' : 'Expand All Panels'">
+          {{isAllExpanded ? 'Collapse All [-]' : 'Expand All [+]'}}
+        </button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row mt-2" *ngIf="!newUserRequest">
+        <div class="col">
+          <dl>
+            <dt>State</dt>
+            <dd [ngClass]="userRequestManagementService.userRequest.state === userRequestManagementService.ACTIVATED_LABEL ? 'text-success' :
+                (userRequestManagementService.userRequest.state === userRequestManagementService.CANCELLED_LABEL ||
+                  userRequestManagementService.userRequest.state === userRequestManagementService.USER_DECLINED_LABEL ||
+                  userRequestManagementService.userRequest.state === userRequestManagementService.REJECTED_BY_ACCESS_MANAGER_LABEL ? 'text-danger' : '')">
+              {{userRequestManagementService.userRequest.state || ''}}
+            </dd>
+          </dl>
+        </div>
+        <div class="col">
+          <dl>
+            <dt *ngIf="!editingExpirationDate">Expiration Date
+              <ng-container *ngIf="(currentUserIsTheSupervisor || currentUserIsThePrimaryAccessManager) && !userRequestManagementService.userRequestIsInApprovedOrTerminalState()">
+                <a class="cursor-pointer ml-2" tabindex="0"
+                   id="editExpirationDateButton"
+                   title="Edit the User Request Expiration Date"
+                   aria-label="Edit the User Request Expiration Date"
+                   (click)="editExpirationDate()"
+                   (keyup.enter)="editExpirationDate()">
+                  <i class="fas fa-edit"></i>
+                </a>
+              </ng-container>
+            </dt>
+            <dd *ngIf="!editingExpirationDate">
+              {{userRequestManagementService.userRequest.expirationDate | dmlesDate}}
+            </dd>
+            <dd *ngIf="editingExpirationDate">
+              <span style="margin-left:-5.5rem !important">
+                <a class="cursor-pointer padding-right-10 vertical-line-right" tabindex="0"
+                   id="cancelExpirationDateEditButton"
+                   title="Cancel editing the User Request Expiration Date"
+                   aria-label="Cancel editing the User Request Expiration Date"
+                   (click)="cancelExpirationDateEdit()"
+                   (keyup.enter)="cancelExpirationDateEdit()">
+                  <i class="fas fa-times"></i>
+                </a>
+                <a class="cursor-pointer ml-2" tabindex="0"
+                   id="saveExpirationDateButton"
+                   title="Save the User Request Expiration Date"
+                   aria-label="Save the User Request Expiration Date"
+                   (click)="saveUserRequestExpirationDate()"
+                   (keyup.enter)="saveUserRequestExpirationDate()">
+                  <i class="fas fa-check"></i>
+                </a>
+              </span>
+              <lc-date-input inputId="expirationDate" label="Expiration Date" name="expirationDate"
+                             #expirationDateInput="ngModel"
+                             class="float-left"
+                             [isRequired]="true"
+                             [(ngModel)]="expirationDateEdit"
+                             [placeholder]="constantDatePlaceholder"
+                             [dateFormat]="constantDateFormat"
+                             [minDate]="minDate"
+                             [dateFormatAsAriaLabel]="true"></lc-date-input>
+            </dd>
+          </dl>
+        </div>
+        <div class="col">
+          <dl>
+            <dt>Supervisor</dt>
+            <dd>
+              {{supervisor != null ? supervisor.userProfileRef.fullName : ''}}
+            </dd>
+          </dl>
+        </div>
+        <div class="col">
+          <dl>
+            <dt>Primary Access Manager
+              <ng-container *ngIf="canAssignPrimaryAccessManager">
+                <lc-button
+                  *ngIf="!currentUserIsThePrimaryAccessManager"
+                  buttonId="assignPrimaryAccessManagerButton"
+                  classes="btn-success btn-sm ml-2"
+                  type="other"
+                  icon="fa-user-plus"
+                  text="Assign to me"
+                  title="Click to assign yourself as the Primary Access Manager for this User Request"
+                  (buttonClicked)="assignPrimaryAccessManager()">
+                </lc-button>
+                <lc-button
+                  *ngIf="currentUserIsThePrimaryAccessManager"
+                  buttonId="unassignPrimaryAccessManagerButton"
+                  classes="btn-danger btn-sm ml-2"
+                  type="other"
+                  icon="fa-user-times"
+                  text="Unassign from me"
+                  title="Click to unassign yourself as the Primary Access Manager for this User Request"
+                  (buttonClicked)="unassignPrimaryAccessManager()">
+                </lc-button>
+              </ng-container>
+            </dt>
+            <dd>
+              {{primaryAccessManager != null ? primaryAccessManager.userProfileRef.fullName : ''}}
+            </dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Identification Card -->
+      <div class="card">
+        <div id="identificationHeading" class="card-header" role="heading" aria-level="2">
+          <span class="h5 cursor-pointer pt-1 mb-0 mr-2 float-left"
+             tabindex="0"
+             (click)="identificationPanelCollapsed = !identificationPanelCollapsed"
+             (keyup.enter)="identificationPanelCollapsed = !identificationPanelCollapsed"
+             [attr.aria-expanded]="!identificationPanelCollapsed"
+             title="Candidate Identification panel. Contains information about the Candidate"
+             aria-label="Candidate Identification panel. Contains information about the Candidate">
+            <i class="fas mr-1" [ngClass]="(identificationPanelCollapsed) ? 'fa-caret-right':'fa-caret-down'">
+            </i>Candidate Identification
+          </span>
+          <ng-container *ngIf="userRequestManagementService.isIdentificationPanelValid(userRequestIdentificationComponent, isIdentificationInEditMode())">
+            <i class="text-success fas fa-check-circle ml-2 mt-1" style="font-size:1.1rem"
+               popover="Candidate Identification section complete" placement="top" triggers="hover focus click"></i>
+          </ng-container>
+          <div class="float-right">
+            <lc-button *ngIf="editPanelsIsAllowed && !editingIdentification"
+                       buttonId="editCandidateIdentificationButton" type="edit"
+                       title="Edit Candidate Identification Information"
+                       classes="btn-sm"
+                       [isDisabled]="editingAccess || editingRoles || editingAssignableRoles || userRequestRequirementsService.editingAnyRequirement"
+                       (buttonClicked)="editIdentification()"></lc-button>
+            <lc-button *ngIf="editingIdentification"
+                       buttonId="saveIdentificationButton" type="save"
+                       classes="btn-sm"
+                       title="Save Candidate Identification Information"
+                       [isDisabled]="saving || submitting || cancelling"
+                       (buttonClicked)="saveUserRequestIdentification()">
+            </lc-button>
+            <lc-button *ngIf="editingIdentification"
+                       buttonId="cancelIdentificationEditButton" type="cancel"
+                       classes="btn-sm"
+                       title="Cancel Candidate Identification edit"
+                       (buttonClicked)="cancelIdentificationEdit()">
+            </lc-button>
+          </div>
+        </div>
+        <div id="identificationSection" class="collapse show" aria-labelledby="identificationHeading" [collapse]="identificationPanelCollapsed"
+             [attr.aria-hidden]="identificationPanelCollapsed">
+          <div class="card-body">
+            <div class="row" *ngIf="!isIdentificationInEditMode()">
+              <div class="col-lg-4 col-md-6">
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Profile Name:</dt>
+                  <dd class="col-8">{{userRequestManagementService.userRequest.profileName}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Candidate Name:</dt>
+                  <dd class="col-8">{{userRequestManagementService.userRequest.firstName}} {{userRequestManagementService.userRequest.lastName}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Email:</dt>
+                  <dd class="col-8">{{userRequestManagementService.userRequest.email}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Work Phone Number:</dt>
+                  <dd class="col-8">{{userRequestManagementService.userRequest.phoneNumbers[0].value}}</dd>
+                </dl>
+              </div>
+              <div class="col-lg-4 col-md-6">
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">PKI DN:</dt>
+                  <dd class="d-none d-lg-block col-8 text-nowrap">{{userRequestManagementService.userRequest.pkiDn}}</dd>
+                  <dd class="d-block d-lg-none col-8">{{userRequestManagementService.userRequest.pkiDn}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Profile Expiration Date:</dt>
+                  <dd class="col-8">{{userRequestManagementService.userRequest.profileExpirationDate | dmlesDate}}</dd>
+                </dl>
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Reason for Access:</dt>
+                  <dd class="col-8">{{userRequestManagementService.userRequest.reasonForAccess}}</dd>
+                </dl>
+              </div>
+            </div>
+
+            <div class="row" *ngIf="isIdentificationInEditMode()">
+              <div class="col-12">
+                <lc-user-request-identification
+                  [(editingIdentification)]="editingIdentification"></lc-user-request-identification>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer" style="overflow:auto" *ngIf="nextPanel === 'orgAccess'">
+            <lc-button buttonId="identificationNextButton" type="next"
+                       classes="btn-sm float-right"
+                       title="Save Candidate Identification Panel and open Organization Access panel"
+                       [isDisabled]="utilService.isNullOrEmpty(userRequestManagementService.userRequest.id)"
+                       (buttonClicked)="saveNewUserRequest()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+      <!-- Org Access Card -->
+      <div class="card mt-2">
+        <div id="orgAccessHeading" class="card-header" role="heading" aria-level="2">
+          <span class="h5 cursor-pointer pt-1 mb-0 mr-2 float-left"
+             tabindex="0"
+             (click)="orgAccessPanelCollapsed = !orgAccessPanelCollapsed; renderTree()"
+             (keyup.enter)="orgAccessPanelCollapsed = !orgAccessPanelCollapsed; renderTree()"
+             [attr.aria-expanded]="!orgAccessPanelCollapsed"
+             title="Organization Access panel. Select the organization access scope for the Candidate"
+             aria-label="Organization Access panel. Select the organization access scope for the Candidate">
+            <i class="fas mr-1" [ngClass]="(orgAccessPanelCollapsed) ? 'fa-caret-right':'fa-caret-down'">
+            </i>Organization Access
+          </span>
+          <ng-container *ngIf="isOrganizationAccessPanelValid()">
+            <i class="text-success fas fa-check-circle ml-2 mt-1" style="font-size:1.1rem"
+               popover="Organization Access section complete"
+               placement="top" triggers="hover focus click"></i>
+          </ng-container>
+          <div class="float-right">
+            <lc-button *ngIf="nextPanel === 'roles';"
+                       buttonId="identificationPreviousButton" type="back"
+                       classes="btn-sm"
+                       title="Close Organization Panel and open Candidate Identification panel"
+                       [isDisabled]="utilService.isNullOrEmpty(userRequestManagementService.userRequest.id)"
+                       (buttonClicked)="openPreviousPanel()">
+            </lc-button>
+            <lc-button *ngIf="editPanelsIsAllowed && !editingAccess"
+                       buttonId="editAccessButton" type="edit"
+                       title="Edit Organization Access Information"
+                       classes="btn-sm"
+                       [isDisabled]="editingIdentification || editingRoles || editingAssignableRoles || userRequestRequirementsService.editingAnyRequirement"
+                       (buttonClicked)="editAccessInformation()"></lc-button>
+            <lc-button *ngIf="editingAccess"
+                       buttonId="saveAccessButton" type="save"
+                       classes="btn-sm"
+                       title="Save Organization Access Information"
+                       [isDisabled]="saving || submitting || cancelling"
+                       (buttonClicked)="saveAccess()">
+            </lc-button>
+            <lc-button *ngIf="editingAccess"
+                       buttonId="cancelAccessEditButton" type="cancel"
+                       classes="btn-sm"
+                       title="Cancel Organization Access edit"
+                       (buttonClicked)="cancelAccessEdit()">
+            </lc-button>
+          </div>
+        </div>
+        <div id="orgAccessSection" class="collapse" aria-labelledby="orgAccessHeading" [collapse]="orgAccessPanelCollapsed"
+             [attr.aria-hidden]="orgAccessPanelCollapsed">
+          <div class="card-body">
+            <div class="row" *ngIf="!isAccessViewInEditMode()">
+              <div class="col-lg-4">
+                <div class="form-row">
+                  <div class="col-4 text-right">
+                    <strong>Access To:</strong>
+                  </div>
+                  <div class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                    <lc-loading-icon *ngIf="isLoadingAccessTo"></lc-loading-icon>
+                    <ng-container *ngIf="!isLoadingAccessTo">
+                      <p class="mb-2" *ngFor="let node of accessTo | orderBy:'name'">{{node.name}}</p>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Level:</dt>
+                  <dd class="col-8">{{userRequestManagementService.userRequest.nodeTypeRef != null ? userRequestManagementService.userRequest.nodeTypeRef.name : ''}}</dd>
+                </dl>
+                <div class="form-row">
+                  <div class="col-4 text-right">
+                    <strong>Scope Of:</strong>
+                  </div>
+                  <div class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                    <p class="mb-2" *ngFor="let node of userRequestManagementService.userRequest.scopeNodeRefs | orderBy:'name'">{{node.name}}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <dl class="form-row compact-dl">
+                  <dt class="col-4 text-right">Managed By:</dt>
+                  <dd class="col-8 text-nowrap">{{userRequestManagementService.userRequest.managedByNodeRef != null ? userRequestManagementService.userRequest.managedByNodeRef.name : ''}}</dd>
+                </dl>
+              </div>
+            </div>
+            <div class="row" *ngIf="isAccessViewInEditMode()">
+              <div class="col-12">
+                <lc-profile-access
+                  [userRequestMode]="true"
+                  [(editingAccess)]="editingAccess"
+                ></lc-profile-access>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer" style="overflow:auto" *ngIf="nextPanel === 'roles'">
+            <lc-button buttonId="accessNextButton"
+                       type="next"
+                       classes="btn-sm float-right"
+                       title="Save Organization Access Panel and open Roles panel"
+                       [isDisabled]="utilService.isNullOrEmpty(userRequestManagementService.userRequest.id)"
+                       (buttonClicked)="saveAccess()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+      <!-- Roles Card -->
+      <div class="card mt-2">
+        <div id="rolesHeading" class="card-header" role="heading" aria-level="2">
+          <span class="h5 cursor-pointer pt-1 mb-0 mr-2 float-left"
+             tabindex="0"
+             (click)="rolesPanelCollapsed = !rolesPanelCollapsed"
+             (keyup.enter)="rolesPanelCollapsed = !rolesPanelCollapsed"
+             [attr.aria-expanded]="!rolesPanelCollapsed"
+             title="Roles panel. Select the roles for the Candidate"
+             aria-label="Roles panel. Select the roles for the Candidate">
+            <i class="fas mr-1" [ngClass]="(rolesPanelCollapsed) ? 'fa-caret-right':'fa-caret-down'">
+            </i>Roles
+          </span>
+          <ng-container *ngIf="existingUserRequest || orgAccessNextClicked">
+            <i class="text-success fas fa-check-circle ml-2 mt-1" style="font-size:1.1rem"
+               popover="Roles section complete"
+               placement="top" triggers="hover focus click"></i>
+          </ng-container>
+          <div class="float-right">
+            <lc-button *ngIf="showRolesNextPreviousBtn()"
+                       buttonId="rolesPreviousButton" type="back"
+                       classes="btn-sm"
+                       title="Close Roles Panel and open Organization Access panel"
+                       [isDisabled]="utilService.isNullOrEmpty(userRequestManagementService.userRequest.id)"
+                       (buttonClicked)="openPreviousPanel()">
+            </lc-button>
+            <lc-button type="edit" *ngIf="editPanelsIsAllowed && !editingRoles"
+                       buttonId="editRolesButton"
+                       title="Edit User Request Roles Information"
+                       classes="btn-sm"
+                       [isDisabled]="editingIdentification || editingAccess || editingAssignableRoles || userRequestRequirementsService.editingAnyRequirement"
+                       (buttonClicked)="editRolesInformation()"></lc-button>
+            <lc-button *ngIf="editingRoles"
+                       buttonId="saveRolesButton" type="save"
+                       classes="btn-sm"
+                       title="Save User Request Roles Information"
+                       [isDisabled]="saving || submitting || cancelling"
+                       (buttonClicked)="saveRoles()">
+            </lc-button>
+            <lc-button *ngIf="editingRoles"
+                       buttonId="cancelRolesEditButton" type="cancel"
+                       classes="btn-sm"
+                       title="Cancel Roles edit"
+                       (buttonClicked)="cancelRolesEdit()">
+            </lc-button>
+          </div>
+        </div>
+        <div id="rolesSection" class="collapse" aria-labelledby="rolesHeading" [collapse]="rolesPanelCollapsed"
+             [attr.aria-hidden]="rolesPanelCollapsed">
+          <div class="card-body">
+            <div class="row" *ngIf="!isRolesInEditMode()">
+              <div class="col-12">
+                <lc-role-collections
+                  [userRequestMode]="true"
+                  [roleRefs]="userRequestManagementService.userRequest.roleRefs"
+                  [viewOnly]="true"></lc-role-collections>
+              </div>
+            </div>
+            <div class="row" *ngIf="isRolesInEditMode()">
+              <div class="col-12">
+                <lc-profile-roles #rolesComponent
+                  [userRequestMode]="true"></lc-profile-roles>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer" style="overflow:auto" *ngIf="showRolesNextPreviousBtn()">
+            <lc-button buttonId="rolesNextButton"
+                       type="next"
+                       classes="btn-sm float-right"
+                       [title]="userProfileManagementService.isRoleWithAssignableRolesAssigned ? 'Save Roles Panel and open Assigned Roles panel' : 'Save Roles Panel and open Requirements panel'"
+                       [isDisabled]="utilService.isNullOrEmpty(userRequestManagementService.userRequest.id)"
+                       (buttonClicked)="saveRoles()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+      <!-- Assignable Roles Card -->
+      <div class="card mt-2" *ngIf="userProfileManagementService.isRoleWithAssignableRolesAssigned">
+        <div id="assignableRolesHeading" class="card-header" role="heading" aria-level="2">
+          <span class="h5 cursor-pointer pt-1 mb-0 mr-2 float-left"
+                tabindex="0"
+                (click)="assignableRolesPanelCollapsed = !assignableRolesPanelCollapsed"
+                (keyup.enter)="assignableRolesPanelCollapsed = !assignableRolesPanelCollapsed"
+                [attr.aria-expanded]="!assignableRolesPanelCollapsed"
+                title="Assignable Roles panel. Select the roles that the Candidate will be able to assign to other users"
+                aria-label="Assignable Roles panel. Select the roles that the Candidate will be able to assign to other users">
+            <i class="fas mr-1" [ngClass]="(assignableRolesPanelCollapsed) ? 'fa-caret-right':'fa-caret-down'">
+            </i>Assignable Roles
+          </span>
+          <ng-container *ngIf="existingUserRequest || rolesNextClicked">
+            <i class="text-success fas fa-check-circle ml-2 mt-1" style="font-size:1.1rem"
+               popover="Assignable Roles section complete"
+               placement="top" triggers="hover focus click"></i>
+          </ng-container>
+          <div class="float-right">
+            <lc-button *ngIf="showAssignableRolesNextPreviousBtn()"
+                       buttonId="assignableRolesPreviousButton" type="back"
+                       classes="btn-sm"
+                       title="Close Assignable Roles Panel and open Roles panel"
+                       [isDisabled]="utilService.isNullOrEmpty(userRequestManagementService.userRequest.id)"
+                       (buttonClicked)="openPreviousPanel()">
+            </lc-button>
+            <lc-button type="edit" *ngIf="editPanelsIsAllowed && !editingAssignableRoles"
+                       buttonId="editAssignableRolesButton"
+                       title="Edit User Request Assignable Roles Information"
+                       classes="btn-sm"
+                       [isDisabled]="editingIdentification || editingAccess || editingRoles || userRequestRequirementsService.editingAnyRequirement"
+                       (buttonClicked)="editAssignableRolesInformation()"></lc-button>
+            <lc-button *ngIf="editingAssignableRoles"
+                       buttonId="saveAssignableRolesButton" type="save"
+                       classes="btn-sm"
+                       title="Save User Request Assignable Roles Information"
+                       [isDisabled]="saving || submitting || cancelling"
+                       (buttonClicked)="saveAssignableRoles()">
+            </lc-button>
+            <lc-button *ngIf="editingAssignableRoles"
+                       buttonId="cancelAssignableRolesEditButton" type="cancel"
+                       classes="btn-sm"
+                       title="Cancel Assignable Roles edit"
+                       (buttonClicked)="cancelAssignableRolesEdit()">
+            </lc-button>
+          </div>
+        </div>
+        <div id="assignableRolesSection" class="collapse" aria-labelledby="assignableRolesHeading" [collapse]="assignableRolesPanelCollapsed"
+             [attr.aria-hidden]="assignableRolesPanelCollapsed">
+          <div class="card-body">
+            <div class="row" *ngIf="!isAssignableRolesInEditMode()">
+              <div class="col">
+                <div class="row">
+                  <div class="col-2">
+                    <div class="form-group"
+                         tooltip="If enabled, this user will be able to assign all roles to other users within the selected Organization Access scope"
+                         aria-label="If enabled, this user will be able to assign all roles to other users within the selected Organization Access scope">
+                      <lc-switch switchId="allAssignableRolesToggleReadOnly"
+                                 label="All Assignable Roles"
+                                 [isDisabled]="true"
+                                 [(ngModel)]="userRequestManagementService.userRequest.isAllAssignableRoles">
+                      </lc-switch>
+                    </div>
+                  </div>
+                </div>
+                <lc-role-collections
+                  *ngIf="!userRequestManagementService.userRequest.isAllAssignableRoles"
+                  [userRequestMode]="true"
+                  [isAssignableRoles]="true"
+                  [roleRefs]="userRequestManagementService.userRequest.assignableRoleRefs"
+                  [viewOnly]="true"></lc-role-collections>
+              </div>
+            </div>
+            <div class="row" *ngIf="isAssignableRolesInEditMode()">
+              <div class="col">
+                <div class="row">
+                  <div class="col-2">
+                    <div class="form-group"
+                         tooltip="If enabled, this user will be able to assign all roles to other users within the selected Organization Access scope. Current user must have All Assignable Roles in order to enable it for other users"
+                         aria-label="If enabled, this user will be able to assign all roles to other users within the selected Organization Access scope. Current user must have All Assignable Roles in order to enable it for other users">
+                      <lc-switch switchId="allAssignableRolesToggle"
+                                 label="All Assignable Roles"
+                                 [isDisabled]="!currentUser?.profile?.isAllAssignableRoles"
+                                 [(ngModel)]="isAllAssignableRoles">
+                      </lc-switch>
+                    </div>
+                  </div>
+                </div>
+                <lc-profile-roles
+                  #assignableRolesComponent
+                  [userRequestMode]="true"
+                  [allAssignableRolesMode]="isAllAssignableRoles"
+                  [isAssignableRoles]="true"></lc-profile-roles>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer" style="overflow:auto" *ngIf="showAssignableRolesNextPreviousBtn()">
+            <lc-button buttonId="assignableRolesNextButton"
+                       type="next"
+                       classes="btn-sm float-right"
+                       title="Save Assignable Roles Panel and open Requirements panel"
+                       [isDisabled]="utilService.isNullOrEmpty(userRequestManagementService.userRequest.id)"
+                       (buttonClicked)="saveAssignableRoles()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+      <!-- Requirements Card -->
+      <div class="card mt-2">
+        <div id="requirementsHeading" class="card-header" role="heading" aria-level="2">
+          <span class="h5 cursor-pointer pt-1 mb-0 mr-2 float-left"
+             tabindex="0"
+             (click)="requirementsPanelCollapsed = !requirementsPanelCollapsed"
+             (keyup.enter)="requirementsPanelCollapsed = !requirementsPanelCollapsed"
+             [attr.aria-expanded]="!requirementsPanelCollapsed"
+             title="Requirements panel. Assign Requirements to Participants of this User Request. Optional"
+             aria-label="Requirements panel. Assign Requirements to Participants of this User Request. Optional">
+            <i class="fas mr-1" [ngClass]="(requirementsPanelCollapsed) ? 'fa-caret-right':'fa-caret-down'">
+            </i>Requirements
+          </span>
+          <ng-container *ngIf="showRequirementsPanelCheckmark()">
+            <i class="text-success fas fa-check-circle ml-2 mt-1" style="font-size:1.1rem"
+               popover="Requirements section complete"
+               placement="top" triggers="hover focus click"></i>
+          </ng-container>
+        </div>
+        <div id="requirementsSection" class="collapse" aria-labelledby="requirementsHeading" [collapse]="requirementsPanelCollapsed"
+             [attr.aria-hidden]="requirementsPanelCollapsed">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-12">
+                <lc-user-request-requirements
+                  [currentUserIsThePrimaryAccessManager]="currentUserIsThePrimaryAccessManager"></lc-user-request-requirements>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-3" *ngIf="!newUserRequest && userRequestManagementService.userRequest.state !== userRequestManagementService.PRESUBMITTAL_LABEL">
+        <div class="card-header bg-gradient-secondary">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist">
+            <li class="nav-item">
+              <button id="commentsTab" class="nav-link btn-link cursor-pointer" [class.active]="activeTab === 'comments'" data-toggle="tab"
+                 role="tab"
+                 aria-controls="commentsPane" [attr.aria-selected]="activeTab === 'comments'"
+                 title="View and add comments to the User Request"
+                 (click)="activeTab='comments'">Comments</button>
+            </li>
+            <li class="nav-item">
+              <button id="participantsTab" class="nav-link btn-link cursor-pointer" [class.active]="activeTab == 'participants'" data-toggle="tab"
+                 role="tab"
+                 aria-controls="participantsPane" [attr.aria-selected]="activeTab === 'participants'"
+                 [title]="currentUserIsThePrimaryAccessManager ? 'View and add participants to the User Request' : 'View participants in the User Request'"
+                 (click)="activeTab='participants'">Participants</button>
+            </li>
+            <li class="nav-item">
+              <button id="transitionsTab" class="nav-link btn-link cursor-pointer" [class.active]="activeTab == 'transitions'" data-toggle="tab"
+                 role="tab"
+                 aria-controls="transitionsPane" [attr.aria-selected]="activeTab === 'transitions'"
+                 title="View state transitions for the User Request"
+                 (click)="activeTab='transitions'">Transitions</button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card-body tab-content p-0">
+          <div id="commentsPane" class="tab-pane" [ngClass]="{'show active': activeTab == 'comments'}"
+               aria-labelledby="commentsTab" role="tabpanel">
+            <ng-container *ngIf="canComment">
+              <div class="text-italic mb-1">These comments will not be visible to the Candidate</div>
+              <lc-text-input-button [lcValue]="commentToBeAdded"
+                                    inputId="userRequestCommentInput"
+                                    label="Comment"
+                                    placeholder="Add your comment here"
+                                    title="Type your comment here and click Save button when finished"
+                                    [charLimit]="400"
+                                    (callback)="addComment($event)"
+                                    [hideLabel]="true"
+                                    buttonIcon="fa-plus-circle"
+                                    buttonText="Add"
+                                    buttonTooltip="Click to save the comment"
+                                    buttonPosition="right">
+              </lc-text-input-button>
+            </ng-container>
+            <div class="table-responsive" tabindex="0">
+              <table role="table" id="userRequestCommentsTable"
+                     class="table table-striped mt-3"
+                     [attr.aria-label]="'User Request comments'"
+                     [attr.aria-rowcount]="userRequestManagementService.userRequest.comments.length + 1">
+                <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col" style="width:20%" class="p-1">Created</th>
+                  <th role="columnheader" scope="col" style="width:20%" class="p-1">User</th>
+                  <th role="columnheader" scope="col" style="width:55%" class="p-1">Comment</th>
+                  <th role="columnheader" scope="col" style="width:5%" class="p-1"></th>
+                  </tr>
+                </thead>
+                <tbody role="rowgroup">
+                  <tr role="row" id="comment{{index}}"
+                      *ngFor="let comment of userRequestManagementService.userRequest.comments | orderBy:'-created'; let index=index">
+                    <td role="cell" class="p-1">
+                      {{ comment.createdDate | dmlesDateTime}}
+                    </td>
+                    <td role="cell" class="p-1">
+                      {{ comment.fullName }}
+                    </td>
+                    <td role="cell" class="p-1">
+                      {{ comment.comment }}
+                    </td>
+                    <td role="cell" class="p-1">
+                      <lc-button type="delete" classes="btn-light" text=""
+                                 *ngIf="canComment && comment.userId === loginService.getCurrentUser().profile?.id"
+                                 (buttonClicked)="removeComment(comment)"
+                                 buttonId="removeCommentButton{{index}}"
+                                 title="Delete this Comment"
+                                 [titleAsTooltip]="true"
+                                 tooltipPlacement="top">
+                      </lc-button>
+                    </td>
+                  </tr>
+                  <tr role="row" *ngIf="userRequestManagementService.userRequest.comments == null || userRequestManagementService.userRequest.comments.length == 0">
+                    <td role="cell" colspan="5" class="p-1">No Comments</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div id="participantsPane" class="tab-pane" [ngClass]="{'show active': activeTab == 'participants'}"
+               aria-labelledby="participantsTab" role="tabpanel">
+            <!-- Participants Card -->
+            <div class="row mt-1" *ngIf="!newParticipant && canManageParticipants && currentUserIsThePrimaryAccessManager">
+              <div class="col">
+                <div aria-label="User Request Participant Controls" role="toolbar">
+                  <div class="btn-group btn-group-sm" role="group">
+                    <lc-button type="new" (buttonClicked)="setupNewParticipant()"
+                               buttonId="addNewUserRequestParticipantButton" text="New Participant"
+                               title="Click to add a new participant to the User Request">
+                    </lc-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card mt-1 mb-1" *ngIf="newParticipant">
+              <div class="card-header">New Participant</div>
+              <div class="card-body row mt-2">
+                <div class="col">
+                  <form #newUserRequestParticipantForm="ngForm" id="newUserRequestParticipantForm" name="newUserRequestParticipantForm">
+                    <div class="row">
+                      <div class="col-6">
+                        <lc-select-input
+                          inputId="participantType"
+                          name="participantType"
+                          label="Participant Type"
+                          title="Select a participant type from the dropdown list. This is a required field"
+                          [isRequired]="true"
+                          [options]="participantTypeOptions"
+                          (change)="getAvailableParticipants()"
+                          [(ngModel)]="selectedNewParticipantType">
+                        </lc-select-input>
+                      </div>
+                      <div class="col-6" *ngIf="selectedNewParticipantType && availableParticipantsOptions != null && availableParticipantsOptions.length > 0">
+                        <lc-select-input
+                          inputId="participantName"
+                          name="participantName"
+                          label="Participant Name"
+                          title="Select a participant name from the dropdown list. This is a required field"
+                          [isRequired]="true"
+                          [optionsAsValueAndText]="true"
+                          [options]="availableParticipantsOptions"
+                          [(ngModel)]="selectedNewParticipantId">
+                        </lc-select-input>
+                      </div>
+                      <div class="col-6 mt-3" *ngIf="!loadingAvailableParticipants && selectedNewParticipantType && (availableParticipantsOptions == null || availableParticipantsOptions.length < 1)">
+                        There are no available {{selectedNewParticipantType}}s in this scope.</div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              <div class="card-footer">
+                <lc-button buttonId="cancelNewParticipantButton"
+                           type="other"
+                           text="Cancel"
+                           title="Cancel new participant"
+                           icon="fa-times"
+                           [isDisabled]="savingNewParticipant"
+                           (buttonClicked)="newParticipant = false">
+                </lc-button>
+                <lc-button buttonId="saveNewParticipantButton"
+                           type="save"
+                           classes="float-right"
+                           title="Save new participant"
+                           [isDisabled]="saving || submitting || savingNewParticipant || cancelling || loadingAvailableParticipants || newUserRequestParticipantForm.invalid"
+                           (buttonClicked)="saveNewParticipant()">
+                </lc-button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <lc-user-request-participants-list
+                  [currentUserIsThePrimaryAccessManager]="currentUserIsThePrimaryAccessManager"
+                  (participantsListButtonClicked)="syncRequirements($event)">
+                </lc-user-request-participants-list>
+              </div>
+            </div>
+          </div>
+          <div id="transitionsPane" class="tab-pane" [ngClass]="{'show active': activeTab == 'transitions'}"
+               aria-labelledby="transitionsTab" role="tabpanel">
+            <div class="mt-2 ml-0">
+              <lc-data-wrapper
+                  #transitionsListWrapper
+                  [settings]="transitionsListWrapperSettings"
+                  [pagingSelections]="transitionsListPagingSelections"
+                  (dataDisplayUpdated)="transitionsDataDisplayUpdated($event)"
+                  (refreshButtonClicked)="loadTransitions()">
+                <div class="table-responsive" tabindex="0">
+                  <lc-loading-icon *ngIf="loadingTransitions"></lc-loading-icon>
+                  <table role="table" id="userRequestTransitionsTable"
+                         class="table table-hover table-striped table-sm m-0"
+                         *ngIf="!loadingTransitions"
+                         [attr.aria-label]="'User Request state transitions'"
+                         [attr.aria-rowcount]="transitionsRecordCount + 1">
+                    <thead role="rowgroup">
+                    <tr role="row">
+                      <th role="columnheader" scope="col">User</th>
+                      <th role="columnheader" scope="col">Date</th>
+                        <th role="columnheader" scope="col">From</th>
+                        <th role="columnheader" scope="col">To</th>
+                      </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                      <tr role="row" id="{{'transition' + i}}"
+                          *ngFor="let transition of userRequestManagementService.userRequest.transitions; trackBy: trackByRecordId; index as i">
+                        <td role="cell">{{transition.initiatorFullName}}</td>
+                        <td role="cell">{{transition.transitionDate | dmlesDateTime}}</td>
+                        <td role="cell">{{transition.fromState}}</td>
+                        <td role="cell">{{transition.toState}}</td>
+                      </tr>
+                      <tr role="row" *ngIf="userRequestManagementService.userRequest.transitions == null || userRequestManagementService.userRequest.transitions.length === 0">
+                        <td role="cell" colspan="8">No records found</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </lc-data-wrapper>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="card-footer" role="toolbar">
+      <lc-button buttonId="backButton"
+                 type="back"
+                 title="Go Back"
+                 (buttonClicked)="goBack()">
+      </lc-button>
+      <div *ngIf="showCancelButton() || showRejectByAccessManagerButton()"
+           class="mr-2 ml-2" style="display:inline-block; height:1.4rem; width:1px; border-right:1px solid #9f9f9f">
+        &nbsp;
+      </div>
+      <lc-button buttonId="cancelUserRequestButton" *ngIf="showCancelButton()"
+                 type="other"
+                 classes="btn-danger"
+                 text="Cancel User Request"
+                 [icon]="!cancelling ? 'fa-thumbs-down' : 'fa-spinner fas-pulse'"
+                 [isDisabled]="submitting || saving || savingNewParticipant || cancelling"
+                 (buttonClicked)="openConfirmCancel()">
+      </lc-button>
+      <lc-button buttonId="rejectByAccessManagerButton" *ngIf="showRejectByAccessManagerButton()"
+                 type="other"
+                 classes="btn-danger"
+                 text="Reject User Request"
+                 [icon]="!submitting ? 'fa-thumbs-down' : 'fa-spinner fas-pulse'"
+                 title="Reject this User Request"
+                 [isDisabled]="saving || submitting || cancelling"
+                 (buttonClicked)="openConfirmReject()">
+      </lc-button>
+      <div class="float-right">
+        <lc-button buttonId="sendToAccessManagerForReviewButton" *ngIf="showSendToAccessManagerForReviewButton()"
+                   type="other"
+                   classes="btn-success"
+                   text="Send to Access Manager for Review"
+                   [icon]="!submitting ? 'fa-arrow-right' : 'fa-spinner fas-pulse'"
+                   title="Send to Access Manager for review and to add additional requirements"
+                   [isDisabled]="submitting || saving || savingNewParticipant || cancelling"
+                   (buttonClicked)="sendToAccessManagerForReview()">
+        </lc-button>
+        <lc-button buttonId="sendToSupervisorForReworkButton" *ngIf="showSendToSupervisorForReworkButton()"
+                   type="other"
+                   classes="btn-danger"
+                   text="Send back to Supervisor for Rework"
+                   [icon]="!submitting ? 'fa-arrow-left' : 'fa-spinner fas-pulse'"
+                   title="Send back to Supervisor for rework"
+                   [isDisabled]="saving || submitting || cancelling"
+                   (buttonClicked)="sendToSupervisorForRework()">
+        </lc-button>
+        <lc-button buttonId="withdrawFromAccessManagerForSupervisorReworkButton" *ngIf="showWithdrawFromAccessManagerForSupervisorReworkButton()"
+                   type="other"
+                   classes="btn-danger"
+                   text="Withdraw from Access Manager for Rework"
+                   [icon]="!submitting ? 'fa-arrow-left' : 'fa-spinner fas-pulse'"
+                   title="Withdraw from Access Manager for Supervisor rework"
+                   [isDisabled]="saving || submitting || cancelling"
+                   (buttonClicked)="withdrawFromAccessManagerForSupervisorRework()">
+        </lc-button>
+        <lc-button buttonId="sendToCandidateForCompletionButton" *ngIf="showSendToCandidateForCompletionButton()"
+                   type="other"
+                   classes="btn-success"
+                   text="Send to Candidate for Completion"
+                   [icon]="!submitting ? 'fa-arrow-right' : 'fa-spinner fas-pulse'"
+                   title="Send to the Candidate for requirements completion"
+                   [isDisabled]="saving || submitting || cancelling"
+                   (buttonClicked)="sendToCandidateForCompletion()">
+        </lc-button>
+        <lc-button buttonId="withdrawFromCandidateButton" *ngIf="showWithdrawFromCandidateButton()"
+                   type="other"
+                   classes="btn-danger"
+                   text="Withdraw from Candidate"
+                   [icon]="!submitting ? 'fa-arrow-left' : 'fa-spinner fas-pulse'"
+                   title="Withdraw from Candidate for Access Manager rework"
+                   [isDisabled]="saving || submitting || cancelling"
+                   (buttonClicked)="withdrawFromCandidate()">
+        </lc-button>
+        <lc-button buttonId="approveByAccessManagerButton" *ngIf="showApproveByAccessManagerButton()"
+                   type="other"
+                   classes="btn-success"
+                   text="Approve User Request"
+                   [icon]="!submitting ? 'fa-arrow-right' : 'fa-spinner fas-pulse'"
+                   title="Approve this User Request and send to Supervisor for Activation"
+                   [isDisabled]="saving || submitting || cancelling"
+                   (buttonClicked)="approveByAccessManager()">
+        </lc-button>
+        <lc-button *ngIf="showMoveBackToReqVerificationButton()"
+                   buttonId="moveBackToRequirementVerificationButton"
+                   type="other"
+                   classes="btn-danger"
+                   text="Move back to Requirement Verification"
+                   title="Move back to Requirement Verification for rework"
+                   [icon]="!submitting ? 'fa-arrow-left' : 'fa-spinner fas-pulse'"
+                   [isDisabled]="saving || submitting || cancelling"
+                   (buttonClicked)="moveBackToRequirementVerification()">
+        </lc-button>
+        <lc-button *ngIf="showSendBackToAccessManagerForReqVerificationButton()"
+                   buttonId="sendBackToAccessManagerForRequirementVerificationButton"
+                   type="other"
+                   classes="btn-danger"
+                   text="Send back to Access Manager for Requirement Verification"
+                   title="Send back to Access Manager for rework"
+                   [icon]="!submitting ? 'fa-arrow-left' : 'fa-spinner fas-pulse'"
+                   [isDisabled]="saving || submitting || cancelling"
+                   (buttonClicked)="sendBackToAccessManagerForRequirementVerification()">
+        </lc-button>
+        <lc-button buttonId="activateBySupervisorButton" *ngIf="showActivateBySupervisorButton()"
+                   type="other"
+                   classes="btn-success"
+                   text="Activate User Request"
+                   [icon]="!submitting ? 'fa-thumbs-up' : 'fa-spinner fas-pulse'"
+                   title="Activate this User Request and create User Profile"
+                   [isDisabled]="saving || submitting || cancelling
+                    || userRequestManagementService.userRequest.state === userRequestManagementService.REJECTED_BY_ACCESS_MANAGER_LABEL
+                    || userRequestManagementService.userRequest.state === userRequestManagementService.CANCELLED_LABEL
+                    || userRequestManagementService.userRequest.state === userRequestManagementService.USER_DECLINED_LABEL"
+                   (buttonClicked)="activateBySupervisor()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+
+  <lc-message-box messageBoxId="confirmCancelBox" #confirmCancelBox title="Cancel User Request Confirmation"
+                  message="You cannot transition this User Request anymore if you cancel it. Are you sure you want to cancel this User Request?"
+                  [configuration]="cancelConfirmMessageConfig"
+                  (buttonClicked)="cancelUserRequestConfirm($event)">
+    <div class="form-group text-left mt-2">
+      <lc-text-input inputId="cancellationReason" name="cancellationReason" label="Reason"
+                     [isRequired]="true"
+                     [(ngModel)]="cancellationReason"
+                     [charLimit]="250"></lc-text-input>
+    </div>
+  </lc-message-box>
+
+  <lc-message-box messageBoxId="confirmRejectBox" #confirmRejectBox title="Reject User Request Confirmation"
+                  message="You cannot transition this User Request anymore if you reject it. Are you sure you want to reject this User Request?"
+                  [configuration]="rejectConfirmMessageConfig"
+                  (buttonClicked)="rejectUserRequestConfirm($event)">
+    <div class="form-group text-left mt-2">
+      <lc-text-input inputId="rejectionReason" name="rejectionReason" label="Reason"
+                     [isRequired]="true"
+                     [(ngModel)]="rejectionReason"
+                     [charLimit]="250"></lc-text-input>
+    </div>
+  </lc-message-box>
+</ui-view>

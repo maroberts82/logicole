@@ -1,0 +1,66 @@
+<ui-view>
+  <label class="sr-only" aria-live="polite">Work Orders Search page loaded</label>
+  <lc-left-side-panel id="workOrdersLeftSidePanel" panelWidth="400px" [isOpen]="sidePanelService.isLeftPanelShown">
+    <lc-expand-collapse [id]="'searchOptionsPanel'"
+                        headerTitle="Search Options"
+                        [isPrimaryHeader]="true"
+                        [isSideNav]="true">
+      <div section>
+        <lc-work-order-domain-selector></lc-work-order-domain-selector>
+      </div>
+    </lc-expand-collapse>
+
+    <lc-search-filters [class.d-none]="isSearchLoading"
+                       [facets]="searchFacets"
+                       (searchFiltersUpdated)="onSearchFilterChange()"
+                       [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-12">
+          <div class="input-group input-group-lg">
+            <input id="workOrderSearch" type="search" class="form-control" style="padding-right: 60px"
+                   aria-label="Search input. Enter search criteria that describes the work orders you would like to see"
+                   placeholder="Enter search text by Work Order #, Legacy Identifier, Priority, Site, Facility, Facility #, Requester, Subject, Classification, or Status"
+                   [(ngModel)]="searchInput.searchText" [ngModelOptions]="{standalone: true}"
+                   (keyup.enter)="onSearch()"/>
+            <div class="input-group-append">
+              <button id="clearButton" class="btn transparent-button-with-border" role="button"
+                      *ngIf="searchInput.searchText && searchInput.searchText.length > 0"
+                      aria-label="Clear Search Criteria Button. Click to clear the search criteria"
+                      title="Clear your search"
+                      (click)="onClearSearchInput()">
+                <em class="fas fa-times fa-lg"></em>
+              </button>
+              <button id="searchButton" class="btn btn-primary" type="submit" role="button"
+                      aria-label="Search Button. Click to search for Work Orders using the criteria you entered."
+                      title="Search Work Orders"
+                      (click)="onSearch()">
+                <em class="fas fa-search"></em> Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><em
+            class="fas fa-info-circle"></em> {{maxRecordInfoMessage}}</p>
+          <div class="mt-2" [class.invisible]="!searchButtonClicked || isSearchLoading">
+            <lc-data-wrapper #workOrdersDataWrapper
+                             [settings]="workOrdersDataWrapperSettings"
+                             [isLoading]="isSearchLoading"
+                             [dataList]="displayWorkOrders"
+                             (dataDisplayUpdated)="displayWorkOrders=$event"
+                             (refreshButtonClicked)="onSearch()"
+                             [useBuiltInTable]="true"
+                             [isMultiSelectEnabled]="isMultiSelectEnabled">
+            </lc-data-wrapper>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

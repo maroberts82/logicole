@@ -1,0 +1,90 @@
+<ui-view>
+  <div class="row m-0">
+    <div class="ml-auto">
+      <label for="statusButtons" class="mt-1 mr-1"><strong>Room Status:</strong></label>
+      <div id="statusButtons" class="btn-group">
+        <button id="retrieveActiveButton" class="btn pt-1 pb-1"
+                title="Click to retrieve active records" aria-label="Click to retrieve active records"
+                [ngClass]="{'btn-primary bold': spaceRecordsStatus === spaceService.ACTIVE, 'btn-outline-dark': spaceRecordsStatus !== spaceService.ACTIVE}"
+                (click)="setStatus(spaceService.ACTIVE)">Active
+        </button>
+        <button id="retrieveInactiveButton" class="btn pt-1 pb-1"
+                title="Click to retrieve inactive records" aria-label="Click to retrieve inactive records"
+                [ngClass]="{'btn-primary bold': spaceRecordsStatus === spaceService.INACTIVE, 'btn-outline-dark': spaceRecordsStatus !== spaceService.INACTIVE}"
+                (click)="setStatus(spaceService.INACTIVE)">Inactive
+        </button>
+        <button id="retrieveAllButton" class="btn pt-1 pb-1"
+                title="Click to retrieve all records" aria-label="Click to retrieve all records"
+                [ngClass]="{'btn-primary bold': spaceRecordsStatus=== spaceService.ALL, 'btn-outline-dark': spaceRecordsStatus !== spaceService.ALL}"
+                (click)="setStatus(spaceService.ALL)">All
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 ml-0">
+    <lc-data-wrapper
+        #spaceRecordsWrapper
+        [settings]="spaceRecordsWrapperSettings"
+        [pagingSelections]="spaceRecordsPagingSelections"
+        (dataDisplayUpdated)="spaceRecordsDataDisplayUpdated($event)"
+        (refreshButtonClicked)="loadData()"
+    >
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="areSpaceRecordsLoading"></lc-loading-icon>
+        <table class="table table-striped table-sm m-0"
+               *ngIf="!areSpaceRecordsLoading"
+               [attr.aria-label]="spaceRecordsWrapperSettings.title"
+               [attr.aria-rowcount]="spaceRecordsWrapper.recordCount + 1">
+          <thead>
+          <tr>
+            <th scope="col">Room Number</th>
+            <th scope="col">Site Name</th>
+            <th scope="col">Facility Name</th>
+            <th scope="col">Facility Number</th>
+            <th scope="col">Floor Number</th>
+            <th scope="col">Zone</th>
+            <th scope="col">Name</th>
+            <th scope="col">Current Type</th>
+            <th scope="col">Local Number</th>
+            <th scope="col">Size (Primary)</th>
+            <th scope="col">Service (Primary)</th>
+            <th scope="col">Defense Medical Information System ID - Name</th>
+            <th scope="col">Record Status</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr id="{{'room' + i}}"
+              *ngFor="let roomSummary of allRoomSummaries; trackBy: trackRoomSummary; index as i">
+            <th scope="row" class="font-weight-normal">
+              <a *ngIf="roomSummary.roomNumber"
+                 id="{{'roomNumber' + i}}"
+                 href="javascript:void(0);"
+                 title="View space details"
+                 (click)="spaceService.displaySingleRoom(roomSummary)">
+                {{roomSummary.roomNumber}}
+              </a>
+            </th>
+            <td>{{roomSummary.siteName}}</td>
+            <td>{{roomSummary.facilityName}}</td>
+            <td>{{roomSummary.facilityNumber}}</td>
+            <td>{{roomSummary.floorNumber}}</td>
+            <td>{{roomSummary.zoneRefName}}</td>
+            <td>{{roomSummary.roomName}}</td>
+            <td>{{roomSummary.roomType}}</td>
+            <td>{{roomSummary.localRoomNumber}}</td>
+            <td>{{roomSummary.primaryRoomSize | number:'1.0-6':'en_US'}}</td>
+            <td>{{roomSummary.primaryOrganizationName}}</td>
+            <td>{{roomSummary.dmisName}}</td>
+            <td [ngClass]="roomSummary.isRoomActive?'text-success':'text-danger'">
+              <strong>{{roomSummary.isRoomActiveFormatted}}</strong>
+            </td>
+          </tr>
+          <tr *ngIf="allRoomSummaries === null || allRoomSummaries.length === 0">
+            <td colspan="13" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

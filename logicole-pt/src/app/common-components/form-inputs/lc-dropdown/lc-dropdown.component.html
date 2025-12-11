@@ -1,0 +1,61 @@
+<ng-container *ngIf="label && inputId && !hideLabel">
+  <label for="{{inputId}}" class="bold no-bottom-margin mr-1">
+    <span class="text-danger" *ngIf="isRequired === true">*</span> {{label}}
+  </label>
+</ng-container>
+<ng-select bindLabel="text"
+           clearAllText="Clear"
+           appendTo="body"
+           id="{{inputId}}"
+           #selectInput="ngModel"
+           ngDefaultControl
+           [items]="itemsBuffer"
+           [required]="isRequired"
+           [readonly]="isReadOnly"
+           [bindValue]="bindValue"
+           [bindLabel]="bindLabel"
+           [virtualScroll]="virtualScroll"
+           [placeholder]="placeHolder"
+           [multiple]="multiple"
+           [closeOnSelect]="closeOnSelect"
+           [notFoundText]="notFoundText"
+           [loading]="loading"
+           [loadingText]="loadingText"
+           [(ngModel)]="lcValue"
+           [addTag]="addTag"
+           [inputAttrs]="inputAttrs"
+           [searchFn]="customFilterSearchFunction"
+           (search)="onSearch($event)"
+           (blur)="onBlur($event)"
+           (change)="onEmitChange($event)"
+           (scroll)="onScroll($event)"
+           (scrollToEnd)="onScrollToEnd()">
+  <ng-template *ngIf="virtualScroll" ng-header-tmp>
+    <small class="form-text text-muted">Loaded {{itemsBuffer.length}} of {{isServerSide ? total : options.length}}</small>
+  </ng-template>
+  <ng-template ng-loadingspinner-tmp class="float-left">
+    <ng-container *ngIf="!lcValue">
+      <div class="spinnerWithLoadingText">
+        <i class='fa fa-spinner fa-spin'></i>&nbsp;&nbsp;{{loadingText}}
+      </div>
+    </ng-container>
+    <ng-container *ngIf="lcValue">
+      <i class='fa fa-spinner fa-spin spinner'></i>
+    </ng-container>
+  </ng-template>
+  <ng-template ng-option-tmp let-item="item">
+    <div class="title"
+      [title]="item[bindLabel] || item">
+      {{item[bindLabel] || item}}
+    </div>
+  </ng-template>
+  <ng-template *ngIf="multiple" ng-multi-label-tmp let-items="items" let-clear="clear">
+    <div class="ng-value" *ngFor="let item of items">
+      <span class="ng-value-label">{{item[bindLabel] || item}}</span>
+      <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+    </div>
+  </ng-template>
+</ng-select>
+<div class="validation-error" role="alert" *ngIf="selectInput.invalid && (selectInput.dirty || selectInput.touched) && !ngSelect.disabled">
+  {{errorDisplayMsg}}
+</div>

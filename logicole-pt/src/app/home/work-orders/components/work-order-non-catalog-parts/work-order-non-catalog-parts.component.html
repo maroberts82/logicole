@@ -1,0 +1,282 @@
+<lc-data-wrapper
+  [settings]="partDataWrapperSettings"
+  [dataList]="workOrder.nonCatalogParts"
+  (dataDisplayUpdated)="onPartsDisplayUpdated($event)"
+  (headerButtonClicked)="onNewPart()"
+  (refreshButtonClicked)="onRefreshParts()">
+  <div class="table-responsive" tabindex="0">
+    <form #partForm="ngForm" id="partForm" name="partForm">
+      <table class="table table-sm table-striped mb-0" id="partsAndMaterialTable" aria-label="Parts and Materials">
+        <thead>
+        <tr>
+          <th class="width-15" scope="col">Part Description</th>
+          <th class="width-15" scope="col">Part Number</th>
+          <th class="width-15" scope="col">Provided By</th>
+          <th class="width-15" scope="col">Source</th>
+          <th scope="col">Quantity Used</th>
+          <th scope="col">Unit Cost</th>
+          <th scope="col">Total Cost</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngIf="newPart as part">
+          <td>
+            <lc-dropdown inputId="partDescription"
+                         name="partDescription"
+                         bindLabel="partDescription"
+                         bindValue="partDescription"
+                         loadingText="Loading ..."
+                         placeHolder="Enter a part description..."
+                         [options]="partDescriptionOptions"
+                         [isRequired]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [addTag]="true"
+                         [hideLabel]="true"
+                         [(ngModel)]="part.partDescription"
+                         (valueChange)="onLCDropdownChange(part, $event, partDescription);"
+                         #partDescription="ngModel"></lc-dropdown>
+          </td>
+          <td>
+            <lc-dropdown inputId="partNumber"
+                         name="partNumber"
+                         bindLabel="partNumber"
+                         bindValue="partNumber"
+                         loadingText="Loading ..."
+                         placeHolder="Enter a part number..."
+                         [options]="partNumberOptions"
+                         [isRequired]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [addTag]="true"
+                         [hideLabel]="true"
+                         [(ngModel)]="part.partNumber"
+                         (valueChange)="onLCDropdownChange(part, $event, partNumber);"
+                         #partNumber="ngModel"></lc-dropdown>
+          </td>
+          <td>
+            <lc-select-input inputId="providedBy" label="Provided By"
+                             name="providedBy" [hideLabel]="true"
+                             [options]="providedByOptions"
+                             [optionsAsValueAndText]="true"
+                             [isRequired]="true"
+                             [(ngModel)]="part.providedBy">
+            </lc-select-input>
+          </td>
+          <td>
+            <lc-dropdown inputId="source"
+                         name="source"
+                         bindLabel="source"
+                         bindValue="source"
+                         loadingText="Loading ..."
+                         placeHolder="Enter a source..."
+                         [options]="sourceOptions"
+                         [isRequired]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [addTag]="true"
+                         [hideLabel]="true"
+                         [(ngModel)]="part.source"
+                         (valueChange)="onLCDropdownChange(part, $event, source);"
+                         #source="ngModel"></lc-dropdown>
+          </td>
+          <td>
+            <lc-text-input
+              inputId="quantityUsed"
+              name="quantityUsed"
+              label="quantityUsed"
+              [isRequired]="true"
+              [ngModel]="part.quantityUsed"
+              (ngModelChange)="bindQuantityUsed(part, $event)"
+              [hideLabel]="true">
+            </lc-text-input>
+          </td>
+          <td>
+            <lc-text-input
+              inputId="unitCost"
+              name="unitCost"
+              label="unitCost"
+              [isRequired]="true"
+              [ngModel]="part.unitCost"
+              (ngModelChange)="bindUnitCost(part, $event)"
+              [hideLabel]="true">
+            </lc-text-input>
+          </td>
+          <td>{{part.totalCost | currency}}</td>
+          <td class="text-right">
+            <lc-button buttonId="addButton"
+                       type="save" text="Add"
+                       ariaLabel="click to add Non-Catalog Part"
+                       [isDisabled]="!partForm.valid"
+                       (click)="onAddPart()"></lc-button>
+            <lc-button buttonId="cancelButton"
+                       type="cancel"
+                       ariaLabel="click to cancel adding the Non-Catalog Part"
+                       (click)="onCancelNewPart()"></lc-button>
+          </td>
+        </tr>
+        <tr *ngFor="let part of displayParts; index as i">
+          <ng-container *ngIf="partsInEdit.get(part.id) as partInEdit">
+            <td>
+              <lc-dropdown inputId="partDescription{{i}}"
+                           name="partDescription"
+                           bindLabel="partDescription"
+                           bindValue="partDescription"
+                           loadingText="Loading ..."
+                           placeHolder="Enter a part description..."
+                           [options]="partDescriptionOptions"
+                           [isRequired]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [addTag]="true"
+                           [hideLabel]="true"
+                           [(ngModel)]="part.partDescription"
+                           (valueChange)="onLCDropdownChange(part, $event, partDescription);"
+                           #partDescription="ngModel"></lc-dropdown>
+            </td>
+            <td>
+              <lc-dropdown inputId="partNumber{{i}}"
+                           name="partNumber"
+                           bindLabel="partNumber"
+                           bindValue="partNumber"
+                           loadingText="Loading ..."
+                           placeHolder="Enter a part number..."
+                           [options]="partNumberOptions"
+                           [isRequired]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [addTag]="true"
+                           [hideLabel]="true"
+                           [(ngModel)]="part.partNumber"
+                           (valueChange)="onLCDropdownChange(part, $event, partNumber);"
+                           #partNumber="ngModel"></lc-dropdown>
+            </td>
+            <td>
+              <lc-select-input inputId="providedBy{{i}}"
+                               name="providedBy" [hideLabel]="true"
+                               [options]="providedByOptions"
+                               [optionsAsValueAndText]="true"
+                               [isRequired]="true"
+                               [(ngModel)]="part.providedBy">
+              </lc-select-input>
+            </td>
+            <td>
+              <lc-dropdown inputId="source{{i}}"
+                           name="source"
+                           bindLabel="source"
+                           bindValue="source"
+                           loadingText="Loading ..."
+                           placeHolder="Enter a source..."
+                           [options]="sourceOptions"
+                           [isRequired]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [addTag]="true"
+                           [hideLabel]="true"
+                           [(ngModel)]="part.source"
+                           (valueChange)="onLCDropdownChange(part, $event, source);"
+                           #source="ngModel"></lc-dropdown>
+            </td>
+            <td>
+              <lc-text-input
+                inputId="quantityUsed{{i}}"
+                name="quantityUsed" [isRequired]="true"
+                [ngModel]="part.quantityUsed"
+                (ngModelChange)="bindQuantityUsed(part, $event)"
+                [hideLabel]="true">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-input
+                inputId="unitCost{{i}}"
+                name="unitCost" [isRequired]="true"
+                [ngModel]="part.unitCost"
+                (ngModelChange)="bindUnitCost(part, $event)"
+                [hideLabel]="true">
+              </lc-text-input>
+            </td>
+            <td>{{part.totalCost | currency}}</td>
+            <td class="text-right">
+              <lc-button buttonId="saveButton{{i}}"
+                         type="save"
+                         ariaLabel="click to save Non-Catalog Part"
+                         [isDisabled]="!partForm.valid"
+                         (click)="onUpdatePart(part)"></lc-button>
+              <lc-button buttonId="cancelButton{{i}}"
+                         type="cancel"
+                         ariaLabel="click to remove the Non-Catalog Part"
+                         (click)="onCancelUpdate(part)"></lc-button>
+            </td>
+          </ng-container>
+          <ng-container *ngIf="!partsInEdit.has(part.id)">
+            <td>
+              {{part.partDescription}}
+            </td>
+            <td>
+              {{part.partNumber}}
+            </td>
+            <td>
+              {{providedByEnum[part.providedBy]}}
+            </td>
+            <td>
+              {{part.source}}
+            </td>
+            <td>
+              {{part.quantityUsed}}
+            </td>
+            <td>
+              {{part.unitCost | currency}}
+            </td>
+            <td>
+              {{part.totalCost | currency}}
+            </td>
+            <td class="text-right pr-2">
+              <div *ngIf="!part.isMarkedForDelete && !showDeleteActions">
+                <lc-button (buttonClicked)="onEditPart(part)" *ngIf="isAllowedToUpdatePartsElement"
+                           [otherUseBtnPrimary]="false" buttonId="editNonCatalogPart{{i}}" classes="btn-link p-0"
+                           icon="fa-edit" title="Click to edit the Non-Catalog Part"
+                           type="other">
+                </lc-button>
+                <lc-button (buttonClicked)="onRemovePart(part)" *ngIf="isAllowedToRemovePartsElement"
+                           [otherUseBtnPrimary]="false" buttonId="removeNonCatalogPart{{i}}" classes="btn-link p-0"
+                           icon="fa-trash" title="Click to remove the Non-Catalog Part"
+                           type="other">
+                </lc-button>
+              </div>
+              <div *ngIf="part.isMarkedForDelete" class="btn-group center-block" role="group"
+                   aria-label="nonCatalogPartActions">
+                <lc-button (buttonClicked)="onCancelRemove(part)" [otherUseBtnPrimary]="false"
+                           buttonId="cancelRemoveNonCatalogPart{{i}}" classes="btn-link p-0" icon="fa-times"
+                           title="Click to cancel removing the Non-Catalog Part" type="other">
+                </lc-button>
+                <lc-button (buttonClicked)="onConfirmRemove(part)" [otherUseBtnPrimary]="false"
+                           buttonId="confirmRemoveNonCatalogPart{{i}}" classes="btn-link p-0" icon="fa-check"
+                           title="Click to confirm removing the Non-Catalog Part" type="other">
+                </lc-button>
+              </div>
+            </td>
+          </ng-container>
+
+        </tr>
+        <tr
+          *ngIf="!newPart && (!displayParts || displayParts.length === 0)">
+          <td [attr.colspan]="8" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+        <tfoot *ngIf="displayParts.length > 1">
+        <tr>
+          <td><strong>Grand Total Cost</strong></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><strong>{{grandTotal | currency}}</strong></td>
+          <td></td>
+        </tr>
+        </tfoot>
+      </table>
+    </form>
+  </div>
+</lc-data-wrapper>
+

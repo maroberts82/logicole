@@ -1,0 +1,139 @@
+<div class="card">
+  <div class="card-header">
+    <lc-button buttonId="saveSafetyButton" type="save" title="Save this request"
+               [titleAsTooltip]="true" tooltipPlacement="top" classes="float-left mr-2"
+               (buttonClicked)="saveSafety()">
+    </lc-button>
+    <lc-review-submit-buttons [reviewName]="reviewName"
+                              (holdReviewClicked)="holdReview()"
+                              (submitReviewClicked)="submitReview(safetyForm.valid && requestService.isSafetyCompleted)"></lc-review-submit-buttons>
+    <lc-button type="refresh" buttonId="safetyRefreshRequest"
+               [isDisabled]="requestService.refreshing" classes="float-left"
+               title="Refresh the request" [titleAsTooltip]="true" tooltipPlacement="top"
+               *ngIf="requestService.workflowProcessing && !requestService.workflowProcessing.isCompleted"
+               (buttonClicked)="requestService.refreshNer()">
+    </lc-button>
+    <lc-review-status-result-label [reviewName]="reviewName"></lc-review-status-result-label>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="safetyContentName"
+                                    [hasPermission]="requestService.hasSafetyPermission"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <lc-review-comments [review]="requestService.reviewSelected"
+                      reviewId="safetyReviewComments"
+                      *ngIf="requestService.workflowProcessing != null && requestService.workflowProcessing.currentLevelId == 0"></lc-review-comments>
+  <div class="mt-2">
+    <form name="safetyForm" #safetyForm="ngForm">
+      <div class="table-responsive" tabindex="0">
+        <table class="table mb-0">
+          <thead>
+          <tr>
+            <th scope="col">Environmental</th>
+            <th scope="col" class="text-center">Uses</th>
+            <th scope="col" class="text-center">Generates</th>
+            <th scope="col" class="text-center" title="Not Applicable">N/A</th>
+            <th scope="col">
+              Comments
+              <i class="fas fa-exclamation-circle"
+                 popover="Comments are required if 'Uses' or 'Generates' is selected"
+                 triggers="hover" placement="top" container="body" aria-haspopup="true"></i>
+              <span class="sr-only">Comments are required if 'Uses' or 'Generates' is selected</span>
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let env of requestService.request.safetyInformation.environmentalConcerns; let index=index">
+            <td>
+              {{env.name}}
+            </td>
+            <td class="text-center">
+              <input type="checkbox" id="Uses{{index}}" name="Uses{{index}}"
+                     [attr.aria-label]="env.name + ' Uses'"
+                     [(ngModel)]="env.uses"
+                     (change)="usesGeneratesChecked(env)" title="{{env.name}} Uses"
+                     [required]="!env.uses && !env.generates && !env.na && requestService.workflowProcessing != null">
+            </td>
+            <td class="text-center">
+              <input type="checkbox" id="Generates{{index}}" name="Generates{{index}}"
+                     [attr.aria-label]="env.name + ' Generates'"
+                     [(ngModel)]="env.generates" title="{{env.name}} Generates"
+                     (change)="usesGeneratesChecked(env)"
+                     [required]="!env.uses && !env.generates && !env.na && requestService.workflowProcessing != null">
+            </td>
+            <td class="text-center">
+              <input type="checkbox" id="NA{{index}}" name="NA{{index}}"
+                     title="{{env.name}} Not Applicable"
+                     [attr.aria-label]="env.name + ' NA'"
+                     [(ngModel)]="env.na"
+                     (change)="naChecked(env)"
+                     [required]="!env.uses && !env.generates && !env.na && requestService.workflowProcessing != null">
+            </td>
+            <td>
+              <lc-text-input [(ngModel)]="env.comments"
+                             inputId="envComment{{index}}"
+                             name="envComment{{index}}"
+                             [classes]="'hasQuantityDivisibleError'"
+                             [isRequired]="env.uses || env.generates"
+                             (change)="requestService.verifySafetyComplete(env)"
+                             label="{{env.name}} Comments" [hideLabel]="true"
+                             title="{{env.name}} Comments">
+              </lc-text-input>
+            </td>
+          </tr>
+          <tr>
+            <th scope="col">Safety Concerns</th>
+            <th scope="col" class="text-center">Yes</th>
+            <th scope="col" class="text-center">No</th>
+            <th scope="col" class="text-center">N/A</th>
+            <th scope="col">
+              Comments
+              <i class="fas fa-exclamation-circle" popover="Comments are required if 'Yes' or 'No' is selected"
+                 triggers="hover" placement="top" container="body" aria-haspopup="true"></i>
+              <span class="sr-only">Comments are required if 'Yes' or 'No' is selected</span>
+            </th>
+          </tr>
+          <tr *ngFor="let issue of requestService.request.safetyInformation.safetyConcerns; let index=index">
+            <td>
+              {{issue.name}}
+            </td>
+            <td class="text-center">
+              <input type="radio" id="Required{{index}}"
+                     [checked]="issue.required"
+                     title="{{issue.name}} Required" [attr.aria-label]="issue.name + ' Required'"
+                     [required]="!issue.na && requestService.workflowProcessing"
+                     (click)="issue.required = true; issue.na = false; requestService.verifySafetyComplete(issue)">
+            </td>
+            <td class="text-center">
+              <input type="radio" id="NotRequired{{index}}"
+                     title="Not Required" [attr.aria-label]="issue.name + ' Not Required'"
+                     [checked]="issue.na === false && issue.required === false"
+                     [required]="!issue.na && requestService.workflowProcessing"
+                     (click)="issue.required = false; issue.na = false; requestService.verifySafetyComplete(issue)">
+            </td>
+            <td class="text-center">
+              <input type="radio" id="issueReqNA{{index}}"
+                     [checked]="issue.na"
+                     title="{{issue.name}} NA" [attr.aria-label]="issue.name + ' NA'"
+                     [required]="requestService.workflowProcessing"
+                     (click)="issue.na = true; issue.required = false; requestService.verifySafetyComplete(issue)">
+            </td>
+            <td>
+              <lc-text-input inputId="issueComment{{index}}"
+                             name="issueComment{{index}}"
+                             [classes]="'hasQuantityDivisibleError'"
+                             [(ngModel)]="issue.comments"
+                             [isRequired]="(issue.na !== true && issue.required !== null) && !!requestService.workflowProcessing"
+                             (change)="requestService.verifySafetyComplete(issue)"
+                             label="{{issue.name}} Comments" [hideLabel]="true"
+                             title="{{issue.name}} Comments">
+              </lc-text-input>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<span class="sr-only" role="alert" aria-live="assertive">Choose Suppliers page loaded</span>
+<div class="card" id="supplierList">
+  <div class="card-body no-padding" id="addNewBuyerAccount">
+    <lc-data-wrapper
+              *ngIf="!showLocationSelection"
+              #supplierListComponentWrapper
+              [settings]="supplierListWrapperSettings"
+              (allDataUpdated)="allDataUpdated($event)"
+              [pagingSelections]="sellerListPagingSelections"
+              (dataDisplayUpdated)="sellersDataDisplayUpdated($event)"
+              (refreshButtonClicked)="getSellers()"
+      >
+        <div class="table-responsive" tabindex="0" *ngIf="!loadingSellers">
+          <table class="table table-striped table-sm m-0">
+            <thead>
+            <tr>
+              <th scope="col" role="columnheader">Name</th>
+              <th scope="col" role="columnheader">Type</th>
+              <!--            <th scope="col" role="columnheader">Attributes</th>-->
+            </tr>
+            </thead>
+            <tbody>
+            <tr role="row" *ngFor="let seller of displaySellers">
+              <td role="cell">
+                  <a title="View supplier details" role="link"
+                                 (click)="pickSeller(seller)"
+                                 (keyup.enter)="pickSeller(seller)"
+                                 tabindex="0">{{seller?.sellerName}}
+                  </a>
+              </td>
+              <td role="cell">{{seller?.sellerTypeRef.sellerTypeDescription}}</td>
+  <!--            <td role="cell">-->
+  <!--              {{seller.sellerQualifiers}}-->
+  <!--            </td>-->
+            </tr>
+            <tr *ngIf="!loadingSellers && (sellers === null || sellers.length === 0)">
+              <td tabindex="0" colspan="8" align="center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <lc-loading-icon *ngIf="loadingSellers"></lc-loading-icon>
+    </lc-data-wrapper>
+    <div
+      *ngFor="let location of locationOptions; trackBy: trackByLocationId; index as i">
+      <div class="card mt-2 hover-orange" tabindex="0" (click)="pickLocation(location)" (keyup.enter)="pickLocation(location)">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-10">
+              <div class="card-title">
+                <h5 aria-label="Location Name">{{location.name}}</h5>
+              </div>
+              <div class="card-text row">
+                <div class="col-3">
+                  <strong>Address</strong><br/>
+                  <span>{{location.address.line1}}<br/></span>
+                  <span *ngIf="location.address.line2">{{location.address.line2}}<br/></span>
+                  <span>{{location.address.city}}
+                    , {{location.address.state}} {{location.address.zip}} {{location.address.country}}</span>
+                </div>
+                <div class="col-3">
+                  <b>{{location.contact.firstName}} {{location.contact.lastName}}</b><br/>
+                  {{location.contact.phoneNumbers[0].value}}
+                  , {{location.contact.phoneNumbers[0].phoneNumberType}}<br/>
+                  <i>{{location.contact.email}}</i>
+                </div>
+                <div class="col-3" *ngIf="location.alternateAddress">
+                  <strong *ngIf="location.alternateAddress.line1">Alternate Address</strong><br/>
+                  <span *ngIf="location.alternateAddress.line1">{{location.alternateAddress.line1}}
+                    <br/></span>
+                  <span *ngIf="location.alternateAddress.line2">{{location.alternateAddress.line2}}
+                    <br/></span>
+                  <span *ngIf="location.alternateAddress.city">{{location.alternateAddress.city}}
+                    , {{location.alternateAddress.state}} {{location.alternateAddress.zip}} {{location.alternateAddress.country}}</span>
+                </div>
+                <div class="col-3" *ngIf="location.remitToAddress">
+                  <strong *ngIf="location.remitToAddress.line1">Remit To Address</strong><br/>
+                  <span *ngIf="location.remitToAddress.line1">{{location.remitToAddress.line1}}<br/></span>
+                  <span *ngIf="location.remitToAddress.line2">{{location.remitToAddress.line2}}<br/></span>
+                  <span *ngIf="location.remitToAddress.city">{{location.remitToAddress.city}}
+                    , {{location.remitToAddress.state}} {{location.remitToAddress.zip}} {{location.remitToAddress.country}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer" role="navigation">
+    <lc-button buttonId="backButtonBottom" type="back" ariaLabel="Return to Manage Supplier Accounts" [titleAsTooltip]="true" [title]="'Return to Manage Supplier Accounts'"
+               (buttonClicked)="goBack()"></lc-button>
+  </div>
+</div>

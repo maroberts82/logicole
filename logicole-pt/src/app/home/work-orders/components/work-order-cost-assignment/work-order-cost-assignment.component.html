@@ -1,0 +1,408 @@
+<ng-container *ngIf="workOrder as workOrder">
+  <div class="card">
+    <div class="card-header lc-card-header">
+      <span class="h5 lc-card-header-text" role="heading" aria-level="2">Funding</span>
+      <div class="float-right" *ngIf="canEditFunding">
+        <lc-button buttonId="editFundingButton"
+                   type="edit"
+                   title="Edit Work Order Funding Information"
+                   ariaLabel="Edit Work Order Funding Information"
+                   (buttonClicked)="editFunding()"
+                   *ngIf="!isEditFunding"
+                   [isDisabled]="isEditDisabled"></lc-button>
+        <lc-button buttonId="saveFundingButton"
+                   type="save"
+                   title="Save Work Order Funding Information"
+                   ariaLabel="Save Work Order Funding Information"
+                   (buttonClicked)="saveFunding()"
+                   *ngIf="isEditFunding"></lc-button>
+        <lc-button buttonId="cancelEditFundingButton"
+                   type="cancel"
+                   title="Cancel Work Order Funding Information Change"
+                   ariaLabel="Cancel Work Order Funding Information Change"
+                   (buttonClicked)="cancelEditFunding()"
+                   *ngIf="isEditFunding"></lc-button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value *ngIf="!isEditFunding" label="Fiscal Year"
+                                   [value]="workOrder.fundingFiscalYear"></lc-readonly-label-value>
+          <lc-dropdown inputId="fiscalYearOptions"
+                       name="fiscalYearOptions"
+                       label="Fiscal Year"
+                       bindLabel="fiscalYear"
+                       [options]="fundingFiscalYearOptions"
+                       [(ngModel)]="workOrderService.editWorkOrder.fundingFiscalYear"
+                       [virtualScroll]="true"
+                       [multiple]="false"
+                       [closeOnSelect]="true"
+                       [searchUntilTermFound]="true"
+                       *ngIf="isEditFunding">
+          </lc-dropdown>
+        </div>
+        <div class="col-3">
+          <dl class="mb-0" *ngIf="!isEditFunding || (!hasMaximoPermission && isEditFunding)">
+            <dt class="mb-0">
+              External CMMS Expense Center
+              <span class="ml-1 cursor-pointer"
+                    popover="External Computerized Maintenance Management System/Maximo Expense Center"
+                    tabindex="0"
+                    triggers="hover focus"
+                    container="body"
+                    placement="top">
+              <em class="fas fa-info-circle"></em>
+            </span>
+            </dt>
+            <dd>{{workOrder.cmmsExpenseCenterRef?.expenseCenterId}}</dd>
+          </dl>
+          <lc-dropdown inputId="cmmsExpenseCenter"
+                       name="cmmsExpenseCenter"
+                       label="External CMMS Expense Center"
+                       bindLabel="expenseCenterId"
+                       [options]="cmmsExpenseCenterRefs"
+                       [(ngModel)]="workOrderService.editWorkOrder.cmmsExpenseCenterRef"
+                       [virtualScroll]="true"
+                       [multiple]="false"
+                       [closeOnSelect]="true"
+                       [searchUntilTermFound]="true"
+                       *ngIf="isEditFunding && hasMaximoPermission">
+          </lc-dropdown>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <lc-expand-collapse
+    [collapsed]="costsCollapsed"
+    [isPrimaryHeader]="false"
+    [id]="'costsHeader'"
+    headerTitle='Costs'>
+    <div header="costsHeader"></div>
+    <div section>
+      <div class="row">
+        <div class="col">
+          <div class="table-responsive" tabindex="0">
+            <table class="table table-striped" aria-label="Costs">
+              <thead>
+              <tr>
+                <td style="width: 3%"></td>
+                <th scope="col" style="width: 3%">Created</th>
+                <th scope="col" style="width: 4%" class="text-right">Labor Hours</th>
+                <th scope="col" style="width: 4%" class="text-right">Labor Costs</th>
+                <th scope="col" style="width: 4%" class="text-right">Parts Costs</th>
+                <th scope="col" style="width: 4%" class="text-right">Material Costs</th>
+                <th scope="col" style="width: 4%" class="text-right">Total</th>
+                <td style="width: 9%"></td>
+              </tr>
+              </thead>
+              <tbody>
+              <tr>
+                <td><strong>Estimated</strong></td>
+                <td>{{workOrder?.estimatedCostSummary?.createdDate | dmlesDate}}</td>
+                <td class="text-right">
+                  {{(workOrder?.totalEstimatedLaborHours ? workOrder?.totalEstimatedLaborHours : 0) | number: '1.0-2' }}
+                </td>
+                <td class="text-right">
+                  {{(workOrder?.estimatedCostSummary?.labor ? workOrder?.estimatedCostSummary?.labor : 0) | currency}}
+                </td>
+                <td class="text-right">
+                  {{(workOrder?.estimatedCostSummary?.parts ? workOrder?.estimatedCostSummary?.parts : 0) | currency}}
+                </td>
+                <td class="text-right">
+                  {{(workOrder?.estimatedCostSummary?.material ? workOrder?.estimatedCostSummary?.material : 0) | currency}}
+                </td>
+                <td class="text-right">
+                  {{(workOrder?.estimatedCostSummary?.total ? workOrder?.estimatedCostSummary?.total : 0) | currency}}
+                </td>
+                <td class="pl-2">
+                  <span><strong>Donated Resources:</strong> {{ workOrder.donatedResources.length > 0 ? workOrder.donatedResources : 'None'}}</span>
+                  <ng-container *ngIf="isAllowedToEditDonatedResourcesElement">
+                    <lc-button *ngIf="!editDonatedResources"
+                               classes="ml-2 btn-sm"
+                               type="edit"
+                               title="Edit Work Order Donated Resources"
+                               ariaLabel="Edit Work Order Donated Resources"
+                               buttonId="editAssignmentButton"
+                               (buttonClicked)="onEditDonatedResources()"
+                               [isDisabled]="isEditDisabled"></lc-button>
+                  </ng-container>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Actual</strong></td>
+                <td>{{workOrder.actualCostSummary?.createdDate | dmlesDate}}</td>
+                <td class="text-right">{{workOrder.totalActualLaborHours ? workOrder.totalActualLaborHours : 0}}</td>
+                <td
+                  class="text-right">{{(workOrder.actualCostSummary?.labor ? workOrder.actualCostSummary?.labor : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.actualCostSummary?.parts ? workOrder.actualCostSummary?.parts : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.actualCostSummary?.material ? workOrder.actualCostSummary?.material : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.actualCostSummary?.total ? workOrder.actualCostSummary?.total : 0) | currency}}</td>
+                <td></td>
+              </tr>
+              <tr *ngIf="workOrder.reworkCostSummary?.total > 0 || workOrder.totalReworkLaborHours > 0">
+                <td><strong>Rework</strong></td>
+                <td>{{workOrder.reworkCostSummary?.createdDate | dmlesDate}}</td>
+                <td class="text-right">{{workOrder.totalReworkLaborHours ? workOrder.totalReworkLaborHours : 0}}</td>
+                <td
+                  class="text-right">{{(workOrder.reworkCostSummary?.labor ? workOrder.reworkCostSummary?.labor : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.reworkCostSummary?.parts ? workOrder.reworkCostSummary?.parts : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.reworkCostSummary?.material ? workOrder.reworkCostSummary?.material : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.reworkCostSummary?.total ? workOrder.reworkCostSummary?.total : 0) | currency}}</td>
+                <td></td>
+              </tr>
+              <tr
+                *ngIf="workOrder.qualityControlReworkCostSummary?.total > 0 || workOrder.totalQualityControlReworkLaborHours > 0">
+                <td class="pl-4"><strong>Quality Control</strong></td>
+                <td>{{workOrder.qualityControlReworkCostSummary?.createdDate | dmlesDate}}</td>
+                <td
+                  class="text-right">{{workOrder.totalQualityControlReworkLaborHours ? workOrder.totalQualityControlReworkLaborHours : 0}}</td>
+                <td
+                  class="text-right">{{(workOrder.qualityControlReworkCostSummary?.labor ? workOrder.qualityControlReworkCostSummary?.labor : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.qualityControlReworkCostSummary?.parts ? workOrder.qualityControlReworkCostSummary?.parts : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.qualityControlReworkCostSummary?.material ? workOrder.qualityControlReworkCostSummary?.material : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.qualityControlReworkCostSummary?.total ? workOrder.qualityControlReworkCostSummary?.total : 0) | currency}}</td>
+                <td></td>
+              </tr>
+              <tr
+                *ngIf="workOrder.qualityAssuranceReworkCostSummary?.total > 0 || workOrder.totalQualityAssuranceReworkLaborHours > 0">
+                <td class="pl-4"><strong>Quality Assurance</strong></td>
+                <td>{{workOrder.qualityAssuranceReworkCostSummary?.createdDate | dmlesDate}}</td>
+                <td
+                  class="text-right">{{workOrder.totalQualityAssuranceReworkLaborHours ? workOrder.totalQualityAssuranceReworkLaborHours : 0}}</td>
+                <td
+                  class="text-right">{{(workOrder.qualityAssuranceReworkCostSummary?.labor ? workOrder.qualityAssuranceReworkCostSummary?.labor : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.qualityAssuranceReworkCostSummary?.parts ? workOrder.qualityAssuranceReworkCostSummary?.parts : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.qualityAssuranceReworkCostSummary?.material ? workOrder.qualityAssuranceReworkCostSummary?.material : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.qualityAssuranceReworkCostSummary?.total ? workOrder.qualityAssuranceReworkCostSummary?.total : 0) | currency}}</td>
+                <td></td>
+              </tr>
+              <tr
+                *ngIf="workOrder.finalAcceptanceReworkCostSummary?.total > 0 || workOrder.totalFinalAcceptanceReworkLaborHours > 0">
+                <td class="pl-4"><strong>Final Acceptance</strong></td>
+                <td>{{workOrder.finalAcceptanceReworkCostSummary?.createdDate | dmlesDate}}</td>
+                <td
+                  class="text-right">{{workOrder.totalFinalAcceptanceReworkLaborHours ? workOrder.totalFinalAcceptanceReworkLaborHours : 0}}</td>
+                <td
+                  class="text-right">{{(workOrder.finalAcceptanceReworkCostSummary?.labor ? workOrder.finalAcceptanceReworkCostSummary?.labor : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.finalAcceptanceReworkCostSummary?.parts ? workOrder.finalAcceptanceReworkCostSummary?.parts : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.finalAcceptanceReworkCostSummary?.material ? workOrder.finalAcceptanceReworkCostSummary?.material : 0) | currency}}</td>
+                <td
+                  class="text-right">{{(workOrder.finalAcceptanceReworkCostSummary?.total ? workOrder.finalAcceptanceReworkCostSummary?.total : 0) | currency}}</td>
+                <td></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-4" *ngIf="editDonatedResources">
+          <div class="row">
+            <div class="col">
+              <span><strong>Donated Resources:</strong></span>
+            </div>
+            <div class="col text-right">
+              <lc-button buttonId="saveAssignmentButton"
+                         type="save"
+                         title="Save Work Order Donated Resources"
+                         ariaLabel="Save Work Order Donated Resources"
+                         (buttonClicked)="onSaveDonatedResources()"></lc-button>
+              <lc-button buttonId="cancelAssignmentButton"
+                         type="cancel"
+                         title="Cancel Work Order Donated Resources Change"
+                         ariaLabel="Cancel Work Order Donated Resources Change"
+                         (buttonClicked)="onCancelEditDonatedResources()"></lc-button>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col">
+              <lc-dropdown *ngIf="editDonatedResources" inputId="donatedResourcesDropdown"
+                           name="donatedResourcesDropdown"
+                           label="Donated Resources"
+                           loadingText="Loading..." placeHolder="None"
+                           [loading]="isDonatedResourcesLoading"
+                           [multiple]="true"
+                           [options]="donatedResourceOptions"
+                           [(ngModel)]="workOrder.donatedResources"
+                           [closeOnSelect]="false"></lc-dropdown>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row" *ngIf="fundingSources.length > 0">
+        <div class="col-8">
+          <div class="table-responsive" tabindex="0">
+            <table class="table table-striped" aria-label="CostsByFunding">
+              <thead>
+              <tr>
+                <th role="columnheader" scope="col">Project Center</th>
+                <th role="columnheader" scope="col">Expense Center</th>
+                <th role="columnheader" scope="col">Total Actual Cost</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let funding of fundingSources; index as index">
+                <td role="cell">{{funding.projectCenterName}}
+                  <span
+                    [popoverTitle]="'Appropriation Information'"
+                    [popover]="popTemplateGeneralData"
+                    [outsideClick]="true"
+                    class="fas fa-exclamation-circle"
+                    placement="right"
+                    triggers="mouseenter">
+                        </span>
+                  <ng-template #popTemplateGeneralData let-message="message">
+                    <strong>Fund ID:</strong> {{funding?.fundId}}<br/>
+                    <strong>Functional Area:</strong> {{funding?.functionalArea}}<br/>
+                    <strong>Fund Target:</strong> {{funding?.target | currency}}<br/>
+                    <strong>Fund Start Date:</strong> {{funding?.beginDate | dmlesDate}}<br/>
+                    <strong>Fund End Date:</strong> {{funding?.endDate | dmlesDate}}<br/>
+                  </ng-template>
+                </td>
+                <td role="cell">{{funding.expenseCenterName}}</td>
+                <td role="cell">{{funding.total | currency}}</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </lc-expand-collapse>
+
+  <div class="mt-2" *ngIf="editAssignment">
+    <lc-work-order-assignment [workOrder]="workOrder"
+                              [assignment]="selectedAssignment"
+                              [isEdit]="editAssignment"
+                              [isClone]="assignmentCloneMode"
+                              (update)="onUpdateAssignment($event)"
+                              (cancel)="onCancelAssignment()"></lc-work-order-assignment>
+  </div>
+  <div class="mt-2">
+    <lc-data-wrapper #assignmentsDataWrapper [settings]="assignmentsDataWrapperSettings"
+                     [dataList]="workOrder.assignments" (headerButtonClicked)="assignmentButtonClicked($event)">
+      <div class="table-responsive" tabindex="0">
+        <table id="workOrderAssignments" class="table table-striped"
+               aria-label="Work order assignments"
+               [attr.aria-rowcount]="workOrder.assignments?.length">
+          <thead>
+          <tr>
+            <th scope="col">Lead Shop</th>
+            <th scope="col">Business Name</th>
+            <th scope="col">Shop Name</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Assigned Date</th>
+            <th scope="col">Required Completion Date</th>
+            <th scope="col">Reason</th>
+            <th scope="col">Contractor Name</th>
+            <th scope="col">Contract Number</th>
+            <th scope="col">Contract Type</th>
+            <th scope="col">Phone Number</th>
+            <th scope="col">One Time</th>
+            <th scope="col" class="text-right">Estimated Costs</th>
+            <th scope="col" class="text-right">Actual Costs</th>
+            <th scope="col" class="text-right">Rework Costs</th>
+            <td style="width: 100px;"></td>
+          </tr>
+          </thead>
+          <tbody>
+          <ng-container *ngFor="let assignment of workOrder.assignments; index as index">
+            <tr *ngIf="assignment.assignmentId"
+                id="assignment-row{{index}}" class="cursor-pointer"
+                (click)="assignmentRowClick(assignment, index)"
+                [ngClass]="index === selectedIndex ? 'bg-primary': ''">
+              <td>{{assignment.isLeadShop ? 'Yes' : 'No'}}</td>
+              <th scope="row" class="font-weight-normal">{{assignment.businessContactRef?.name}}</th>
+              <td>{{assignment.skillRef?.name}}</td>
+              <td>{{assignment.personnel?.contact?.firstName}} {{assignment.personnel?.contact?.lastName}}</td>
+              <td>{{assignment.assignedDate | dmlesDate}}</td>
+              <td>{{assignment.requiredCompletionDate | dmlesDate}}</td>
+              <td>{{assignment.reason}}</td>
+              <td>{{assignment.contract?.contractorName}}</td>
+              <td>{{assignment.contract?.contractNumber}}</td>
+              <td>{{assignment.contract?.contractType}}</td>
+              <td>{{assignment.contract?.phoneNumber}}</td>
+              <td>{{assignment.contract?.oneTime ? 'Yes' : 'No'}}</td>
+              <td class="text-right">
+                {{(assignment.estimatedCosts?.total ? assignment.estimatedCosts?.total : 0) | currency}}
+              </td>
+              <td class="text-right">
+                {{(assignment.actualCostSummary?.total ? assignment.actualCostSummary?.total : 0) | currency}}
+              </td>
+              <td class="text-right">
+                {{(assignment.reworkCosts?.total ? assignment.reworkCosts?.total : 0) | currency}}
+              </td>
+              <td class="text-right">
+                <div *ngIf="!assignment.isMarkedForDelete && isAllowedToUpdateAssignments && !isEditDisabled"
+                     class="btn-group pr-1" role="group" aria-label="assignment edit and delete actions">
+                  <lc-button (buttonClicked)="assignmentRowClick(assignment, index)" [otherUseBtnPrimary]="false"
+                             classes="btn-link p-0" icon="fa-eye" buttonId="viewAssignment{{index}}"
+                             title="View Assignment" type="other">
+                  </lc-button>
+                  <span class="vertical-line-right mr-2 ml-2"></span>
+                  <lc-button (buttonClicked)="onEditAssignment(assignment, index)" [otherUseBtnPrimary]="false"
+                             classes="btn-link p-0" icon="fa-edit" buttonId="editAssignment{{index}}"
+                             title="Edit Assignment" type="other">
+                  </lc-button>
+                  <span class="vertical-line-right mr-2 ml-2"></span>
+                  <lc-button (buttonClicked)="onDeleteAssignment(assignment)" [otherUseBtnPrimary]="false"
+                          classes="btn-link p-0" icon="fa-trash" buttonId="deleteAssignment{{index}}"
+                          title="Delete Assignment" type="other">
+                  </lc-button>
+                </div>
+                <div *ngIf="assignment.isMarkedForDelete && isAllowedToUpdateAssignments" class="btn-group pr-1"
+                     role="group" aria-label="assignment delete actions">
+                  <lc-button (buttonClicked)="onCancelDeleteAssignment(assignment)" [otherUseBtnPrimary]="false"
+                          classes="btn-link p-0" icon="fa-times" buttonId="cancelRemoveAssignmentButton{{index}}"
+                          title="Cancel Delete" type="other">
+                  </lc-button>
+                  <span class="vertical-line-right mr-2 ml-2"></span>
+                  <lc-button (buttonClicked)="onConfirmRemoveAssignment(index, assignment)" [otherUseBtnPrimary]="false"
+                          classes="btn-link p-0" icon="fa-check" buttonId="confirmRemoveAssignmentButton{{index}}"
+                          title="Confirm Delete" type="other">
+                  </lc-button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="!assignment.assignmentId">
+              <td colspan="16" class="text-center">
+                No records found
+              </td>
+            </tr>
+          </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+  <div class="mt-2">
+    <ng-container *ngIf="selectedAssignment?.assignmentId">
+      <lc-work-order-assignment-estimated-costs [workOrder]="workOrder"
+                                                [assignment]="selectedAssignment"
+                                                (costsUpdated)="refresh()"
+                                                [isEditDisabled]="isEditDisabled"
+                                                (editTriggered)="onEditTriggered($event)"></lc-work-order-assignment-estimated-costs>
+      <lc-work-order-assignment-rework-costs [assignment]="selectedAssignment"></lc-work-order-assignment-rework-costs>
+      <lc-work-order-assignment-actual-costs [workOrder]="workOrder"
+                                             [assignment]="selectedAssignment"
+                                             (costsUpdated)="refresh()"
+                                             [isEditDisabled]="isEditDisabled"
+                                             (editTriggered)="onEditTriggered($event)"></lc-work-order-assignment-actual-costs>
+    </ng-container>
+  </div>
+
+</ng-container>

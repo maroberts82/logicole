@@ -1,0 +1,119 @@
+<lc-data-wrapper *ngIf="!isSubComponentAdding"
+                 #subComponentsForPrimeWrapper
+                 [settings]="subComponentsForPrimeWrapperSettings"
+                 [isLoading]="loadingSubComponentsForPrime"
+                 [pagingSelections]="subComponentsPagingSelections"
+                 (headerButtonClicked)="onHeaderButtonClick($event)"
+                 (refreshButtonClicked)="loadSubComponentsForPrime()"
+                 (dataDisplayUpdated)="subComponentsDataUpdated($event)">
+  <table id="subComponentsForPrimeTable" class="table table-striped" aria-label="RPE Sub Components">
+    <thead>
+    <tr>
+      <th *ngIf="isMultiSelectEnabled" scope="col" class="text-center no-padding switch-column">
+        <lc-checkbox checkBoxId="selectAllCheckbox"
+                     ariaLabel="Click to select all or unselect all"
+                     title="Click to select all or unselect all"
+                     (change)="onSelectAllSwitchClick()"
+                     [(ngModel)]="isAllSelected">
+        </lc-checkbox>
+      </th>
+      <th scope="col">Identifier</th>
+      <th scope="col">Type</th>
+      <th scope="col">Nomenclature</th>
+      <th scope="col">Organization</th>
+      <th scope="col">Facility Name</th>
+      <th scope="col">Room Number</th>
+      <th scope="col">Room Name</th>
+      <th scope="col">Record Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let subComponent of displaySubComponentsForPrime; trackBy: trackSubComponents; index as i" id="{{'subComponent' + i}}">
+      <td *ngIf="isMultiSelectEnabled" class="text-center pt-1 pr-0 pb-0 pl-0">
+        <lc-checkbox checkBoxId="checkBox{{i}}"
+                     [(ngModel)]="subComponent['selected']"
+                     ariaLabel="Click to select all or unselect all"
+                     title="Click to select all or unselect all">
+        </lc-checkbox>
+      </td>
+      <th scope="row" class="font-weight-normal">
+        <a id="{{'subComponentLink' + i}}"
+           href="javascript:void(0);"
+           title="View equipment details"
+           (click)="onSubComponentClick(subComponent)">
+          {{subComponent.identifier}}
+        </a>
+      </th>
+      <td>{{subComponent.assetType}}</td>
+      <td>{{subComponent.nomenclatureRef?.nomenclatureText}}</td>
+      <td>{{subComponent.managedByNodeRef?.name}}</td>
+      <td>{{subComponent.locationInformation.facilityRef?.name}}</td>
+      <td>{{subComponent.locationInformation?.spaceRef?.identifier}}</td>
+      <td>{{subComponent.locationInformation?.spaceRef?.localName}}</td>
+      <td [ngClass]="subComponent.isActive?'text-success':'text-danger'">
+        <strong>{{subComponent.isActive | lcActiveInactive}}</strong>
+      </td>
+    </tr>
+    <tr *ngIf="displaySubComponentsForPrime === null || displaySubComponentsForPrime.length === 0">
+      <td class="text-center" [attr.colspan]="isMultiSelectEnabled ? 8 : 7">
+        No Sub Components found
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</lc-data-wrapper>
+<lc-data-wrapper *ngIf="isSubComponentAdding"
+                 #subComponentsNoPrimeWrapper
+                 [settings]="subComponentsNoPrimeWrapperSettings"
+                 [isLoading]="loadingSubComponentsNoPrime"
+                 [pagingSelections]="subComponentsPagingSelections"
+                 (headerButtonClicked)="onHeaderButtonNoPrimeClick($event)"
+                 (refreshButtonClicked)="loadSubComponentsNoPrime()"
+                 (dataDisplayUpdated)="subComponentsNoPrimeDataUpdated($event)">
+  <table id="subComponentsNoPrimeTable" class="table table-striped" aria-label="Available RPE Sub Components">
+    <thead>
+    <tr>
+      <th *ngIf="isMultiSelectNoPrimeEnabled" scope="col" class="text-center no-padding switch-column">
+        <lc-checkbox checkBoxId="selectAllNoGroupCheckbox"
+                     ariaLabel="Click to select all or unselect all"
+                     title="Click to select all or unselect all"
+                     (change)="onSelectAllNoPrimeSwitchClick()"
+                     [(ngModel)]="isAllSelected">
+        </lc-checkbox>
+      </th>
+      <th scope="col">Identifier</th>
+      <th scope="col">Type</th>
+      <th scope="col">Nomenclature</th>
+      <th scope="col">Organization</th>
+      <th scope="col">Facility Name</th>
+      <th scope="col">Room Number</th>
+      <th scope="col">Room Name</th>
+      <th scope="col">Record Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let subComponent of displaySubComponentsNoPrime; trackBy: trackSubComponents; index as i" id="{{'subComponentNoPrime' + i}}">
+      <td *ngIf="isMultiSelectNoPrimeEnabled" class="text-center pt-1 pr-0 pb-0 pl-0">
+        <lc-checkbox checkBoxId="checkBox{{i}}"
+                     [(ngModel)]="subComponent['selected']"
+                     ariaLabel="Click to select all or unselect all"
+                     title="Click to select all or unselect all">
+        </lc-checkbox>
+      </td>
+      <td>{{subComponent.identifier}}</td>
+      <td>{{subComponent.assetType}}</td>
+      <td>{{subComponent.nomenclatureRef?.nomenclatureText}}</td>
+      <td>{{subComponent.managedByNodeRef?.name}}</td>
+      <td>{{subComponent.locationInformation?.facilityRef?.name}}</td>
+      <td>{{subComponent.locationInformation?.spaceRef?.identifier}}</td>
+      <td>{{subComponent.locationInformation?.spaceRef?.localName}}</td>
+      <td [ngClass]="subComponent.isActive?'text-success':'text-danger'">
+        <strong>{{subComponent.isActive | lcActiveInactive}}</strong>
+      </td>
+    </tr>
+    <tr *ngIf="displaySubComponentsNoPrime === null || displaySubComponentsNoPrime.length === 0">
+      <td class="text-center" [attr.colspan]="isMultiSelectNoPrimeEnabled ? 8 : 7">No records found</td>
+    </tr>
+    </tbody>
+  </table>
+</lc-data-wrapper>

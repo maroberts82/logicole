@@ -1,0 +1,156 @@
+<lc-data-wrapper
+    #cobieZoneImportWrapper
+    [isLoading]="isLoading"
+    [settings]="cobieZoneImportWrapperSettings"
+    (allDataUpdated)="allDataUpdated($event)"
+    (dataDisplayUpdated)="dataDisplayUpdated($event)"
+    (headerButtonClicked)="headerButtonClicked($event)"
+    (refreshButtonClicked)="loadCOBieZoneImports()">
+
+  <div class="table-responsive" tabindex="0">
+    <form #cobieZoneImportForm="ngForm" id="cobieZoneImportForm" name="cobieZoneImportForm">
+      <table class="table table-striped table-sm m-0" role="table"
+             [attr.aria-label]="cobieZoneImportWrapperSettings.title"
+             [attr.aria-rowcount]="cobieZoneImportWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th *ngIf="isAdvancedOptionsEnabled" scope="col"
+              class="text-center no-padding switch-column">
+            <lc-checkbox
+              ariaLabel="Click to select all or un-select all"
+              checkBoxId="selectAllZonesCheckbox"
+              name="selectAllZonesCheckbox"
+              title="Click to select all or un-select all"
+              (change)="toggleAllCheckboxes(isAllSelected)"
+              [(ngModel)]="isAllSelected">
+            </lc-checkbox>
+          </th>
+          <th role="columnheader" scope="col" class="text-nowrap" *ngIf="!isAdvancedOptionsEnabled">Actions</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Zone Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Zone Type</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Room Numbers</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Zone Description</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Process Error Message</th>
+        </tr>
+        </thead>
+
+        <tbody role="rowgroup">
+        <tr role="row" id="{{'cobieZoneImportSummaryEdit' + i}}"
+            *ngFor="let cobieZoneImportSummary of displayedCobieZoneImportSummaries; index as i">
+          <td *ngIf="isAdvancedOptionsEnabled" role="cell">
+            <lc-checkbox
+              ariaLabel="Click to select the record"
+              checkBoxId="cobieZoneImportCheckbox{{i}}"
+              name="cobieZoneImportCheckbox{{i}}"
+              title="Click to select the record"
+              [(ngModel)]="cobieZoneImportSummary.selected">
+            </lc-checkbox>
+          </td>
+
+          <td role="cell" *ngIf="!isAdvancedOptionsEnabled">
+            <div *ngIf="canShowEditZones">
+              <span *ngIf="isEditingThisRow(cobieZoneImportSummary)" class="text-nowrap">
+                <lc-button
+                  buttonId="saveZoneButton{{i}}"
+                  type="save"
+                  classes="btn-sm"
+                  (buttonClicked)="saveZone(cobieZoneImportSummary)">
+                </lc-button>
+                <lc-button
+                  buttonId="cancelZoneButton{{i}}"
+                  type="cancel"
+                  title=""
+                  classes="btn-sm"
+                  (buttonClicked)="cancelZone()">
+                </lc-button>
+              </span>
+
+              <span *ngIf="!isEditingThisRow(cobieZoneImportSummary)">
+                <lc-button
+                  buttonId="editZoneButton{{i}}"
+                  type="edit"
+                  title=""
+                  classes="btn-sm"
+                  [isDisabled]="isEditingAnyRow()"
+                  (buttonClicked)="editZone(cobieZoneImportSummary)">
+                </lc-button>
+              </span>
+            </div>
+          </td>
+
+          <ng-container *ngIf="isEditingThisRow(cobieZoneImportSummary)">
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'zoneName' + i}}"
+                label="Zone Name"
+                name="{{'zoneName' + i}}"
+                title="Zone Name"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="cobieZoneImportSummary.zoneName">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel='text'
+                inputId="{{'zoneCategory' + i}}"
+                label="Zone Type"
+                name="{{'zoneCategory' + i}}"
+                title="Zone Type"
+                [closeOnSelect]="true"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [options]="zoneTypeList"
+                [searchUntilTermFound]="true"
+                [virtualScroll]="true"
+                [(ngModel)]="cobieZoneImportSummary.zoneCategory">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel="text"
+                inputId="{{'roomNumbers' + i}}"
+                label="Room Numbers"
+                name="{{'roomNumbers' + i}}"
+                title="Room Numbers"
+                [closeOnSelect]="false"
+                [hideLabel]="true"
+                [options]="roomNumberList"
+                [multiple]="true"
+                [(ngModel)]="cobieZoneImportSummary.roomNumbers">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'zoneDescription' + i}}"
+                label="Zone Description"
+                name="{{'zoneDescription' + i}}"
+                title="Zone Description"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="cobieZoneImportSummary.zoneDescription">
+              </lc-text-input>
+            </td>
+            <td role="cell">{{cobieZoneImportSummary?.processErrorMessage}}</td>
+          </ng-container>
+
+          <ng-container *ngIf="!isEditingThisRow(cobieZoneImportSummary)">
+            <td role="cell">{{cobieZoneImportSummary?.zoneName}}</td>
+            <td role="cell">{{cobieZoneImportSummary?.zoneCategory}}</td>
+            <td role="cell">{{cobieZoneImportSummary?.roomNumbers?.join(';')}}</td>
+            <td role="cell">{{cobieZoneImportSummary?.zoneDescription}}</td>
+            <td role="cell">{{cobieZoneImportSummary?.processErrorMessage}}</td>
+          </ng-container>
+        </tr>
+        <tr role="row"
+            *ngIf="displayedCobieZoneImportSummaries === null || displayedCobieZoneImportSummaries.length === 0">
+          <td role="cell" colspan="6" class="text-center">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </form>
+  </div>
+</lc-data-wrapper>

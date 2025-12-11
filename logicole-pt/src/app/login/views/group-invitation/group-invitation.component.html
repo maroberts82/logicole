@@ -1,0 +1,122 @@
+<lc-security-card (acknowledgeClicked)="loginService.securityAccepted=true"
+                  *ngIf="!loginService.securityAccepted">
+</lc-security-card>
+<!-- added explicit class 'd-none' to prevent flash while securityAccepted is determined -->
+<div id="groupInvitationDiv" [class.d-none]="!loginService.securityAccepted" class="mb-5 d-none">
+  <span class="sr-only" role="alert" aria-live="assertive">Group Invitation page loaded</span>
+  <form name="identificationForm" class="form-horizontal">
+    <div class="card">
+      <div class="card-header bg-gradient-secondary text-white">
+        <span class="h4">Access Invitation</span>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info alert-dismissible" role="alert">
+          <div class="row">
+            <div class="col-11">
+              <span tabindex="0" aria-label="Instructions for accepting the invitation follow."><i class="fas fa-info-circle" aria-hidden="true"></i> Instructions: </span>
+              <ol role="list">
+                <li role="listitem">Complete the identification information, review the organization access and roles, and
+                  then click
+                  Decline Invitation or Accept Invitation.
+                </li>
+                <li role="listitem">If you cancel the invitation, nothing else is needed.</li>
+                <li role="listitem">If you accept the invitation, an Access Manager will review the data, and then approve
+                  or deny the invitation.
+                </li>
+                <li role="listitem">Finally the system will notify you via email.</li>
+              </ol>
+            </div>
+            <div class="col-1">
+              <button type="button" class="close" data-dismiss="alert" aria-label="Click to close the Instructions panel." role="button"><span
+                      aria-hidden="true">&times;</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-xl-6">
+            <lc-profile-identification [newUserProfile]="newUserProfile"
+                                       [invitationMode]="true"></lc-profile-identification>
+          </div>
+          <div class="col-xl-6">
+            <div class="card">
+              <div class="card-header">Access and Roles</div>
+              <div class="card-body">
+                <div class="row">
+                  <div [ngClass]="(profileIdentificationComponent.userProfileEdit?.assignableRoleRefs?.length > 0 || profileIdentificationComponent.userProfileEdit?.isAllAssignableRoles) ? 'col-md-4' : 'col-md-6'">
+                    <strong tabindex="0">Scope Of</strong>
+                    <div style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                      <p class="mb-1" *ngFor="let node of scopedOrganizationRefs | orderBy:'name'">{{node.name}}</p>
+                    </div>
+                  </div>
+                  <div [ngClass]="(profileIdentificationComponent.userProfileEdit?.assignableRoleRefs?.length > 0 || profileIdentificationComponent.userProfileEdit?.isAllAssignableRoles) ? 'col-md-4' : 'col-md-6'">
+                    <dl>
+                      <dt class="no-bottom-margin" tabindex="0" id="atlevel">At Level</dt>
+                      <dd role="definition" aria-labelledby="atlevel">{{levelName}}</dd>
+                    </dl>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <strong tabindex="0">Access To</strong>
+                    <div style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                      <lc-loading-icon *ngIf="isLoadingAccessTo"></lc-loading-icon>
+                      <ng-container *ngIf="!isLoadingAccessTo">
+                        <p class="mb-1" *ngFor="let node of scopeCovers | orderBy:'name'">{{node.name}}</p>
+                      </ng-container>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <strong tabindex="0">Roles Selected</strong>
+                    <div style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                      <p class="mb-1" *ngFor="let role of assignedRoles | orderBy:'name'">{{role.name}}</p>
+                    </div>
+                  </div>
+                  <div class="col" *ngIf="profileIdentificationComponent.userProfileEdit?.assignableRoleRefs?.length > 0 || profileIdentificationComponent.userProfileEdit?.isAllAssignableRoles">
+                    <strong tabindex="0">Assignable Roles Selected</strong>
+                    <div *ngIf="profileIdentificationComponent.userProfileEdit?.isAllAssignableRoles"
+                         tooltip="This user will be able to assign all roles within their Organization Access scope to other users"
+                         placement="top"
+                         aria-label="This user will be able to assign all roles within their Organization Access scope to other users">
+                      All Assignable Roles
+                    </div>
+                    <div *ngIf="profileIdentificationComponent.userProfileEdit?.assignableRoleRefs?.length > 0"
+                         style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                      <p class="mb-1" *ngFor="let assignableRole of profileIdentificationComponent.userProfileEdit.assignableRoleRefs | orderBy:'name'; index as i"
+                         id="{{'assignable-role' + i}}">{{assignableRole.name}}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer" role="navigation">
+        <lc-button type="other" (buttonClicked)="goToLogin()" buttonId="closeButton" text="Close" [ariaLabel]="'Close the application invitation'"
+                   title="Close the application invitation" [titleAsTooltip]="true" tooltipPlacement="top">
+        </lc-button>
+        <div class="float-right">
+          <lc-button type="other" (buttonClicked)="declineInvitation()" buttonId="declineInvitationButton"
+                     [otherUseBtnPrimary]="false"
+                     text="Decline Invitation"
+                     icon="fa-remove"
+                     title="Decline the application invitation" [titleAsTooltip]="true" tooltipPlacement="top"
+                     classes="btn-danger"
+                     tabindex="0"
+                     [ariaLabel]="'Decline Invitation button. Click to decline the application invitation. This button will be unavailable if any of the required fields on the Identification form are omitted.'">
+          </lc-button>
+          <lc-button type="other" (buttonClicked)="acceptInvitation()" buttonId="acceptInvitationButton"
+                     [otherUseBtnPrimary]="false"
+                     text="Accept Invitation"
+                     icon="fa-check-circle"
+                     title="Accept the application invitation" [titleAsTooltip]="true" tooltipPlacement="top"
+                     classes="btn-success"
+                     tabindex="0"
+                     [ariaLabel]="'Accept Invitation button. Click to accept the application invitation. This button will be unavailable if any of the required fields on the Identification form are omitted.'"
+                     [isDisabled]="this.profileIdentificationComponent.profileIdentificationForm.invalid">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

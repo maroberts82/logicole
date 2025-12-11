@@ -1,0 +1,71 @@
+<div class="row mb-2">
+  <div class="col">
+    <a id="orgFinderCollapseExpand" href="#" (click)="updateCollapse($event)" role="button" aria-label="Collapse/Expand Org Finder">{{collapseExpandFindTxt}}</a>
+  </div>
+</div>
+
+<div class="row mb-2 animated fadeIn" [collapse]="isFindCollapsed">
+  <div class="col">
+    <form name="findAnOrgForm" (submit)="organizationService.findOrg()">
+      <div class="input-group">
+        <input #findInput
+               type="text"
+               class="form-control"
+               [required]="organizationService.orgToFindRequired"
+               placeholder="Find an organization"
+               aria-label="Find an organization"
+               [(ngModel)]="organizationService.orgToFind"
+               name="findOrgInput">
+        <div class="input-group-append">
+          <button id="searchForOrgButton" type="submit" class="btn btn-primary"
+                  title="Click to find another organization"
+                  aria-label="Search for another organization"
+                  role="button">
+            <i class="fas fa-search input-group-fa" id="findOrgButton"></i>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row mb-2 animated fadeIn" [collapse]="isFindCollapsed" *ngIf="organizationService.findSubmitted">
+  <div class="col">
+    <div class="card" *ngIf="!organizationService.searchingOrgs">
+      <div class="card-body" style="max-height: 15em; overflow: auto; overflow-x: hidden;">
+        <div *ngIf="organizationService.orgsFound.length>0; else noOrgs">
+          <ul class="list-group list-group-flush" [attr.aria-label]="'Organization search results:' + organizationService.orgsFound.length + ' returned'" role="list">
+            <li class="list-group-item list-group-item-action" tabindex="0" role="listitem"
+                *ngFor="let org of organizationService.orgsFound | orderBy:'name'"
+                (click)="useOrgFound(org)" (dblclick)="useOrgFound(org)"
+                (keyup.enter)="useOrgFound(org)">
+                        <span popoverTitle="Summary"
+                              placement="{{popoverPlacement}}"
+                              [attr.aria-label]="org.organizationIdentifier + ' ' + org.name + ': Click to select'"
+                              container="body"
+                              [popover]="popTemplate"
+                              triggers="hover">
+                          {{org.organizationIdentifier}} {{org.name}}
+                        </span>
+              <ng-template #popTemplate let-message="message">
+                <i>Click the organization to view its tree location and further details.</i>
+                <hr class="mt-sm-1 mb-sm-1">
+                <b>Level:</b> {{org.organizationTypeRef.name}}<br>
+                <b>Hierarchy:</b> {{org.organizationHierarchy}}
+              </ng-template>
+            </li>
+          </ul>
+        </div>
+
+        <ng-template #noOrgs>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              No matching organizations found
+            </li>
+          </ul>
+        </ng-template>
+
+      </div>
+    </div>
+  </div>
+</div>

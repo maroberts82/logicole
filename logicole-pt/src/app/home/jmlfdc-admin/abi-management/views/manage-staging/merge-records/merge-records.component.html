@@ -1,0 +1,581 @@
+<div class="alert alert-warning" role="alert" *ngIf="showConfirmResetPrompt">
+  <strong class="mr-2">Are you sure you wish to reset the master record to the values from Record Identifier
+    '{{recordToCopy.recordIdentifier}}'?</strong>
+  <lc-button buttonId="confirmResetYesButton" type="yes" (buttonClicked)="onConfirmReset()"></lc-button>
+  <lc-button buttonId="confirmResetNoButton" type="no" (buttonClicked)="onCancelReset()"></lc-button>
+</div>
+<p *ngIf="showHasCriticalItemInfo" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+  One or more of the selected records have a critical item category attribute.
+</p>
+<div *ngIf="joinStagingRecordsState">
+  <table class="table table-sm table-bordered mt-2">
+    <thead>
+      <tr>
+        <th style="width: 5%">Record ID</th>
+        <th style="width: 10%">Enterprise Product Identifier</th>
+        <th style="width: 5%">MMC Product Identifiers</th>
+        <th style="width: 20%">Manufacturer</th>
+        <th style="width: 10%">Manufacturer Catalog Number</th>
+        <th style="width: 10%">NDC</th>
+        <th style="width: 10%">Common Model</th>
+        <th style="width: 10%">Short Item Description</th>
+        <th style="width: 10%">Product Status</th>
+        <th style="width: 5%">Site Count</th>
+        <th style="width: 5%">Equipment Count</th>
+        <th style="width: 10%">Catalog Source</th>
+        <th style="width: 10%">Record Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let associatedRecord of joinStagingRecordsState.joinCandidates; index as i"
+        id="{{'associated-record' + i}}">
+        <td style="text-align: center">
+          <lc-button buttonId="resetButton{{ associatedRecord.recordIdentifier }}" type="other"
+            [text]="associatedRecord.recordIdentifier" classes="btn-sm btn-info"
+            title="Click on this field to reset the master record from this record" [titleAsTooltip]="true"
+            (buttonClicked)="copyRecordToMaster(associatedRecord)"></lc-button>
+        </td>
+        <td>{{ associatedRecord.enterpriseProductIdentifier }}</td>
+
+        <td>
+          <ul>
+            <li *ngFor="let row of associatedRecord.mmcProductIdentifiers">{{ row }}</li>
+          </ul>
+        </td>
+
+
+        <td>{{ associatedRecord.manufacturer }}</td>
+        <td>{{ associatedRecord.manufacturerCatalogNumber }}</td>
+        <td>{{ associatedRecord.ndc }}</td>
+        <td>{{ associatedRecord.commonModel }}</td>
+        <td>{{ associatedRecord.shortItemDescription }}</td>
+        <td>{{ associatedRecord.productStatus }}</td>
+        <td>
+          <div style="text-align: center"><i class="badge badge-dark">{{ associatedRecord.siteCount }}</i></div>
+        </td>
+        <td>
+          <div style="text-align: center"><i class="badge badge-dark">{{ associatedRecord.equipmentCount }}</i></div>
+        </td>
+        <td>{{ associatedRecord.catalogSource }}</td>
+        <td>{{ associatedRecord.recordStatus }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <lc-button buttonId="backToSearchResultsButton" type="back" title="Back to Search Results" [titleAsTooltip]="true"
+    (buttonClicked)="onBackToSearchResultsClicked()">
+  </lc-button>
+  <div class="float-right">
+    <lc-button *ngIf="abiStagingJoinManagementService.showSaveMergedRecordButton" type="save" text="Save Merged Record"
+      buttonId="saveMergedRecordButton" (buttonClicked)="onSaveMergedRecordClicked()">
+    </lc-button>
+    <lc-button *ngIf="abiStagingJoinManagementService.showFinalizeMergedRecordButton"
+      buttonId="finalizeMergedRecordButton" type="other" icon="fa-check" text="Finalize Merged Record"
+      title="Click to finalize merged record" [titleAsTooltip]="true" (buttonClicked)="onFinalizeMergedRecordClicked()">
+    </lc-button>
+  </div>
+</div>
+
+<div id="basicProductInfo" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="basicProductInfoCollapsed=!basicProductInfoCollapsed"
+      (keyup.enter)="basicProductInfoCollapsed=!basicProductInfoCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="basicProductInfoCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Basic Product
+      Information
+    </span>
+  </div>
+  <div class="card-body" [attr.aria-expanded]="!basicProductInfoCollapsed" [collapse]="basicProductInfoCollapsed">
+    <lc-join-object-picker opId="enterpriseProductIdentifierGroup" opLabel="Enterprise Product Identifier Information"
+      [opDestinationModel]="joinStagingRecordsState.masterRecord"
+      [opSourceModelList]="joinStagingRecordsState.joinCandidates"
+      [opLabelPropertyObjectArray]="enterpriseProductPropertyArray">
+    </lc-join-object-picker>
+    <hr>
+    <lc-join-typeahead-picker tapId="manufacturer" tapLabel="Manufacturer"
+      [tapDestinationModel]="joinStagingRecordsState.masterRecord"
+      [tapSourceModelList]="joinStagingRecordsState.joinCandidates" tapPropertyName="manufacturer"
+      [typeaheadList]="abiTypeAheadService.manufacturerTypeaheadList">
+    </lc-join-typeahead-picker>
+    <hr>
+    <lc-join-string-picker spId="manufacturerCatalogNumber" spLabel="Manufacturer Catalog Number"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="manufacturerCatalogNumber">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="ndc" spLabel="NDC" [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="ndc">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-product-identifier-list-picker pilpId="secondaryProductIdentifiers"
+      pilpLabel="Secondary Product Identifiers" [pilpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [pilpSourceModelList]="joinStagingRecordsState.joinCandidates" pilpPropertyName="secondaryProductIdentifiers">
+    </lc-join-product-identifier-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="configurableItem" ddlLabel="Configurable Item"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="configurableItem"
+      [ddlValueList]="abiDropDownListsService.configurableItemList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="customizableItem" ddlLabel="Customizable Item"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="customizableItem"
+      [ddlValueList]="abiDropDownListsService.customizableItemList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="implant" ddlLabel="Implant"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="implant"
+      [ddlValueList]="abiDropDownListsService.implantList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="chargeableFlag" ddlLabel="Chargeable Flag"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="chargeableIndicator"
+      [ddlValueList]="abiDropDownListsService.chargeableIndicatorList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="ehrFlag" ddlLabel="EHR Flag"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="ehrIndicator"
+      [ddlValueList]="abiDropDownListsService.ehrIndicatorList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="commodityType" ddlLabel="Commodity Type"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="commodityType"
+      [ddlValueList]="abiDropDownListsService.commodityTypeList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="productStatus" ddlLabel="Product Status"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="productStatus"
+      [ddlValueList]="abiDropDownListsService.productStatusList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-string-picker spId="productGroup" spLabel="Product Group"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="productGroup">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="productSubstituteGroup" spLabel="Product Substitute Group"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="productSubstituteGroup">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-file-upload-list-picker fulId="productImages" fulLabel="Product Images"
+      [fulDestinationModel]="joinStagingRecordsState.masterRecord"
+      [fulSourceModelList]="joinStagingRecordsState.joinCandidates" fulPropertyName="productImages">
+    </lc-join-file-upload-list-picker>
+    <hr>
+    <lc-join-string-picker spId="productUrl" spLabel="Product URL"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="productUrl">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-product-documentation-list-picker pdlpId="productDocumentation" pdlpLabel="Product Documentation"
+      [pdlpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [pdlpSourceModelList]="joinStagingRecordsState.joinCandidates" pdlpPropertyName="productDocumentation">
+    </lc-join-product-documentation-list-picker>
+    <hr>
+    <lc-join-string-picker spId="storageType" spLabel="Storage Type"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="storageType">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="commonModel" spLabel="Common Model"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="commonModel">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="clinicalDescription" spLabel="Clinical Description"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="clinicalDescription">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="shortItemDescription" spLabel="Short Item Description"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="shortItemDescription">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-text-area-picker tapId="longItemDescription" [tapRows]="6" tapLabel="Long Item Description"
+      [tapDestinationModel]="joinStagingRecordsState.masterRecord"
+      [tapSourceModelList]="joinStagingRecordsState.joinCandidates" tapPropertyName="longItemDescription">
+    </lc-join-text-area-picker>
+    <hr>
+    <lc-join-text-area-picker tapId="fullDescription" [tapRows]="6" tapLabel="Full Description"
+      [tapDestinationModel]="joinStagingRecordsState.masterRecord"
+      [tapSourceModelList]="joinStagingRecordsState.joinCandidates" tapPropertyName="fullDescription">
+    </lc-join-text-area-picker>
+  </div>
+</div>
+
+<div id="descriptiveAttributes" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="descriptiveAttributesCollapsed=!descriptiveAttributesCollapsed"
+      (keyup.enter)="descriptiveAttributesCollapsed=!descriptiveAttributesCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="descriptiveAttributesCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Descriptive
+      Attributes
+    </span>
+  </div>
+  <div class="card-body" [attr.aria-expanded]="!descriptiveAttributesCollapsed"
+    [collapse]="descriptiveAttributesCollapsed">
+    <lc-join-string-picker spId="productNoun" spLabel="Product Noun"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="productNoun">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="productType" spLabel="Product Type"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="productType">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-list-picker slpId="productComposition" slpLabel="Product Composition"
+      [slpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [slpSourceModelList]="joinStagingRecordsState.joinCandidates" slpPropertyName="productComposition">
+    </lc-join-string-list-picker>
+    <hr>
+    <lc-join-string-list-picker slpId="trademarkBrandnames" slpLabel="Trademark Brandnames"
+      [slpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [slpSourceModelList]="joinStagingRecordsState.joinCandidates" slpPropertyName="trademarkBrandnames">
+    </lc-join-string-list-picker>
+    <hr>
+    <lc-join-string-picker spId="age" spLabel="Age" [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="age">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="gender" ddlLabel="Gender"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="gender"
+      [ddlValueList]="abiDropDownListsService.genderList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-string-picker spId="sizeShape" spLabel="Size/Shape"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="sizeShape">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="color" spLabel="Color" [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="color">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="flavor" spLabel="Flavor" [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="flavor">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="fragrance" spLabel="Fragrance"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="fragrance">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="sterileNonsterile" ddlLabel="Sterile/Nonsterile"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="sterileNonsterile"
+      [ddlValueList]="abiDropDownListsService.sterileNonsterileList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="hazardCode" ddlLabel="Hazard Code"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="hazardCode"
+      [ddlValueList]="abiDropDownListsService.hazardCodeList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="latexCode" ddlLabel="Latex Code"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="latexCode"
+      [ddlValueList]="abiDropDownListsService.latexCodeList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="disposableReusable" ddlLabel="Disposable/Reusable"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="disposableReusable"
+      [ddlValueList]="abiDropDownListsService.disposableReusableList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-string-picker spId="diameter" spLabel="Diameter"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="diameter">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="volume" spLabel="Volume" [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="volume">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="weight" spLabel="Weight" [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="weight">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="lengthWidthHeight" spLabel="Length/Width/Height"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="lengthWidthHeight">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="lengthWidthHeight2" spLabel="Length/Width/Height 2"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="lengthWidthHeight2">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-list-picker slpId="productProperties" slpLabel="Product Properties"
+      [slpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [slpSourceModelList]="joinStagingRecordsState.joinCandidates" slpPropertyName="productProperties">
+    </lc-join-string-list-picker>
+    <hr>
+    <lc-join-string-list-picker slpId="locations" slpLabel="Locations"
+      [slpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [slpSourceModelList]="joinStagingRecordsState.joinCandidates" slpPropertyName="locations">
+    </lc-join-string-list-picker>
+    <hr>
+    <lc-join-string-list-picker slpId="miscellaneous" slpLabel="Miscellaneous"
+      [slpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [slpSourceModelList]="joinStagingRecordsState.joinCandidates" slpPropertyName="miscellaneous">
+    </lc-join-string-list-picker>
+  </div>
+</div>
+
+<div id="packaging" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="packagingCollapsed=!packagingCollapsed"
+      (keyup.enter)="packagingCollapsed=!packagingCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="packagingCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Packaging
+    </span>
+  </div>
+  <div class="card-body" [attr.aria-expanded]="!packagingCollapsed" [collapse]="packagingCollapsed">
+    <lc-join-packaging-list-picker [ppDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ppSourceModelList]="joinStagingRecordsState.joinCandidates">
+    </lc-join-packaging-list-picker>
+  </div>
+</div>
+
+<div id="relatedTaxonomies" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="relatedTaxonomiesCollapsed=!relatedTaxonomiesCollapsed"
+      (keyup.enter)="relatedTaxonomiesCollapsed=!relatedTaxonomiesCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="relatedTaxonomiesCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Related Taxonomies
+    </span>
+  </div>
+  <div class="card-body" [attr.aria-expanded]="!relatedTaxonomiesCollapsed" [collapse]="relatedTaxonomiesCollapsed">
+    <div *ngIf="showTaxonomyControl">
+      <lc-taxonomy-control [dtcInitialUnspscCode]="unspscCodeToSelect"
+        [dtcSelectedUnspscRecord]="dtcSelectedUnspscRecord" (cancelClicked)="onTaxonomyCancelButtonClicked()"
+        (updateClicked)="onTaxonomyUpdateButtonClicked($event)">
+      </lc-taxonomy-control>
+    </div>
+    <div *ngIf="!showTaxonomyControl">
+      <button id="editUnspcDataButton" class="btn btn-primary" (click)="onEditUnspscDataButtonClicked()">Edit UNSPSC
+        Data
+      </button>
+      <lc-join-object-picker opId="unspscGroup" opLabel="UNSPSC Information"
+        [opDestinationModel]="joinStagingRecordsState.masterRecord"
+        [opSourceModelList]="joinStagingRecordsState.joinCandidates" [opDestinationReadonly]="true"
+        [opLabelPropertyObjectArray]="unspscGroupObjectArray" class="d-block mt-2">
+      </lc-join-object-picker>
+      <lc-join-object-picker opId="hcpcsGroup" opLabel="HCPCS Information"
+        [opDestinationModel]="joinStagingRecordsState.masterRecord"
+        [opSourceModelList]="joinStagingRecordsState.joinCandidates"
+        [opLabelPropertyObjectArray]="hcpcsGroupObjectArray" class="d-block mt-2">
+      </lc-join-object-picker>
+      <lc-join-object-picker opId="deviceGroup" opLabel="Device Information"
+        [opDestinationModel]="joinStagingRecordsState.masterRecord"
+        [opSourceModelList]="joinStagingRecordsState.joinCandidates"
+        [opLabelPropertyObjectArray]="deviceGroupObjectArray" class="d-block mt-2">
+      </lc-join-object-picker>
+      <hr>
+      <lc-join-critical-item-picker ddlId="criticalItemCategory" ddlLabel="Critical Item Category"
+        [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+        [ddlSourceModelList]="joinStagingRecordsState.joinCandidates"
+        [ddlValueList]="abiDropDownListsService.criticalItemCategoryList" class="d-block mt-2">
+      </lc-join-critical-item-picker>
+    </div>
+  </div>
+</div>
+
+<div id="pharmaceuticalProductInformation" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer"
+      (click)="pharmaceuticalProductInformationCollapsed=!pharmaceuticalProductInformationCollapsed"
+      (keyup.enter)="pharmaceuticalProductInformationCollapsed=!pharmaceuticalProductInformationCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="pharmaceuticalProductInformationCollapsed ? 'fa-caret-right':'fa-caret-down'"></i>
+      Pharmaceutical Product Information
+    </span>
+  </div>
+  <div class="card-body" [attr.aria-expanded]="!pharmaceuticalProductInformationCollapsed"
+    [collapse]="pharmaceuticalProductInformationCollapsed">
+    <lc-join-drop-down-list-picker ddlId="brandGeneric" ddlLabel="Brand Generic"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="brandGeneric"
+      [ddlValueList]="abiDropDownListsService.brandGenericList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="deaCode" ddlLabel="DEA Code"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="deaCode"
+      [ddlValueList]="abiDropDownListsService.deaCodeList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-string-picker spId="dosageForm" spLabel="Dosage Form"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="dosageForm">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-drop-down-list-picker ddlId="drugCategory" ddlLabel="Drug Category"
+      [ddlDestinationModel]="joinStagingRecordsState.masterRecord"
+      [ddlSourceModelList]="joinStagingRecordsState.joinCandidates" ddlPropertyName="drugCategory"
+      [ddlValueList]="abiDropDownListsService.drugCategoryCodeList">
+    </lc-join-drop-down-list-picker>
+    <hr>
+    <lc-join-string-picker spId="drugStrength" spLabel="Drug Strength"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="drugStrength">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="drugUnit" spLabel="Drug Unit"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="drugUnit">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="genericId" spLabel="Generic ID"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="genericId">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="genericName" spLabel="Generic Name"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="genericName">
+    </lc-join-string-picker>
+  </div>
+</div>
+
+<div id="dataSourceCrossReferences" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="dataSourceCrossReferencesCollapsed=!dataSourceCrossReferencesCollapsed"
+      (keyup.enter)="dataSourceCrossReferencesCollapsed=!dataSourceCrossReferencesCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="dataSourceCrossReferencesCollapsed ? 'fa-caret-right':'fa-caret-down'"></i>
+      Data Source Cross References
+    </span>
+  </div>
+  <div class="card-body" [attr.aria-expanded]="!dataSourceCrossReferencesCollapsed"
+    [collapse]="dataSourceCrossReferencesCollapsed">
+    <lc-join-string-picker spId="ghxProductIdentifier" spLabel="GHX Product Identifier"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="ghxProductIdentifier">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-number-list-picker slpId="mmcProductIdentifiers" slpLabel="MMC Product Identifiers"
+      [slpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [slpSourceModelList]="joinStagingRecordsState.joinCandidates" slpPropertyName="mmcProductIdentifiers">
+    </lc-join-number-list-picker>
+    <hr>
+    <lc-join-string-picker spId="mmcPreferredProductIdentifier" spLabel="MMC Preferred Product Identifier"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="mmcPreferredProductIdentifier">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="scriptproManufacturer" spLabel="ScriptPro Manufacturer"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="scriptproManufacturer">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="ecriStandardizedManufacturer" spLabel="ECRI Standardized Manufacturer"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="ecriStandardizedManufacturer">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="ecriStandardizedCatalogNumber" spLabel="ECRI Standardized Catalog Number"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="ecriStandardizedCatalogNumber">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="ecriStandardizedProduct" spLabel="ECRI Standardized Product"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="ecriStandardizedProduct">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="ecriDeviceCode" spLabel="ECRI Device Code"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="ecriDeviceCode">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="ghxManufacturer" spLabel="GHX Manufacturer"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="ghxManufacturer">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-list-picker slpId="otherManufacturerNames" slpLabel="Other Manufacturer Names"
+      [slpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [slpSourceModelList]="joinStagingRecordsState.joinCandidates" slpPropertyName="otherManufacturerNames">
+    </lc-join-string-list-picker>
+    <hr>
+    <lc-join-string-picker spId="mmcPreferredProductIdentifier" spLabel="MMC Preferred Product Identifier"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="mmcPreferredProductIdentifier">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="spDrugCode" spLabel="SP Drug Code"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="spDrugCode">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="siteCount" spLabel="Site Count"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="siteCount">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-string-picker spId="equipmentCount" spLabel="Equipment Count"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="equipmentCount">
+    </lc-join-string-picker>
+  </div>
+</div>
+
+<div id="approvalInfo" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="approvalInformationCollapsed=!approvalInformationCollapsed"
+      (keyup.enter)="approvalInformationCollapsed=!approvalInformationCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="approvalInformationCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Approval
+      Information
+    </span>
+  </div>
+  <div class="card-body" [attr.aria-expanded]="!approvalInformationCollapsed" [collapse]="approvalInformationCollapsed">
+    <lc-join-string-picker spId="recordStatus" spLabel="Record Status"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="recordStatus">
+    </lc-join-string-picker>
+    <hr>
+    <lc-join-date-picker dpId="publishedDate" dpLabel="Published Date"
+      [dpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [dpSourceModelList]="joinStagingRecordsState.joinCandidates" dpPropertyName="publishedDate">
+    </lc-join-date-picker>
+    <hr>
+    <lc-join-date-picker dpId="updatedDate" dpLabel="Updated Date"
+      [dpDestinationModel]="joinStagingRecordsState.masterRecord"
+      [dpSourceModelList]="joinStagingRecordsState.joinCandidates" dpPropertyName="updatedDate">
+    </lc-join-date-picker>
+    <hr>
+    <lc-join-string-picker spId="approvedBy" spLabel="Approved By"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="approvedBy">
+    </lc-join-string-picker>
+  </div>
+</div>
+
+<div id="changeLog" class="card mt-2">
+  <div class="card-header">
+    <span class="h4 cursor-pointer" (click)="changeLogCollapsed=!changeLogCollapsed"
+      (keyup.enter)="changeLogCollapsed=!changeLogCollapsed" tabindex="0">
+      <i class="fas" [ngClass]="changeLogCollapsed ? 'fa-caret-right':'fa-caret-down'"></i>
+      Change Log
+    </span>
+  </div>
+  <div class="card-body" [attr.aria-expanded]="!changeLogCollapsed" [collapse]="changeLogCollapsed">
+    <lc-join-string-picker spId="approvalNote" spLabel="Approval Note"
+      [spDestinationModel]="joinStagingRecordsState.masterRecord"
+      [spSourceModelList]="joinStagingRecordsState.joinCandidates" spPropertyName="approvalNote">
+    </lc-join-string-picker>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-sm-4">
+    <lc-text-input inputId="catalogSource" label="Catalog Source" [isReadOnly]="true"
+      [(ngModel)]="joinStagingRecordsState.masterRecord.catalogSource"></lc-text-input>
+  </div>
+</div>

@@ -1,0 +1,1070 @@
+<div class="card border-0" *ngIf="!newAdd && !merge && index === -1">
+  <div class="navbar-form navbar-left">
+    <lc-button *ngIf="!isTransfer && !isDestruction && !assemblageService.isEditingDisabled"
+      buttonId="transferButton"
+      type="other"
+      icon="fas fa-arrow-circle-right"
+      [classes]="'btn btn-success float-left margin-10-e'"
+      [text]="'Transfer'"
+      [title]="'Inventory Transfer'"
+      [titleAsTooltip]="true"
+      tooltipPlacement="bottom"
+      ariaLabel="Inventory Transfer"
+      (buttonClicked)="transferLocation()">
+    </lc-button>
+    <lc-button *ngIf="!isTransfer && !isDestruction && !assemblageService.isEditingDisabled"
+      buttonId="destructionButton"
+      type="other"
+      icon="fas fa-gavel"
+      [classes]="'btn btn-success float-left margin-10-e'"
+      [text]="'Destruction'"
+      [title]="'Inventory Destruction'"
+      [titleAsTooltip]="true"
+      tooltipPlacement="bottom"
+      ariaLabel="Inventory Destruction"
+      (buttonClicked)="destroyLocation()">
+    </lc-button>
+  </div>
+</div>
+<div class="card-body" *ngIf="isTransfer">
+  <lc-search-input
+    inputId="assemblageSearchInput"
+    inputPlaceholder="Enter search text for Destination Assemblage"
+    [inputSearchText]="searchInput"
+    (searchCallback)="executeSearch($event)">
+  </lc-search-input>
+</div>
+
+<div *ngIf="searchButtonClicked && isTransfer" class="card-body">
+  <lc-data-wrapper
+    #assemblageSearchWrapper
+    [isLoading]="areResultsLoading"
+    [settings]="assemblageSearchWrapperSettings"
+    [pagingSelections]="assemblageSearchPagingSelections"
+    (allDataUpdated)="assemblageSearchAllDataUpdated($event)"
+    (dataDisplayUpdated)="assemblageSearchDataDisplayUpdated($event)"
+    (refreshButtonClicked)="executeSearch()">
+    <table id="assemblageSearchResultsTable" role="table" class="table table-striped table-sm m-0"
+           *ngIf="!areResultsLoading"
+           [attr.aria-label]="assemblageSearchWrapperSettings.title"
+           [attr.aria-rowcount]="assemblageSearchWrapper.recordCount + 1">
+      <thead role="rowgroup">
+      <tr>
+        <th role="columnheader" scope="col">Assemblage</th>
+        <th role="columnheader" scope="col">Associated Organization</th>
+        <th role="columnheader" scope="col">Build Control Number</th>
+        <th role="columnheader" scope="col">Stock Number</th>
+        <th role="columnheader" scope="col">Description</th>
+        <th role="columnheader" scope="col">Customer</th>
+      </tr>
+      </thead>
+      <tbody role="rowgroup">
+      <tr #row role="row" id="{{'destAssemblageSection' + i}}"
+          *ngFor="let assemblage of assemblageService.displayMassUpdateAssemblageSearchSummaries; trackBy: trackActiveAssemblageSectionSummary; index as i"
+          [style.background-color]="this.selectedDestinationAssemblage && this.selectedDestinationAssemblage.id && this.selectedDestinationAssemblage.id === assemblage.id? '#FFFACD':((i%2==0)?'#F5F5F5':'#FFFFFF')">
+        <td role="cell">
+          <a id="{{'assemblageName' + i}}"
+             href="javascript:void(0);"
+             title="Select Destination Assemblage"
+             (click)="onDestinationAssemblageClick(assemblage)">
+            {{assemblage.assemblage}}
+          </a>
+        </td>
+        <td role="cell">
+          {{assemblage.displayAssociatedOrganization}}
+        </td>
+        <td role="cell">
+          {{assemblage.buildControlNumber}}
+        <td role="cell">
+          {{assemblage.stockNumber}}
+        <td role="cell">
+          {{assemblage.description}}
+        </td>
+        <td role="cell">
+          {{assemblage.customerNodeRef.name}}
+        </td>
+      </tr>
+      <tr *ngIf="assemblageService.displayMassUpdateAssemblageSearchSummaries?.length === 0">
+        <td class="text-center" colspan="9">
+          No records found
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </lc-data-wrapper>
+</div>
+
+<div class="card border-0">
+  <div class="navbar-form navbar-left">
+    <lc-button buttonId="saveTransferButton"
+               type="save"
+               icon="fas fa-arrow-circle-right"
+               *ngIf="isTransfer"
+               [classes]="'btn btn-success float-left margin-10-e'"
+               [text]="'Save Transfer'"
+               [title]="'Save Inventory Transfer'"
+               [titleAsTooltip]="true"
+               tooltipPlacement="bottom"
+               ariaLabel="Save Inventory Transfer"
+               (buttonClicked)="saveTransferLocation()"></lc-button>
+    <lc-button buttonId="cancelTransferButton"
+               type="cancel"
+               icon="fas fa-arrow-circle-right"
+               *ngIf="isTransfer"
+               [classes]="'btn btn-success float-left margin-10-e'"
+               [text]="'Cancel Transfer'"
+               [title]="'Cancel Inventory Transfer'"
+               [titleAsTooltip]="true"
+               tooltipPlacement="bottom"
+               ariaLabel="Cancel Inventory Transfer"
+               (buttonClicked)="cancelTransferLocation()"></lc-button>
+    <lc-button buttonId="saveDestructionButton"
+               type="save"
+               icon="fas fa-arrow-circle-right"
+               *ngIf="isDestruction"
+               [classes]="'btn btn-success float-left margin-10-e'"
+               [text]="'Save Destruction'"
+               [title]="'Save Inventory Destruction'"
+               [titleAsTooltip]="true"
+               tooltipPlacement="bottom"
+               ariaLabel="Save Inventory Destruction"
+               (buttonClicked)="saveDestructionLocation()"></lc-button>
+    <lc-button buttonId="cancelDestructionButton"
+               type="cancel"
+               icon="fas fa-arrow-circle-right"
+               *ngIf="isDestruction"
+               [classes]="'btn btn-success float-left margin-10-e'"
+               [text]="'Cancel Destruction'"
+               [title]="'Cancel Inventory Destruction'"
+               [titleAsTooltip]="true"
+               tooltipPlacement="bottom"
+               ariaLabel="Cancel Inventory Destruction"
+               (buttonClicked)="cancelDestructionLocation()"></lc-button>
+  </div>
+</div>
+
+<lc-data-wrapper
+  *ngIf="isEquipment"
+  #assemblageLocationsWrapper
+  [isLoading]="areResultsLoading"
+  [settings]="assemblageLocationsEquipmentWrapperSettings"
+  (headerButtonClicked)="onHeaderButtonClicked($event)"
+  (allDataUpdated)="assemblageLocationSearchAllDataUpdated($event)"
+  (dataDisplayUpdated)="assemblageLocationSearchDataDisplayUpdated($event)">
+  <div class="table-responsive" tabindex="0"
+       style="overflow-x: scroll !important; white-space: nowrap; margin: 0 auto; display: block;">
+    <table role="table" class="table table-hover table-striped table-sm m-0"
+           *ngIf="!areResultsLoading"
+           [attr.aria-label]="assemblageLocationsEquipmentWrapperSettings.title"
+           [attr.aria-rowcount]="assemblageLocationsWrapperComponent?.recordCount + 1">
+      <thead role="rowgroup">
+      <tr>
+        <th role="columnheader" scope="col">Incomplete</th>
+        <th role="columnheader" scope="col"><span *ngIf="!incomplete" class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Location</th>
+        <th role="columnheader" scope="col">On Hand</th>
+        <th role="columnheader" scope="col" *ngIf="gain">Gain Type</th>
+        <th role="columnheader" scope="col" *ngIf="loss">Loss Type</th>
+        <th role="columnheader" scope="col" *ngIf="isTransfer">Destination Location</th>
+        <th role="columnheader" scope="col" *ngIf="isTransfer">Transfer Quantity</th>
+        <th role="columnheader" scope="col" *ngIf="isDestruction">Destruction Method</th>
+        <th role="columnheader" scope="col" *ngIf="isDestruction">Destruction Quantity</th>
+        <th role="columnheader" scope="col">Stratification</th>
+        <th role="columnheader" scope="col">Maintenance Activity</th>
+        <th role="columnheader" scope="col">Equipment Control Number</th>
+        <th role="columnheader" scope="col"><span *ngIf="!incomplete" class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Manufacturer Name</th>
+        <th role="columnheader" scope="col">Model Number</th>
+        <th role="columnheader" scope="col"><span *ngIf="!incomplete" class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Serial Number</th>
+        <th role="columnheader" scope="col">Acquisition Date</th>
+        <th role="columnheader" scope="col" *ngIf="gain || loss || isDestruction">External Document Number</th>
+        <th role="columnheader" scope="col" *ngIf="gain || loss || isDestruction">Comments/Purpose</th>
+        <th role="columnheader" scope="col" *ngIf="loss">Transportation Required?</th>
+        <th role="columnheader" scope="col">Action</th>
+      </tr>
+      </thead>
+      <tbody role="rowgroup" *ngIf="invRecord.itemLocations">
+      <tr role="row" id="{{'equipmentSection' + i}}"
+          *ngFor="let assemblageLocation of assemblageService.displayAssemblageLocationSearchSummaries; trackBy: trackActiveSectionSummary; index as i">
+        <td *ngIf="i === index else viewEquipmentLocation"
+            role="cell" class="text-center">
+          <lc-checkbox
+            ariaLabel="incompleteFlag"
+            checkBoxId="incompleteFlag{{i}}"
+            name="incompleteFlag{{i}}"
+            title="Enter the Incomplete Flag"
+            [disabled]="lossDelete ? true : false"
+            [(ngModel)]="assemblageLocation.itemStorage[0].incompleteFlag"
+            (change)="onIncompleteClick(assemblageLocation)">
+          </lc-checkbox>
+        </td>
+        <td *ngIf="i === index">
+          <lc-loading-icon *ngIf="loadingStorageAreaLocations"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingStorageAreaLocations" style="min-width: 250px">
+            <lc-dropdown inputId="storageAreaLocationsSelect{{i}}"
+                         name="storageAreaLocationsSelect{{i}}"
+                         label="Location"
+                         bindLabel="displayText"
+                         ngDefaultControl
+                         [disabled]="lossDelete ? true : false"
+                         [isRequired]="true"
+                         [hideLabel]="true"
+                         [options]="inventoryStorageLocationRef"
+                         [(ngModel)]="assemblageLocation.locationRef"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </td>
+        <td role="cell" *ngIf="i === index">
+          <lc-number-input
+            inputId="onHandQuantity{{i}}"
+            name="onHandQuantity{{i}}"
+            label="On Hand Quantity"
+            [hideLabel]="true"
+            title="On Hand Quantity"
+            [disabled]="lossDelete ? true : false"
+            [minimumValue]="newAdd ? minQuantityValue : minQuantityValueZero"
+            [maximumValue]="maxQuantityValue"
+            [(ngModel)]="assemblageLocation.itemStorage[0].onHandQty"
+            (quantityChange)="!newAdd && !merge && determineGainOrLoss(assemblageLocation)"
+            #assemblageOnHandQuantity="ngModel">
+          </lc-number-input>
+        </td>
+        <td role="cell" *ngIf="i === index && gain">
+          <lc-loading-icon *ngIf="loadingGainTypes"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingGainTypes"
+               style="min-width:250px">
+            <lc-dropdown
+              inputId="gainTypeSelect{{i}}"
+              name="gainTypeSelect{{i}}"
+              label="Gain Type"
+              bindLabel="displayText"
+              ngDefaultControl
+              title="Select the Gain Type"
+              [isRequired]="true"
+              [hideLabel]="true"
+              [options]="gainCode"
+              [(ngModel)]="assemblageLocation.inventoryGainType"
+              [virtualScroll]="true"
+              [multiple]="false"
+              [closeOnSelect]="true"
+              [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </td>
+        <td role="cell" *ngIf="i === index && loss">
+          <lc-loading-icon *ngIf="loadingLossTypes"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingLossTypes"
+               style="min-width:250px">
+            <lc-dropdown
+              inputId="lossTypeSelect{{i}}"
+              name="lossTypeSelect{{i}}"
+              label="Loss Type"
+              bindLabel="displayText"
+              ngDefaultControl
+              title="Select the Loss Type"
+              [isRequired]="true"
+              [hideLabel]="true"
+              [options]="lossCode"
+              [(ngModel)]="assemblageLocation.inventoryLossType"
+              [virtualScroll]="true"
+              [multiple]="false"
+              [closeOnSelect]="true"
+              [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </td>
+        <td role="cell" *ngIf="i === index">
+          <lc-loading-icon *ngIf="loadingStratificationRefs"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingStratificationRefs" style="min-width: 250px">
+            <lc-dropdown inputId="stratificationRefSelect{{i}}"
+                         name="stratificationRefSelect{{i}}"
+                         label="Stratification"
+                         bindLabel="displayText"
+                         ngDefaultControl
+                         [hideLabel]="true"
+                         [disabled]="true"
+                         [options]="stratificationRef"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].stratificationRef"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </td>
+        <td role="cell" *ngIf="i === index">
+          <lc-text-input inputId="maintenanceActivity{{i}}"
+                         label="Maintenance Activity"
+                         name="maintenanceActivity{{i}}"
+                         [disabled]="lossDelete ? true : false"
+                         [hideLabel]="true"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].maintenanceActivity"></lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index">
+          <lc-text-input inputId="equipmentControlNumber{{i}}"
+                         label="Equipment Control Number"
+                         name="equipmentControlNumber{{i}}"
+                         [disabled]="lossDelete ? true : false"
+                         [isReadOnly]="true"
+                         [hideLabel]="true"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].equipmentControlNumber"></lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index">
+          <lc-text-input inputId="manufacturerName{{i}}"
+                         label="Manufacturer Name"
+                         name="manufacturerName{{i}}"
+                         [disabled]="lossDelete ? true : false"
+                         [hideLabel]="true"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].manufacturerName"></lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index">
+          <lc-text-input inputId="modelNumber{{i}}"
+                         label="Model Number"
+                         name="modelNumber{{i}}"
+                         [disabled]="lossDelete ? true : false"
+                         [hideLabel]="true"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].modelNumber"></lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index">
+          <lc-text-input inputId="serialNumber{{i}}"
+                         label="Serial Number"
+                         name="serialNumber{{i}}"
+                         [disabled]="lossDelete ? true : false"
+                         [hideLabel]="true"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].serialNumber"></lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index">
+          <lc-date-input inputId="acquisitionDate{{i}}"
+                         name="acquisitionDate{{i}}"
+                         label="Acquisition Date"
+                         [isReadOnly]="true"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].acquisitionDate"
+                         [hideLabel]="true">
+          </lc-date-input>
+        </td>
+        <td role="cell" *ngIf="i === index && (gain || loss)">
+          <lc-text-input
+            inputId="externalDocumentNumber{{i}}"
+            label="External Document Number{{i}}"
+            name="externalDocumentNumber"
+            [hideLabel]="true"
+            [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.externalDocument">
+          </lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index && (gain || loss)">
+          <lc-text-input
+            inputId="commentsPurpose{{i}}"
+            label="Comments/Purpose{{i}}"
+            name="commentsPurpose"
+            [hideLabel]="true"
+            [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.comments">
+          </lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index && loss">
+          <lc-switch switchId="transportationRequired"
+                     ngDefaultControl
+                     title="Indicate if transportation is required for the item loss"
+                     [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.transportRequired"
+                     [ngModelOptions]="{standalone: true}"
+                     [isDisabled]="false"
+                     [label]="'Transportation Required'">
+          </lc-switch>
+        </td>
+        <ng-template #viewEquipmentLocation>
+          <td role="cell" class="text-center">
+            <input name="incompleteFlag{​​​​​​​​{​​​​​​​​i}​​​​​​​​}​​​​​​​​" type="checkbox"
+                   aria-label="incompleteFlag" label="incompleteFlag"
+                   [checked]="assemblageLocation.itemStorage[0].incompleteFlag" disabled="disabled">
+          </td>
+          <td role="cell">
+            {{assemblageLocation.locationRef?.hierarchy}}
+          </td>
+          <td role="cell" [attr.colspan]="gain || loss ? 2 : 1">
+            {{assemblageLocation.itemStorage[0].onHandQty}}
+          </td>
+          <td *ngIf="isTransfer">
+            <lc-loading-icon *ngIf="loadingStorageAreaLocations"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingStorageAreaLocations" style="min-width: 250px">
+              <lc-dropdown inputId="storageAreaLocationsSelect{{i}}"
+                           name="storageAreaLocationsSelect{{i}}"
+                           label="Location"
+                           bindLabel="displayText"
+                           ngDefaultControl
+                           [isRequired]="true"
+                           [hideLabel]="true"
+                           [options]="inventoryStorageLocationRef"
+                           [(ngModel)]="assemblageLocation.destinationLocationRef"
+                           [virtualScroll]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [searchUntilTermFound]="true">
+              </lc-dropdown>
+            </div>
+          </td>
+          <td role="cell" *ngIf="isTransfer">
+            <lc-number-input
+              inputId="transferQuantity{{i}}"
+              name="transferQuantity{{i}}"
+              label="Transfer Quantity"
+              [hideLabel]="true"
+              title="Transfer Quantity"
+              [minimumValue]="minQuantityValue"
+              [maximumValue]="maxQuantityValue"
+              [(ngModel)]="assemblageLocation.itemStorage[0].transferQuantity"
+              #assemblageOnHandQuantity="ngModel">
+            </lc-number-input>
+          </td>
+          <td role="cell" *ngIf="isDestruction">
+            <lc-loading-icon *ngIf="loadingDestructionMethods"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingDestructionMethods"
+                 style="min-width:250px">
+              <lc-dropdown
+                inputId="destructionMethodSelect{{i}}"
+                name="destructionMethodSelect{{i}}"
+                label="Destruction Method"
+                bindLabel="displayText"
+                ngDefaultControl
+                title="Select the Destruction Method"
+                [isRequired]="true"
+                [hideLabel]="true"
+                [options]="destructionMethods"
+                [(ngModel)]="assemblageLocation.inventoryDestructionMethod"
+                [virtualScroll]="true"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true">
+              </lc-dropdown>
+            </div>
+          </td>
+          <td class="form-group" *ngIf="isDestruction">
+            <lc-number-input inputId="destructQuantity"
+                             [title]="'How many you are destroying?'"
+                             label="Destruction Quantity"
+                             name="destructQuantity"
+                             [hideLabel]="true"
+                             [isRequired]="true"
+                             [minimumValue]="minQuantityValue"
+                             [maximumValue]="maxQuantityValue"
+                             [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.quantity"
+            >
+            </lc-number-input>
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].stratificationRef.name}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].maintenanceActivity}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].equipmentControlNumber}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].manufacturerName}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].modelNumber}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].serialNumber}}
+          </td>
+          <td role="cell" [attr.colspan]="gain || loss ? 4 : 1">
+            {{assemblageLocation.itemStorage[0].acquisitionDate | dmlesDate}}
+          </td>
+          <td role="cell" *ngIf="isDestruction">
+            <lc-text-input
+              inputId="externalDocumentNumber{{i}}"
+              label="External Document Number{{i}}"
+              name="externalDocumentNumber"
+              [hideLabel]="true"
+              [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.externalDocument">
+            </lc-text-input>
+          </td>
+          <td role="cell" *ngIf="isDestruction">
+            <lc-text-input
+              inputId="commentsPurpose{{i}}"
+              label="Comments/Purpose{{i}}"
+              name="commentsPurpose"
+              [hideLabel]="true"
+              [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.comments">
+            </lc-text-input>
+          </td>
+        </ng-template>
+        <td role="cell" class="text-nowrap"
+            *ngIf="i === index; else editButton">
+          <lc-button *ngIf="!lossDelete"
+                     buttonId="saveImportButton{{i}}"
+                     type="save"
+                     title="Save Assemblage Location"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="top"
+                     classes="btn-sm float-center"
+                     text=""
+                     (buttonClicked)="saveClicked(assemblageLocation)">
+          </lc-button>
+          <lc-button *ngIf="lossDelete"
+                     buttonId="saveDeleteButton{{i}}"
+                     type="delete"
+                     title="Delete Assemblage Location and Record the Item Loss"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="top"
+                     classes="btn-sm float-center"
+                     text=""
+                     (buttonClicked)="saveDeleteLocation(assemblageLocation)">
+          </lc-button>
+          <lc-button
+            buttonId="cancelImportButton{{i}}"
+            type="cancel"
+            title="Cancel Action"
+            [titleAsTooltip]="true"
+            tooltipPlacement="top"
+            classes="btn-sm float-center"
+            text=""
+            (buttonClicked)="cancelClicked(assemblageLocation)">
+          </lc-button>
+        </td>
+        <ng-template #editButton>
+          <td class="text-nowrap">
+            <lc-button *ngIf="index === -1 && !isTransfer && !isDestruction && !assemblageService.isEditingDisabled"
+              buttonId="editImportButton{{i}}"
+              type="edit"
+              title="Edit Assemblage Location"
+              [titleAsTooltip]="true"
+              tooltipPlacement="top"
+              classes="btn-sm float-center"
+              text=""
+              (buttonClicked)="editLocation(assemblageLocation)">
+            </lc-button>
+            <lc-button *ngIf="index === -1 && !isTransfer && !isDestruction;"
+                       buttonId="deleteImportButton{{i}}"
+                       type="delete"
+                       title="Delete Assemblage Location and Select the Item Loss Type"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       classes="btn-sm float-center"
+                       text=""
+                       (buttonClicked)="saveDeleteLocationClicked(assemblageLocation)">
+            </lc-button>
+          </td>
+        </ng-template>
+      </tr>
+      <tr *ngIf="assemblageService.displayAssemblageLocationSearchSummaries?.length === 0">
+        <td class="text-center" colspan="11">
+          No records found
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>
+
+<lc-data-wrapper
+  *ngIf="!isEquipment"
+  #assemblageLocationsWrapper
+  [isLoading]="areResultsLoading"
+  [settings]="assemblageLocationsWrapperSettings"
+  (headerButtonClicked)="onHeaderButtonClicked($event)"
+  (allDataUpdated)="assemblageLocationSearchAllDataUpdated($event)"
+  (dataDisplayUpdated)="assemblageLocationSearchDataDisplayUpdated($event)">
+  <div class="table-responsive" tabindex="0"
+       style="overflow-x: scroll !important; white-space: nowrap; margin: 0 auto; display: block;">
+    <table role="table" class="table table-hover table-striped table-sm m-0"
+           *ngIf="!areResultsLoading"
+           [attr.aria-label]="assemblageLocationsWrapperSettings.title"
+           [attr.aria-rowcount]="assemblageLocationsWrapperComponent?.recordCount + 1">
+      <thead role="rowgroup">
+      <tr>
+        <th role="columnheader" scope="col">Incomplete</th>
+        <th role="columnheader" scope="col"><span *ngIf="!incomplete || merge " class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Location</th>
+        <th role="columnheader" scope="col">On Hand</th>
+        <th role="columnheader" scope="col" *ngIf="gain">Gain Type</th>
+        <th role="columnheader" scope="col" *ngIf="loss">Loss Type</th>
+        <th role="columnheader" scope="col" *ngIf="isTransfer">Destination Location</th>
+        <th role="columnheader" scope="col" *ngIf="isTransfer">Transfer Quantity</th>
+        <th role="columnheader" scope="col" *ngIf="isDestruction">Destruction Method</th>
+        <th role="columnheader" scope="col" *ngIf="isDestruction">Destruction Quantity</th>
+        <th role="columnheader" scope="col"><span *ngIf="!incomplete || merge" class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Stratification</th>
+        <th role="columnheader" scope="col"><span *ngIf="!incomplete || merge" class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Lot Number</th>
+        <th role="columnheader" scope="col"><span *ngIf="!incomplete || merge" class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Manufacturer Name</th>
+        <th role="columnheader" scope="col">Manufacturer Date</th>
+        <th role="columnheader" scope="col"><span *ngIf="(!incomplete || merge) && expirationDateRequired" class="text-danger" title="Mandatory Field Required to Remove the Incomplete Flag."> *</span>Expiration Date</th>
+        <th role="columnheader" scope="col">Revised Expiration Date</th>
+        <th role="columnheader" scope="col">Authority For Extension</th>
+        <th role="columnheader" scope="col">Emergency Use Authorization</th>
+        <th role="columnheader" scope="col" *ngIf="gain || loss || isDestruction">External Document Number</th>
+        <th role="columnheader" scope="col" *ngIf="gain || loss || isDestruction">Comments/Purpose</th>
+        <th role="columnheader" scope="col" *ngIf="loss">Transportation Required?</th>
+        <th role="columnheader" scope="col">Action</th>
+        <th role="columnheader" scope="col" *ngIf="!this.merge && !isTransfer && !isDestruction && index === -1;">
+          <lc-button buttonId="mergeButton"
+                     type="other"
+                     icon="fa-share-alt fa-flip-horizontal"
+                     title="Merge Selected Assemblage Locations"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="top"
+                     classes="btn-sm float-center"
+                     text=""
+                     (buttonClicked)="mergeLocation()">
+          </lc-button>
+        </th>
+      </tr>
+      </thead>
+      <tbody role="rowgroup" *ngIf="assemblageService.displayAssemblageLocationSearchSummaries">
+      <tr role="row" id="{{'noEquipmentSection' + i}}"
+          *ngFor="let assemblageLocation of assemblageService.displayAssemblageLocationSearchSummaries; trackBy: trackActiveSectionSummary; index as i"
+          [style.background-color]="this.split?.itemLocationIdentifier === assemblageLocation.itemLocationIdentifier? '#CDEBFF':((i%2==0)?'#F5F5F5':'#FFFFFF')">
+        <td *ngIf="i === index || (this.merge && assemblageLocation.selected) else viewLocation" role="cell"
+            class="text-center">
+          <lc-checkbox
+            ariaLabel="incompleteFlag"
+            checkBoxId="incompleteFlag{{i}}"
+            name="incompleteFlag{{i}}"
+            title="Enter the Incomplete Flag"
+            [disabled]="lossDelete ? true : false"
+            [(ngModel)]="assemblageLocation.itemStorage[0].incompleteFlag"
+            (change)="onIncompleteClick(assemblageLocation)">
+          </lc-checkbox>
+        </td>
+        <td *ngIf="i === index || (this.merge && assemblageLocation.selected)">
+          <lc-loading-icon *ngIf="loadingStorageAreaLocations"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingStorageAreaLocations" style="min-width: 250px">
+            <lc-dropdown inputId="storageAreaLocationsSelect{{i}}"
+                         name="storageAreaLocationsSelect{{i}}"
+                         label="Location"
+                         bindLabel="displayText"
+                         ngDefaultControl
+                         [disabled]="lossDelete ? true : false"
+                         [isRequired]="true"
+                         [hideLabel]="true"
+                         [options]="inventoryStorageLocationRef"
+                         [(ngModel)]="assemblageLocation.locationRef"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </td>
+        <td role="cell" *ngIf="i === index || (this.merge && assemblageLocation.selected)">
+          <lc-number-input
+            inputId="onHandQuantity{{i}}"
+            name="onHandQuantity{{i}}"
+            label="On Hand Quantity"
+            [hideLabel]="true"
+            title="On Hand Quantity"
+            [disabled]="lossDelete ? true : false"
+            [minimumValue]="newAdd ? minQuantityValue : minQuantityValueZero"
+            [maximumValue]="maxQuantityValue"
+            [(ngModel)]="assemblageLocation.itemStorage[0].onHandQty"
+            (quantityChange)="!newAdd && !merge && determineGainOrLoss(assemblageLocation)"
+            #assemblageOnHandQuantity="ngModel">
+          </lc-number-input>
+        </td>
+        <td role="cell" *ngIf="i === index && gain">
+          <lc-loading-icon *ngIf="loadingGainTypes"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingGainTypes"
+               style="min-width:250px">
+            <lc-dropdown
+              inputId="gainTypeSelect{{i}}"
+              name="gainTypeSelect{{i}}"
+              label="Gain Type"
+              bindLabel="displayText"
+              ngDefaultControl
+              [isRequired]="true"
+              [hideLabel]="true"
+              [options]="gainCode"
+              [(ngModel)]="assemblageLocation.inventoryGainType"
+              [virtualScroll]="true"
+              [multiple]="false"
+              [closeOnSelect]="true"
+              [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </td>
+        <td role="cell" *ngIf="i === index && loss">
+          <lc-loading-icon *ngIf="loadingLossTypes"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingLossTypes"
+               style="min-width:250px">
+            <lc-dropdown
+              inputId="lossTypeSelect{{i}}"
+              name="lossTypeSelect{{i}}"
+              label="Loss Type"
+              bindLabel="displayText"
+              ngDefaultControl
+              [isRequired]="true"
+              [hideLabel]="true"
+              [options]="lossCode"
+              [(ngModel)]="assemblageLocation.inventoryLossType"
+              [virtualScroll]="true"
+              [multiple]="false"
+              [closeOnSelect]="true"
+              [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </td>
+        <td role="cell" *ngIf="i === index || (this.merge && assemblageLocation.selected)">
+          <lc-loading-icon *ngIf="loadingStratificationRefs"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingStratificationRefs" style="min-width: 250px">
+            <lc-dropdown inputId="stratificationRefSelect{{i}}"
+                         name="stratificationRefSelect{{i}}"
+                         label="Stratification"
+                         bindLabel="displayText"
+                         ngDefaultControl
+                         [disabled]="lossDelete ? true : false"
+                         [hideLabel]="true"
+                         [options]="stratificationRef"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].stratificationRef"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true">
+            </lc-dropdown>
+          </div>
+        </td>
+        <td role="cell" *ngIf="i === index || (this.merge && assemblageLocation.selected)">
+          <lc-text-input inputId="lotNumber{{i}}"
+                         label="Lot Number{{i}}"
+                         name="lotNumber"
+                         [disabled]="lossDelete ? true : false"
+                         [hideLabel]="true"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].lotNumber"></lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index || (this.merge && assemblageLocation.selected)">
+          <lc-text-input inputId="manufacturerName{{i}}"
+                         label="Manufacturer Name{{i}}"
+                         name="manufacturerName"
+                         [disabled]="lossDelete ? true : false"
+                         [hideLabel]="true"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].manufacturerName"></lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index || (this.merge && assemblageLocation.selected)">
+          <lc-date-input inputId="manufacturerDate{{i}}"
+                         name="manufacturerDate{{i}}"
+                         label="Manufcaturer Date"
+                         ngDefaultControl
+                         [disabled]="lossDelete ? true : false"
+                         [maxDate]="today"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].manufacturerDate"
+                         [lcValue]="assemblageLocation.itemStorage[0].manufacturerDate"
+                         [placeholder]="''"
+                         [isRequired]="false"
+                         [hideLabel]="true">
+          </lc-date-input>
+        </td>
+        <td role="cell" *ngIf="i === index || (this.merge && assemblageLocation.selected)">
+          <lc-date-input inputId="expirationDate{{i}}"
+                         name="expirationDate{{i}}"
+                         label="Expiration Date"
+                         ngDefaultControl
+                         [disabled]="lossDelete ? true : false"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].expirationDate"
+                         [lcValue]="assemblageLocation.itemStorage[0].expirationDate"
+                         [placeholder]="''"
+                         [isRequired]="false"
+                         [hideLabel]="true">
+          </lc-date-input>
+        </td>
+        <td role="cell" *ngIf="i === index || (this.merge && assemblageLocation.selected)">
+          <lc-date-input inputId="revisedExpirationDate{{i}}"
+                         name="revisedExpirationDate{{i}}"
+                         label="Revised Expiration Date"
+                         ngDefaultControl
+                         [disabled]="lossDelete ? true : false"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].revisedExpirationDate"
+                         [lcValue]="assemblageLocation.itemStorage[0].revisedExpirationDate"
+                         [placeholder]="''"
+                         [isRequired]="false"
+                         [hideLabel]="true">
+          </lc-date-input>
+        </td>
+        <td role="cell" *ngIf="i === index || (this.merge && assemblageLocation.selected)">
+          <lc-text-input inputId="authorityForExtension{{i}}"
+                         label="Authority For Extension{{i}}"
+                         name="authorityForExtension"
+                         [disabled]="lossDelete ? true : false"
+                         [hideLabel]="true"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].authorityForExtension"></lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index || (this.merge && assemblageLocation.selected)">
+          <lc-text-input inputId="emergencyUse{{i}}"
+                         label="Emergency Use{{i}}"
+                         name="emergencyUse"
+                         [disabled]="lossDelete ? true : false"
+                         [hideLabel]="true"
+                         [(ngModel)]="assemblageLocation.itemStorage[0].emergencyUseAuthorization"></lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index && (gain || loss)">
+          <lc-text-input
+            inputId="externalDocumentNumber{{i}}"
+            label="External Document Number{{i}}"
+            name="externalDocumentNumber"
+            [hideLabel]="true"
+            [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.externalDocument">
+          </lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index && (gain || loss)">
+          <lc-text-input
+            inputId="commentsPurpose{{i}}"
+            label="Comments/Purpose{{i}}"
+            name="commentsPurpose"
+            [hideLabel]="true"
+            [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.comments">
+          </lc-text-input>
+        </td>
+        <td role="cell" *ngIf="i === index && loss">
+          <lc-switch switchId="transportationRequired"
+                     ngDefaultControl
+                     [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.transportRequired"
+                     [ngModelOptions]="{standalone: true}"
+                     [isDisabled]="false"
+                     [label]="'Transportation Required'">
+          </lc-switch>
+        </td>
+        <ng-template #viewLocation>
+          <td role="cell" class="text-center">
+            <input name="incompleteFlag{​​​​​​​​{​​​​​​​​i}​​​​​​​​}​​​​​​​​" type="checkbox"
+                   aria-label="incompleteFlag" label="incompleteFlag"
+                   [checked]="assemblageLocation.itemStorage[0].incompleteFlag" disabled="disabled">
+          </td>
+          <td role="cell">
+            {{assemblageLocation.locationRef?.hierarchy}}
+          </td>
+          <td role="cell" [attr.colspan]="gain || loss ? 2 : 1">
+            {{assemblageLocation.itemStorage[0].onHandQty}}
+          </td>
+          <td *ngIf="isTransfer">
+            <lc-loading-icon *ngIf="loadingStorageAreaLocations"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingStorageAreaLocations" style="min-width: 250px">
+              <lc-dropdown inputId="storageAreaLocationsSelect{{i}}"
+                           name="storageAreaLocationsSelect{{i}}"
+                           label="Location"
+                           bindLabel="displayText"
+                           ngDefaultControl
+                           [isRequired]="true"
+                           [hideLabel]="true"
+                           [options]="inventoryStorageLocationRef"
+                           [(ngModel)]="assemblageLocation.destinationLocationRef"
+                           [virtualScroll]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [searchUntilTermFound]="true">
+              </lc-dropdown>
+            </div>
+          </td>
+          <td role="cell" *ngIf="isTransfer">
+            <lc-number-input
+              inputId="transferQuantity{{i}}"
+              name="transferQuantity{{i}}"
+              label="Transfer Quantity"
+              [hideLabel]="true"
+              title="Transfer Quantity"
+              [minimumValue]="minQuantityValue"
+              [maximumValue]="maxQuantityValue"
+              [(ngModel)]="assemblageLocation.itemStorage[0].transferQuantity"
+              #assemblageOnHandQuantity="ngModel">
+            </lc-number-input>
+          </td>
+          <td role="cell" *ngIf="isDestruction">
+            <lc-loading-icon *ngIf="loadingDestructionMethods"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingDestructionMethods"
+                 style="min-width:250px">
+              <lc-dropdown
+                inputId="destructionMethodSelect{{i}}"
+                name="destructionMethodSelect{{i}}"
+                label="Destruction Method"
+                bindLabel="displayText"
+                ngDefaultControl
+                title="Select the Destruction Method"
+                [isRequired]="true"
+                [hideLabel]="true"
+                [options]="destructionMethods"
+                [(ngModel)]="assemblageLocation.inventoryDestructionMethod"
+                [virtualScroll]="true"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true">
+              </lc-dropdown>
+            </div>
+          </td>
+          <td class="form-group" *ngIf="isDestruction">
+            <lc-number-input inputId="destructQuantity"
+                             [title]="'How many you are destroying?'"
+                             label="Destruction Quantity"
+                             name="destructQuantity"
+                             [hideLabel]="true"
+                             [isRequired]="true"
+                             [minimumValue]="minQuantityValue"
+                             [maximumValue]="maxQuantityValue"
+                             [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.quantity"
+            >
+            </lc-number-input>
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].stratificationRef.name}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].lotNumber}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].manufacturerName}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].manufacturerDate  | dmlesDate}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].expirationDate | dmlesDate}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].revisedExpirationDate | dmlesDate}}
+          </td>
+          <td role="cell">
+            {{assemblageLocation.itemStorage[0].authorityForExtension}}
+          </td>
+          <td role="cell" [attr.colspan]="(gain || loss) ? 5 : 1">
+            {{assemblageLocation.itemStorage[0].emergencyUseAuthorization}}
+          </td>
+          <td role="cell" *ngIf="isDestruction">
+            <lc-text-input
+              inputId="externalDocumentNumber{{i}}"
+              label="External Document Number{{i}}"
+              name="externalDocumentNumber"
+              [hideLabel]="true"
+              [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.externalDocument">
+            </lc-text-input>
+          </td>
+          <td role="cell" *ngIf="isDestruction">
+            <lc-text-input
+              inputId="commentsPurpose{{i}}"
+              label="Comments/Purpose{{i}}"
+              name="commentsPurpose"
+              [hideLabel]="true"
+              [(ngModel)]="assemblageLocation.inventoryAccountabilityRecord.comments">
+            </lc-text-input>
+          </td>
+        </ng-template>
+        <td role="cell" class="text-nowrap"
+            *ngIf="i === index; else editButton">
+          <lc-button *ngIf="!lossDelete"
+                     buttonId="saveImportButton{{i}}"
+                     type="save"
+                     title="Save Assemblage Location"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="top"
+                     classes="btn-sm float-center"
+                     text=""
+                     (buttonClicked)="saveClicked(assemblageLocation)">
+          </lc-button>
+          <lc-button *ngIf="lossDelete"
+                     buttonId="saveDeleteButton{{i}}"
+                     type="delete"
+                     title="Delete Assemblage Location and Record the Item Loss"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="top"
+                     classes="btn-sm float-center"
+                     text=""
+                     (buttonClicked)="saveDeleteLocation(assemblageLocation)">
+          </lc-button>
+          <lc-button
+            buttonId="cancelImportButton{{i}}"
+            type="cancel"
+            title="Cancel Action"
+            [titleAsTooltip]="true"
+            tooltipPlacement="top"
+            classes="btn-sm float-center"
+            text=""
+            (buttonClicked)="cancelClicked(assemblageLocation)">
+          </lc-button>
+        </td>
+        <ng-template #editButton>
+          <td class="text-nowrap">
+            <lc-button *ngIf="index === -1 && !this.merge && !isTransfer && !isDestruction;"
+                       buttonId="editImportButton{{i}}"
+                       type="edit"
+                       title="Edit Assemblage Location"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       classes="btn-sm float-center"
+                       text=""
+                       (buttonClicked)="editLocation(assemblageLocation)">
+            </lc-button>
+            <lc-button *ngIf="index === -1 && !this.merge && !isTransfer && !isDestruction;"
+                       buttonId="deleteImportButton{{i}}"
+                       type="delete"
+                       title="Delete Assemblage Location and Select the Item Loss Type"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       classes="btn-sm float-center"
+                       text=""
+                       (buttonClicked)="saveDeleteLocationClicked(assemblageLocation)">
+            </lc-button>
+            <lc-button *ngIf="index === -1 && !this.merge && !isTransfer && !isDestruction;"
+                       buttonId="splitButton{{i}}"
+                       type="other"
+                       icon="fa-share-alt"
+                       title="Split Assemblage Location"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       classes="btn-sm float-center"
+                       text=""
+                       (buttonClicked)="splitLocation(assemblageLocation)">
+            </lc-button>
+          </td>
+          <td class="text-center">
+            <lc-checkbox *ngIf="index === -1 && !this.merge && !isTransfer && !isDestruction;"
+                         ariaLabel="mergeLocation"
+                         checkBoxId="mergeLocation{{i}}"
+                         name="mergeLocation{{i}}"
+                         title="Select to merge the location"
+                         [(ngModel)]="assemblageLocation.selected">
+            </lc-checkbox>
+          </td>
+        </ng-template>
+      </tr>
+      <tr *ngIf="this.merge">
+        <td class="text-right" colspan="12">
+          <lc-button buttonId="saveMergeButton"
+                     type="other"
+                     icon="fa-share-alt fa-flip-horizontal"
+                     title="Save Merge Locations"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="top"
+                     classes="btn-sm float-center"
+                     text="Save"
+                     (buttonClicked)="saveMergeLocations()">
+          </lc-button>
+          <lc-button buttonId="cancelMergeButton"
+                     type="other"
+                     icon="fa-share-alt fa-flip-horizontal"
+                     title="Cancel Merge Locations"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="top"
+                     classes="btn-sm float-center"
+                     text="Cancel"
+                     (buttonClicked)="cancelMergeLocations()">
+          </lc-button>
+        </td>
+      </tr>
+      <tr *ngIf="assemblageService.displayAssemblageLocationSearchSummaries?.length === 0">
+        <td class="text-center" colspan="13">
+          No records found
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>
+
+<lc-message-box messageBoxId="transferRelationshipMessageBox" #transferRelationshipMessageBox [title]="'Warning'"
+                [message]="getTransferRelationshipConfirmationMessage()"
+                [configuration]="transferRelationshipMessageConfig"
+                (buttonClicked)="confirmTransfer($event)"></lc-message-box>
+
+<lc-message-box messageBoxId="incompleteFlagWarningMessageBox" #incompleteFlagWarningMessageBox
+                [title]="'Warning: Assemblage Item Location Incomplete Checkbox'"
+                [message]="getIncompleteFlagWarningMessages()"
+                [configuration]="incompleteFlagWarningMessageBoxConfig"></lc-message-box>
+
+<lc-message-box #yesNoMessageBox messageBoxId="yesNoMessageBox" title="Confirmation" [message]="confirmMessage"
+                [configuration]="yesNoMessageBoxConfig"
+                (buttonClicked)="yesNoMessageBoxButtonClicked($event)"></lc-message-box>

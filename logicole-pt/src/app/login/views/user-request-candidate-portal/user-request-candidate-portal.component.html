@@ -1,0 +1,312 @@
+<lc-security-card (acknowledgeClicked)="loginService.securityAccepted=true"
+                  *ngIf="!loginService.securityAccepted">
+</lc-security-card>
+<div id="userRequestCandidatePortalDiv" [class.d-none]="!loginService.securityAccepted" class="mb-5 d-none">
+  <span class="sr-only" role="alert" aria-live="assertive">User Request Candidate Portal page loaded</span>
+  <div class="card">
+    <div id="candidateRequirementsHeading" class="card-header bg-gradient-secondary text-white" role="heading" aria-level="1">
+      <div class="row">
+        <div class="col-6">
+          <span class="h4">
+                Candidate Requirements
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-info alert-dismissible" role="alert">
+        <div class="row">
+          <div class="col-11">
+            <span aria-label="Instructions for accepting the User Request follow.">
+              <i class="fas fa-info-circle" aria-hidden="true"></i> Instructions: </span>
+            <ol>
+              <li>Review the Identification information, Access, and Roles.</li>
+              <li>Make updates to the Identification information where necessary.</li>
+              <li>Review and complete the requirements (if any).</li>
+              <li>When finished completing all requirements (if any), click the 'Send to Access Manager for Requirement Verification' button</li>
+              <li>If you begin the process, you may return to this page to fulfill requirements and monitor status.</li>
+              <li>You may only mark a requirement as Complete when the User Request state is either 'Sent to Candidate for Completion' or 'Requirement Verification'.</li>
+            </ol>
+          </div>
+          <div class="col-1">
+            <button type="button" id="closeInstructionsPanelButton" class="close" data-dismiss="alert" aria-label="Click to close the Instructions panel." role="button"><span
+                    aria-hidden="true">&times;</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-3">
+          <dl>
+            <dt>State <i class="ml-1 fas fa-info-circle"
+                         popover="You may only mark a requirement as Complete when the User Request state is either 'Sent to Candidate for Completion' or 'Requirement Verification'."
+                         container="body"
+                         aria-label="You may only mark a requirement as Complete when the User Request state is either 'Sent to Candidate for Completion' or 'Requirement Verification'."
+                         aria-haspopup="true"
+                         triggers="hover focus click"></i></dt>
+            <dd [ngClass]="userRequestManagementService.userRequest.state === userRequestManagementService.ACTIVATED_LABEL ? 'text-success' :
+                (userRequestManagementService.userRequest.state === userRequestManagementService.CANCELLED_LABEL ||
+                userRequestManagementService.userRequest.state === userRequestManagementService.USER_DECLINED_LABEL ||
+                  userRequestManagementService.userRequest.state === userRequestManagementService.REJECTED_BY_ACCESS_MANAGER_LABEL ? 'text-danger' : '')">
+              {{userRequestManagementService.userRequest.state || ''}}
+            </dd>
+          </dl>
+        </div>
+        <div class="col-3">
+          <dl>
+            <dt>Expiration Date</dt>
+            <dd>
+              {{userRequestManagementService.userRequest.expirationDate | dmlesDate}}
+            </dd>
+          </dl>
+        </div>
+        <div class="col">
+          <dl>
+            <dt>Supervisor</dt>
+            <dd>
+              {{supervisor != null ? supervisor.userProfileRef.fullName : ''}}
+            </dd>
+          </dl>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <div class="card mt-1">
+            <div id="identificationHeading" class="card-header" role="heading" aria-level="2">
+              <span class="h5 cursor-pointer pt-1 mb-0 mr-2 float-left"
+                 tabindex="0"
+                 (click)="identificationPanelCollapsed = !identificationPanelCollapsed"
+                 (keyup.enter)="identificationPanelCollapsed = !identificationPanelCollapsed"
+                 [attr.aria-expanded]="!identificationPanelCollapsed"
+                 title="Candidate Identification form. Contains information about the Candidate"
+                 aria-label="Candidate Identification form. Contains information about the Candidate">
+                <i class="fas mr-1" [ngClass]="(identificationPanelCollapsed) ? 'fa-caret-right':'fa-caret-down'">
+                </i>Candidate Identification
+              </span>
+              <ng-container *ngIf="userRequestManagementService.isIdentificationPanelValid(userRequestIdentificationComponent, editingIdentification)">
+                <i class="text-success fas fa-check-circle ml-2 mt-1" style="font-size:1.1rem"
+                   popover="Candidate Identification section complete" placement="top" triggers="hover focus click"></i>
+              </ng-container>
+              <div class="float-right">
+                <lc-button *ngIf="editIdentificationIsAllowed && !editingIdentification"
+                           buttonId="editCandidateIdentificationButton" type="edit"
+                           title="Edit Candidate Identification Information"
+                           classes="btn-sm"
+                           (buttonClicked)="editIdentification()"></lc-button>
+                <lc-button *ngIf="editingIdentification"
+                           buttonId="saveIdentificationButton" type="save"
+                           classes="btn-sm"
+                           title="Save Candidate Identification Information"
+                           [isDisabled]="saving"
+                           (buttonClicked)="saveUserRequestIdentification()">
+                </lc-button>
+                <lc-button *ngIf="editingIdentification"
+                           buttonId="cancelIdentificationEditButton" type="cancel"
+                           classes="btn-sm"
+                           title="Cancel Candidate Identification edit"
+                           [isDisabled]="saving"
+                           (buttonClicked)="cancelIdentificationEdit()">
+                </lc-button>
+              </div>
+            </div>
+            <div id="identificationSection" class="collapse show" aria-labelledby="identificationHeading" [collapse]="identificationPanelCollapsed"
+                 [attr.aria-hidden]="identificationPanelCollapsed">
+              <div class="card-body">
+                <div class="row" *ngIf="!editingIdentification">
+                  <div class="col-lg-4 col-md-6">
+                    <dl class="form-row compact-dl">
+                      <dt class="col-4 text-right">Profile Name:</dt>
+                      <dd class="col-8">{{userRequestManagementService.userRequest?.profileName}}</dd>
+                    </dl>
+                    <dl class="form-row compact-dl">
+                      <dt class="col-4 text-right">Candidate Name:</dt>
+                      <dd class="col-8">{{userRequestManagementService.userRequest?.firstName}} {{userRequestManagementService.userRequest?.lastName}}</dd>
+                    </dl>
+                    <dl class="form-row compact-dl">
+                      <dt class="col-4 text-right">Email:</dt>
+                      <dd class="col-8">{{userRequestManagementService.userRequest?.email}}</dd>
+                    </dl>
+                    <dl class="form-row compact-dl">
+                      <dt class="col-4 text-right">Work Phone Number:</dt>
+                      <dd class="col-8">{{userRequestManagementService.userRequest?.phoneNumbers[0].value}}</dd>
+                    </dl>
+                  </div>
+                  <div class="col-lg-4 col-md-6">
+                    <dl class="form-row compact-dl">
+                      <dt class="col-4 text-right">Profile Expiration Date:</dt>
+                      <dd class="col-8">{{userRequestManagementService.userRequest?.profileExpirationDate | dmlesDate}}</dd>
+                    </dl>
+                    <dl class="form-row compact-dl">
+                      <dt class="col-4 text-right">Reason for Access:</dt>
+                      <dd class="col-8">{{userRequestManagementService.userRequest?.reasonForAccess}}</dd>
+                    </dl>
+                  </div>
+                </div>
+
+                <div class="row" *ngIf="editingIdentification">
+                  <div class="col-12">
+                    <lc-user-request-identification
+                            [candidateMode]="true"
+                            [(editingIdentification)]="editingIdentification"></lc-user-request-identification>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <br>
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div id="accessRolesHeading" class="card-header" role="heading" aria-level="2">
+              <span class="h5 cursor-pointer"
+                 tabindex="0"
+                 (click)="accessRolesPanelCollapsed = !accessRolesPanelCollapsed"
+                 (keyup.enter)="accessRolesPanelCollapsed = !accessRolesPanelCollapsed"
+                 [attr.aria-expanded]="!accessRolesPanelCollapsed"
+                 title="Access and Roles for this User Request"
+                 aria-label="Access and Roles for this User Request">
+                <i class="fas mr-1" [ngClass]="(accessRolesPanelCollapsed) ? 'fa-caret-right':'fa-caret-down'">
+                </i>Access and Roles
+              </span>
+              <i class="text-success fas fa-check-circle ml-2 mt-1" style="font-size:1.1rem"
+                 popover="Organization Access and Roles section complete"
+                 placement="top" triggers="hover focus click"></i>
+            </div>
+            <div id="accessRolesSection" class="collapse show" aria-labelledby="accessRolesHeading" [collapse]="accessRolesPanelCollapsed"
+                 [attr.aria-hidden]="accessRolesPanelCollapsed">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col">
+                    <div class="form-row compact-dl">
+                      <strong class="col-4 text-right">Scope Of:</strong>
+                      <span class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                        <p class="mb-1" *ngFor="let node of scopedOrganizationRefs | orderBy:'name'; index as i"
+                           id="{{'organization-ref' + i}}">{{node.name}}</p>
+                      </span>
+                    </div>
+                    <dl class="form-row compact-dl">
+                      <dt class="col-4 text-right no-bottom-margin" id="atlevel">At Level:</dt>
+                      <dd class="col-8" role="definition" aria-labelledby="atlevel">{{levelName}}</dd>
+                    </dl>
+                  </div>
+                  <div class="col">
+                    <div class="form-row compact-dl">
+                      <strong class="col-4 text-right">Access To:</strong>
+                      <span class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                        <lc-loading-icon *ngIf="isLoadingAccessTo"></lc-loading-icon>
+                        <ng-container *ngIf="!isLoadingAccessTo">
+                          <p class="mb-1" *ngFor="let node of scopeCovers | orderBy:'name'; index as i"
+                             id="{{'scoped-cover' + i}}">{{node.name}}</p>
+                        </ng-container>
+                      </span>
+                    </div>
+                    <div class="form-row compact-dl">
+                      <strong class="col-4 text-right">Roles Selected:</strong>
+                      <span class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                        <p class="mb-1" *ngFor="let role of assignedRoles | orderBy:'name'; index as i"
+                           id="{{'assigned-role' + i}}">{{role.name}}</p>
+                        <p *ngIf="assignedRoles?.length === 0">No roles selected</p>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="col" *ngIf="!utilService.isArrayNullOrEmpty(userRequestManagementService.userRequest.assignableRoleRefs) || userRequestManagementService.userRequest?.isAllAssignableRoles">
+                    <div class="form-row compact-dl">
+                      <strong class="col-4 text-right">Assignable Roles Selected:</strong>
+                      <div *ngIf="userRequestManagementService.userRequest?.isAllAssignableRoles"
+                         tooltip="This user will be able to assign all roles within their Organization Access scope to other users"
+                         aria-label="This user will be able to assign all roles within their Organization Access scope to other users">
+                        All Assignable Roles
+                      </div>
+                      <div *ngIf="!utilService.isArrayNullOrEmpty(userRequestManagementService.userRequest.assignableRoleRefs)"
+                           class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                        <p class="mb-1" *ngFor="let assignableRole of userRequestManagementService.userRequest.assignableRoleRefs | orderBy:'name'; index as i"
+                           id="{{'assignable-role' + i}}">{{assignableRole.name}}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <br>
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div id="requirementsHeading" class="card-header" role="heading" aria-level="2">
+              <span class="h5 cursor-pointer"
+                 tabindex="0"
+                 (click)="requirementsPanelCollapsed = !requirementsPanelCollapsed"
+                 (keyup.enter)="requirementsPanelCollapsed = !requirementsPanelCollapsed"
+                 [attr.aria-expanded]="!requirementsPanelCollapsed"
+                 title="List of requirements that the Candidate must fulfill"
+                 aria-label="List of requirements that the Candidate must fulfill">
+                <i class="fas mr-1" [ngClass]="(requirementsPanelCollapsed) ? 'fa-caret-right':'fa-caret-down'">
+                </i>Requirements
+              </span>
+              <ng-container *ngIf="userRequestRequirementsService.allRequirementsVerified">
+                <i class="text-success fas fa-check-circle ml-2 mt-1" style="font-size:1.1rem"
+                   popover="Requirements section complete"
+                   placement="top" triggers="hover focus click"></i>
+              </ng-container>
+            </div>
+            <div id="requirementsSection" class="collapse show" aria-labelledby="requirementsHeading" [collapse]="requirementsPanelCollapsed"
+                 [attr.aria-hidden]="requirementsPanelCollapsed">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-12">
+                    <lc-user-request-requirements
+                      [candidateMode]="true"
+                      [currentUserIsThePrimaryAccessManager]="false"></lc-user-request-requirements>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer" role="toolbar">
+      <div class="float-left">
+        <lc-button buttonId="declineUserRequestButton" *ngIf="showDeclineButton()"
+                   type="other"
+                   [otherUseBtnPrimary]="false"
+                   classes="btn-danger"
+                   text="Decline User Request"
+                   [icon]="!declining ? 'fa-thumbs-down' : 'fa-spinner fas-pulse'"
+                   [isDisabled]="submitting || saving || declining"
+                   (buttonClicked)="openConfirmDecline()">
+        </lc-button>
+      </div>
+      <div class="float-right">
+        <lc-button *ngIf="userRequestManagementService.userRequest.state === userRequestManagementService.SENT_TO_CANDIDATE_LABEL"
+                   buttonId="sendToAccessManagerForRequirementVerificationButton"
+                   type="other"
+                   [otherUseBtnPrimary]="false"
+                   classes="btn-success"
+                   text="Send to Access Manager for Requirement Verification"
+                   [icon]="!submitting ? 'fa-arrow-right' : 'fa-spinner fas-pulse'"
+                   [isDisabled]="saving || submitting"
+                   (buttonClicked)="sendToAccessManagerForRequirementVerification()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <br>
+  <br>
+  <br>
+</div>
+
+<lc-message-box messageBoxId="confirmDeclineBox" #confirmDeclineBox title="Decline User Request Confirmation"
+                message="Are you sure you want to decline your User Request?"
+                [configuration]="declineConfirmMessageConfig"
+                (buttonClicked)="declineUserRequestConfirm($event)">
+  <div class="form-group text-left mt-2">
+    <lc-text-input inputId="declineReason" name="declineReason" label="Reason"
+                   [isRequired]="false"
+                   [(ngModel)]="declineReason"
+                   [charLimit]="250"></lc-text-input>
+  </div>
+</lc-message-box>

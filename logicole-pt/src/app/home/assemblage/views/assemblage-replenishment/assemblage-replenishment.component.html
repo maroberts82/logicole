@@ -1,0 +1,225 @@
+<div class="mt-2 mb-2">
+  <lc-expand-collapse
+    [collapsed]="advancedSearch"
+    [id]="'advancedSearch'"
+    headerTitle='Advanced Search'>
+    <div section>
+      <div class="row ml-3">
+        <lc-switch switchId="expiredItems"
+                   ngDefaultControl
+                   title="Indicate if results should be expiring/expired items or not."
+                   [(ngModel)]="this.showExpiredItems"
+                   [ngModelOptions]="{standalone: true}"
+                   [isDisabled]="false"
+                   [label]="'Expiring/Expired Items'"
+                   (valueChange)="expiredItemToggle($event)">
+        </lc-switch>
+      </div>
+      <div class="row ml-3">
+        <lc-switch switchId="deferredItems"
+                   ngDefaultControl
+                   title="Indicate if results should be deferred items or not."
+                   [(ngModel)]="this.showDeferredItems"
+                   [ngModelOptions]="{standalone: true}"
+                   [isDisabled]="false"
+                   [label]="'Deferred Items'"
+                   (valueChange)="deferredItemToggle($event)">
+        </lc-switch>
+      </div>
+      <div class="row ml-3">
+        <lc-switch switchId="criticalItems"
+                   ngDefaultControl
+                   title="Indicate if results should be critical items or not."
+                   [(ngModel)]="this.showCriticalItems"
+                   [ngModelOptions]="{standalone: true}"
+                   [isDisabled]="false"
+                   [label]="'Critical Items'"
+                   (valueChange)="criticalItemToggle($event)">
+        </lc-switch>
+      </div>
+      <div class="row ml-3">
+        <lc-switch switchId="datedOnlyItems"
+                   ngDefaultControl
+                   title="Indicate if results should be dated items only or not."
+                   [(ngModel)]="this.showDatedOnlyItems"
+                   [ngModelOptions]="{standalone: true}"
+                   [isDisabled]="false"
+                   [label]="'Dated Items Only'"
+                   (valueChange)="datedItemToggle($event)">
+        </lc-switch>
+      </div>
+      <div class="row ml-3">
+        <lc-switch switchId="userDefined"
+                   ngDefaultControl
+                   title="Indicate if results should be user defined criteria or not."
+                   [(ngModel)]="this.showUserDefinedItems"
+                   [ngModelOptions]="{standalone: true}"
+                   [isDisabled]="false"
+                   [label]="'User Defined Criteria'"
+                   (valueChange)="userDefinedItemToggle($event)">
+        </lc-switch>
+      </div>
+      <div class="row ml-1 mb-2 mt-2" *ngIf="showExpiredItems">
+        <div class="form-group col-12 pt-12">
+          <div class="alert alert-info mb-0" role="alert">
+            Use the Expiration Date Search fields to view items that expire during a specific date range.
+          </div>
+        </div>
+        <div class="form-group col-2">
+          <lc-dropdown
+            bindLabel='expirationDateDays'
+            inputId="expirationDateDays"
+            label="Select Expires in Days"
+            name="expirationDateDays"
+            placeHolder='Search By Expires in Days'
+            [closeOnSelect]="true"
+            [isRequired]="false"
+            [multiple]="false"
+            [options]="expirationDateDaysOptions"
+            [searchUntilTermFound]="true"
+            [virtualScroll]="true"
+            [(ngModel)]="this.expirationDateDays">
+          </lc-dropdown>
+        </div>
+        <div class="form-group col-3">
+          <lc-date-input inputId="expirationDateStart"
+                         name="expirationDateStart"
+                         label="Expiration Date Start"
+                         ngDefaultControl
+                         [disabled]="false"
+                         [(ngModel)]="this.expirationDateStart"
+                         [lcValue]="this.expirationDateStart"
+                         [placeholder]="''"
+                         [isRequired]="false"
+                         [hideLabel]="false">
+          </lc-date-input>
+        </div>
+        <div class="form-group col-3">
+          <lc-date-input inputId="expirationDateEnd"
+                         name="expirationDateEnd"
+                         label="Expiration Date End"
+                         ngDefaultControl
+                         [disabled]="false"
+                         [(ngModel)]="this.expirationDateEnd"
+                         [lcValue]="this.expirationDateEnd"
+                         [placeholder]="''"
+                         [isRequired]="false"
+                         [hideLabel]="false">
+          </lc-date-input>
+        </div>
+      </div>
+      <div class="row ml-1 mb-2" *ngIf="showExpiredItems">
+        <div class="form-group col-3 bold">
+          <lc-checkbox
+            checkBoxId="selectIncludeShortageItems"
+            ariaLabel="Click to select or un-select showing Items with Shortages"
+            title="Click to select or un-select showing Items with Shortages"
+            label="Include Current Shortages"
+            [(ngModel)]="includeShortages">
+          </lc-checkbox>
+        </div>
+      </div>
+      <div class="row ml-3" *ngIf="showExpiredItems">
+          <lc-button type="refresh"
+                     ariaLabel="Refresh Replenishment List"
+                     text="Refresh Replenishment List"
+                     classes="btn btn-primary"
+                     (buttonClicked)="searchByExpirationDate()"
+                     [icon]="'fa-search'"
+                     [buttonId]="'search'"
+                     [titleAsTooltip]="true"
+                     [title]="'Refresh Replenishment List'">
+          </lc-button>
+      </div>
+      <div class="row ml-1 mb-1 mt-2" *ngIf="showUserDefinedItems">
+        <div class="form-group col-12 pt-12">
+          <div class="alert alert-info mb-0" role="alert">
+            Use the User Defined Criteria Search fields to view items that meet the Critical/Non-Critical Percentage or Dollar Amount entered.
+          </div>
+          <div><strong>Stock Target Criteria: </strong></div>
+        </div>
+      </div>
+      <div class="row ml-3 form-group col-10 form-inline" *ngIf="showUserDefinedItems">
+        <input type="radio"
+               id="percentage"
+               class="form-check-input"
+               title="Percentage"
+               name="percentage"
+               [checked]="percentage"
+               (click)="userDefinedSelection(true)">
+        <label class="bold form-check-label cursor-pointer" for="percentage">Percentage</label>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp; &nbsp;&nbsp;&nbsp;&nbsp;
+        <lc-number-input *ngIf="percentage"
+          [lcValue]="nonCritical"
+          [(ngModel)]="nonCritical"
+          [inputId]="'nonCritical'"
+          [label]="'Non-Critical: '"
+          [minimumValue]=0
+          [maximumValue]="100"
+          (quantityChange)="quantityChange(false)"
+          [title]="'Enter Non-Critical Percentage'">
+        </lc-number-input>
+        <span>{{percentage ? '%' : ''}}</span>
+        &nbsp;&nbsp;
+        <lc-number-input *ngIf="percentage"
+          [lcValue]="critical"
+          [(ngModel)]="critical"
+          [inputId]="'critical'"
+          [label]="'Critical: '"
+          [minimumValue]=0
+          [maximumValue]="100"
+          (quantityChange)="quantityChange(true)"
+          [title]="'Enter Critical Percentage'">
+        </lc-number-input>
+        <span>{{percentage ? '%' : ''}}</span>
+      </div>
+      <div class="row ml-3 form-group col-10 form-inline" *ngIf="showUserDefinedItems">
+        <input type="radio"
+               id="dollarAmount"
+               class="form-check-input"
+               title="Dollar Amount"
+               name="dollarAmount"
+               [checked]="dollarAmount"
+               (click)="userDefinedSelection(false)">
+        <label class="bold form-check-label cursor-pointer" for="dollarAmount">Dollar Amount</label>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <label *ngIf="dollarAmount" class="bold form-check-label cursor-pointer" for="targetAmount">Target Amount:</label>
+        <lc-currency-input *ngIf="dollarAmount"
+                           name="targetAmount"
+                           id="targetAmount"
+                           [(ngModel)]="targetAmount"
+                           inputId="targetAmount"
+                           [min]="0"
+                           [max]="9999999999999.99"
+                           [hideLabel]="true"
+                           label="Target Amount"
+                           title="Enter Target Amount">
+        </lc-currency-input>
+      </div>
+      <div class="row ml-3 mt-2" *ngIf="showUserDefinedItems">
+        <lc-button type="refresh"
+                   ariaLabel="Refresh Replenishment Order Quantities"
+                   text="Refresh Replenishment Order Quantities"
+                   classes="btn btn-primary"
+                   (buttonClicked)="updateOrderQuantitiesByUserDefinedItems()"
+                   [icon]="'fa-search'"
+                   [buttonId]="'search'"
+                   [titleAsTooltip]="true"
+                   [title]="'Refresh Replenishment Order Quantities'">
+        </lc-button>
+      </div>
+    </div>
+  </lc-expand-collapse>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header lc-card-header" role="heading" aria-level="2">
+    <span class="h5 float-left mt-1 mb-0">Assemblage Items</span>
+  </div>
+  <div class="card-body">
+    <lc-order-catalog
+      [application]="application"
+      [assemblage]="assemblage">
+    </lc-order-catalog>
+  </div>
+</div>

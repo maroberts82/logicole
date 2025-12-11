@@ -1,0 +1,177 @@
+<lc-expand-collapse
+  [id]="'facilityMeasurements'"
+  [collapsed]="collapsed"
+  headerTitle='Measurement'>
+  <div header="facilityMeasurementsHeading" *ngIf="canEdit">
+    <lc-button buttonId="facilityMeasurementAddButton"
+               type="new"
+               ariaLabel="New"
+               classes="btn-sm float-left"
+               [titleAsTooltip]="false"
+               (buttonClicked)="addFacilityMeasurement()"
+               *ngIf="newFacility || editingMeasurement"
+    >
+    </lc-button>
+    <lc-button buttonId="facilityMeasurementEditButton"
+               type="edit"
+               ariaLabel="Edit"
+               [titleAsTooltip]="false"
+               [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+               classes="btn-sm float-right"
+               (buttonClicked)="editFacilityMeasurements()"
+               *ngIf="!newFacility && !editingMeasurement"
+    >
+    </lc-button>
+    <lc-button buttonId="facilityMeasurementCancelButton"
+               type="cancel"
+               ariaLabel="Cancel"
+               [titleAsTooltip]="false"
+               classes="btn-sm ml-2 float-right"
+               (buttonClicked)="cancelFacilityMeasurementEdit()"
+               *ngIf="!newFacility && editingMeasurement && !categoryCodeChanged"
+    >
+    </lc-button>
+    <lc-button buttonId="facilityMeasurementSaveButton"
+               type="save"
+               ariaLabel="Save"
+               [isDisabled]="facilityService.loadingMeasurementUnits || facilityService.loadingMeasurementTypes"
+               [titleAsTooltip]="false"
+               classes="btn-sm ml-2 float-right"
+               (buttonClicked)="save()"
+               *ngIf="!newFacility && editingMeasurement && !categoryCodeChanged"
+    >
+    </lc-button>
+  </div>
+  <div section class="card-body">
+    <div
+      *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+      <em class="float-right cursor-pointer">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                aria-label="Authoritative Data"
+                container="body"
+                [popover]="popTemplateRpimMeasurement"
+                tabindex="0"
+                triggers="hover focus">
+            Authoritative Data <span class="fas fa-info-circle"
+                                  [ngClass]="isDifferencesWithRpim()?'text-warning':'text-secondary'"></span>
+          </span>
+        <ng-template #popTemplateRpimMeasurement let-message="message">
+          <div *ngIf="facilityService.rpimAsset?.realPropertyUniqueIdentifier" aria-live="polite">
+            <em>data was last imported: {{facilityService.rpimAsset?._metadata?.modifiedDate | dmlesDate}}</em>
+            <hr class="mt-sm-1 mb-sm-1">
+            {{facilityService.rpimAsset?.rpaTotalUnitOfMeasureQuantity}}
+            {{facilityService.rpimAsset?.rpaTotalUnitOfMeasureCode}}
+          </div>
+        </ng-template>
+      </em>
+    </div>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped table-sm m-0" *ngIf="!newFacility && !editingMeasurement" aria-label="Measurements">
+        <thead>
+        <tr *ngIf="facilityService.currentFacilityMeasurements?.length > 0">
+          <th scope="col">Type</th>
+          <th scope="col">Value</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let facilityMeasurement of facilityService.currentFacilityMeasurements">
+          <td>{{facilityMeasurement.measurementTypeRef?.name}}</td>
+          <td>{{facilityMeasurement.value | number:'':'en'}} {{facilityMeasurement.uomCode}}</td>
+        </tr>
+        <tr
+          *ngIf="facilityService.currentFacilityMeasurements === null || facilityService.currentFacilityMeasurements.length === 0">
+          <td colspan="8" class="text-center">No measurements found</td>
+        </tr>
+        </tbody>
+      </table>
+      <div *ngIf="newFacility || editingMeasurement">
+        <form #editFacilityMeasurementForm="ngForm" id="editFacilityMeasurementForm" name="editFacilityMeasurementForm">
+          <table class="table table-hover table-striped table-sm m-0" aria-label="Edit Measurements">
+            <thead>
+              <tr *ngIf="facilityService.facilityMeasurementEdit.length > 0">
+                <th scope="col" style="width: 20%"><span class="text-danger">*</span> Type</th>
+                <th scope="col" style="width: 20%"><span class="text-danger">*</span> Value</th>
+                <th scope="col" colspan="2" style="width: 60%"><span class="text-danger">*</span> Unit of Measure</th>
+
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let facilityMeasurement of facilityService.facilityMeasurementEdit; index as i">
+                <td>
+                  <lc-dropdown inputId="editMeasurementType{{i}}"
+                               name="editMeasurementType{{i}}"
+                               bindLabel="name"
+                               label="Measurement Type"
+                               title="Type of Measurement"
+                               loadingText="Loading..."
+                               [hideLabel]="true"
+                               [isRequired]="true"
+                               [loading]="facilityService.loadingMeasurementTypes"
+                               [options]="facilityService.measurementTypes"
+                               [(ngModel)]="facilityMeasurement.measurementTypeRef"
+                               (valueChange)="measurementTypeChanged(facilityMeasurement)">
+                  </lc-dropdown>
+                </td>
+                <td>
+                  <div class="form-group">
+                    <lc-number-input-no-arrows
+                      [hideLabel]="true"
+                      inputId="measurementValue{{i}}"
+                      name="measurementValue{{i}}"
+                      title="Value of measurement"
+                      label="Measurement Value"
+                      [placeholder]="'0'"
+                      [minimumValue]=".01"
+                      [maximumValue]="999999999.99"
+                      [isRequired]="true"
+                      [(ngModel)]="facilityMeasurement.value">
+                    </lc-number-input-no-arrows>
+                  </div>
+                </td>
+                <td>
+                  <lc-dropdown inputId="editMeasurementUnit{{i}}"
+                               name="editMeasurementUnit{{i}}"
+                               label="Measurement Unit"
+                               title="Unit of Measurement"
+                               bindLabel="displayText"
+                               bindValue="code"
+                               loadingText="Loading..."
+                               [isRequired]="true"
+                               [hideLabel]="true"
+                               [loading]="facilityService.loadingMeasurementUnits"
+                               [options]="facilityService.measurementUnits"
+                               [(ngModel)]="facilityMeasurement.uomCode"
+                               (valueChange)="measurementUnitChanged(facilityMeasurement, $event)">
+                  </lc-dropdown>
+                </td>
+                <td>
+                  <lc-delete-button-set
+                    [uniqueIdPrefix]="'facilityMeasurement'"
+                    [uniqueTextDescription]="'Facility Measurement'"
+                    [recordIndex]="i"
+                    [showMarkedForDeleteAndUndoButton]="facilityMeasurement.isMarkedForDelete"
+                    (undoCallback)="facilityMeasurement.isMarkedForDelete = false;facilityService.checkForPrimaryMeasurement()"
+                    [showDeleteButton]="!facilityMeasurement.isMarkedForDelete && !utilService.isNullOrEmpty(facilityMeasurement.id)"
+                    [shouldDeleteButtonBeDisabled]="shouldDeleteButtonBeDisabled(facilityMeasurement)"
+                    (deleteCallback)="facilityMeasurement.isMarkedForDelete = true;facilityService.checkForPrimaryMeasurement()"
+                    [showRemoveButton]="!facilityMeasurement.isMarkedForDelete && utilService.isNullOrEmpty(facilityMeasurement.id)"
+                    (removeCallback)="removeFacilityMeasurement(i)">
+                  </lc-delete-button-set>
+                </td>
+              </tr>
+              <tr
+                *ngIf="facilityService.facilityMeasurementEdit === null || facilityService.facilityMeasurementEdit.length === 0">
+                <td colspan="4" class="text-center">No measurements found</td>
+              </tr>
+            </tbody>
+          </table>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="validation-error mt-2"
+       *ngIf="(newFacility || editingMeasurement) && !facilityService.primaryMeasurementExists">
+    A Primary Measurement is required.
+  </div>
+</lc-expand-collapse>

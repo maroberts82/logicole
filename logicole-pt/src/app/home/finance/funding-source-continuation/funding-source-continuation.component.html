@@ -1,0 +1,157 @@
+<div class="row pb-2">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="app-table-header card-header bg-gradient-secondary text-white">
+        <h5 class="card-title with-button float-left pt-1">
+          <span class="fas fa-share"></span> Continuing Resolution
+          <span *ngIf="isFundingSourceContinuation
+                       && fundingSourceContinuation.endDate >= todayDate"
+                class="badge badge-success ml-1">Active</span>
+          <span *ngIf="isFundingSourceContinuation
+                       && fundingSourceContinuation.endDate < todayDate"
+                class="badge badge-danger ml-1">Time Expired</span>
+          <lc-loading-icon *ngIf="loadingFundingSourceContinuation" class="ml-1"></lc-loading-icon>
+        </h5>
+        <button *ngIf="!fundingSourceContinuation" (click)="onAddFundingSourceContinuation()"
+                class="btn btn-primary float-right" id="fundingSourceContinuationAddButton"
+                title="Add Continuing Resolution"><i class="fas fa-plus"></i> Add
+        </button>
+        <button *ngIf="fundingSourceContinuation" (click)="onSaveFundingSourceContinuation()"
+                class="btn btn-success float-right" id="fundingSourceContinuationSaveButton"
+                [disabled]="!isDataComplete || !fundingSourceContinuationChanged"
+                title="Save Continuing Resolution"><i class="fas fa-save"></i> Save
+        </button>
+      </div>
+      <div *ngIf="fundingSourceContinuation && !loadingFundingSourceContinuation"
+           class="card-body">
+        <div class="row">
+          <div class="col-sm-3 pr-1">
+            <div class="form-group">
+              <label for="addAuthorizationId"><strong> Authorization ID</strong>
+                <span aria-hidden="true" class="text-danger"> *</span>
+              </label>
+              <input type="text" class="form-control" id="addAuthorizationId"
+                     name="addAuthorizationId" (change)="dataChanged()"
+                     [disabled]="fundingSourceContinuation.id" required maxlength="40"
+                     [(ngModel)]="fundingSourceContinuation.authorizationId"/>
+            </div>
+          </div>
+          <div class="col-sm-3 pr-1 pl-1">
+            <div class="form-group">
+              <label for="addEndDate"><strong> End Date</strong>
+                <span aria-hidden="true" class="text-danger"> *</span>
+              </label>
+              <div class="input-group">
+                <input type="text" id="addEndDate" name="addEndDate" required class="form-control"
+                       placeholder="mm/dd/yyyy" [minDate]="minDate" #dp="bsDatepicker" bsDatepicker
+                       (bsValueChange)="onEndDateChange($event)"
+                       value="{{fundingSourceContinuation.endDate | dmlesDate}}"/>
+                <div class="input-group-append">
+                  <button class="btn btn-outline-primary" name="calendar" [attr.aria-label]="'Pick From Calendar'"
+                    (click)="dp.toggle()"><i class="fas fa-calendar-alt"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-3 pr-1 pl-1">
+            <div *ngIf="fundingSourceContinuation && fundingSourceContinuation.id"
+                 class="jumbotron bg-light border border-primary p-1 mt-0 mb-0">
+              <button class="btn btn-sm btn-primary float-right" id="fundingSourceContinuationExtendButton"
+                      [hidden]="!fundingSourceContinuation.id"
+                      (click)="onExtendFundingSourceContinuation()"
+                      title="Extend Continuing Resolution"><i class="fas fa-step-forward"></i> Extend
+              </button>
+              <p class="text-muted">Deactivate current continuation and extend by creating a new continuation.</p>
+            </div>
+          </div>
+          <div class="col-sm-3 pl-1">
+            <div *ngIf="fundingSourceContinuation && fundingSourceContinuation.id"
+                 class="jumbotron bg-light border border-danger p-1 mt-0 mb-0">
+              <button class="btn btn-sm btn-danger float-right" id="fundingSourceContinuationClearButton"
+                      [hidden]="!fundingSourceContinuation.id"
+                      (click)="onClearFundingSourceContinuation()"
+                      title="Deactivate Continuing Resolution"><i class="fas fa-times"></i> Deactivate
+              </button>
+              <p class="text-muted">Deactivate current continuation and enable all active funding sources.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="!fundingSourceContinuation" class="alert alert-warning" role="alert">
+      <p>There is no <strong>Continuing Resolution</strong> in effect.</p>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <lc-data-wrapper #fundingSourceContWrapper [settings]="fundingSourceContWrapperSettings"
+                     [dataList]="fundingSourceContinuations"
+                     [isLoading]="loadingFundingSourceContinuationList"
+                     (dataDisplayUpdated)="onFundingSourceContDataDisplayUpdated($event)"
+                     [pagingSelections]="fundingSourceContPagingSelections"
+                     (refreshButtonClicked)="onRefreshFundingSourceContinuationData()">
+      <div class="card">
+        <div class="card-body app-table-body">
+          <div class="card">
+            <div class="card-body bg-light pt-1 pb-1">
+              <div class="row mb-0">
+                <div class="col-2 pr-0">
+                  <ul class="list-unstyled mb-0"><li><strong>Authorization Id</strong></li></ul>
+                </div>
+                <div class="col-2 pr-0">
+                  <ul class="list-unstyled mb-0"><li><strong>End Date</strong></li></ul>
+                </div>
+                <div class="col-2 pr-0">
+                  <ul class="list-unstyled mb-0"><li><strong>Status</strong></li></ul>
+                </div>
+                <div class="col-2 pr-0">
+                  <ul class="list-unstyled mb-0"><li><strong>Created Date</strong></li></ul>
+                </div>
+                <div class="col-4">
+                  <ul class="list-unstyled mb-0"><li><strong>Created By</strong></li></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="fundingSourceContinuations.length === 0">
+            <p class="text-center">No results to show</p>
+          </div>
+          <div *ngFor="let cardRecord of fundingSourceContinuations; index as i">
+            <div class="card">
+              <div class="card-body pt-1 pb-1">
+                <div class="row mb-0">
+                  <div class="col-2 pr-0">
+                    <ul class="list-unstyled mb-0"><li>{{cardRecord.authorizationId}}</li></ul>
+                  </div>
+                  <div class="col-2 pr-0">
+                    <ul class="list-unstyled mb-0"><li>{{cardRecord.endDate | date:'mediumDate'}}</li></ul>
+                  </div>
+                  <div class="col-2 pr-0">
+                    <ul class="list-unstyled mb-0"><li>{{cardRecord.status | dmlesTitleCase}}</li></ul>
+                  </div>
+                  <div class="col-2 pr-0">
+                    <ul class="list-unstyled mb-0"><li>{{cardRecord.createdDate | date:'mediumDate'}}</li></ul>
+                  </div>
+                  <div class="col-4">
+                    <ul class="list-unstyled mb-0"><li>{{cardRecord.createdBy}}</li></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="col-md-12">
+            <div class="btn-group float-left">
+              <button type="button" class="btn btn-primary" (click)="goBack()" id="backButtonBottom"
+                      title="Return to Funding Source Search"><i class="fas fa-arrow-left"></i> Back
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</div>

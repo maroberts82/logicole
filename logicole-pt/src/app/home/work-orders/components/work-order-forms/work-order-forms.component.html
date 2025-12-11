@@ -1,0 +1,168 @@
+<lc-data-wrapper *ngIf="!isLoadComplete"
+                 #workOrdersDataWrapper [settings]="workOrdersDataWrapperSettings"
+                 [dataList]="workOrders"
+                 (dataDisplayUpdated)="displayWorkOrders=$event">
+  <div class="row">
+    <div class="col-3">
+      <div class="card height-100">
+        <div class="card-body">
+          <form #generateReportsForm="ngForm" id="bulkUpdateForm" name="bulkUpdateForm">
+            <div class="row">
+              <div class="col">
+                <lc-select-input inputId="fieldOption"
+                                 name="fieldOption"
+                                 label="Form"
+                                 [options]="formOptions"
+                                 [optionsAsValueAndText]="true"
+                                 [(ngModel)]="selectedForm"
+                                 [isRequired]="true"
+                                 (ngModelChange)="formOptionChanged()"></lc-select-input>
+              </div>
+            </div>
+            <ng-container *ngIf="selectedForm && selectedForm === UNSCHEDULED_WORK_REQUEST">
+              <div class="row mt-2">
+                <div class="col">
+                  <lc-switch switchId="withActions"
+                             name="withActions"
+                             [(ngModel)]="isWithActions"
+                             label="With Actions">
+                  </lc-switch>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <lc-switch switchId="withEquipment"
+                             name="withEquipment"
+                             [(ngModel)]="isWithEquipment"
+                             label="With Equipment">
+                  </lc-switch>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedForm && selectedForm === PREVENTATIVE_MAINTENANCE_WORK_ORDER">
+              <div class="row mt-2">
+                <div class="col">
+                  <lc-switch switchId="withActions"
+                             name="withActions"
+                             [(ngModel)]="isWithActions"
+                             label="With Actions">
+                  </lc-switch>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <lc-switch switchId="withSpecification"
+                             name="withSpecification"
+                             [(ngModel)]="isWithSpecifications"
+                             label="With Specifications">
+                  </lc-switch>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <lc-switch switchId="withPassFail"
+                             name="withPassFail"
+                             [(ngModel)]="isWithPassFail"
+                             label="With Pass/Fail">
+                  </lc-switch>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <lc-switch switchId="withEngineering"
+                             name="withEngineering"
+                             [(ngModel)]="isWithEngineering"
+                             label="With Engineering">
+                  </lc-switch>
+                </div>
+              </div>
+            </ng-container>
+
+            <div class="row mt-2">
+              <div class="col">
+                <lc-button buttonId="generateForms"
+                           classes="btn-primary"
+                           icon="fas fa-file-pdf"
+                           text="Generate Forms"
+                           title="Click to generate forms"
+                           type="other"
+                           (buttonClicked)="generateForms()">
+                </lc-button>
+                <lc-button buttonId="cancelButton"
+                           type="cancel"
+                           (buttonClicked)="onCancel()"></lc-button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col pl-0" *ngIf="displayWorkOrders && displayWorkOrders.length > 0">
+      <div class="table-responsive" tabindex="0">
+        <table id="workOrdersTable" class="table table-striped"
+               role="table" [attr.aria-label]="workOrdersDataWrapperSettings.title"
+               [attr.aria-rowcount]="workOrdersDataWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Work Order #</th>
+            <th role="columnheader" scope="col">Request Date</th>
+            <th role="columnheader" scope="col">Est. Start Date</th>
+            <th role="columnheader" scope="col">Priority</th>
+            <th role="columnheader" scope="col">Site Name</th>
+            <th role="columnheader" scope="col">Facility Name</th>
+            <th role="columnheader" scope="col">Facility Number</th>
+            <th role="columnheader" scope="col">Requester</th>
+            <th role="columnheader" scope="col">Subject</th>
+            <th role="columnheader" scope="col">Classification</th>
+            <th role="columnheader" scope="col">Status</th>
+            <th role="columnheader" scope="col">Last Action</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr *ngFor="let workOrder of displayWorkOrders; trackBy: trackById; index as index" role="row"
+              id="work-order-row{{index}}">
+            <td role="cell">{{workOrder.workOrderNumber}}</td>
+            <td role="cell">{{workOrder.requestDate | dmlesDate}}</td>
+            <td role="cell">{{workOrder.estimatedStartDate | dmlesDate}}</td>
+            <td role="cell">{{workOrder.priorityGroupRef?.name}}</td>
+            <td role="cell">{{workOrder.siteRef?.name}}</td>
+            <td role="cell">{{workOrder.facilityRef?.name}}</td>
+            <td role="cell">{{workOrder.facilityRef?.facilityNumber}}</td>
+            <td role="cell">{{workOrder.requesterName}}</td>
+            <td role="cell">{{workOrder.subject}}</td>
+            <td role="cell">{{workOrder.classificationTypeRef?.name}}</td>
+            <td role="cell">{{(workOrder.workflowState?.currentStep?.name || '')}}</td>
+            <td role="cell">{{workOrder.lastAction}}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</lc-data-wrapper>
+
+<ng-container *ngIf="showReport && selectedForm">
+  <lc-unscheduled-work-request-form *ngIf="selectedForm === UNSCHEDULED_WORK_REQUEST"
+                                    [isWithActions]="isWithActions" [isWithEquipment]="isWithEquipment"
+                                    [workOrders]="workOrders"
+                                    (loadComplete)="isLoadComplete = $event"></lc-unscheduled-work-request-form>
+  <lc-preventative-maintenance-work-order-form *ngIf="selectedForm === PREVENTATIVE_MAINTENANCE_WORK_ORDER"
+                                               [isWithActions]="isWithActions"
+                                               [isWithSpecifications]="isWithSpecifications"
+                                               [isWithPassFail]="isWithPassFail"
+                                               [isWithEngineering]="isWithEngineering"
+                                               [workOrders]="workOrders"
+                                               (loadComplete)="isLoadComplete = $event"></lc-preventative-maintenance-work-order-form>
+  <lc-navfac9-work-request-form *ngIf="selectedForm === NAVFAC9_WORK_REQUEST"
+                                [workOrders]="workOrders"
+                                (loadComplete)="isLoadComplete = $event"></lc-navfac9-work-request-form>
+  <lc-customer-complaint-record-form *ngIf="selectedForm === CUSTOMER_COMPLAINT_RECORD"
+                                     [workOrders]="workOrders"
+                                     (loadComplete)="isLoadComplete = $event"></lc-customer-complaint-record-form>
+  <lc-da-form4283 *ngIf="selectedForm === DA_FORM_4283"
+                  [workOrders]="workOrders"
+                  (loadComplete)="isLoadComplete = $event"></lc-da-form4283>
+</ng-container>
+
+
+

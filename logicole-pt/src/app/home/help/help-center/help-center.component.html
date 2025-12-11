@@ -1,0 +1,174 @@
+<div id="lc-hc" class="help-center-frame hcBG"
+     (window:resize)="onResize()"
+     [ngStyle]="{'left': b.x | px, 'top': b.y | px, 'width': b.w | px, 'height': b.ht | px, 'cursor': b.cursor  }"
+     [hidden]="b.hidden">
+
+  <div id="hcTitlebar" #hcTitlebar class="titlebar" [ngStyle]="{'height': b.titlebarHt | px}" tabindex="0">
+    <div class="title">{{title}}</div>
+
+    <div class="hc-window-controls" *ngIf="!helpCenterService.standAlone">
+      <lc-button *ngIf="b.state === STATE_MAXIMIZED"
+        buttonId="helpCenterRestore"
+        type="other"
+        icon="fa-window-restore"
+        [titleAsTooltip]="true"
+        title="Restore"
+        ariaLabel="Restore"
+        (buttonClicked)="b.toggleMaxNormal()">
+      </lc-button>
+      <lc-button *ngIf="b.state !== STATE_MAXIMIZED"
+        buttonId="helpCenterRestore"
+        type="other"
+        icon="fa-window-maximize"
+        [titleAsTooltip]="true"
+        title="Maximize"
+        ariaLabel="Maximize"
+        (buttonClicked)="b.toggleMaxNormal()">
+      </lc-button>
+      <lc-button
+        buttonId="helpCenterCloseBtn"
+        type="other"
+        icon="fas fa-window-close"
+        [titleAsTooltip]="true"
+        title="Close"
+        ariaLabel="Close"
+        (buttonClicked)="hide()">
+      </lc-button>
+    </div>
+
+  </div>
+
+  <div class="hc-body" [ngStyle]="{'height': b.bodyHt | px}">
+
+    <div class="hcNavArea" [ngStyle]="{'width': b.navW | px }">
+
+      <nav class="navbar navbar-expand-lg navbar-dark bg-gradient-secondary" [ngStyle]="{'height': b.lhsHeaderHt | px}">
+        <div class="navbar-nav">
+          <button #topicsBtn
+                  id="'topicsBtn'"
+                  class="a-link nav-link"
+                  [ngClass]="(navMode === 'TOC') ? 'active' : ''"
+                  (click)="onShowTOCClick()">Topics</button>
+
+          <button  *ngIf="!hideContextMap"
+                   id="'mapBtn'"
+                   class="a-link nav-link"
+                   [ngClass]="(navMode === 'CONTEXT') ? 'active' : ''"
+                   (click)="onShowContextClick()">{{(configuredContextMap) ? configuredContextMap.getTabName() : ''}}</button>
+
+        </div>
+      </nav>
+
+      <lc-help-context-nav *ngIf="(navMode === 'CONTEXT') && !hideContextMap"
+                           [helpContextMap]="configuredContextMap"
+                           [allowUnselect]="false"
+                           (selectionChange)="onContextMapLinkClick($event)"
+                           [ht]="b.lhsUsableHt"></lc-help-context-nav>
+      <lc-help-center-toc  *ngIf="(navMode === 'TOC') || hideContextMap"
+                           [toc]="helpToc"
+                           [release]="showRelease"
+                           [displayMode]="displayMode"
+                           [userOrgIds]="viewOrgIds"
+                           [ht]="b.lhsUsableHt"
+                           (selectedNodeChanged)="onTocNodeClick($event)"></lc-help-center-toc>
+    </div>
+
+    <div class="hcDivider" tabindex="0" (keyup)="onDividerKeyUp($event)" aria-label="Help Center vertical divider"></div>
+
+    <div class="hcContentArea">
+      <lc-help-center-content #hcContentComponent
+                              [release]="showRelease"
+                              [releaseMode]="releaseMode"
+                              [displayMode]="displayMode"
+                              [helpLink]="displayedHelpLink"
+                              [toolbarHt]="b.contentToolbarHt"
+                              [contentHt]="b.contentUsableHt"
+                              [contentWidth]="b.contentW"></lc-help-center-content>
+    </div>
+  </div>
+
+  <ng-container *ngIf="helpCenterService.canEditContent || helpCenterService.canReviewContent">
+    <div class="hc-footer container-fluid">
+        <div class="row">
+          <div class="col">
+            <small>
+              <span class="pr-4">
+                <span class="pr-2 bold">Application State:</span><span class="text-italic">{{helpCenterService.applicationState}}</span>
+              </span>
+              <span class="px-4">
+                <span class="pr-2 bold">Context Map State:</span><span class="text-italic">{{(configuredContextMap && configuredContextMap.appliesToState) ? configuredContextMap.appliesToState : 'None'}}</span>
+            </span>
+            </small>
+          </div>
+        </div>
+
+        <div class="row py-1">
+          <div class="px-2 col-2">
+
+            <lc-select-input
+              inputId="releaseElem"
+              name="release"
+              label="Release"
+              [preSelectedValue]="reviewRelease"
+              [hideLabel]="true"
+              [options]="helpUtil.releases"
+              [(ngModel)]="reviewRelease"
+              [excludeBlankOptionTag]="true"
+              (valueChange)="onReviewReleaseChanged($event)">
+            </lc-select-input>
+
+          </div>
+          <div class="px-2 col-4">
+
+            <lc-dropdown
+              inputId="orgElem"
+              name="org"
+              label="Organization"
+              placeHolder="Any Organization"
+              loadingText="Loading ..."
+              bindValue="id"
+              bindLabel="name"
+              [hideLabel]="true"
+              [options]="helpCenterService.reviewerOrgOptions"
+              [(ngModel)]="reviewOrgId"
+              (valueChange)="onReviewOrgChanged($event)">
+            </lc-dropdown>
+
+          </div>
+          <div class="px-2 col-4">
+
+            <lc-dropdown
+              inputId="roleElem"
+              name="role"
+              label="Role"
+              placeHolder="Any Role"
+              loadingText="!!! Loading ..."
+              bindValue="id"
+              bindLabel="name"
+              [hideLabel]="true"
+              [options]="helpCenterService.reviewerRoleOptions"
+              [(ngModel)]="reviewRoleId"
+              (valueChange)="onReviewRoleChanged($event)">
+            </lc-dropdown>
+
+          </div>
+          <div class="px-2 col-2">
+            <lc-select-input inputId="reviewDevPubElem"
+                             [isRequired]="false"
+                             label="Dev/Pub"
+                             [hideLabel]="true"
+                             [excludeBlankOptionTag]="true"
+                             [(ngModel)]="displayMode"
+                             [optionsAsValueAndText]="true"
+                             [options]="helpCenterService.reviewerDevPubOptions"
+                             (valueChange)="onDevPubChanged($event)"></lc-select-input>
+          </div>
+        </div>
+    </div>
+
+  </ng-container>
+</div>
+
+<nav *ngIf="helpCenterService.maximized" class="navbar text-center fixed-bottom classificationPane">
+  <div class="classificationText mx-auto">For Official Use Only</div>
+</nav>

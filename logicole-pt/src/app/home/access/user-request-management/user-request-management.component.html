@@ -1,0 +1,70 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">User Request Management page loaded</span>
+  <div class="row">
+    <div class="col">
+      <div *ngIf="canCreateNewUserRequest">
+        <div aria-label="User Request Management Controls" role="toolbar">
+          <div class="btn-group btn-group-sm" role="group">
+            <lc-button type="new" (buttonClicked)="goToNewRequestView()"
+                       buttonId="createNewUserRequestButton" text="New User Request"
+                       title="Click to create a new user request">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 ml-0">
+    <lc-data-wrapper #userRequestsWrapper [settings]="userRequestsWrapperSettings"
+                     (dataDisplayUpdated)="requestsDataDisplayUpdated($event)"
+                     [isLoading]="loadingUserRequests"
+                     [selectInputOptions]="userRequestStateSelections"
+                     (selectedInputChanged)="onStateChanged($event)"
+                     (refreshButtonClicked)="getUserRequests()">
+      <div class="table-responsive" tabindex="0">
+        <table role="table" id="userRequestManagementTable"
+               class="table table-hover table-striped table-sm m-0 table-clickable text-"
+               [attr.aria-label]="'User Requests'"
+               [attr.aria-rowcount]="userRequestsWrapperComponent.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Last Name</th>
+            <th role="columnheader" scope="col">First Name</th>
+            <th role="columnheader" scope="col">Email</th>
+            <th role="columnheader" scope="col">Created</th>
+              <th role="columnheader" scope="col">Supervisor</th>
+              <th role="columnheader" scope="col">Primary Access Manager</th>
+              <th role="columnheader" scope="col">Request Expiration</th>
+              <th role="columnheader" scope="col">Managed By</th>
+              <th role="columnheader" scope="col">State</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row" id="{{'request' + i}}"
+                *ngFor="let request of userRequestManagementService.userRequests; trackBy: trackRequests; index as i"
+                (click)="requestSelected(request)">
+              <td role="cell">{{request.lastName}}</td>
+              <td role="cell">{{request.firstName}}</td>
+              <td role="cell">{{request.email}}</td>
+              <td role="cell">{{request._metadata?.createdDate | dmlesDate}}</td>
+              <td role="cell">{{request.supervisor}}</td>
+              <td role="cell">{{request.primaryAccessManager}}</td>
+              <td role="cell">{{request.expirationDate | dmlesDate}}</td>
+              <td role="cell">{{request.managedByNodeRef?.name}}</td>
+              <td role="cell"
+                  [ngClass]="request.state === userRequestManagementService.ACTIVATED_LABEL ? 'text-success' :
+                  (request.state === userRequestManagementService.CANCELLED_LABEL ||
+                  request.state === userRequestManagementService.USER_DECLINED_LABEL ||
+                    request.state === userRequestManagementService.REJECTED_BY_ACCESS_MANAGER_LABEL ? 'text-danger' : '')">
+                {{request.state | dmlesTitleCase}}
+              </td>
+            </tr>
+            <tr role="row" *ngIf="userRequestManagementService.userRequests == null || userRequestManagementService.userRequests.length < 1">
+              <td role="cell" colspan="9" align="center">No records found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

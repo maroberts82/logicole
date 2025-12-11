@@ -1,0 +1,188 @@
+<lc-expand-collapse
+  [id]="'projectContactsSection'"
+  [collapsed]="collapsed"
+  headerTitle='Business Contacts'>
+  <div header="contactHeader" *ngIf="hasEditContactsPermission">
+    <div *ngIf="editingContacts">
+      <lc-button
+        buttonId="contactAddButton"
+        type="new"
+        [text]="'New'"
+        classes="btn-sm float-left"
+        [isDisabled]="showAddProjectContactForm"
+        (buttonClicked)="addProjectContact()">
+      </lc-button>
+    </div>
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editContact"
+      title="Edit Contact"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditable"
+      (click)="editProjectContacts()"
+      *ngIf="!editingContacts">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelContactUpdate"
+      title="Cancel Edit Contact"
+      ariaLabel="Cancel"
+      (click)="cancelEditProjectContacts()"
+      *ngIf="!newProject && editingContacts">
+    </lc-button>
+    <lc-button
+      buttonId="contactsSaveButton"
+      type="save"
+      title="Click to Save Contacts"
+      ariaLabel="Save"
+      classes="btn-sm float-right"
+      [titleAsTooltip]="true"
+      (buttonClicked)="saveProjectContacts('Contacts saved successfully.')"
+      *ngIf="editingContacts">
+    </lc-button>
+  </div>
+  <div section class="card-body">
+    <div *ngIf="editingContacts" tabindex="0">
+      <form #projectContactAddForm="ngForm" id="projectContactAddForm" name="projectContactAddForm">
+        <div class="card mt-2" *ngFor="let projectBusinessContact of contactsToEdit; index as i">
+          <div class="container-fluid">
+            <div class="card-body">
+              <div class="row" *ngIf="projectBusinessContact.isNewRecord">
+                <span class="text-italic text-success" style="...">NEW</span>
+              </div>
+              <div class="row mb-2">
+                <div class="col-md-3">
+                  <lc-dropdown
+                    #businessContactDropdown
+                    inputId="businessContactDropdown{{i}}"
+                    name="businessContactDropdown{{i}}"
+                    label="Business Name"
+                    bindLabel="name"
+                    loadingText="Loading..."
+                    [isReadOnly] = "projectBusinessContact.isBusinessContactDeleted"
+                    [options]="businessOptions"
+                    [loading]="isBusinessOptionsLoading"
+                    [isRequired]="true"
+                    [(ngModel)]="projectBusinessContact.businessContactRef"
+                    (valueChange)="businessContactValueChanged($event, i)">
+                  </lc-dropdown>
+                </div>
+                <div class="col-md-3">
+                  <lc-dropdown
+                    #personnelDropdown
+                    inputId="personnelDropdown{{i}}"
+                    name="personnelDropdown{{i}}"
+                    label="Primary Contact"
+                    bindLabel="text"
+                    placeHolder=""
+                    loadingText="Loading..."
+                    [searchUntilTermFound]="true"
+                    [isReadOnly] = "projectBusinessContact.isBusinessContactDeleted"
+                    [options]="projectBusinessContact.businessContactOptions"
+                    [loading]="isPersonnelLoading"
+                    [isRequired]="false"
+                    [(ngModel)]="projectBusinessContact.dropdownContact"
+                    (ngModelChange)="setSelectedContact($event, i)">
+                  </lc-dropdown>
+                </div>
+                <div class="col-6">
+                  <lc-delete-button-set
+                    class="btn-sm float-right"
+                    uniqueIdPrefix="removeProjectContactButton{{i}}"
+                    [showRemoveButton]="projectBusinessContact.isNewRecord"
+                    [showDeleteButton]="!projectBusinessContact.isMarkedForDelete && !projectBusinessContact.isNewRecord"
+                    [showMarkedForDeleteAndUndoButton]="projectBusinessContact.isMarkedForDelete && !projectBusinessContact.isNewRecord"
+                    [uniqueTextDescription]="'contact'"
+                    (removeCallback)="removeProjectContact(i)"
+                    (deleteCallback)="deleteProjectContact(i)"
+                    (undoCallback)="undoDeleteProjectContact(i)"
+                    *ngIf="!newProject && editingContacts"
+                  >
+                  </lc-delete-button-set>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <div>
+                    <lc-readonly-label-value label="Address"></lc-readonly-label-value>
+                    <div [innerHTML]="formatAddress(projectBusinessContact?.address)"></div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div>
+                    <lc-readonly-label-value label="Phone Numbers"></lc-readonly-label-value>
+                    <div [innerHTML]="formatPhones(projectBusinessContact.selectedContact?.phoneNumbers)"></div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div>
+                    <lc-readonly-label-value label="Email"></lc-readonly-label-value>
+                    <span *ngIf="projectBusinessContact.selectedContact?.email"><a
+                      href="mailto:{{projectBusinessContact.selectedContact?.email}}">{{projectBusinessContact.selectedContact?.email}}</a></span>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div>
+                    <lc-readonly-label-value label="Website"></lc-readonly-label-value>
+                    <div [innerHTML]="formatWebSite(projectBusinessContact.selectedContact?.website)"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card mt-2"
+         *ngIf="!editingContacts && (existingContacts?.length === 0 || existingContacts === null)">
+      <div class="card-body">
+        No contacts found.
+      </div>
+    </div>
+    <div *ngIf="!editingContacts">
+      <div *ngFor="let projectContact of existingContacts; index as i;">
+        <div class="card mt-2">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-5 pr-0 pl-3 pt-0">
+                <div>
+                  <lc-readonly-label-value label="{{projectContact.businessContactRef.name}}"></lc-readonly-label-value>
+                  <div [innerHTML]="formatAddress(projectContact?.address)"></div>
+                </div>
+              </div>
+              <div class="col-7">
+                <div>
+                  <div>
+                      {{projectContact.contact?.title}} {{projectContact.contact?.firstName}} {{projectContact.contact?.lastName}}
+                      <i
+                        *ngIf="projectContact.contact?.dutyTitle"> - {{projectContact.contact?.dutyTitle}}</i>
+                      <i *ngIf="projectContact.contact?.rankGrade">
+                        - {{projectContact.contact?.rankGrade}}</i> <i
+                      *ngIf="projectContact.contact?.division">
+                      - {{projectContact.contact?.division}}</i>
+                    <i *ngIf="projectContact.contact?.isDeleted"> (DELETED)</i>
+                  </div>
+                </div>
+                     <div><i *ngIf="projectContact.contact?.email"><a
+                      href="mailto:{{projectContact.contact?.email}}">{{projectContact.contact?.email}}</a></i>
+                      <i *ngIf="projectContact.contact?.website"> -
+                        <a target="_blank"
+                           href="{{(projectContact.contact?.website.toLowerCase().indexOf('https') > -1 ? projectContact.contact?.website : 'https://' + projectContact.contact?.website)}}">
+                          {{projectContact.contact?.website}}
+                        </a>
+                      </i>
+                    </div>
+                    <div>
+                      <div [innerHTML]="formatPhones(projectContact.contact?.phoneNumbers)"></div>
+                    </div>
+                    <div *ngIf="projectContact.contact?.isPrimary">
+                      <span class="h6 text-italic">Primary Contact</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
+        </div>
+</lc-expand-collapse>

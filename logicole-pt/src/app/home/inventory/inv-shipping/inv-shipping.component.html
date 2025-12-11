@@ -1,0 +1,394 @@
+<ui-view>
+  <div class="row padding-bottom-10">
+    <div class="col col-lg">
+      <button id="manageShippersButton" class="btn btn-primary animated fadeInLeft" type="button"
+              (click)="goToManageShippers()">
+        <i class="fas fa-plus"></i> Manage Shippers
+      </button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-orientation="horizontal" tabindex="0"
+          aria-label="Shipment tabs.  Tabs include Out Shipments, In Shipments and Pending Shipments">
+        <li class="nav-item" role="presentation">
+          <a id="tabOutShipments" data-toggle="tab" href="#paneOutShipments" role="tab"
+             aria-controls="paneOutShipments" aria-expanded="true"
+             (click)="goToOutShipments()" title="Out Shipments">Out Shipments <span class="badge" [ngClass]="'badge-dark'">{{outShipments.length}}</span></a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a id="tabInShipments" data-toggle="tab" href="#paneInShipments" role="tab"
+             aria-controls="paneInShipments" aria-expanded="true"
+             (click)="goToInShipments()" title="In Shipments">In Shipments <span class="badge" [ngClass]="'badge-dark'">{{inShipments.length}}</span></a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a id="tabPendingShipments" data-toggle="tab" href="#panePendingShipments" role="tab"
+             aria-controls="panePendingShipments" aria-expanded="true"
+             (click)="goToPendingShipments()" title="Pending Status">Pending Shipments <span class="badge" [ngClass]="isActionable()">{{pendingShipments.length}}</span></a>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body tab-content p-0">
+      <div class="form-row margin-10-n bottom-margin-5 animated slideInDown">
+        <div class="col-6 form-inline ">
+          <!--
+          <label class="margin-10-e" for="customerView"><b>Customer: </b></label>
+          <div *ngIf="searchingForBuyers">
+            <lc-loading-icon *ngIf="searchingForBuyers"></lc-loading-icon>
+          </div>
+          <div *ngIf="!searchingForBuyers">
+            <select class="form-control padding-bottom-10" id="customerView" name="customerView"
+                    [(ngModel)]="currentBuyer" style="padding-right: 1px" (change)="getOrders()">
+              <option *ngFor="let buyer of buyers" [ngValue]="buyer.id">{{buyer.description}}</option>
+            </select>
+          </div>
+          <select class="form-control margin-10-w" aria-label="Select Fiscal Year">
+            <option>Current Fiscal Year</option>
+            <option>Prior Fiscal Year(s)</option>
+          </select>
+          <label class="h5 margin-10-w">({{(getOrderList() | viewOrdersSearch:searchText).length}}) Orders</label>
+          -->
+        </div>
+        <div class="col-3 form-inline justify-content-end">
+          <label id="sort-by-text" class="margin-10-e" for="sortOrder">Sort by: </label>
+          <select class="form-control margin-left-5px float-right" style="vertical-align: baseline;" id="sortOrder"
+                  [(ngModel)]="sortOrder" aria-labelledby="sort-by-text">
+            <option value="trackingNumber"> Tracking Number Ascending</option>
+            <option value="-trackingNumber"> Tracking Number Descending</option>
+            <option value="shipperName"> Shipper A-Z</option>
+            <option value="-shipperName"> Shipper Z-A</option>
+            <option value="shipDesc"> Description A-Z</option>
+            <option value="-shipDesc"> Description Z-A</option>
+          </select>
+        </div>
+        <div class="col-3 form-inline">
+          <div class="input-group width-100">
+            <div class="input-group-prepend">
+              <select class="form-control bg-light" id="searchFieldsSelect" aria-label="select search field"
+                      [(ngModel)]="fieldToSearch" style="border-bottom-right-radius: 0;border-top-right-radius: 0">
+                <option *ngFor="let searchField of searchFields" value="{{searchField.field}}">{{searchField.label}}
+                </option>
+              </select>
+            </div>
+            <input type="text" class="form-control" [(ngModel)]="searchText" id="searchText"
+                   title="Filter {{cardTitle}}" aria-label="Filter" placeholder="Filter ...">
+          </div>
+        </div>
+      </div>
+      <div *ngIf="cardShowHeader" class="app-table-header card-header bg-secondary text-white">
+        <div class="d-flex align-items-center justify-content-end">
+          <div class="mr-auto"><i *ngIf="cardTitleIcon" [ngClass]="cardTitleIcon" class="pr-1"></i>{{cardTitle}}</div>
+          <form class="form-inline">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group">
+                  <input #search type="text" *ngIf="cardShowGlobalSearch" class="app-table-search form-control mr-1"
+                         placeholder="Search ..." (keyup)="onSearch(search.value)" aria-label="Search table results">
+                  <button type="button" *ngIf="cardShowDownload" class="btn btn-primary mr-1" (click)="exportClick()"
+                          title="Download to file"><i class="fas fa-download"></i></button>
+                  <button type="button" *ngIf="cardShowRefresh" class="btn btn-primary" (click)="refreshClick()"
+                          title="Refresh {{cardTitle}}"><i class="fas fa-sync"></i></button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div id="paneOutShipments" class="tab-pane show active" aria-labelledby="tabOutShipments">
+        <div class="padding-ew-10"
+             *ngIf="!gettingShipments && outShipments && outShipments.length == 0">
+          No Shipments to Display
+        </div>
+        <lc-loading-icon *ngIf="gettingShipments"></lc-loading-icon>
+        <div
+          *ngFor="let outShipment of outShipments | invShipmentFilterPipe:searchText | filterOn:fieldToSearch:searchText | orderBy:sortOrder | limitTo: listStartIndex: listEndIndex;index as i">
+          <div class="card" id="outShipment">
+            <div class="card-header" id="outShipmentList">
+              <div class="row">
+                <a class='col-1 text-dark' data-toggle="collapse" tabindex=""
+                   [attr.aria-expanded]="!collapseOutShipmentFlags[i]" (click)="iconChange(i)"
+                   [attr.data-target]="'#collapseOutShipmentFlags'+i"
+                   [attr.aria-controls]="'collapseOutShipmentFlags'+i">
+                  <i class="fas float-left margin-5-n mr-1"
+                     [ngClass]="(collapseOutShipmentFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>{{outShipment.trackingNumber}}</b></li>
+                  </ul>
+                </a>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Shipment Date</b></li>
+                    <li>{{outShipment.shipmentDate | date:'dd MMM yyyy'}}</li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Shipper</b></li>
+                    <li>{{outShipment.shipperName}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Ship To</b></li>
+                    <li>{{outShipment.shipTo}}</li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Description</b></li>
+                    <li>{{outShipment.shipDesc}}</li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Shipment Type</b></li>
+                    <li>{{outShipment.shipType}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Item Count</b></li>
+                    <li>{{outShipment.shipCount}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Active?</b></li>
+                    <li>{{outShipment.isActive? 'Yes' : 'No'}}
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin text-right">
+                    <li><a tabindex="" (click)="gotoShipmentDetails(outShipment)">View Details</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div id="{{'collapseOutShipmentFlags'+i}}" class="collapse">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Hazardous</b></li>
+                      <li>{{outShipment.isHazardous? 'Yes' : 'No'}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Signature Tally</b></li>
+                      <li>{{outShipment.requiresSignatureTally? 'Yes' : 'No'}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Refrigerated</b></li>
+                      <li>{{outShipment.isRefrigerated? 'Yes' : 'No'}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Freezer</b></li>
+                      <li>{{outShipment.isFrozen? 'Yes' : 'No'}}
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <lc-pagination
+          [align]="'right'"
+          [setPageSize]="PAGE_SIZE"
+          [setListSize]="(outShipments | invShipmentFilterPipe:searchText | filterOn:fieldToSearch:searchText).length"
+          (listLimitEnd)="listEndIndex = $event"
+          (listLimitStart)="listStartIndex = $event"
+          class="float-right"
+        >
+        </lc-pagination>
+      </div>
+      <div id="paneInShipments" class="tab-pane" aria-labelledby="tabInShipments">
+        <div class="padding-ew-10"
+             *ngIf="!gettingShipments && inShipments && inShipments.length == 0">
+          No Shipments to Display
+        </div>
+        <lc-loading-icon *ngIf="gettingShipments"></lc-loading-icon>
+        <div
+          *ngFor="let inShipment of inShipments | invShipmentFilterPipe:searchText | filterOn:fieldToSearch:searchText | orderBy:sortOrder | limitTo: listStartIndex: listEndIndex;index as i">
+          <div class="card" id="inShipment">
+            <div class="card-header" id="inShipmentList">
+              <div class="row">
+                <a class='col-1 text-dark' data-toggle="collapse" tabindex=""
+                   [attr.aria-expanded]="!collapseInShipmentFlags[i]" (click)="iconChange(i)"
+                   [attr.data-target]="'#collapseInShipmentFlags'+i"
+                   [attr.aria-controls]="'collapseInShipmentFlags'+i">
+                  <i class="fas float-left margin-5-n mr-1"
+                     [ngClass]="(collapseInShipmentFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>{{inShipment.trackingNumber}}</b></li>
+                  </ul>
+                </a>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Shipment Date</b></li>
+                    <li>{{inShipment.shipmentDate | date:'dd MMM yyyy'}}</li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Shipper</b></li>
+                    <li>{{inShipment.shipperName}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Ship From</b></li>
+                    <li>{{inShipment.shipFrom}}</li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Description</b></li>
+                    <li>{{inShipment.shipDesc}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Status</b></li>
+                    <li>{{inShipment.shipStatus}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Item Count</b></li>
+                    <li>{{inShipment.shipCount}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Active?</b></li>
+                    <li>{{inShipment.isActive? 'Yes' : 'No'}}
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin text-right">
+                    <li><a tabindex="" (click)="gotoShipmentDetails(inShipment)">View Details</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div id="{{'collapseInShipmentFlags'+i}}" class="collapse">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Hazardous</b></li>
+                      <li>{{inShipment.isHazardous? 'Yes' : 'No'}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Signature Tally</b></li>
+                      <li>{{inShipment.requiresSignatureTally? 'Yes' : 'No'}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Refrigerated</b></li>
+                      <li>{{inShipment.isRefrigerated? 'Yes' : 'No'}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Freezer</b></li>
+                      <li>{{inShipment.isFrozen? 'Yes' : 'No'}}
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <lc-pagination
+          [align]="'right'"
+          [setPageSize]="PAGE_SIZE"
+          [setListSize]="(inShipments | invShipmentFilterPipe:searchText | filterOn:fieldToSearch:searchText).length"
+          (listLimitEnd)="listEndIndex = $event"
+          (listLimitStart)="listStartIndex = $event"
+          class="float-right"
+        >
+        </lc-pagination>
+      </div>
+      <div id="panePendingShipments" class="tab-pane" aria-labelledby="tabPendingShipments">
+        <div class="padding-ew-10"
+             *ngIf="!gettingShipments && pendingShipments && pendingShipments.length == 0">
+          No Shipments to Display
+        </div>
+        <lc-loading-icon *ngIf="gettingShipments"></lc-loading-icon>
+        <div
+          *ngFor="let pendingShipment of pendingShipments | invShipmentFilterPipe:searchText | filterOn:fieldToSearch:searchText | orderBy:sortOrder | limitTo: listStartIndex: listEndIndex;index as i">
+          <div class="card" id="pendingShipment">
+            <div class="card-header" id="pendingShipmentList">
+              <div class="row">
+                <div class='col-3 text-dark'>
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Description</b></li>
+                    <li>{{pendingShipment.shipDesc}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Shipment Date</b></li>
+                    <li>{{pendingShipment.shipmentDate | date:'dd MMM yyyy'}}</li>
+                  </ul>
+                </div>
+                <div class="col-2">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Shipment Type</b></li>
+                    <li>{{pendingShipment.shipType}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin ">
+                    <li><b>Item Count</b></li>
+                    <li>{{pendingShipment.shipCount}}</li>
+                  </ul>
+                </div>
+                <div class="col-1">
+                  <ul class="list-unstyled no-bottom-margin">
+                    <li><b>Active?</b></li>
+                    <li>{{pendingShipment.isActive? 'Yes' : 'No'}}
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-4">
+                  <ul class="list-unstyled no-bottom-margin text-right">
+                    <li><a tabindex="" (click)="gotoShipmentDetails(pendingShipment)">View Details</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <lc-pagination
+          [align]="'right'"
+          [setPageSize]="PAGE_SIZE"
+          [setListSize]="(pendingShipments | invShipmentFilterPipe:searchText | filterOn:fieldToSearch:searchText).length"
+          (listLimitEnd)="listEndIndex = $event"
+          (listLimitStart)="listStartIndex = $event"
+          class="float-right"
+        >
+        </lc-pagination>
+      </div>
+    </div>
+  </div>
+</ui-view>

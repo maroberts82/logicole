@@ -1,0 +1,80 @@
+<div class="card">
+  <div class="card-header bg-gradient-secondary text-white">
+    <span class="h4">Bulk Update Confirmation</span>
+  </div>
+  <div class="card-body">
+    <ng-container [ngSwitch]="workOrderBulkUpdateService.fieldToUpdate">
+      <div *ngSwitchCase="workOrderBulkUpdateService.ACCEPT_OPTION">
+        <lc-readonly-label-value label="Action" [value]="workOrderBulkUpdateService.ACCEPT"></lc-readonly-label-value>
+      </div>
+      <div *ngSwitchCase="workOrderBulkUpdateService.REJECT_OPTION">
+        <lc-readonly-label-value label="Action" [value]="workOrderBulkUpdateService.REJECT"></lc-readonly-label-value>
+      </div>
+      <div *ngSwitchCase="workOrderBulkUpdateService.CANCEL_OPTION">
+        <lc-readonly-label-value label="Action" [value]="workOrderBulkUpdateService.CANCEL"></lc-readonly-label-value>
+      </div>
+    </ng-container>
+    <ng-container
+      *ngIf="this.workOrderBulkUpdateService.actionsWithResponseRequired.includes(this.workOrderBulkUpdateService.fieldToUpdate)">
+      <div class="row">
+        <div class="col-12">
+          <lc-text-area-input inputId="commentText"
+                              [(ngModel)]="this.workOrderBulkUpdateService.bulkRequiredMessage"
+                              name="reason" #reason="ngModel"
+                              label="Reason"
+                              placeholder="Add a reason"
+                              [isRequired]=true
+                              [rows]="3"
+                              [isReadOnly]="true">
+          </lc-text-area-input>
+        </div>
+      </div>
+    </ng-container>
+    <div class="mt-2">
+      <lc-data-wrapper #workOrdersDataWrapper [settings]="workOrdersDataWrapperSettings">
+        <div class="table-responsive" tabindex="0">
+          <table id="workOrdersTable" class="table table-striped"
+                 role="table" [attr.aria-label]="workOrdersDataWrapperSettings.title"
+                 [attr.aria-rowcount]="workOrdersDataWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Work Order #</th>
+              <th role="columnheader" scope="col">Request Date</th>
+              <th role="columnheader" scope="col">Priority</th>
+              <th role="columnheader" scope="col">Requester</th>
+              <th role="columnheader" scope="col">Subject</th>
+              <th role="columnheader" scope="col">Classification</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr *ngFor="let workOrder of workOrderBulkUpdateService.workOrders; index as index" role="row"
+                id="work-order-row{{index}}">
+              <td role="cell">{{workOrder.workOrderNumber}}</td>
+              <td role="cell">{{workOrder.requestDate | dmlesDate}}</td>
+              <td role="cell">{{workOrder.priorityGroupRef?.name}}</td>
+              <td role="cell">{{workOrder.requesterName}}</td>
+              <td role="cell">{{workOrder.subject}}</td>
+              <td role="cell">{{workOrder.classificationTypeRef?.name}}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+  <div class="card-footer">
+    <lc-button buttonId="backButton"
+               type="back"
+               (buttonClicked)="onBack()"></lc-button>
+    <div class="float-right">
+      <lc-button buttonId="confirmButton"
+                 type="other"
+                 icon="fa-check"
+                 text="Confirm"
+                 ariaLabel="Confirm bulk update"
+                 title="Confirm bulk update"
+                 [titleAsTooltip]="true"
+                 (buttonClicked)="onConfirm()"></lc-button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,80 @@
+<div class="card">
+  <div class="card-header">
+    <!--<lc-button buttonId="saveAcquisitionButton" type="save" title="Save this request"
+               [titleAsTooltip]="true" tooltipPlacement="top" classes="float-left mr-2"
+               (buttonClicked)="saveAcquisition()">
+    </lc-button>-->
+    <lc-review-submit-buttons [reviewName]="reviewName"
+                              (holdReviewClicked)="holdReview()"
+                              (submitReviewClicked)="submitReview(requestService.isAcquisitionCompleted)">
+    </lc-review-submit-buttons>
+    <lc-button type="refresh" buttonId="acquisitionRefreshRequest"
+               [isDisabled]="requestService.refreshing" classes="float-left"
+               title="Refresh the request" [titleAsTooltip]="true" tooltipPlacement="top"
+               *ngIf="requestService.workflowProcessing && !requestService.workflowProcessing.isCompleted"
+               (buttonClicked)="requestService.refreshNer()">
+    </lc-button>
+    <lc-review-status-result-label [reviewName]="reviewName"></lc-review-status-result-label>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="acquisitionContentName" [isAttachmentSectionAccumulative]="true"
+                                    [hasPermission]="false"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <div class="row mt-2">
+    <div class="col">
+      <lc-readonly-label-value label="Associated Nomenclature Code"
+                               [value]="requestService.request?.requestInformation?.equipment?.deviceCode || '&nbsp;'">
+      </lc-readonly-label-value>
+
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Associated Nomenclature Description"
+                               [value]="requestService.request?.requestInformation?.equipment?.nomenclature || '&nbsp;'">
+      </lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Associated Modality Classification"
+                               [value]="requestService.request?.acquisitionInformation?.modalityRef?.name || '&nbsp;'">
+      </lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Local Priority"
+                               [value]="requestService.localPriority || '&nbsp;'">
+      </lc-readonly-label-value>
+    </div>
+  </div>
+  <lc-review-comments [review]="requestService.reviewSelected"
+                      reviewId="acquisitionReviewComments"
+                      *ngIf="requestService.workflowProcessing?.currentLevelId == 3"></lc-review-comments>
+  <div class="mt-3" *ngIf="requestService?.request?.acquisitionInformation?.acquisitionRequirements.length > 0">
+    <div class="table-responsive" tabindex="0">
+      <table class="table mb-0">
+        <thead>
+        <tr>
+          <th scope="col">Document Name</th>
+          <th scope="col">Location</th>
+          <th scope="col" class="text-center" title="Attachments specific to each Document type">Attachments</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr
+          *ngFor="let option of requestService.request.acquisitionInformation.acquisitionRequirements; let index=index">
+          <td>
+            {{option.name}}
+          </td>
+          <td>
+            {{option.location}}
+          </td>
+          <td class="text-center">
+            <lc-notes-attachments-buttons name="{{acquisitionContentName}} - {{option.name}}" [showNotes]="false"
+                                          [hasPermission]="false"
+                                          [isAttachmentRequired]="true"></lc-notes-attachments-buttons>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

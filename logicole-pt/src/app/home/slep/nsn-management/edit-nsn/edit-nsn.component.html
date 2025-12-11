@@ -1,0 +1,179 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Edit NSN page loaded</span>
+  <div class="row">
+    <div id="editSlepLotDetails" class="col-lg-12">
+      <div class="card">
+        <div class="card-header bg-gradient-secondary text-white" id="editSlepLotDetailsHeading">
+          <span class="float-left title"><i class="fas fa-list-ol"></i> NSN Information</span>
+        </div>
+        <div class="card-body">
+          <form #editNsnForm="ngForm" id="editNsnForm" name="editNsnForm">
+            <div *ngIf="nsnManagementStateService.editSlepNsn">
+
+              <div class="row">
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-readonly-label-value
+                            label="NSN"
+                            [title]="'The National Stock Number of the NSN. This is a required field.'"
+                            [value]="slepNsn.nsn">
+                    </lc-readonly-label-value>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-text-input
+                            classes="text-uppercase"
+                            inputId="nomenclature"
+                            label="Nomenclature"
+                            name="nomenclature"
+                            title="The Nomenclature of the NSN. This is a required field."
+                            [charLimit]="80"
+                            [isRequired]="true"
+                            (ngModelChange)="slepNsn.nomenclature = $event.toUpperCase(); detectIfFieldChanged('nomenclatureRef');"
+                            [(ngModel)]="slepNsn.nomenclature"
+                            #nomenclature="ngModel">
+                    </lc-text-input>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-currency-input
+                            inputId="unitPrice"
+                            label="Unit Price"
+                            name="unitPrice"
+                            title="The Unit Price of the NSN. This is a required field for NSN's that are Testable."
+                            [isRequired]="slepNsn.nsnStatus === slepService.ACTIVE || slepNsn.nsnStatus===slepService.TESTABLE ? true:false"
+                            [min]="slepNsn.nsnStatus === slepService.ACTIVE || slepNsn.nsnStatus===slepService.TESTABLE ? 1 : 0"
+                            [max]="9999999999999.99"
+                            (ngModelChange)="slepNsn.unitPrice = $event; detectIfFieldChanged('unitPrice');"
+                            [(ngModel)]="slepNsn.unitPrice"
+                            #unitPrice="ngModel">
+                    </lc-currency-input>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-dropdown
+                            bindLabel="optionValue"
+                            inputId="unitOfIssueCode"
+                            label="Unit of Issue Code"
+                            loadingText="Loading ..."
+                            name="unitOfIssueCode"
+                            placeHolder="Choose or Enter a Unit of Issue Code"
+                            title="The Unit of Issue Code of the NSN. This is a required field for NSN's that are Testable."
+                            [closeOnSelect]="true"
+                            [loading]="loadingUnitOfIssueCodes"
+                            [searchUntilTermFound]="true"
+                            [isRequired]="slepNsn.nsnStatus === slepService.ACTIVE || slepNsn.nsnStatus === slepService.TESTABLE ? true : false"
+                            [options]="unitOfIssueCodeList"
+                            [virtualScroll]="true"
+                            (ngModelChange)="setUnitOfIssueCode(unitOfIssueCode.value); detectIfFieldChanged('unitOfIssueCode');"
+                            [(ngModel)]="selectedUnitOfIssueCode"
+                            #unitOfIssueCode="ngModel">
+                    </lc-dropdown>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-number-input
+                            inputId="unitOfIssueQty"
+                            label="Unit of Issue Quantity"
+                            name="unitOfIssueQty"
+                            title="The Unit of Issue Quantity of the NSN. This is a required field for NSN's that are Testable."
+                            [minimumValue]="slepNsn.nsnStatus === slepService.ACTIVE || slepNsn.nsnStatus === slepService.TESTABLE ? 1 : 0"
+                            [maximumValue]="99999"
+                            [isRequired]="slepNsn.nsnStatus === slepService.ACTIVE || slepNsn.nsnStatus === slepService.TESTABLE ? true : false"
+                            (ngModelChange)="slepNsn.unitOfIssueQty = $event; detectIfFieldChanged('unitOfIssueQty');"
+                            [(ngModel)]="slepNsn.unitOfIssueQty"
+                            #unitOfIssueQty="ngModel">
+                    </lc-number-input>
+                  </div>
+                </div>
+
+
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-select-input
+                            inputId="nsnStatus"
+                            label="NSN Status"
+                            name="nsnStatus"
+                            title="Select an NSN status from the dropdown list. This is a required field."
+                            [excludeBlankOptionTag]="true"
+                            [isRequired]="true"
+                            [options]="slepService.nsnStatusList"
+                            (ngModelChange)="slepNsn.nsnStatus = $event; detectIfFieldChanged('nsnStatus');"
+                            [(ngModel)]="slepNsn.nsnStatus"
+                            #nsnStatus="ngModel">
+                    </lc-select-input>
+                  </div>
+                  <span class="pull-left text-danger text-italic" *ngIf="nsnStatus.dirty">
+                      You are manually overriding the NSN Status. Make sure this is intended before saving.
+                    </span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <lc-text-area-input
+                            inputId="comment"
+                            label="Comments"
+                            name="comment"
+                            title="Enter comments. Text limited to 1000 characters. This is an optional field."
+                            [charLimit]="1000"
+                            [rows]="2"
+                            (ngModelChange)="slepNsn.comment = $event; detectIfFieldChanged('comment');"
+                            [(ngModel)]="slepNsn.comment"
+                            #comment="ngModel">
+                    </lc-text-area-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="!nsnManagementStateService.editSlepNsn">
+              <div class="row mb-2">
+                <div class="col">
+                  You have not selected an NSN to edit. Please go back to the NSN Management query page and select an NSN to edit.
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card-footer">
+          <lc-button
+                  buttonId="goBackFromEditNsnButton"
+                  title="Go back to NSN Management."
+                  tooltipPlacement="top"
+                  type="back"
+                  ariaLabel="Go back to NSN Management."
+                  [titleAsTooltip]="true"
+                  (click)="goToNsnManagement()">
+          </lc-button>
+          <div class="form-inline float-right" *ngIf="nsnManagementStateService.editSlepNsn">
+            <div class="float-right">
+              <div class="alert alert-info readyToBySubmitted bold border-info" role="alert" tabindex="0"
+                   *ngIf="editNsnForm.valid && formHasUnsavedChanges">
+                <span class="sr-only" role="alert" aria-live="assertive">Status: NSN Information can be saved.</span>
+                <span class="text-italic"><i class="fa fa-check-circle"></i> Ready to be submitted</span>
+              </div>
+            </div>
+            <lc-button
+                    buttonId="submitRequest"
+                    text="Save"
+                    title="Save changes made to the NSN record."
+                    tooltipPlacement="top"
+                    type="save"
+                    [isDisabled]="!formHasUnsavedChanges || submitting || editNsnForm.invalid"
+                    [titleAsTooltip]="true"
+                    (buttonClicked)="submit();">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

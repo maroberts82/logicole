@@ -1,0 +1,312 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Edit Project page loaded</span>
+
+  <div class="row">
+    <div id="editSlepProjectDetails" class="col-lg-12">
+      <div class="card">
+        <div class="card-header bg-gradient-secondary text-white" id="editSlepProjectDetailsHeading">
+          <h5><span class="h5 float-left title mb-0">Edit Project {{slepProject?.projectId}}</span></h5>
+        </div>
+        <div class="card-body">
+          <div class="card mt-2">
+            <div class="card-header text-white bg-gradient-secondary" role="heading" aria-level="3">
+              <h5><span class="h5 float-left mt-1 mb-0"><i class="fas fa-tasks"></i> Project Information</span></h5>
+              <div class="float-right" *ngIf="slepProject">
+                <div *ngIf="!isEditingProjectInfo">
+                  <lc-button
+                          buttonId="editProjectInfo"
+                          type="edit"
+                          title="Edit Project Information"
+                          ariaLabel="Edit Project Information"
+                          (click)="editProjectInfo()">
+                  </lc-button>
+                </div>
+                <div *ngIf="isEditingProjectInfo">
+                  <lc-button
+                          buttonId="saveButton"
+                          type="save"
+                          title="Save Project Information"
+                          ariaLabel="Save Project Information"
+                          [isDisabled]="this.editProjectForm.invalid || this.editProjectForm.pristine"
+                          (click)="saveProjectInfo()">
+                  </lc-button>
+                  <lc-button
+                          buttonId="cancelButton"
+                          type="cancel"
+                          title="Cancel Project Information Changes"
+                          ariaLabel="Cancel Project Information Changes"
+                          (click)="cancelProjectInfo()">
+                  </lc-button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-body" *ngIf="slepProject">
+              <form #editProjectForm="ngForm" id="editProjectForm" name="editProjectForm">
+                <div class="row">
+                  <div class="form-group col-2">
+                    <lc-text-value *ngIf="!isEditingProjectInfo" label="Project ID" [value]="slepProject.projectId"></lc-text-value>
+                    <lc-readonly-label-value *ngIf="isEditingProjectInfo"
+                                             [label]="'Project ID'"
+                                             [value]="slepProject.projectId">
+                    </lc-readonly-label-value>
+                  </div>
+                  <div class="form-group col-2">
+                    <lc-text-value *ngIf="!isEditingProjectInfo" label="Project Start Date" [value]="slepProject.startDate | dmlesDate"></lc-text-value>
+                    <lc-date-input *ngIf="isEditingProjectInfo" label="Project Start Date"
+                                   inputId="startDate"
+                                   name="startDate"
+                                   title="Enter the Start Date of the Project"
+                                   [isRequired]="true"
+                                   [(ngModel)]="slepProject.startDate">
+                    </lc-date-input>
+                  </div>
+                  <div class="form-group col-2">
+                    <lc-text-value *ngIf="!isEditingProjectInfo" label="Project End Date" [value]="slepProject.endDate | dmlesDate"></lc-text-value>
+                    <lc-date-input *ngIf="isEditingProjectInfo" label="Project End Date"
+                                   inputId="endDate"
+                                   name="endDate"
+                                   title="Enter the End Date of the Project"
+                                   [(ngModel)]="slepProject.endDate">
+                    </lc-date-input>
+                  </div>
+                  <div class="form-group col-2">
+                    <lc-text-value *ngIf="!isEditingProjectInfo" label="FDA Estimated Testing Cost" [value]="slepProject.estimatedFdaCostAmt | currency"></lc-text-value>
+                    <lc-currency-input *ngIf="isEditingProjectInfo" label="FDA Estimated Testing Cost"
+                                       inputId="estimatedFdaCostAmt"
+                                       name="estimatedFdaCostAmt"
+                                       title="The estimated FDA testing cost of the project."
+                                       [min]="0"
+                                       [max]="9999999999999.99"
+                                       [(ngModel)]="slepProject.estimatedFdaCostAmt">
+                    </lc-currency-input>
+                  </div>
+                  <div class="form-group col-2">
+                    <lc-text-value *ngIf="!isEditingProjectInfo" label="FDA Final Testing Cost" [value]="slepProject.finalFdaCostAmt | currency"></lc-text-value>
+                    <lc-currency-input *ngIf="isEditingProjectInfo" label="FDA Final Testing Cost"
+                                       inputId="finalFdaCostAmt"
+                                       name="finalFdaCostAmt"
+                                       title="The final FDA testing cost of the project."
+                                       [min]="0"
+                                       [max]="9999999999999.99"
+                                       [(ngModel)]="slepProject.finalFdaCostAmt">
+                    </lc-currency-input>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="form-group col-8">
+                    <lc-text-value *ngIf="!isEditingProjectInfo" label="Comments" [value]="slepProject.comment"></lc-text-value>
+                    <lc-text-area-input *ngIf="isEditingProjectInfo" label="Comments"
+                                        inputId="comment"
+                                        name="comment"
+                                        title="Enter comments. Text limited to 200 characters."
+                                        [charLimit]="200"
+                                        [rows]="2"
+                                        [(ngModel)]="slepProject.comment">
+                    </lc-text-area-input>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="card-body" *ngIf="!slepProject">
+              You have not selected a Project to edit. Please go back to the Project Management query page and select a Project to edit.
+            </div>
+
+          </div>
+
+          <div class="card mt-2" *ngIf="slepProject">
+    <span class="sr-only">
+      The Lots Requiring Verification table shows all lots in the current project that are ready to be verified.
+      There are filters beneath each column header that can be used to reduce the rows in the table.
+    </span>
+
+            <lc-data-wrapper
+                    #editProjectDataWrapperComponent
+                    [isLoading]="areExistingLotsLoading"
+                    [settings]="editProjectDataWrapperSettings"
+                    (refreshButtonClicked)="loadLots()"
+                    (allDataUpdated)="allDataUpdated($event)"
+                    (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                    (headerButtonClicked)="headerButtonClicked($event)">
+              <div class="table-responsive" tabindex="0">
+                <table role="table" class="table table-hover table-striped table-sm m-0" tabindex="0"
+                       [attr.aria-label]="editProjectDataWrapperSettings.title"
+                       [attr.aria-rowcount]="(editProjectDataWrapperComponent.recordCount ? editProjectDataWrapperComponent.recordCount + 1 : 0)">
+                  <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader" scope="col" class="text-center no-padding switch-column" *ngIf="isAdvancedOptionsEnabled">
+                      <lc-checkbox
+                              checkBoxId="selectAllCheckbox"
+                              ariaLabel="Click to select all or un-select all"
+                              (change)="onSelectAllSwitchClick()"
+                              [(ngModel)]="isAllSelected">
+                      </lc-checkbox>
+                    </th>
+                    <th role="columnheader" scope="col">Verification Status</th>
+                    <th role="columnheader" scope="col">NSN</th>
+                    <th role="columnheader" scope="col">Nomenclature</th>
+                    <th role="columnheader" scope="col">Lot Number</th>
+                    <th role="columnheader" scope="col">Manufacturer</th>
+                    <th role="columnheader" scope="col">NDC</th>
+                    <th role="columnheader" scope="col">Lot Status</th>
+                    <th role="columnheader" scope="col">New Lot Status</th>
+                    <th role="columnheader" scope="col">Original Expiration Date</th>
+                    <th role="columnheader" scope="col">Current Expiration Date</th>
+                    <th role="columnheader" scope="col">New Expiration Date</th>
+                    <th role="columnheader" scope="col">FDA Decision</th>
+                    <th role="columnheader" scope="col">FDA Decision Date</th>
+                    <th role="columnheader" scope="col">Actions</th>
+                  </tr>
+                  </thead>
+                  <tbody role="rowgroup" >
+                  <tr role="row" id="{{'lotToEdit' + i}}" *ngFor="let lotToEdit of projectManagementStateService.displayedLotsToEdit; trackBy: trackById; index as i">
+                    <td role="cell" *ngIf="isAdvancedOptionsEnabled">
+                      <lc-checkbox
+                              checkBoxId="lotToEditCheckBox{{i}}"
+                              ariaLabel="Select Lot"
+                              [(ngModel)]="lotToEdit.selected">
+                      </lc-checkbox>
+                    </td>
+                    <td role="cell">{{lotToEdit.verificationStatus | uppercase}}</td>
+                    <td role="cell">{{lotToEdit.nsn | uppercase}}</td>
+                    <td role="cell">{{lotToEdit.nomenclature | uppercase}}</td>
+                    <td role="cell">{{lotToEdit.lotNum | uppercase}}</td>
+                    <td role="cell">{{lotToEdit.manufacturer | uppercase}}</td>
+                    <td role="cell">{{lotToEdit.ndc}}</td>
+                    <td role="cell">{{lotToEdit.status | uppercase}}</td>
+                    <td role="cell" *ngIf="!lotToEdit.isEditing">{{lotToEdit.fdaStatus | uppercase}}</td>
+                    <td role="cell" *ngIf="lotToEdit.isEditing">
+                      <lc-select-input
+                              inputId="fdaStatus{{i}}"
+                              name="fdaStatus"
+                              title="FDA Status"
+                              label="FDA Status"
+                              ngDefaultControl
+                              [isRequired]="true"
+                              [hideLabel]="true"
+                              [options]="projectManagementStateService.fdaLotStatusList"
+                              [(ngModel)]="lotToEdit.fdaStatus">
+                      </lc-select-input>
+                    </td>
+                    <td role="cell">{{lotToEdit.origExpDateFormatted | dmlesDate}}</td>
+                    <td role="cell">{{lotToEdit.expDateFormatted | dmlesDate}}</td>
+                    <td role="cell" *ngIf="!lotToEdit.isEditing">{{lotToEdit.newExpDateFormatted | dmlesDate}}</td>
+                    <td role="cell" *ngIf="lotToEdit.isEditing">
+                      <lc-date-input
+                              inputId="newExpDate{{i}}"
+                              name="newExpDate"
+                              title="New Expiration Date"
+                              label="New Expiration Date"
+                              ngDefaultControl
+                              [hideLabel]="true"
+                              [(ngModel)]="lotToEdit.newExpDate">
+                      </lc-date-input>
+                    </td>
+                    <td role="cell" *ngIf="!lotToEdit.isEditing">{{lotToEdit.fdaDecision | uppercase}}</td>
+                    <td role="cell" *ngIf="lotToEdit.isEditing" style="align-items: baseline">
+                      <lc-select-input
+                              inputId="fdaDecision{{i}}"
+                              name="fdaDecision"
+                              title="FDA Decision"
+                              label="FDA Decision"
+                              ngDefaultControl
+                              [isRequired]="true"
+                              [hideLabel]="true"
+                              [options]="projectManagementStateService.fdaLotStatusList"
+                              [(ngModel)]="lotToEdit.fdaDecision">
+                      </lc-select-input>
+                    </td>
+                    <td role="cell" *ngIf="!lotToEdit.isEditing">{{lotToEdit.fdaDecisionDateFormatted | dmlesDate}}</td>
+                    <td role="cell" *ngIf="lotToEdit.isEditing" class="align-top">
+                      <lc-date-input
+                              inputId="fdaDecisionDate{{i}}"
+                              name="fdaDecisionDate"
+                              title="FDA Decision Date"
+                              label="FDA Decision Date"
+                              ngDefaultControl
+                              [hideLabel]="true"
+                              [(ngModel)]="lotToEdit.fdaDecisionDate">
+                      </lc-date-input>
+                    </td>
+                    <td class="text-nowrap">
+                      <lc-button *ngIf="!lotToEdit.isEditing"
+                                 buttonId="editLotButton{{i}}"
+                                 type="edit"
+                                 title="Edit Lot"
+                                 classes="btn-sm float-center"
+                                 text=""
+                                 (buttonClicked)="editLot(lotToEdit)">
+                      </lc-button>
+                      <lc-button *ngIf="lotToEdit.isEditing"
+                                 buttonId="saveLotButton{{i}}"
+                                 type="save"
+                                 title="Save Lot"
+                                 classes="btn-sm float-center"
+                                 text=""
+                                 (buttonClicked)="saveLot(lotToEdit)">
+                      </lc-button>
+                      <lc-button *ngIf="!lotToEdit.isEditing || lotToEdit.isNew"
+                                 buttonId="deleteLotButton{{i}}"
+                                 type="delete"
+                                 title="Delete Lot"
+                                 classes="btn-sm float-center"
+                                 text=""
+                                 (buttonClicked)="deleteLot(lotToEdit)">
+                      </lc-button>
+                      <lc-button *ngIf="lotToEdit.isEditing && !lotToEdit.isNew"
+                                 buttonId="cancelEditingLotButoon{{i}}"
+                                 type="cancel"
+                                 title="Cancel Changes"
+                                 classes="btn-sm float-center"
+                                 text=""
+                                 (buttonClicked)="cancelEditing(lotToEdit)">
+                      </lc-button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="!projectManagementStateService.displayedLotsToEdit || projectManagementStateService.displayedLotsToEdit.length === 0">
+                    <td colspan="15" class="text-center">No records found</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </lc-data-wrapper>
+          </div>
+
+          <div class="card mt-2" *ngIf="slepProject">
+            <lc-slep-project-attachments
+                    [editable]="true"
+                    [slepProject]="slepProject">
+            </lc-slep-project-attachments>
+          </div>
+        </div>
+        <div class="card-footer mt-2">
+          <lc-button
+                  buttonId="goBackFromEditProjectErrorButton"
+                  title="Go back to Project Management"
+                  type="back"
+                  (buttonClicked)="goToProjectManagement()">
+          </lc-button>
+          <div class="form-inline float-right" *ngIf="slepProject">
+            <lc-button
+                    buttonId="submitMarkCompleteButton"
+                    classes="btn-success"
+                    class="float-right"
+                    icon="fa-paper-plane"
+                    text="Mark Project as Complete"
+                    title="Mark project as complete. Projects cannot be edited after finalizing a project."
+                    type="other"
+                    [isDisabled]="markAsCompleteDisabled()"
+                    (buttonClicked)="openMarkProjectCompleteModal()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+</ui-view>

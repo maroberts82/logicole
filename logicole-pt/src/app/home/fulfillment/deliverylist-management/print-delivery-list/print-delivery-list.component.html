@@ -1,0 +1,141 @@
+<span class="sr-only" role="alert" aria-live="assertive">Print Delivery List tab loaded</span>
+<div class="row">
+  <div class="col-12">
+      <span class="sr-only" role="contentinfo"
+            aria-live="polite">{{'List of Delivery Lists, ' + (deliveryLists && deliveryLists.length > 0 ? deliveryLists.length : 0) + ' items in the list'}}</span>
+    <lc-data-wrapper
+      #printDeliveryListComponentWrapper
+      [settings]="printDeliveryListWrapperSettings"
+      [pagingSelections]="printDeliveryListPagingSelections"
+      (dataDisplayUpdated)="dataInDisplayChanged($event)"
+      (refreshButtonClicked)="(goToProcessedDeliveryLists())"
+      (headerButtonClicked)="headerButtonClicked($event)">
+      <div class="padding-ew-10 mt-2 mb-2"
+           *ngIf="!loadingInventorySystem && !loadingDeliveryLists && deliveryLists?.length == 0">
+        {{noDataMessage}}
+      </div>
+      <lc-loading-icon *ngIf="loadingInventorySystem || loadingDeliveryLists"></lc-loading-icon>
+      <div *ngIf="!loadingInventorySystem && !loadingDeliveryLists && deliveryLists.length">
+        <div class="col-12 my-2 pl-2">
+              <span class="py-3">
+                <lc-checkbox checkBoxId="allCheckboxForPrint"
+                             name="allCheckboxForPrint"
+                             ariaLabel="Select or Unselect all records"
+                             [(ngModel)]="isAllChecked"
+                             (change)="toggleAll()">
+                </lc-checkbox>
+                <b><span class="pl-1">{{isAllChecked ? 'Unselect' : 'Select'}} All</span></b>
+              </span>
+        </div>
+
+        <div class="card" *ngFor="let list of pDisplayDeliveryLists; index as x">
+          <div class="card-header py-1" role="heading" aria-level="5">
+            <div class="row">
+              <div class="col-10">
+                <span>
+                  <lc-checkbox name="checkbox{{x}}"
+                               ariaLabel="Select to preview or print this Delivery List"
+                               checkBoxId="pdcheckbox{{x}}"
+                               [(ngModel)]="list.selected"
+                               (change)="deliverySelectionChanged(list)">
+                  </lc-checkbox>
+                </span>
+                <span class="pl-3">
+                  <div class="sr-only">Click the Delivery List name to expand and collapse the Delivery List</div>
+                  <a class="h5 no-bottom-margin text-dark" data-toggle="collapse" href="#collapseInfoOnPrint{{x}}"
+                     [attr.aria-expanded]="isGroupExpanded(x)"
+                     [attr.aria-label]="'Delivery List name ' + list.name"
+                     (click)="updateCollapseState(list.id)">
+                    <i class="fas" [ngClass]="pDelivListToDisplayCollapseState.get(list.id) ? 'fa-caret-down': 'fa-caret-right'">
+                    </i>
+                    <b> {{list.name}}</b> (Items {{list?.deliveryListItems?.length}})
+                  </a>
+                </span>
+                <span class="pl-3">
+                  <span class="font-weight-bold"><i *ngIf="list.isControlledItem === true" class="fas fa-exclamation-triangle text-danger"></i> Controlled Item: </span>
+                  <span class="sr-only">Identifies if the items in this Delivery List are Controlled Inventory Items</span>
+                  <span *ngIf="list.isControlledItem === true" class="sr-only">Items in this Delivery List are Controlled Inventory Items</span>
+                  <span *ngIf="list.isControlledItem === false" class="sr-only">Items in this Delivery List are not Controlled Inventory Items</span>
+                  <span class="mt-1">{{list.isControlledItem  | dmlesTrueFalse}}</span>
+                </span>
+                <span class="pl-3">
+                  <span class="font-weight-bold"><i *ngIf="list.isHazardous === true" class="fas fa-exclamation-triangle text-danger"></i> Hazardous Item: </span>
+                  <span class="sr-only">Identifies if the items in this Delivery List are Hazardous</span>
+                  <span *ngIf="list.isHazardous === true" class="sr-only">Items in this Delivery List are Hazardous</span>
+                  <span *ngIf="list.isHazardous === false" class="sr-only">Items in this Delivery List are not Hazardous</span>
+                  <span class="mt-1">{{list.isHazardous  | dmlesTrueFalse}}</span>
+                </span>
+                <span class="pl-3 font-weight-bold">Last Updated: </span>
+                <span class="mt-1">{{list.updateDate| dmlesDateTime}}</span>
+                <span class="pl-3">
+                  <span class="font-weight-bold">Delivery Location: </span>
+                  <span class="mt-1"></span>
+                </span>
+              </div>
+              <div class="col-2 d-flex align-items-center justify-content-end">
+                <span>
+                  <lc-button [classes]="'btn-sm btn-primary'"
+                             type="other"
+                             ariaLabel="Print Preview"
+                             text="Print Preview"
+                             (click)="goToPrintDeliveryList(list.id, false)"
+                             [icon]="'fa-print'"
+                             [buttonId]="'printPreviewDeliverylist'+x"
+                             [titleAsTooltip]="true"
+                             [title]="'Print Preview'">
+                  </lc-button>
+                  <lc-button [classes]="'btn-sm btn-primary'"
+                             type="other"
+                             ariaLabel="Print"
+                             text="Print"
+                             (click)="goToPrintDeliveryList(list.id, true)"
+                             [icon]="'fa-print'"
+                             [buttonId]="'printDeliverylist'+x"
+                             [titleAsTooltip]="true"
+                             [title]="'Print'">
+                  </lc-button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="!loadingLists && !searchingForOwners">
+              <div class="card-body p-0 collapse" id="collapseInfoOnPrint{{x}}">
+                <table class="table table-striped width-100">
+                  <thead>
+                  <tr>
+                    <th scope="col">Item ID</th>
+                    <th scope="col">Item Description</th>
+                    <th scope="col" class="text-center">Unit of Purchase</th>
+                    <th scope="col" class="text-right">Unit of Purchase Price</th>
+                    <th scope="col" class="text-right">Quantity Ordered</th>
+                    <th scope="col" class="text-right">Quantity Delivered</th>
+                    <th scope="col" class="text-right">Quantity Back Ordered</th>
+                    <th scope="col" class="text-right">Total Price</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr *ngFor="let deliveryListItem of list.deliveryListItems; trackBy: trackActiveData; index as i"
+                      id="{{'deliveryList' + i + list.id}}">
+                    <td>{{deliveryListItem.itemId}}</td>
+                    <td>{{deliveryListItem.itemDescription}}</td>
+                    <td class="text-center">{{deliveryListItem.unitOfFulfillment}}</td>
+                    <td class="text-right">{{deliveryListItem.fulfillmentPrice | currency}}</td>
+                    <td class="text-right">{{deliveryListItem.quantityRequested}}</td>
+                    <td class="text-right">{{deliveryListItem.quantityPicked}}</td>
+                    <td class="text-right">{{deliveryListItem.backOrderQuantity}}</td>
+                    <td class="text-right">{{deliveryListItem.extendedPrice | currency}}</td>
+                  </tr>
+                  <tr *ngIf="list.deliveryListItems == null || list.deliveryListItems.length === 0">
+                    <td colspan="10">No items found</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+          </div>
+        </div>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</div>
+
+

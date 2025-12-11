@@ -1,0 +1,51 @@
+<button type="button" class="btn btn-primary mr-2" title="Attachments for {{name}}"
+        id="{{nameId}}AttachmentsButton" (click)="addUpdateAttachments()" [attr.aria-label]="'Attachments for ' + name">
+  <i class="mr-1 text-danger fas fa-exclamation-circle" *ngIf="(getAttachments().length == 0 && isAttachmentRequired)"
+     title="An attachment is required for {{name}}" aria-hidden="true">
+  </i>
+  <i class="fas fa-paperclip" aria-hidden="true"></i>
+  <i class="badge badge-light ml-1" *ngIf="getAttachments().length" aria-hidden="true"
+     title="There are {{getAttachments().length}} attachments for {{name}}">
+    {{getAttachments().length}}
+  </i>
+</button>
+<span class="sr-only" *ngIf="(getAttachments().length == 0 && isAttachmentRequired)">An attachment is required for {{name}}</span>
+<span class="sr-only" *ngIf="getAttachments().length">There are {{getAttachments().length}} attachments for {{name}}</span>
+<button *ngIf="showNotes" type="button" class="btn btn-primary" title="Notes for {{name}}"
+        id="{{nameId}}NotesButton" (click)="addUpdateNotes()" [attr.aria-label]="'Notes for ' + name">
+  <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+  <i class="badge badge-light ml-1" *ngIf="getNotes().length" aria-hidden="true"
+     title="There are {{getNotes().length}} notes for {{name}}">
+    {{getNotes().length}}
+  </i>
+</button>
+<span class="sr-only" *ngIf="getNotes().length">There are {{getNotes().length}} notes for {{name}}</span>
+<lc-message-box messageBoxId="{{nameId}}AttachmentsBox" #attachmentsBox title="Attachments"
+                (modalHide)="onAttachmentHide()"
+                [configuration]="attachmentsBoxConfig">
+  <lc-attachments [uniqueElementIndex]="nameId"
+                  [section]="name"
+                  [filterBySection]="true"
+                  [showAttachmentSectionCol]="true"
+                  (saveAttachment)="requestService.saveAttachment($event)"
+                  (addAttachment)="requestService.saveAttachment($event)"
+                  (removeAttachment)="requestService.removeAttachment($event)"
+                  [isReadOnly]="requestService.readOnlyAttachmentsNotes(requestService.reviewSelected?.elementName, hasPermission, consultantMode)"
+                  [attachments]="getAttachments()"
+                  [maxFileSize]="requestService.maxFileSize"
+                  [uploadApi]="'equipmentRequest/uploadFile'"
+                  [requiredDescription]="true"
+                  [documentTypes]="requestService.documentTypes"
+                  [showDocumentTypeSelection]="true"
+                  [documentTypeRequired]="false"></lc-attachments>
+</lc-message-box>
+<lc-message-box messageBoxId="{{name}}NotesBox" #notesBox title="Notes" [configuration]="notesBoxConfig">
+  <lc-notes notesId="{{nameId}}Notes"
+            [notes]="requestService.request.notes"
+            [section]="name"
+            [filterBySections]="true"
+            (saveCallback)="saveNote($event)"
+            (removeCallback)="removeNote($event)"
+            [isAscOrder]="false" #notesComponent
+            [isReadOnly]="requestService.readOnlyAttachmentsNotes(requestService.reviewSelected?.elementName, hasPermission)"></lc-notes>
+</lc-message-box>

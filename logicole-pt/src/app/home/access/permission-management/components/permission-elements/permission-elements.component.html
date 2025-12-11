@@ -1,0 +1,52 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text" tabindex="0">Elements</span>
+    <button type="button" id="editPermissionElementsBtn" class="btn btn-primary float-right" *ngIf="!newPermission && !editElements"
+            title="Edit Elements"
+            (click)="editPermissionElements()">
+      <i class="fas fa-pencil-alt"></i> Edit
+    </button>
+    <div class="form-inline float-right" *ngIf="newPermission || editElements">
+      <input id="elementFilter" class="form-control mr-2 card-filter" placeholder="Filter elements"
+             [(ngModel)]="elementFilter" aria-label="Filter elements">
+      <div class="btn-group" role="group" aria-label="Elements options">
+        <button type="button" id="showSelectedElementsBtn" class="btn btn-secondary" (click)="showSelectedElements()"
+                title="Show selected Elements"
+                [class.active]="!isShowAllSelected">Selected
+        </button>
+        <button type="button" id="showAllElementsBtn" class="btn btn-secondary" (click)="showAllElements()"
+                title="Show all Elements"
+                [class.active]="isShowAllSelected">All
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="readonlyElementCardBody" class="card-body" *ngIf="!newPermission && !editElements">
+    <div *ngIf="isElementRefsFound; else noneAssigned">
+        <ul class="no-padding">
+          <li style="list-style: none;" *ngFor="let element of permission.elementRefs; index as i" id="{{'elementRef' + i}}">
+            {{ element.name }}
+          </li>
+        </ul>
+    </div>
+    <ng-template #noneAssigned><div>None Assigned</div></ng-template>
+  </div>
+  <div id="editableElementCardBody" class="card-body" *ngIf="newPermission || editElements">
+    <div class="row">
+      <div class="col-3" *ngFor="let element of getElements(); trackBy: trackByElementId; let index=index" id="{{'perm-element' + index}}">
+        <lc-switch switchId=elementSwitch{{index}} [(ngModel)]="element.selected"
+                   [label]="element.value.name">
+        </lc-switch>
+      </div>
+    </div>
+    <p *ngIf="noElements">No Elements Found</p>
+  </div>
+  <div class="card-footer" *ngIf="!newPermission && editElements">
+    <button type="button" id="cancelEditElementsBtn" title="Cancel" class="btn btn-primary" (click)="cancelEditElements()">
+      <i class="fas fa-times"></i> Cancel
+    </button>
+    <button type="button" id="saveElementsBtn" title="Save Elements" class="btn btn-success float-right" (click)="submitElements()">
+      <i class="fas fa-save"></i> Save
+    </button>
+  </div>
+</div>

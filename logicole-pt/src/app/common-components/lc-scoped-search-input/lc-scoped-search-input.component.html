@@ -1,0 +1,78 @@
+<div class="row">
+  <div class="col">
+    <div class="input-group input-group-lg">
+      <div class="input-group-prepend" *ngIf="isNewButtonShown || searchableFields">
+        <lc-button *ngIf="isNewButtonShown"
+                   type="new"
+                   classes="btn-lg"
+                   [buttonId]="newButtonId"
+                   [text]="newButtonText"
+                   [title]="newButtonTitle"
+                   [titleAsTooltip]="false"
+                   (click)="onNewClick()">
+        </lc-button>
+        <span *ngIf="searchableFields" tabindex="0" class="input-group-text cursor-pointer"
+              popoverTitle="Searchable Fields"
+              placement="auto"
+              container="body"
+              [popover]="searchInfoTemplate"
+              triggers="hover focus"
+        ><i class="fa fa-info-circle"></i>
+          <span class="sr-only" aria-live="assertive">Searchable Fields {{searchableFields}}</span>
+        </span>
+      </div>
+      <ng-template #searchInfoTemplate>
+        <ul class="list-group" role="list">
+          <li class="list-group-item" role="listitem" *ngFor="let searchField of searchableFields">{{searchField}}</li>
+        </ul>
+      </ng-template>
+      <input [id]="inputId" type="search" title="{{inputPlaceholder}}" name="inputSearchText" class="form-control"
+             style="padding-right: 60px"
+             #inputSearchElement
+             aria-label="searchInput"
+             placeholder="{{inputPlaceholder}}"
+             [(ngModel)]="inputSearchText"
+             [ngModelOptions]="{standalone: true}"
+             ngDefaultControl
+             (keyup)="onKeyup()"
+             (keyup.enter)="onSearchClick()"
+      />
+      <div class="input-group-append">
+        <button id="clearButton" class="btn transparent-button-with-border" role="button"
+                *ngIf="inputSearchText && inputSearchText.length > 0"
+                aria-label="Clear Search Criteria"
+                title="Clear your search"
+                type="button"
+                (click)="onClearSearchClick()">
+          <i class="fas fa-times fa-lg"></i>
+        </button>
+        <button *ngIf="showScopeDropdown"
+                id="selectedSearchTypeButton" type="button" title="Search Options"
+                class="btn btn-outline-dark dropdown-toggle"
+                style="border-top-right-radius: 0; border-bottom-right-radius: 0" data-toggle="dropdown"
+                aria-haspopup="true" aria-expanded="false">{{selectedScopeType}}
+        </button>
+        <div class="dropdown-menu" id="searchInputScopeTypesDropdown">
+          <a class="dropdown-item"
+             tabindex="0"
+             [(ngModel)]="selectedScopeType"
+             ngDefaultControl
+             *ngFor="let scopeType of scopeTypes" (click)="onScopeTypeChange(scopeType)"
+             (keyup.enter)="onScopeTypeChange(scopeType)">{{scopeType}}</a>
+        </div>
+        <button id="searchButton" class="btn btn-primary" type="submit" role="button"
+                aria-label="Perform Search"
+                title="Perform Search"
+                (click)="onSearchClick()">
+          <i class="fas fa-search"></i> Search
+        </button>
+        <lc-switch id="scanner-switch" aria-label="Set Scan mode on or off" class="margin-10-ew margin-10-n"
+                   (valueChange)="onSetScanModeChanged($event)"
+                   *ngIf="showScannerSwitch"
+                   [(ngModel)]="isSwitchOn"
+                   ngDefaultControl [label]="'Scanner Mode'" [skipTabEmit]="true"
+                   [lcValue]="scannerSwitchValue"></lc-switch>
+      </div>
+    </div>
+  </div>
+</div>

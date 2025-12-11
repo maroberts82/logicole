@@ -1,0 +1,116 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Equipment Record Loan page loaded</span>
+  <lc-left-side-panel [panelWidth]="'400px'">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <h5 class="mb-0">
+          <button class="btn btn-link text-white btn-sm p-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <i class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></i>
+            Search
+            Options
+          </button>
+        </h5>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show" aria-labelledby="searchOptionsHeading"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <lc-status-filter
+            filterName="Equipment Loan Status"
+            configuredFieldName="active"
+            (statusChange)="executeSearch()">
+          </lc-status-filter>
+        </div>
+        <div class="card-footer">
+          <button id="resetButton" type="button" class="btn btn-secondary" role="button" aria-label="Reset Button. Click to reset search options."
+                  (click)="resetSearchOptions()" title="Reset search options">
+            <i class="fas fa-undo"></i> Reset
+          </button>
+          <div class="float-right">
+            <button id="searchOptionsButton" type="button" class="btn btn-primary" role="button" aria-label="Search Button. Click to submit your search."
+                    (click)="executeSearch()" title="Submit your search">
+              <i class="fas fa-search"></i> Search
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters [facets]="searchFacets"
+                       (searchFiltersUpdated)="searchFacetsUpdated()">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <lc-search-input
+        [newButtonElementCheck]="createMELoanElement"
+        newButtonTitle="Click to create a new Equipment Loan"
+        newButtonId="newMELoanButton"
+        newButtonText="New"
+        inputId="meLoanSearchInput"
+        inputPlaceholder="Enter search criteria that describes the equipment loan(s) you would like to see"
+        [inputSearchText]="searchInput"
+        (newCallback)="createNewMELoan()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <p #recordWarning *ngIf="showMaxRecordInfoMessage()" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+        {{maxRecordInfoMessage}}</p>
+      <div [class.mt-2]="!showMaxRecordInfoMessage()" [class.invisible]="!searchButtonClicked || isSearchLoading">
+        <lc-data-wrapper #meLoanSearchResultsWrapper
+                         [settings]="meLoanSearchResultsWrapperSettings"
+                         [isLoading]="isSearchLoading"
+                         [pagingSelections]="meLoanSearchResultsPagingSelections"
+                         [dataList]="medicalEquipmentService.allMELoanSearchResults"
+                         (dataDisplayUpdated)="medicalEquipmentService.displayedMELoanSearchResults=$event"
+                         (headerButtonClicked)="onHeaderButtonClick($event)"
+                         (refreshButtonClicked)="executeSearch()">
+          <table id="meLoanSearchResultsTable" class="table table-striped" role="table"
+                 [attr.aria-label]="meLoanSearchResultsWrapperSettings.title"
+                 [attr.aria-rowcount]="meLoanSearchResultsWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row" aria-label="Equipment Loans">
+              <th role="columnheader" scope="col">Loan Id</th>
+              <th role="columnheader" scope="col">Loan Type</th>
+              <th role="columnheader" scope="col">First Name</th>
+              <th role="columnheader" scope="col">Last Name</th>
+              <th role="columnheader" scope="col">Organization Name</th>
+              <th role="columnheader" scope="col">Customer Name</th>
+              <th role="columnheader" scope="col">External Organization</th>
+              <th role="columnheader" scope="col">Contractor Name</th>
+              <th role="columnheader" scope="col">Loan Status</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" *ngFor="let record of medicalEquipmentService.displayedMELoanSearchResults; trackBy: trackByRecordId; index as i" id="{{'medicalEquipmentLoanRecord' + i}}">
+              <td role="cell">
+                <a href="javascript:void(0);"
+                   title="View equipment details"
+                   (click)="viewMELoanDetails(record)">
+                  {{record.loanIdentifier}}
+                </a>
+              </td>
+              <td role="cell">{{record.loanToInformation?.loanToType}}</td>
+              <td role="cell">{{record.loanToInformation?.firstName | dmlesTitleCase}}</td>
+              <td role="cell">{{record.loanToInformation?.lastName | dmlesTitleCase}}</td>
+              <td role="cell">{{record.loanToInformation?.loanToOrganizationRef?.name}}</td>
+              <td role="cell">{{record.loanToInformation?.loanToCustomerRef?.name}}</td>
+              <td role="cell">{{record.loanToInformation?.externalOrganizationName}}</td>
+              <td role="cell">{{record.loanToInformation?.contractorName}}</td>
+              <td role="cell" [ngClass]="record.isActive?'text-success':'text-danger'">
+                <b>{{record.isActive | lcActiveInactive}}</b>
+              </td>
+            </tr>
+            <tr *ngIf="medicalEquipmentService.allMELoanSearchResults === null || medicalEquipmentService.allMELoanSearchResults.length === 0">
+              <td class="text-center" attr.colspan="{{9}}">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

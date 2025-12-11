@@ -1,0 +1,151 @@
+<form #excessInfoForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="excessInfoSection">
+      <div class="row">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseExcessInfo" aria-expanded="true"
+             aria-controls="collapseExcessInfo"
+             (click)="collapseExcessInfoIsOpen=!collapseExcessInfoIsOpen">
+            <i class="fas fa-caret-down"
+               [ngClass]="(collapseExcessInfoIsOpen) ? 'fa-caret-right':'fa-caret-down'">
+            </i>
+            Excess Details
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" [disabled]="confirmingDelete"
+                  *ngIf="isExcessInfoFormEnabled && !invExcessService.excessDetailsSectionEditable" id="excessInfoEditButton"
+                  (click)="goToInformationEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="saveInformationSection()" [disabled]="confirmingDelete"
+                  *ngIf="invExcessService.excessDetailsSectionEditable" id="excessInfoSaveButton" title="Save this section">
+            <i class="fas fa-save"></i> <b>Save</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelInformationEdit()" [disabled]="confirmingDelete"
+                  *ngIf="invExcessService.excessDetailsSectionEditable" id="excessInfoCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="collapseExcessInfo" class="collapse show" aria-labelledby="excessInfoSection"
+         data-parent="#accordion">
+      <div class="card-body">
+        <div *ngIf="!invExcessService.excessDetailsSectionEditable">
+          <div class="row">
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Potential Excess Quantity</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedPotentialExcessItem.potentialExcessQty}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>{{reportedExcessFieldDescription}}</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedPotentialExcessItem.reportedExcessQty}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Potential Excess Value</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">
+                      {{ selectedPotentialExcessItem.potentialExcessQty *
+                      selectedPotentialExcessItem.unitOfInventoryPrice | currency}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <!--
+            <div class='checkbox col-sm-2 h6'>
+              <label for="excessItemReportableCheckboxReadOnly" title="Is the excess item reportable?">
+                <strong><input type='checkbox' id="excessItemReportableCheckboxReadOnly"
+                               [(ngModel)]="excessItemReportable" name="checkboxExcessItemReportable"
+                               [attr.disabled]="!invExcessService.excessDetailsSectionEditable?'':null"> Reportable</strong>
+              </label>
+            </div>
+            -->
+          </div>
+        </div>
+        <div *ngIf="invExcessService.excessDetailsSectionEditable">
+          <div class="row">
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Potential Excess Quantity</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedPotentialExcessItem.potentialExcessQty}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>{{reportedExcessFieldDescription}}</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedPotentialExcessItem.reportedExcessQty}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Excess Quantity to Report</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">
+                      <lc-quantity-ticker
+                        [index]="0"
+                        [customMin]="-selectedPotentialExcessItem.reportedExcessQty"
+                        [customMax]="selectedPotentialExcessItem.potentialExcessQty"
+                        [quantity]="selectedPotentialExcessItem.adjustmentToReportedExcessQty"
+                        (quantityChange)="selectedPotentialExcessItem.adjustmentToReportedExcessQty = $event">
+                      </lc-quantity-ticker>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Potential Excess Value</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">
+                      {{ selectedPotentialExcessItem.potentialExcessQty *
+                      selectedPotentialExcessItem.unitOfInventoryPrice | currency}}
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <!--
+            <div class='checkbox col-sm-2 h6'>
+              <label for="excessItemReportableCheckbox" title="Is the excess item reportable?">
+                <input type='checkbox' id="excessItemReportableCheckbox"
+                       [(ngModel)]="excessItemReportable" name="checkboxShipperActive"
+                       [attr.disabled]="!invExcessService.excessDetailsSectionEditable?'':null"> Reportable
+              </label>
+            </div>
+            -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

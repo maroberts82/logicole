@@ -1,0 +1,176 @@
+<ui-view>
+  <form #featureFlagFormControl="ngForm">
+
+    <div class="card">
+      <div class="card-header text-white bg-gradient-secondary lc-card-header">
+        <label class="h5 lc-card-header-text pr-2"><em class="fas fa-flag-checkered"></em> Add or Update Feature
+          Flag</label>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md">
+
+            <div class="form-group">
+              <lc-text-input
+                inputId="featureFlagNameInput"
+                label="Feature Flag Name"
+                placeholder="Feature Flag Name"
+                name="featureFlagNameInput"
+                [isReadOnly]="!isEditable"
+                [isRequired]="true"
+                [(ngModel)]="systemFeatureFlagService.selectedFeatureFlag.name"
+              ></lc-text-input>
+            </div>
+          </div>
+          <div class="col-md">
+            <div class="form-group">
+              <lc-text-input
+                inputId="featureFlagDescriptionInput"
+                label="Feature Flag Description"
+                placeholder="Feature Flag Description"
+                name="featureFlagDescription"
+                [isReadOnly]="!isEditable"
+                [(ngModel)]="systemFeatureFlagService.selectedFeatureFlag.description"
+                [isRequired]="true"></lc-text-input>
+            </div>
+          </div>
+
+        </div>
+        <div class="row">
+          <div class="col-md">
+            <div class="form-group">
+              <lc-switch
+                [(ngModel)]="this.systemFeatureFlagService.selectedFeatureFlag.isEnabled"
+                [classes]="'bold'"
+                [label]="'Feature: '"
+                [stateClasses]="this.systemFeatureFlagService.selectedFeatureFlag.isEnabled ? 'm1-1 text-success bold' : 'm1-1 text-danger bold'"
+                [stateDescription]="this.systemFeatureFlagService.selectedFeatureFlag.isEnabled ? 'Enabled' : 'Disabled'"
+                [isDisabled]="!isEditable"
+                name="featureFlagIsEnabled"
+                switchId="featureStatus">
+              </lc-switch>
+            </div>
+          </div>
+          <div class="col-md">
+            <div class="form-group">
+              <lc-date-range-input
+                [(ngModel)]="bsDateRange"
+                [isReadOnly]="!isEditable"
+                inputId="featureFlagDateRange"
+                label="Date Range"
+                name="featureFlagDateRange"
+                placeholder=""
+              ></lc-date-range-input>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md">
+
+            <lc-expand-collapse
+              headerTitle="Feature Definition"
+              [isPrimaryHeader]="true">
+
+              <div section class="card-body">
+
+                <p class="alert-warning p-2" *ngIf="showFeatureNotDefinedMessage">Select at least one Role, Permission, Element, State or Endpoint to define a feature.</p>
+
+                <lc-feature-flag-roles
+                  (editing)="onIsEditing($event)"
+                  (selectionsChanged)="onSelectionsChanged('roles', $event)"
+                  [featureFlag]="systemFeatureFlagService.selectedFeatureFlag"
+                  [isEditable]="isEditable">
+                </lc-feature-flag-roles>
+
+                <lc-feature-flag-permissions
+                  (editing)="onIsEditing($event)"
+                  (selectionsChanged)="onSelectionsChanged('permissions', $event)"
+                  [featureFlag]="systemFeatureFlagService.selectedFeatureFlag"
+                  [isEditable]="isEditable">
+                </lc-feature-flag-permissions>
+
+                <lc-feature-flag-elements
+                  (editing)="onIsEditing($event)"
+                  (selectionsChanged)="onSelectionsChanged('elements', $event)"
+                  [featureFlag]="systemFeatureFlagService.selectedFeatureFlag"
+                  [isEditable]="isEditable">
+                </lc-feature-flag-elements>
+
+                <lc-feature-flag-states
+                  (editing)="onIsEditing($event)"
+                  (selectionsChanged)="onSelectionsChanged('states', $event)"
+                  [featureFlag]="systemFeatureFlagService.selectedFeatureFlag"
+                  [isEditable]="isEditable">
+                </lc-feature-flag-states>
+
+                <lc-feature-flag-endpoints
+                  (editing)="onIsEditing($event)"
+                  (selectionsChanged)="onSelectionsChanged('endpoints', $event)"
+                  [featureFlag]="systemFeatureFlagService.selectedFeatureFlag"
+                  [isEditable]="isEditable">
+                </lc-feature-flag-endpoints>
+
+              </div>
+            </lc-expand-collapse>
+
+          </div>
+        </div>
+
+        <div class="row mt-2">
+          <div class="col">
+            <lc-organization-ref-list
+              inputId="excludedOrganizationList"
+              [headerTitle]="'Excluded Organizations'"
+              [isEditable]="isEditable"
+              (selectOrgsEvent)="onSelectOrganizations('Excluded Organizations')"
+              (removeOrgEvent)="removeOrganizationRefFromFeatureFlag($event)"
+              [organizationRefs]="systemFeatureFlagService.selectedFeatureFlag.excludeOrganizations">
+            </lc-organization-ref-list>
+          </div>
+          <div class="col">
+            <lc-organization-ref-list
+              inputId="includedOrganizationList"
+              [headerTitle]="'Included Organizations'"
+              [isEditable]="isEditable"
+              (selectOrgsEvent)="onSelectOrganizations('Included Organizations')"
+              (removeOrgEvent)="removeOrganizationRefFromFeatureFlag($event)"
+              [organizationRefs]="systemFeatureFlagService.selectedFeatureFlag.includeOrganizations">
+            </lc-organization-ref-list>
+          </div>
+        </div>
+
+        <div class="row mt-2" *ngIf="showOrgSelector">
+          <div class="col">
+            <lc-organization-management
+              [showCheckboxes]="true"
+              [showSelect]="true"
+              [showDetail]="false"
+              [showRefresh]="false"
+              [selectionTitle]="title"
+              [preSelectionIds]="preSelectionIds"
+              (cancelEvent)="hideOrgSelector()">
+            </lc-organization-management>
+          </div>
+        </div>
+
+      </div>
+      <div class="card-footer">
+        <lc-button type="back" (buttonClicked)="goToReturnRoute()"></lc-button>
+        <div class="float-right">
+          <lc-button *ngIf="isEditable"
+                     icon="fa-save"
+                     classes="btn-success"
+                     type="other"
+                     text="Save"
+                     title="Save Feature Flag"
+                     (buttonClicked)="onSubmit(true)"
+                     buttonId="saveFeatureFlagButton"
+                     [isDisabled]="!isValid()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</ui-view>

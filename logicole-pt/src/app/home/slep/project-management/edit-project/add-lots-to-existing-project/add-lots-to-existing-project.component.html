@@ -1,0 +1,99 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Add Lots to Existing Project page loaded</span>
+
+  <div class="card mt-2" *ngIf="!slepProject">
+    <div class="card-body">
+      You have not selected a Project to add Lots to. Please go back to the Project Management query page and select a Project to edit.
+    </div>
+  </div>
+
+  <div class="card mt-2" *ngIf="slepProject">
+    <span class="sr-only">
+        The Add Lots to Project table shows all lots that are available to be added to the current project.
+        There are filters beneath each column header that can be used to reduce the rows in the table.
+    </span>
+
+    <lc-data-wrapper
+      #addLotsToProjectDataWrapperComponent
+      [isLoading]="isLoading"
+      [settings]="addLotsToProjectDataWrapperSettings"
+      (refreshButtonClicked)="loadAddableLots()"
+      (allDataUpdated)="allDataUpdated($event)"
+      (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+        <table role="table" class="table table-hover table-striped table-sm m-0" tabindex="0"
+               [attr.aria-label]="addLotsToProjectDataWrapperSettings.title"
+               [attr.aria-rowcount]="(addLotsToProjectDataWrapperComponent.recordCount ? addLotsToProjectDataWrapperComponent.recordCount + 1 : 0)">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col" class="text-center no-padding switch-column">
+              <lc-checkbox
+                checkBoxId="selectAllCheckbox"
+                title="Click to select all or un-select all"
+                ariaLabel="Click to select all or un-select all"
+                (change)="onSelectAllSwitchClick()"
+                [(ngModel)]="isAllSelected" ngDefaultControl>
+              </lc-checkbox>
+            </th>
+            <th role="columnheader" scope="col">NSN</th>
+            <th role="columnheader" scope="col">Nomenclature</th>
+            <th role="columnheader" scope="col">Lot Number</th>
+            <th role="columnheader" scope="col">Manufacturer</th>
+            <th role="columnheader" scope="col">NDC</th>
+            <th role="columnheader" scope="col">Lot Status</th>
+            <th role="columnheader" scope="col">Original Expiration Date</th>
+            <th role="columnheader" scope="col">Current Expiration Date</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup" >
+          <tr role="row" id="{{'lotToAdd' + i}}" *ngFor="let lotToAdd of projectManagementStateService.displayedLotsToAddToExistingProject; trackBy: trackById; index as i">
+            <td role="cell">
+              <lc-checkbox
+                checkBoxId="lotToAddCheckBox{{i}}"
+                ariaLabel="Select this Lot"
+                [(ngModel)]="lotToAdd.selected">
+              </lc-checkbox>
+            </td>
+            <td role="cell">{{lotToAdd.nsn | uppercase}}</td>
+            <td role="cell">{{lotToAdd.nomenclature | uppercase}}</td>
+            <td role="cell">{{lotToAdd.lotNum | uppercase}}</td>
+            <td role="cell">{{lotToAdd.manufacturer | uppercase}}</td>
+            <td role="cell">{{lotToAdd.ndc}}</td>
+            <td role="cell">{{lotToAdd.status | uppercase}}</td>
+            <td role="cell">{{lotToAdd.origExpDate | dmlesDate}}</td>
+            <td role="cell">{{lotToAdd.expDate | dmlesDate}}</td>
+          </tr>
+          <tr *ngIf="!projectManagementStateService.displayedLotsToAddToExistingProject || projectManagementStateService.displayedLotsToAddToExistingProject.length === 0">
+            <td colspan="9" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+
+  </div>
+
+  <div class="card-footer">
+    <lc-button
+      buttonId="goToEditProjectFromAddLotToExisting"
+      title="Go back to Edit Project."
+      tooltipPlacement="top"
+      type="back"
+      [titleAsTooltip]="true"
+      (buttonClicked)="goToEditProject()">
+    </lc-button>
+    <div class="form-inline float-right" *ngIf="projectManagementStateService.allLotsToAddToExistingProject.length > 0">
+      <lc-button
+              buttonId="addLotsToExistingProjectButton"
+              text="Add Lots to Project"
+              title="Add selected lots to the project."
+              tooltipPlacement="top"
+              class="float-right"
+              type="new"
+              [titleAsTooltip]="true"
+              (buttonClicked)="addLotsToExistingProject()">
+      </lc-button>
+    </div>
+  </div>
+
+</ui-view>

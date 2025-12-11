@@ -1,0 +1,296 @@
+<ui-view>
+  <div id="deltaOperations" class="card">
+    <div class="card-header">
+        <span class="h4 cursor-pointer" (click)="deltaOperationsCollapsed=!deltaOperationsCollapsed"
+              (keyup.enter)="deltaOperationsCollapsed=!deltaOperationsCollapsed" tabindex="0">
+          <i class="fas" [ngClass]="deltaOperationsCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Delta Record Operations
+        </span>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!deltaOperationsCollapsed" [collapse]="deltaOperationsCollapsed">
+      <div class="row">
+        <div class="col-md-2">
+          <lc-button buttonId="autoMoveDeltaToStagingButton"
+                     type="other"
+                     [otherUseBtnPrimary]="false"
+                     text="Auto Move Delta to Staging"
+                     tooltip="Click to auto move delta to staging"
+                     classes="btn-info"
+                     (buttonClicked)="onAutoMoveClicked()">
+          </lc-button>
+        </div>
+        <div class="col-md-10">
+          <p>
+            <strong>Auto Move Delta to Staging</strong> will process the Delta records and automatically move them to
+            Staging.
+            The status of the Staging record will either be set to Pending Approval if the record passes the
+            Staging Approval validation checks, or Incomplete if the Delta record needs additional edits prior
+            to approval.
+          </p>
+          <p>
+            If the Delta record exists in Staging, but values are different on the record, you will need to manaully
+            move them to Staging
+            using the Delta editor.
+          </p>
+          <p>
+            If the Delta record exists in Staging, but the values are unchanged, the Delta record will be deleted.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="deltaRequestQueue" class="card mt-2">
+    <div class="card-header">
+        <span class="h4 cursor-pointer" (click)="deltaRequestQueueCollapsed=!deltaRequestQueueCollapsed"
+              (keyup.enter)="deltaRequestQueueCollapsed=!deltaRequestQueueCollapsed" tabindex="0">
+          <i class="fas" [ngClass]="deltaRequestQueueCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Delta Request Queue
+        </span>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!deltaRequestQueueCollapsed" [collapse]="deltaRequestQueueCollapsed">
+      <div class="row">
+        <div class="col-sm-2">
+          <lc-button buttonId="refreshStatusButton"
+                     type="other"
+                     [otherUseBtnPrimary]="false"
+                     text="Refresh Status"
+                     title="Click to refresh status"
+                     classes="btn-info"
+                     (buttonClicked)="getDeltaRequestStatusList()">
+          </lc-button>
+        </div>
+        <div class="col-sm-10">
+          <div class="row">
+            <div class="col">
+              <lc-readonly-label-value label="Total Delta Staging Records"
+                                       [value]="deltaRecordCounts.abiDeltaStagingRecordCount"></lc-readonly-label-value>
+            </div>
+            <div class="col">
+              <lc-readonly-label-value label="Total Delta Records"
+                                       [value]="deltaRecordCounts.abiDeltaRecordCount"></lc-readonly-label-value>
+            </div>
+            <div class="col">
+              <lc-readonly-label-value label="GHX AutoMove"
+                                       [value]="getGhxAutomoveSetting()"></lc-readonly-label-value>
+            </div>
+            <div class="col">
+              <lc-readonly-label-value label="ScriptPro AutoMove"
+                                       [value]="getScriptProAutomoveSetting()"></lc-readonly-label-value>
+            </div>
+          </div>
+        </div>
+      </div>
+      <table class="table table-bordered">
+        <thead>
+        <tr>
+          <th scope="col"></th>
+          <th scope="col">Delta Request ID</th>
+          <th scope="col">Request Date</th>
+          <th scope="col">Request Information</th>
+          <th scope="col"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let request of deltaRequestStatusList; index as index" id="{{'delta-request-status' + index}}">
+          <td>
+            <button class="btn btn-link"
+                    title="Click to delete request"
+                    (click)="onDeleteRequestButtonClicked(request.deltaRequestId)"
+                    id="deleteBtn{{ index }}">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+          <td>
+            {{ request.deltaRequestId }}
+          </td>
+          <td>
+            {{ abiUtilityService.formatDate(request.requestDate) }}
+          </td>
+          <td>
+            <dl class="form-row compact-dl">
+              <dt class="col-8 text-right">Total Records to Process:</dt>
+              <dd class="col-4">{{request.recordCount }}</dd>
+            </dl>
+            <dl class="form-row compact-dl">
+              <dt class="col-8 text-right">Records being Processed:</dt>
+              <dd class="col-4">{{ request.processingCount }}</dd>
+            </dl>
+            <br/>
+            <dl class="form-row compact-dl">
+              <dt class="col-8 text-right">Records with Post Processing Complete:</dt>
+              <dd class="col-4">{{ request.postProcessingCompleteCount }}</dd>
+            </dl>
+            <dl class="form-row compact-dl">
+              <dt class="col-8 text-right">Records with Post Processing Errors:</dt>
+              <dd class="col-4">{{ request.postProcessingErrorCount }}</dd>
+            </dl>
+            <dl class="form-row compact-dl">
+              <dt class="col-8 text-right">Records Moved to Staging:</dt>
+              <dd class="col-4">{{ request.movedCount }}</dd>
+            </dl>
+            <dl class="form-row compact-dl">
+              <dt class="col-8 text-right">Records that cannot be moved:</dt>
+              <dd class="col-4">{{ request.notMovedCount }}</dd>
+            </dl>
+            <dl class="form-row compact-dl">
+              <dt class="col-8 text-right">Discarded Records Identical to Staging:</dt>
+              <dd class="col-4">{{ request.alreadyExistsCount }}</dd>
+            </dl>
+            <dl class="form-row compact-dl">
+              <dt class="col-8 text-right">Records that could not be processed:</dt>
+              <dd class="col-4">{{ request.errorCount }}</dd>
+            </dl>
+          </td>
+          <td>
+            <strong>Number of Log Records:</strong> {{ request.logRecordCount }}
+            <br/>
+            <button id="viewLogButton{{index}}"
+                    class="btn btn-link"
+                    (click)="onViewLogForRequestId(request.deltaRequestId)">View Log
+            </button>
+            <br/>
+            <button id="downloadLogButton{{index}}"
+                    class="btn btn-link"
+                    (click)="onDownloadLogForRequestId(request.deltaRequestId, request.requestDate)">Download Log
+            </button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div id="deltaRequestLog" class="card mt-2" [class.d-none]="viewLogRequestId === null">
+    <div class="card-header">
+        <span class="h4 cursor-pointer" (click)="deltaRequestLogCollapsed=!deltaRequestLogCollapsed"
+              (keyup.enter)="deltaRequestLogCollapsed=!deltaRequestLogCollapsed" tabindex="0">
+          <i class="fas" [ngClass]="deltaRequestLogCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Delta Request Log
+        </span>
+    </div>
+    <div class="card-body" [attr.aria-expanded]="!deltaRequestLogCollapsed" [collapse]="deltaRequestLogCollapsed">
+      <div class="row">
+        <div class="col-sm-3">
+          <strong>Total Number of Log Records:</strong> {{ totalNumberOfLogRecords }}
+          <div *ngIf="showLogBufferingEditFields">
+            <lc-button buttonId="refreshLogTableButton"
+                       type="refresh"
+                       (buttonClicked)="onRefreshLogTable()">
+            </lc-button>
+          </div>
+        </div>
+        <div class="col-sm-9">
+          To find specific messages, try filtering with one the following strings:
+          <ul>
+            <li>Record exists in staging and delta record has no changes.</li>
+            <li>Record exists in staging and is in use.</li>
+            <li>Record does not exist in staging.</li>
+            <li>Record exists in staging.</li>
+            <li>The following delta fields were NULL</li>
+            <li>Converted Tab Separated Value file</li>
+            <li>File Uploaded.</li>
+            <li>already in JSON format</li>
+          </ul>
+        </div>
+      </div>
+      <lc-data-wrapper #logDataWrapper [settings]="logDataWrapperSettings"
+                       (dataDisplayUpdated)="logDataUpdated($event)">
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-striped">
+            <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Category</th>
+              <th scope="col">Request ID</th>
+              <th scope="col">Log Level</th>
+              <th scope="col">Message</th>
+              <th scope="col">User</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let record of logEventsData; index as i" id="{{'log-event' + i}}">
+              <td>{{record.entryDate}}</td>
+              <td>{{record.category}}</td>
+              <td>{{record.requestId}}</td>
+              <td>{{record.logLevel}}</td>
+              <td>{{record.message}}</td>
+              <td>{{record.userPkiDn}}</td>
+            </tr>
+            <tr *ngIf="logEventsData === null || logEventsData.length === 0">
+              <td colspan="6" class="text-center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+  <div class="mt-2">
+    <div class="row">
+      <div class="col-sm-12">
+        <div class="input-group input-group-lg">
+          <input id="search" type="search"
+                 placeholder="enter search text for NDC, Manufacturer Part Number, or Manufacturer Name"
+                 class="form-control"
+                 autocomplete="off"
+                 aria-label="enter search text for NDC, Manufacturer Part Number, or Manufacturer Name"
+                 [ngModelOptions]="{standalone: true}"
+                 [(ngModel)]="searchInput">
+          <div class="input-group-append">
+            <button id="searchButton" class="btn btn-primary" type="button"
+                    popover="Click to search for items" (click)="executeSearch(true)"
+                    triggers="hover focus">
+              <i class="fas fa-search"></i> Search
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="abiRecordNavigationService.getProductsData()" class="mt-2">
+      <div *ngIf="isResultSetTooLarge()">
+        <span class="text-danger">More than 1000 records were returned. Please refine your search.</span>
+      </div>
+      <lc-data-wrapper #deltaDataWrapper [settings]="deltaDataWrapperSettings" [isLoading]="loadingData"
+                       (dataDisplayUpdated)="deltaDataUpdated($event)" (allDataUpdated)="allDeltaDataUpdated($event)">
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-striped table-clickable">
+            <thead>
+            <tr>
+              <th scope="col">Enterprise Product Identifier</th>
+              <th scope="col">Manufacturer</th>
+              <th scope="col">Manufacturer Catalog Number</th>
+              <th scope="col">NDC</th>
+              <th scope="col">Common Model</th>
+              <th scope="col">Short Item Description</th>
+              <th scope="col">Long Item Description</th>
+              <th scope="col">Product Status</th>
+              <th scope="col">UNSPSC Code</th>
+              <th scope="col">Site Count</th>
+              <th scope="col">Equipment Count</th>
+              <th scope="col">Catalog Source</th>
+              <th scope="col">Staging Record Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let record of deltaPagedRecords; index as i" (click)="regRowClick(record)"
+                (keyup.enter)="regRowClick(record)" tabindex="0" id="{{'abi-record-product' + i}}">
+              <td>{{record.enterpriseProductIdentifier}}</td>
+              <td>{{record.manufacturer}}</td>
+              <td>{{record.manufacturerCatalogNumber}}</td>
+              <td>{{record.ndc}}</td>
+              <td>{{record.commonModel}}</td>
+              <td>{{record.shortItemDescription}}</td>
+              <td>{{record.longItemDescription}}</td>
+              <td>{{record.productStatus}}</td>
+              <td>{{record.unspscCode}}</td>
+              <td><span class="badge badge-dark">{{record.siteCount}}</span></td>
+              <td><span class="badge badge-dark">{{record.equipmentCount}}</span></td>
+              <td>{{record.catalogSource}}</td>
+              <td>{{record.recordStatus}}</td>
+            </tr>
+            <tr *ngIf="abiRecordNavigationService.getProductsData().length === 0">
+              <td colspan="13" class="text-center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,51 @@
+<div>
+  <lc-data-wrapper #consumersWrapper
+                   [settings]="consumersWrapperSettings">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0 table-clickable"
+             [attr.aria-label]="consumersWrapperSettings.title">
+        <thead>
+        <tr>
+          <th scope="col">Provider</th>
+          <th scope="col">Provider Type</th>
+          <th scope="col">Scope</th>
+          <th scope="col">Organization</th>
+
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let consumer of consumers; trackBy: trackConsumer index as i;">
+            <ng-container *ngIf="showActions else inActiveConsumers">
+              <td role="cell">
+                <a id="{{'consumer' + i}}"
+                   href="javascript:void(0);"
+                   title="Update Consumer"
+                   (click)="onRowButtonClicked({data: consumer, index: i})">
+                  {{consumer.providerRef.name}}
+                </a>
+              </td>
+            </ng-container>
+          <ng-template #inActiveConsumers>
+            <td>
+              {{consumer.providerRef.name}}
+            </td>
+          </ng-template>
+          <td>{{consumer.providerRef.type}}</td>
+          <td>{{consumer.scope}}</td>
+          <ng-container *ngIf="consumer.pointerNodeRef === null else pointerNode">
+            <td>Organization Pointer Not Set</td>
+          </ng-container>
+          <ng-template #pointerNode>
+            <td>{{consumer.pointerNodeRef.name}}</td>
+          </ng-template>
+          <td *ngIf="showActions">
+            <lc-button buttonId="deleteConsumer{{i}}" type="delete" class="float-right"
+                       text="" (buttonClicked)="deleteConsumer(consumer)"></lc-button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+

@@ -1,0 +1,250 @@
+<lc-data-wrapper
+    #cobieSpaceImportWrapper
+    [isLoading]="isLoading"
+    [settings]="cobieSpaceImportWrapperSettings"
+    (allDataUpdated)="allDataUpdated($event)"
+    (dataDisplayUpdated)="dataDisplayUpdated($event)"
+    (headerButtonClicked)="headerButtonClicked($event)"
+    (refreshButtonClicked)="loadCOBieSpaceImports()">
+
+  <div class="table-responsive" tabindex="0">
+    <form #cobieSpaceImportForm="ngForm" id="cobieSpaceImportForm" name="cobieSpaceImportForm">
+      <table class="table table-striped table-sm m-0" role="table"
+             [attr.aria-label]="cobieSpaceImportWrapperSettings.title"
+             [attr.aria-rowcount]="cobieSpaceImportWrapper.recordCount + 1">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th *ngIf="isAdvancedOptionsEnabled" scope="col"
+              class="text-center no-padding switch-column">
+            <lc-checkbox
+              ariaLabel="Click to select all or un-select all"
+              checkBoxId="selectAllSpacesCheckbox"
+              name="selectAllSpacesCheckbox"
+              title="Click to select all or un-select all"
+              (change)="toggleAllCheckboxes(isAllSelected)"
+              [(ngModel)]="isAllSelected">
+            </lc-checkbox>
+          </th>
+          <th role="columnheader" scope="col" class="text-nowrap" *ngIf="!isAdvancedOptionsEnabled">Actions</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Room Number</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Floor Number</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Signage Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Size</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Perimeter</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Room Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Department Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Service Name</th>
+          <th role="columnheader" scope="col" class="text-nowrap"><span class="text-danger">*</span> Room Code</th>
+          <th role="columnheader" scope="col" class="text-nowrap">Process Error Message</th>
+        </tr>
+        </thead>
+
+        <tbody role="rowgroup">
+        <tr role="row" id="{{'cobieSpaceImportSummaryEdit' + i}}"
+            *ngFor="let cobieSpaceImportSummary of displayedCobieSpaceImportSummaries; index as i">
+          <td *ngIf="isAdvancedOptionsEnabled" role="cell">
+            <lc-checkbox
+              ariaLabel="Click to select the record"
+              checkBoxId="cobieSpaceImportCheckbox{{i}}"
+              name="cobieSpaceImportCheckbox{{i}}"
+              title="Click to select the record"
+              [(ngModel)]="cobieSpaceImportSummary.selected">
+            </lc-checkbox>
+          </td>
+
+          <td role="cell" *ngIf="!isAdvancedOptionsEnabled">
+            <div *ngIf="canShowEditSpaces">
+              <span *ngIf="isEditingThisRow(cobieSpaceImportSummary)" class="text-nowrap">
+                <lc-button
+                  buttonId="saveSpaceButton{{i}}"
+                  type="save"
+                  classes="btn-sm"
+                  (buttonClicked)="saveSpace(cobieSpaceImportSummary)">
+                </lc-button>
+                <lc-button
+                  buttonId="cancelSpaceButton{{i}}"
+                  type="cancel"
+                  title=""
+                  classes="btn-sm"
+                  (buttonClicked)="cancelSpace()">
+                </lc-button>
+              </span>
+
+              <span *ngIf="!isEditingThisRow(cobieSpaceImportSummary)">
+                <lc-button
+                  buttonId="editSpaceButton{{i}}"
+                  type="edit"
+                  title=""
+                  classes="btn-sm"
+                  [isDisabled]="isEditingAnyRow()"
+                  (buttonClicked)="editSpace(cobieSpaceImportSummary)">
+                </lc-button>
+              </span>
+            </div>
+          </td>
+
+          <ng-container *ngIf="isEditingThisRow(cobieSpaceImportSummary)">
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'localRoomNumber' + i}}"
+                label="Room Number"
+                name="{{'localRoomNumber' + i}}"
+                title="Room Number"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="cobieSpaceImportSummary.localRoomNumber">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel='text'
+                inputId="{{'roomFloorNumber' + i}}"
+                label="Floor Number"
+                loadingText="Loading..."
+                name="{{'roomFloorNumber' + i}}"
+                title="Floor Number"
+                [closeOnSelect]="true"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [loading]="floorNumberLoading"
+                [multiple]="false"
+                [addTag]="true"
+                [options]="floorNumberList"
+                [searchUntilTermFound]="true"
+                [virtualScroll]="true"
+                [(ngModel)]="cobieSpaceImportSummary.roomFloorNumber">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'signageName' + i}}"
+                label="Signage Name"
+                name="{{'signageName' + i}}"
+                title="Signage Name"
+                [charLimit]="300"
+                [hideLabel]="true"
+                [(ngModel)]="cobieSpaceImportSummary.signageName">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-number-formatted-input
+                inputId="{{'roomSize' + i}}"
+                label="Size"
+                name="{{'roomSize' + i}}"
+                title="Size"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [min]="0"
+                [max]="999999.999999"
+                [maxDecimalPlaces]="6"
+                [(ngModel)]="cobieSpaceImportSummary.roomSize">
+              </lc-number-formatted-input>
+            </td>
+            <td role="cell">
+              <lc-number-formatted-input
+                inputId="{{'roomPerimeter' + i}}"
+                label="Perimeter"
+                name="{{'roomPerimeter' + i}}"
+                title="Perimeter"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [min]="0"
+                [max]="999999.999999"
+                [maxDecimalPlaces]="6"
+                [(ngModel)]="cobieSpaceImportSummary.roomPerimeter">
+              </lc-number-formatted-input>
+            </td>
+            <td role="cell">
+              <lc-text-input
+                inputId="{{'architectRoomName' + i}}"
+                label="Room Name"
+                name="{{'architectRoomName' + i}}"
+                title="Room Name"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="cobieSpaceImportSummary.architectRoomName">
+              </lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel='text'
+                inputId="{{'departmentName' + i}}"
+                label="Department Name"
+                loadingText="Loading..."
+                name="{{'departmentName' + i}}"
+                title="Department Name"
+                [closeOnSelect]="true"
+                [hideLabel]="true"
+                [loading]="departmentNameLoading"
+                [isRequired]="true"
+                [multiple]="false"
+                [options]="departmentNameList"
+                [searchUntilTermFound]="true"
+                [virtualScroll]="true"
+                (valueChange)="departmentChanged(cobieSpaceImportSummary)"
+                [(ngModel)]="cobieSpaceImportSummary.departmentName">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel='text'
+                inputId="{{'serviceName' + i}}"
+                label="Service Name"
+                name="{{'serviceName' + i}}"
+                title="Service Name"
+                [closeOnSelect]="true"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [options]="cobieSpaceImportSummary.serviceNameList"
+                [searchUntilTermFound]="true"
+                [virtualScroll]="true"
+                [(ngModel)]="cobieSpaceImportSummary.serviceName">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-dropdown
+                bindLabel='text'
+                inputId="{{'roomCode' + i}}"
+                label="Room Code"
+                loadingText="Loading..."
+                name="{{'roomCode' + i}}"
+                title="Room Code"
+                [closeOnSelect]="true"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [loading]="roomCodeLoading"
+                [multiple]="false"
+                [options]="roomCodeList"
+                [searchUntilTermFound]="true"
+                [virtualScroll]="true"
+                [(ngModel)]="cobieSpaceImportSummary.roomCode">
+              </lc-dropdown>
+            </td>
+            <td role="cell">{{cobieSpaceImportSummary?.processErrorMessage}}</td>
+          </ng-container>
+
+          <ng-container *ngIf="!isEditingThisRow(cobieSpaceImportSummary)">
+            <td role="cell">{{cobieSpaceImportSummary?.localRoomNumber}}</td>
+            <td role="cell">{{cobieSpaceImportSummary?.roomFloorNumber}}</td>
+            <td role="cell">{{cobieSpaceImportSummary?.signageName}}</td>
+            <td role="cell">{{cobieSpaceImportSummary?.roomSize}}</td>
+            <td role="cell">{{cobieSpaceImportSummary?.roomPerimeter}}</td>
+            <td role="cell">{{cobieSpaceImportSummary?.architectRoomName}}</td>
+            <td role="cell">{{cobieSpaceImportSummary?.departmentName}}</td>
+            <td role="cell">{{cobieSpaceImportSummary?.serviceName}}</td>
+            <td role="cell">{{cobieSpaceImportSummary?.roomCode}}</td>
+            <td role="cell">{{cobieSpaceImportSummary?.processErrorMessage}}</td>
+          </ng-container>
+        </tr>
+        <tr role="row"
+            *ngIf="displayedCobieSpaceImportSummaries === null || displayedCobieSpaceImportSummaries.length === 0">
+          <td role="cell" colspan="11" class="text-center">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </form>
+  </div>
+</lc-data-wrapper>

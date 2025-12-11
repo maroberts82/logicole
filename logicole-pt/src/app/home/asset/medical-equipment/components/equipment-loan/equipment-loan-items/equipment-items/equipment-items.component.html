@@ -1,0 +1,191 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'loanEquipmentItemsInformation'"
+  [headerTitle]="'Equipment Items'">
+  <div header>
+  </div>
+  <div section class="row p-1" *ngIf="!medicalEquipmentService.isEquipmentItemAdding">
+    <div class="col">
+      <div class="mt-2">
+        <lc-data-wrapper #equipmentItemsWrapper
+                         [settings]="equipmentItemsWrapperSettings"
+                         [pagingSelections]="equipmentItemsPagingSelections"
+                         [dataList]="medicalEquipmentService.equipmentItems"
+                         (headerButtonClicked)="onHeaderButtonClick($event)"
+                         (dataDisplayUpdated)="equipmentItemsDataUpdated($event)"
+                         (refreshButtonClicked)="loadEquipmentItems()">
+          <lc-loading-icon *ngIf="loadingEquipmentItems"></lc-loading-icon>
+          <table role="table"
+                 class="table table-hover table-striped table-sm m-0"
+                 id="equipmentItemsTable"
+                 [attr.aria-label]="equipmentItemsWrapperSettings.title"
+                 [attr.aria-rowcount]="equipmentItemsWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row" aria-label="Equipment Record search results table header row">
+              <th *ngIf="isMultiSelectEnabled" role="columnheader" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox checkBoxId="selectAllCheckbox"
+                             ariaLabel="Click to select all or un-select all"
+                             title="Click to select all or un-select all"
+                             (change)="onSelectAllSwitchClick()"
+                             [(ngModel)]="isAllSelected">
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Equipment Control Number</th>
+              <th role="columnheader" scope="col">Nomenclature</th>
+              <th role="columnheader" scope="col">Last Inspection Date</th>
+              <th role="columnheader" scope="col">Loaned by Name</th>
+              <th role="columnheader" scope="col">Loan Date</th>
+              <th role="columnheader" scope="col">Return Date</th>
+              <th role="columnheader" scope="col">Renewal</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" *ngFor="let record of medicalEquipmentService.equipmentItemsOnLoan; trackBy: trackByRecordId; index as i" id="{{'equipmentItem' + i}}">
+              <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+                <lc-checkbox checkBoxId="checkBox{{i}}"
+                             ariaLabel="{{'Return ' + record.identifier}}"
+                             [(ngModel)]="record['selected']">
+                </lc-checkbox>
+              </td>
+              <td role="cell">{{record.assetRef?.identifier}}</td>
+              <td role="cell">{{record.assetRef?.nomenclatureRef?.nomenclatureText | dmlesTitleCase}}</td>
+              <td role="cell">{{record.lastInspectionDate | dmlesDate}}</td>
+              <td role="cell">{{record.loanByName | dmlesTitleCase}}</td>
+              <td role="cell">{{record.loanStartDate | dmlesDate}}</td>
+              <td role="cell">{{record.loanEndDate | dmlesDate}}</td>
+              <td role="cell">{{record.isRenewed | dmlesTrueFalse}}</td>
+            </tr>
+            <tr *ngIf="medicalEquipmentService.equipmentItemsOnLoan === null || medicalEquipmentService.equipmentItemsOnLoan.length === 0">
+              <td class="text-center" attr.colspan="{{isMultiSelectEnabled ? 8 : 7}}">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+  <div section class="row p-1" *ngIf="medicalEquipmentService.isEquipmentItemAdding">
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="float-left mt-1 mb-0 mr-2" tabindex="0">Add Equipment Items to Loan </h5>
+          <div class="float-left">
+            <lc-button buttonId="newEquipmentItemsButton" type="new" classes="btn-sm"
+                       title="Add a new Equipment Item to this loan"
+                       ariaLabel="Add Equipment Item to this loan"
+                       (click)="onClickNewEquipmentItem()">
+            </lc-button>
+            <lc-button *ngIf="medicalEquipmentService.isEquipmentItemAdding && !medicalEquipmentService.isMedicalEquipmentLoanNew"
+                       buttonId="saveEquipmentItemsButton"
+                       type="save"
+                       classes="btn-sm"
+                       title="Save Equipment Items"
+                       ariaLabel="Save Equipment Items"
+                       (click)="onSaveEquipmentItemsToLoan()">
+            </lc-button>
+            <lc-button buttonId="cancelAddEquipmentItemsButton"
+                       type="cancel"
+                       classes="btn-sm"
+                       title="Cancel"
+                       ariaLabel="Cancel"
+                       (click)="onCancelAddEquipmentItems()">
+            </lc-button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="col">
+            <form #editEquipmentItemsForm="ngForm" id="editEquipmentItemsForm" name="editEquipmentItemsForm">
+              <div class="table-responsive" tabindex="0">
+                <table class="table table-striped table-sm m-0" aria-label="Capacities Information Panel">
+                  <thead>
+                  <tr *ngIf="medicalEquipmentService.equipmentItemsListEdit">
+                    <th scope="col" style="width: 20%"><span class="text-danger">*</span> Equipment Control Number
+                    </th>
+                    <th scope="col" style="width: 20%"><span class="text-danger">*</span> Loan Start Date</th>
+                    <th scope="col" style="width: 20%"><span class="text-danger">*</span> Loan End Date</th>
+                    <th scope="col" style="width: 40%"></th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr *ngFor="let equipmentItem of medicalEquipmentService.equipmentItemsListEdit; index as i">
+                    <td>
+                      <lc-dropdown
+                        inputId="identifier{{i}}"
+                        name="identifier{{i}}"
+                        label="Equipment Control Number"
+                        placeHolder='Select an ECN'
+                        loadingText="Loading ..."
+                        [isRequired]="true"
+                        [hideLabel]="true"
+                        [options]="ecnOptions"
+                        [loading]="isLoadingECNs"
+                        [closeOnSelect]="true"
+                        [(ngModel)]="medicalEquipmentService.equipmentItemsListEdit[i].identifier"
+                        (valueChange)="onECNChange($event, i)">
+                      </lc-dropdown>
+                    </td>
+                    <td>
+                      <lc-date-input inputId="loanStartDate{{i}}"
+                                     name="loanStartDate{{i}}"
+                                     label="Loan Start Date"
+                                     title="Enter the Loan Start Date for this equipment item."
+                                     [isRequired]="true"
+                                     [hideLabel]="true"
+                                     [(ngModel)]="medicalEquipmentService.equipmentItemsListEdit[i].loanStartDate">
+                      </lc-date-input>
+                    </td>
+                    <td>
+                      <lc-date-input inputId="loanEndDate{{i}}"
+                                     name="loanEndDate{{i}}"
+                                     label="Loan Return Date"
+                                     title="Enter the Loan End Date for this equipment item."
+                                     [isRequired]="true"
+                                     [hideLabel]="true"
+                                     [(ngModel)]="medicalEquipmentService.equipmentItemsListEdit[i].loanEndDate">
+                      </lc-date-input>
+                    <td>
+                      <lc-delete-button-set
+                        [uniqueIdPrefix]="'equipmentItem'"
+                        [uniqueTextDescription]="'Equipment Item'"
+                        [recordIndex]="i"
+                        [showMarkedForDeleteAndUndoButton]="equipmentItem.isMarkedForDelete"
+                        (undoCallback)="equipmentItem.isMarkedForDelete = false"
+                        [showDeleteButton]="!equipmentItem.isMarkedForDelete && !utilService.isNullOrEmpty(equipmentItem.loanStartDate)"
+                        (deleteCallback)="equipmentItem.isMarkedForDelete = true"
+                        [showRemoveButton]="!equipmentItem.isMarkedForDelete && utilService.isNullOrEmpty(equipmentItem.loanStartDate)"
+                        (removeCallback)="onRemoveEquipmentItem(i)">
+                      </lc-delete-button-set>
+                    </td>
+                  </tr>
+                  <tr *ngIf="!medicalEquipmentService.equipmentItemsListEdit || medicalEquipmentService.equipmentItemsListEdit.length == 0">
+                    <td colspan="8" class="text-center">No Equipment Items found</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-message-box2 messageBoxId="renewEquipmentItemsMessageBox"
+                 #renewEquipmentItemsMessageBox
+                 [title]="'Renew Equipment Item(s)'"
+                 [configuration]="renewEquipmentItemsMessageBoxConfig"
+                 (buttonClicked)="renewEquipmentItemsOnLoan($event)">
+  <span class="sr-only" role="alert" aria-live="assertive">Showing Renew Equipment Item(s) Dialog</span>
+  <form role="form" #renewEquipmentItemsForm="ngForm" id="renewEquipmentItemsForm" name="renewEquipmentItemsForm">
+    <div class="form-group margin-5-s">
+      <lc-number-input inputId="additionalRenewalDaysEquipment"
+                       name="additionalRenewalDaysEquipment"
+                       label="Additional Renewal Days"
+                       [isRequired]="true"
+                       [(ngModel)]="medicalEquipmentService.additionalRenewalDaysEquipment">
+      </lc-number-input>
+    </div>
+  </form>
+</lc-message-box2>

@@ -1,0 +1,103 @@
+<lc-data-wrapper *ngIf="!isLoading && !showReport"
+                 #requirementSummariesDataWrapper [settings]="requirementSummariesDataWrapperSettings"
+                 [pagingSelections]="requirementSummariesPagingSelections"
+                 [dataList]="requirementSummaries"
+                 (dataDisplayUpdated)="displayRequirementSummaries=$event"
+                 (allDataUpdated)="allRequirementSummaries=$event">
+  <div class="row">
+    <div class="col-3">
+      <div class="card height-100">
+        <div class="card-body">
+          <form #requirementFormGenerationForm="ngForm" id="requirementFormGenerationForm" name="requirementFormGenerationForm">
+            <div class="row">
+              <div class="col">
+                <lc-select-input [(ngModel)]="selectedForm"
+                                 [isRequired]="true"
+                                 [optionsAsValueAndText]="true"
+                                 [options]="formOptions"
+                                 inputId="fieldOption"
+                                 label="Form"
+                                 name="fieldOption"></lc-select-input>
+              </div>
+            </div>
+            <div class="row mt-2">
+              <div class="col">
+                <lc-button (buttonClicked)="generateForms()"
+                           [isDisabled]="!selectedForm || selectedForm === ''"
+                           buttonId="generateForms"
+                           classes="btn-primary"
+                           icon="fas fa-file-pdf"
+                           text="Generate Forms"
+                           title="Click to generate forms"
+                           type="other">
+                </lc-button>
+                <lc-button (buttonClicked)="onCancel()"
+                           buttonId="cancelButton"
+                           type="cancel"></lc-button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col pl-0" *ngIf="displayRequirementSummaries && displayRequirementSummaries.length > 0">
+      <div class="table-responsive" tabindex="0">
+        <table id="workOrdersTable" class="table table-striped"
+               role="table" [attr.aria-label]="requirementSummariesDataWrapperSettings.title"
+               [attr.aria-rowcount]="requirementSummariesDataWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Requirement Number</th>
+            <th role="columnheader" scope="col">Title</th>
+            <th role="columnheader" scope="col">Requirement Type</th>
+            <th role="columnheader" scope="col">Site Name</th>
+            <th role="columnheader" scope="col">Facility Name</th>
+            <th role="columnheader" scope="col">Facility Number</th>
+            <th role="columnheader" scope="col" title="Real Property Unique Identifier">RPUID</th>
+            <th role="columnheader" scope="col">Requester</th>
+            <th role="columnheader" scope="col">Request Date</th>
+            <th role="columnheader" scope="col">Requirement Priority</th>
+            <th role="columnheader" scope="col">Associated Package Number</th>
+            <th role="columnheader" scope="col">Local Project Number</th>
+            <th role="columnheader" scope="col" title="Work Fiscal Year">Work FY</th>
+            <th role="columnheader" scope="col">Current Status</th>
+            <th role="columnheader" scope="col">Last Action</th>
+            <th role="columnheader" scope="col">Record Status</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr *ngFor="let requirementSummary of displayRequirementSummaries; trackBy: trackById; index as index" role="row"
+              id="work-order-row{{index}}">
+            <td role="cell">{{requirementSummary.requirementNumber}}</td>
+            <td role="cell">
+              <em class="fas fa-box-open mr-1" role="img" title="This is a package" aria-label="This is a package"
+                  *ngIf="requirementSummary.isPackageInd"></em>{{requirementSummary.title}}
+            </td>
+            <td role="cell">{{requirementSummary.requirementType}}</td>
+            <td role="cell">{{requirementSummary.siteName}}</td>
+            <td role="cell">{{requirementSummary.facilityName}}</td>
+            <td role="cell">{{requirementSummary.facilityNumber}}</td>
+            <td role="cell">{{requirementSummary.facilityRpuid}}</td>
+            <td role="cell">{{requirementSummary.requester}}</td>
+            <td role="cell">{{requirementSummary.requestDate | dmlesDate}}</td>
+            <td role="cell">{{requirementSummary.requirementPriority}}</td>
+            <td role="cell">{{requirementSummary.packageNumber}}</td>
+            <td role="cell">{{requirementSummary.localProjectNumber}}</td>
+            <td role="cell">{{requirementSummary.programFiscalYear}}</td>
+            <td role="cell">{{requirementSummary.workflowCurrentStepName}}</td>
+            <td role="cell">{{requirementSummary.workflowPreviousActionName}}</td>
+            <td role="cell" [ngClass]="requirementSummary.recordStatus?'text-success':'text-danger'">
+              <strong>{{requirementSummary.isRecordActiveFormatted}}</strong>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</lc-data-wrapper>
+
+<ng-container *ngIf="showReport && selectedForm">
+  <lc-da-form4283 *ngIf="selectedForm === DA_FORM_4283" [requirementIds]="requirementIds" (isCanceled)="showReport = !$event"></lc-da-form4283>
+  <lc-dd-form1391 *ngIf="selectedForm === DD_FORM_1391" [requirementIds]="requirementIds" (isCanceled)="showReport = !$event"></lc-dd-form1391>
+</ng-container>

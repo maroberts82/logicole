@@ -1,0 +1,43 @@
+<ui-view>
+
+    <lc-button *ngIf="!showDetailPanel" type="new"
+               text="New United Nations Standard Products and Services Code (UNSPSC) Generic Drug Map" classes="mb-2"
+               (buttonClicked)="addNewGenericIdUnspscMap()"
+               [titleAsTooltip]="true" tooltipPlacement="top"></lc-button>
+
+  <lc-generic-id-unspsc-map-detail #genericIdUnspscMapDetailComponent (canceled)="hideDetailPanel()"
+                                   (saved)="submit($event)"
+                                   (deleted)="delete($event)" [genericIdUnspscMap]="selectedGenericIdUnspscMap">
+  </lc-generic-id-unspsc-map-detail>
+  <div class="mt-2">
+    <lc-data-wrapper #genericIdUnspscMapWrapper
+                     [isLoading]="isLoading"
+                     [settings]="wrapperSettings"
+                     (refreshButtonClicked)="onRefreshClick()"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0" *ngIf="genericIdUnspscMaps">
+        <table role="table" class="table table-hover table-striped table-sm m-0 table-clickable"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="genericIdUnspscMapWrapperComponent.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Generic Drug Id</th>
+            <th role="columnheader" scope="col">Commodity</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row"
+              (click)="genericIdUnspscMapDetailComponent.canceled.emit('canceled');showDetails(genericIdUnspscMap)"
+              *ngFor="let genericIdUnspscMap of genericIdUnspscMaps;index as i;">
+            <td role="cell">{{genericIdUnspscMap.genericId}}</td>
+            <td role="cell">{{genericIdUnspscMap.unspscRef.commodityTitle}}</td>
+          </tr>
+          <tr role="row" *ngIf="genericIdUnspscMaps === null || genericIdUnspscMaps.length === 0">
+            <td role="cell" colspan="3" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

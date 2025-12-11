@@ -1,0 +1,450 @@
+<div class="card mt-2" [class.striped-row]="index % 2 !== 0">
+  <div class="card-body">
+    <div *ngIf="businessContactsService.contactEdit?.contacts[index]?.isMarkedForEdit || businessContactsService.contactEdit?.contacts[index]?.isNewRecord">
+      <div class="row">
+        <div class="col-12">
+          <form #contactForm="ngForm" id="contactForm" name="contactForm">
+            <div class="form-row p-1">
+              <div class="col-6" *ngIf="businessContactsService.contactEdit.contacts[index].isPrimary; else isNotPrimaryContact">
+                <span class="h5 font-weight-bold">Primary contact</span>
+              </div>
+              <ng-template #isNotPrimaryContact>
+                <div class="col-6">
+                  <lc-button type="other"
+                             (buttonClicked)="onPrimaryContactSelect(businessContactsService.contactEdit.contacts[index])"
+                             buttonId="contactMakePrimary{{index}}"
+                             text="Make this the primary contact"
+                             title="Click to make this the primary contact"
+                             [titleAsTooltip]="false"
+                             tooltipPlacement="top">
+
+                  </lc-button>
+                </div>
+              </ng-template>
+            </div>
+              <div class="container-fluid pl-0">
+                <div class="row mb-1">
+                  <div class="col-10">
+                  <ng-container>
+                    <div class="form-row p-1">
+                      <div class="col-sm-1 col-md-1">
+                        <lc-select-input
+                          inputId="editBusinessContactTitle{{index}}"
+                          name="editBusinessContactTitle{{index}}"
+                          label="Title"
+                          title="Title"
+                          [excludeBlankOptionTag]="false"
+                          [optionsAsValueAndText]="true"
+                          [isRequired]="false"
+                          [options]="businessContactsService.titleOptions"
+                          [(ngModel)]="businessContactsService.contactEdit.contacts[index].title">
+                        </lc-select-input>
+                      </div>
+                      <div class="col-3">
+                        <lc-text-input inputId="editBusinessContactFirstName{{index}}" name="editBusinessContactFirstName{{index}}"
+                               [isRequired]="businessContactsService.contactEdit.contacts[index].lastName !== ''" label="First Name"
+                               [charLimit]="100"
+                               [lcValue]="businessContactsService.contactEdit.contacts[index].firstName"
+                               [(ngModel)]="businessContactsService.contactEdit.contacts[index].firstName"
+                               (callback)="businessContactsService.contactEdit.contacts[index].firstName=$event"></lc-text-input>
+                      </div>
+                      <div class="col-3">
+                        <lc-text-input inputId="editBusinessContactLastName{{index}}" name="editBusinessContactLastName{{index}}"
+                               [isRequired]="businessContactsService.contactEdit.contacts[index].firstName !== ''" label="Last Name"
+                               [charLimit]="100"
+                               [lcValue]="businessContactsService.contactEdit.contacts[index].lastName"
+                               [(ngModel)]="businessContactsService.contactEdit.contacts[index].lastName"
+                               (callback)="businessContactsService.contactEdit.contacts[index].lastName=$event"></lc-text-input>
+                      </div>
+                      <div class="col-3">
+                        <lc-text-input inputId="editBusinessContactDutyTitle{{index}}" name="editBusinessContactDutyTitle{{index}}"
+                               [isRequired]="false" label="Duty Title"
+                               [charLimit]="100"
+                               [lcValue]="businessContactsService.contactEdit.contacts[index].dutyTitle"
+                               [(ngModel)]="businessContactsService.contactEdit.contacts[index].dutyTitle"
+                               (callback)="businessContactsService.contactEdit.contacts[index].dutyTitle=$event"></lc-text-input>
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+                  <div *ngIf="!businessContactsService.contactEdit?.contacts[index]?.isNewRecord && businessContactsService.editingContact">
+                  <ng-container>
+                    <lc-button buttonId="saveContactButton" type="save"
+                               classes="btn-sm"
+                               title="Save Contact Information"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="top"
+                               [isDisabled]="!businessContactsService.currentBusinessContact.id"
+                               (buttonClicked)="saveContacts(index)">
+                    </lc-button>
+                    <lc-button buttonId="cancelContactEditButton" type="cancel"
+                               classes="btn-sm"
+                               title="Cancel"
+                               [titleAsTooltip]="true"
+                               tooltipPlacement="top"
+                               [isDisabled]="false"
+                               (buttonClicked)="cancelContactEdit(index)">
+                    </lc-button>
+                  </ng-container>
+                </div>
+                  <div *ngIf="businessContactsService.contactEdit?.contacts[index]?.isNewRecord">
+                  <ng-container>
+                    <lc-button buttonId="{{'addContactButton'}}{{index}}"
+                             type="save" tabindex="0" text="Add"
+                             (click)="saveContacts(index)"></lc-button>
+                    <lc-button buttonId="{{'cancelAddContactButton'}}{{index}}"
+                             type="cancel" tabindex="0"
+                             (click)="onCancelAdd(index)"></lc-button>
+                  </ng-container>
+                </div>
+                </div>
+              <div class="form-row p-1">
+                <div class="col-2">
+                  <lc-text-input inputId="editBusinessContactRankGrade{{index}}" name="editBusinessContactRankGrade{{index}}"
+                               [isRequired]="false" label="Rank/Grade"
+                               [charLimit]="100"
+                               [lcValue]="businessContactsService.contactEdit.contacts[index].rankGrade"
+                               [(ngModel)]="businessContactsService.contactEdit.contacts[index].rankGrade"
+                               (callback)="businessContactsService.contactEdit.contacts[index].rankGrade=$event">
+                  </lc-text-input>
+                </div>
+                <div class="col-2">
+                  <lc-text-input inputId="editBusinessContactDivision{{index}}" name="editBusinessContactDivision{{index}}"
+                               [isRequired]="false" label="Division"
+                               [charLimit]="100"
+                               [lcValue]="businessContactsService.contactEdit.contacts[index].division"
+                               [(ngModel)]="businessContactsService.contactEdit.contacts[index].division"
+                               (callback)="businessContactsService.contactEdit.contacts[index].division=$event">
+                  </lc-text-input>
+                </div>
+                <div class="col-sm-2 col-md-2">
+                  <lc-email-input inputId="editBusinessContactEmail{{index}}" name="editBusinessContactEmail{{index}}"
+                                [isRequired]="false" label="Email"
+                                [charLimit]="100"
+                                [lcValue]="businessContactsService.contactEdit.contacts[index].email"
+                                [(ngModel)]="businessContactsService.contactEdit.contacts[index].email"
+                                (callback)="businessContactsService.contactEdit.contacts[index].email=$event">
+                  </lc-email-input>
+                </div>
+                <div class="col-sm-2 col-md-2">
+                  <lc-text-input inputId="editBusinessContactWebsite{{index}}" name="editBusinessContactWebsite{{index}}"
+                               [isRequired]="false" label="Website"
+                               [charLimit]="100"
+                               [lcValue]="businessContactsService.contactEdit.contacts[index].website"
+                               [(ngModel)]="businessContactsService.contactEdit.contacts[index].website"
+                               (callback)="businessContactsService.contactEdit.contacts[index].website=$event">
+                  </lc-text-input>
+                </div>
+                <div class="col-sm-2 col-md-2">
+                  <lc-switch *ngIf="businessContactsService.canUpdateQualityControl"
+                           switchId="businessContactQualityControlInspector{{index}}"
+                           name="businessContactQualityControlInspector{{index}}"
+                           [(ngModel)]="businessContactsService.contactEdit.contacts[index].isQualityControlInspector"
+                           label="Quality Control Inspector">
+                  </lc-switch>
+                  <lc-readonly-label-value *ngIf="!businessContactsService.canUpdateQualityControl"
+                                         label="Quality Control Inspector"
+                                         [value]="businessContactsService.contactEdit.contacts[index].isQualityControlInspector ? 'Yes' : 'No'">
+                  </lc-readonly-label-value>
+              </div>
+                <div class="col-sm-2 col-md-2">
+                  <lc-switch *ngIf="businessContactsService.canUpdateQualityAssurance && businessContactsService.contactEdit.isQualityAssuranceOrganization"
+                           switchId="businessContactQualityAssuranceEvaluator{{index}}"
+                           name="businessContactQualityAssuranceEvaluator{{index}}"
+                           [(ngModel)]="businessContactsService.contactEdit.contacts[index].isQualityAssuranceEvaluator"
+                           label="Quality Assurance Evaluator">
+                  </lc-switch>
+                  <lc-readonly-label-value *ngIf="!businessContactsService.canUpdateQualityAssurance && businessContactsService.contactEdit.isQualityAssuranceOrganization"
+                                         label="Quality Assurance Evaluator"
+                                         [value]="businessContactsService.contactEdit.contacts[index].isQualityAssuranceEvaluator ? 'Yes' : 'No'">
+
+                  </lc-readonly-label-value>
+                </div>
+              </div>
+              <div>
+                <h6><strong>Phone Numbers</strong></h6>
+                <div class="table-responsive" tabindex="0">
+                  <table class="table" id="{{'contactPhoneNumbers' + index}}" style="width: 99%" aria-label="Contact Phone Numbers">
+                    <thead>
+                    <tr>
+                      <th scope="col" style="width: 25%"> Mobile
+                        <lc-button type="other" buttonId="editBusinessContactPersonNewMobileNumberButton{{index}}"
+                                   classes="ml-2 btn-sm btn-light"
+                                   [otherUseBtnPrimary]="false"
+                                   title="Add a new mobile phone number"
+                                   [icon]="'fa-plus'"
+                                   [text]=""
+                                 [titleAsTooltip]="true"
+                                 (buttonClicked)="addPhoneNumber('MOBILE')">
+                          </lc-button>
+                        </th>
+                        <th scope="col" style="width: 25%"> Work
+                          <lc-button type="other" buttonId="editBusinessContactPersonNewWorkNumberButton{{index}}"
+                                 classes="ml-2 btn-sm btn-light"
+                                 [otherUseBtnPrimary]="false"
+                                 title="Add a new work phone number"
+                                 [icon]="'fa-plus'"
+                                 [text]=""
+                                 [titleAsTooltip]="true"
+                                 (buttonClicked)="addPhoneNumber('WORK')">
+                          </lc-button>
+                        </th>
+                        <th scope="col" style="width: 25%"> Alternate
+                          <lc-button type="other" buttonId="editBusinessContactPersonNewHomeNumberButton{{index}}"
+                                 classes="ml-2 btn-sm btn-light"
+                                 [otherUseBtnPrimary]="false"
+                                 title="Add a new alternate phone number"
+                                 [icon]="'fa-plus'"
+                                 [text]=""
+                                 [titleAsTooltip]="true"
+                                 (buttonClicked)="addPhoneNumber('ALTERNATE')">
+                          </lc-button>
+                        </th>
+                        <th scope="col" style="width: 25%"> Fax
+                          <lc-button type="other" buttonId="editBusinessContactPersonNewFaxNumberButton{{index}}"
+                                 classes="ml-2 btn-sm btn-light"
+                                 [otherUseBtnPrimary]="false"
+                                 title="Add a new fax phone number"
+                                 [icon]="'fa-plus'"
+                                 [text]=""
+                                 [titleAsTooltip]="true"
+                                 (buttonClicked)="addPhoneNumber('FAX')">
+                          </lc-button>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="vertical-line-right">
+                        <div *ngFor="let phoneNumber of businessContactsService?.contactEdit?.contacts[index].phoneNumbers; index as k">
+                          <div *ngIf="phoneNumber.phoneNumberType === 'MOBILE'" class="d-flex">
+                            <div class="flex-grow-1">
+                              <lc-text-input inputId="editBusinessContactMobilePhone{{index}}{{k}}"
+                                           name="editBusinessContactMobilePhone{{index}}{{k}}" [isRequired]="false"
+                                           [charLimit]="100"
+                                           label="Mobile Phone"
+                                           [hideLabel]="true"
+                                           [lcValue]="businessContactsService.contactEdit.contacts[index].phoneNumbers[k].value"
+                                           [(ngModel)]="businessContactsService.contactEdit.contacts[index].phoneNumbers[k].value"
+                                           (callback)="phoneNumber.value=$event">
+
+                              </lc-text-input>
+                            </div>
+                            <div class="float-right ml-1">
+                              <lc-button type="other" buttonId="editRemoveMobilePhoneNumberButton{{index}}{{k}}"
+                                       classes="btn-sm btn-light"
+                                       [otherUseBtnPrimary]="false"
+                                       title="Remove this phone number"
+                                       [icon]="'fa-times'"
+                                       [text]=""
+                                       [titleAsTooltip]="true"
+                                       tooltipPlacement="top"
+                                       [attr.aria-label]="'Remove this phone number'"
+                                       (buttonClicked)="removePhoneNumber(phoneNumber)">
+                              </lc-button>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                        <td class="vertical-line-right">
+                        <div *ngFor="let phoneNumber of businessContactsService?.contactEdit?.contacts[index].phoneNumbers; index as k">
+                          <div *ngIf="phoneNumber.phoneNumberType === 'WORK'" class="d-flex">
+                            <div class="flex-grow-1">
+                              <lc-text-input inputId="editBusinessContactWorkPhone{{index}}{{k}}"
+                                           name="editBusinessContactMobilePhone{{index}}{{k}}" [isRequired]="false"
+                                           [charLimit]="100"
+                                           label="Work"
+                                           [hideLabel]="true"
+                                           [lcValue]="phoneNumber.value" [(ngModel)]="phoneNumber.value"
+                                           (callback)="phoneNumber.value=$event">
+                              </lc-text-input>
+                            </div>
+                            <div class="float-right ml-1">
+                              <lc-button type="other" buttonId="editRemoveWorkPhoneNumberButton{{index}}{{k}}"
+                                       classes="btn-sm btn-light"
+                                       [otherUseBtnPrimary]="false"
+                                       title="Remove this phone number"
+                                       [icon]="'fa-times'"
+                                       [text]=""
+                                       [titleAsTooltip]="true"
+                                       tooltipPlacement="top"
+                                       [attr.aria-label]="'Remove this phone number'"
+                                       (buttonClicked)="removePhoneNumber(phoneNumber)">
+                              </lc-button>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                        <td class="vertical-line-right">
+                        <div *ngFor="let phoneNumber of businessContactsService?.contactEdit?.contacts[index].phoneNumbers; index as k">
+                          <div *ngIf="phoneNumber.phoneNumberType === 'ALTERNATE'" class="d-flex">
+                            <div class="flex-grow-1">
+                              <lc-text-input inputId="editBusinessContactHomePhone{{index}}{{k}}"
+                                           name="editBusinessContactHomePhone{{index}}{{k}}" [isRequired]="false"
+                                           [charLimit]="100"
+                                           label="Home Phone"
+                                           [hideLabel]="true"
+                                           [lcValue]="phoneNumber.value" [(ngModel)]="phoneNumber.value"
+                                           (callback)="phoneNumber.value=$event">
+
+                              </lc-text-input>
+                            </div>
+                            <div class="float-right ml-1">
+                              <lc-button type="other" buttonId="editRemovePhoneNumberButton{{index}}{{k}}"
+                                       classes="btn-sm btn-light"
+                                       [otherUseBtnPrimary]="false"
+                                       title="Remove this phone number"
+                                       [icon]="'fa-times'"
+                                       [text]=""
+                                       [titleAsTooltip]="true"
+                                       tooltipPlacement="top"
+                                       [attr.aria-label]="'Remove this phone number'"
+                                       (buttonClicked)="removePhoneNumber(phoneNumber)">
+                              </lc-button>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                        <td class="vertical-line-right">
+                        <div *ngFor="let phoneNumber of businessContactsService?.contactEdit?.contacts[index].phoneNumbers; index as k">
+                          <div *ngIf="phoneNumber.phoneNumberType === 'FAX'" class="d-flex">
+                            <div class="flex-grow-1">
+                              <lc-text-input inputId="editBusinessContactFaxPhone{{index}}{{k}}"
+                                           name="editBusinessContactFaxPhone{{index}}{{k}}" [isRequired]="false"
+                                           [charLimit]="100"
+                                           label="Fax Phone"
+                                           [hideLabel]="true"
+                                           [lcValue]="phoneNumber.value" [(ngModel)]="phoneNumber.value"
+                                           (callback)="phoneNumber.value=$event">
+
+                              </lc-text-input>
+                            </div>
+                            <div class="float-right ml-1">
+                              <lc-button type="other" buttonId="editRemovePhoneNumberButton{{index}}{{k}}"
+                                       classes="btn-sm btn-light"
+                                       [otherUseBtnPrimary]="false"
+                                       title="Remove this phone number"
+                                       [icon]="'fa-times'"
+                                       [text]=""
+                                       [titleAsTooltip]="true"
+                                       tooltipPlacement="top"
+                                       [attr.aria-label]="'Remove this phone number'"
+                                       (buttonClicked)="removePhoneNumber(phoneNumber)">
+                              </lc-button>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  <div *ngIf="!businessContactsService.contactEdit?.contacts[index]?.isMarkedForEdit && !businessContactsService.contactEdit?.contacts[index]?.isNewRecord">
+    <div class="row">
+      <div class="col-8">
+        <ng-container>
+          {{businessContactsService?.currentBusinessContact?.contacts[index].title}} {{businessContactsService?.currentBusinessContact?.contacts[index].firstName}} {{businessContactsService?.currentBusinessContact?.contacts[index].lastName}} <em *ngIf="businessContactsService?.currentBusinessContact?.contacts[index].dutyTitle">- {{businessContactsService?.currentBusinessContact?.contacts[index].dutyTitle}}</em> <em *ngIf="businessContactsService?.currentBusinessContact?.contacts[index].rankGrade"> - {{businessContactsService?.currentBusinessContact?.contacts[index].rankGrade}}</em> <em *ngIf="businessContactsService?.currentBusinessContact?.contacts[index].division"> - {{businessContactsService?.currentBusinessContact?.contacts[index].division}}</em>
+        </ng-container>
+      </div>
+      <div class="col-4 text-right" *lcElementChecker="editElement">
+        <div class="btn-group center-block " role="group" aria-label="contactActions"
+          *ngIf="!businessContactsService.contactEdit?.contacts[index]?.isMarkedForDelete && businessContactsService.editAllowed">
+          <lc-button type="other" buttonId="editContactButton{{index}}"
+                     classes="btn-sm btn-light"
+                     [otherUseBtnPrimary]="false"
+                     title="Edit Contact"
+                     [icon]="'fas fa-edit'"
+                     [text]=""
+                     [titleAsTooltip]="true"
+                     [isDisabled]="businessContactsService.editingContact || !businessContactsService?.currentBusinessContact?.isActive"
+                     tooltipPlacement="top"
+                     (buttonClicked)="editContactInformation(index)">
+          </lc-button>
+          <lc-button type="other" buttonId="deleteContactButton{{index}}"
+                     classes="btn-sm btn-light"
+                     [otherUseBtnPrimary]="false"
+                     title="Delete Contact"
+                     [icon]="'fas fa-trash'"
+                     [text]=""
+                     [titleAsTooltip]="true"
+                     [isDisabled]="businessContactsService.editingContact || !businessContactsService?.currentBusinessContact?.isActive"
+                     tooltipPlacement="top"
+                     (buttonClicked)="onRemoveContact(index)">
+          </lc-button>
+          </div>
+        <div class="btn-group center-block " role="group" aria-label="contactActions"
+             *ngIf="businessContactsService.contactEdit?.contacts[index]?.isMarkedForDelete && businessContactsService.editAllowed">
+          <lc-button type="other" buttonId="cancelDeleteContactButton{{index}}"
+                     classes="btn-sm btn-light"
+                     [otherUseBtnPrimary]="false"
+                     title="Cancel Delete Contact"
+                     [icon]="'fas fa-times'"
+                     [text]=""
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="top"
+                     (buttonClicked)="onCancelRemoveContact(index)">
+          </lc-button>
+          <lc-button type="other" buttonId="confrimDeleteContactButton{{index}}"
+                     classes="btn-sm btn-light"
+                     [otherUseBtnPrimary]="false"
+                     title="Confirm Delete"
+                     [icon]="'fas fa-check'"
+                     [text]=""
+                     [titleAsTooltip]="true"
+                      tooltipPlacement="top"
+                     (buttonClicked)="onConfirmRemoveContact(index)">
+          </lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <ng-container>
+        {{businessContactsService?.currentBusinessContact?.contacts[index]?.email}} <em *ngIf="businessContactsService?.currentBusinessContact?.contacts[index]?.website">- <a target="_blank" href="{{(businessContactsService?.currentBusinessContact?.contacts[index]?.website.toLowerCase().indexOf('https') > -1 ? businessContactsService?.currentBusinessContact?.contacts[index]?.website : 'https://'+businessContactsService?.currentBusinessContact?.contacts[index]?.website)}}">{{businessContactsService?.currentBusinessContact?.contacts[index]?.website}}</a></em>
+      </ng-container>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <ng-container>
+        <span *ngFor="let phoneNumber of businessContactsService?.currentBusinessContact?.contacts[index].phoneNumbers | orderBy: '-phoneNumberType'; let pi = index;"><br *ngIf="pi > 0" />({{phoneNumber.phoneNumberType | dmlesTitleCase}}) {{phoneNumber.value}}</span>
+      </ng-container>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <ng-container>
+        <div *ngIf="businessContactsService?.currentBusinessContact?.contacts[index].isPrimary">
+          <em>Primary Contact</em>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <ng-container>
+        <div *ngIf="businessContactsService?.currentBusinessContact?.contacts[index].isQualityControlInspector">
+          <em>Quality Control Inspector</em>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <ng-container>
+        <div *ngIf="businessContactsService?.currentBusinessContact?.contacts[index].isQualityAssuranceEvaluator">
+          <em>Quality Assurance Evaluator</em>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+

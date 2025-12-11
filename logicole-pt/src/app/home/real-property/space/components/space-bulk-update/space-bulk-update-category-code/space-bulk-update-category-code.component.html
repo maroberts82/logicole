@@ -1,0 +1,51 @@
+<div>
+  <form id="editBulkUpdateRoomCategoryCodeForm"
+        name="editBulkUpdateRoomCategoryCodeForm">
+    <div class="row mb-2">
+      <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+        <lc-checkbox
+          checkBoxId="categoryCodeCheckbox"
+          name="categoryCodeCheckbox"
+          [label]="spaceBulkUpdateService.CATEGORY_CODE"
+          [(ngModel)]="spaceBulkUpdateService.isCategoryCodeSelected"
+          (ngModelChange)="spaceBulkUpdateService.initializeCategoryCode()"
+        >
+        </lc-checkbox>
+      </div>
+    </div>
+    <div class="row mb-2" *ngIf="spaceBulkUpdateService.isCategoryCodeSelected && !this.areRoomsInSameFacility">
+      <div class="form-group col-xl-12 col-lg-12 col-md-12 col-sm-12 text-danger bold">
+        {{roomsNotInSameFacilityError}}
+      </div>
+    </div>
+    <div class="row mb-2" *ngIf="spaceBulkUpdateService.isCategoryCodeSelected && this.areRoomsInSameFacility">
+      <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 form-group">
+        <lc-loading-icon *ngIf="spaceService.loadingCategoryCodes"></lc-loading-icon>
+        <div class="form-group" *ngIf="!spaceService.loadingCategoryCodes">
+          <label for="editCategoryCode" class="bold no-bottom-margin">
+            {{spaceBulkUpdateService.categoryCodeLabel}}
+          </label>
+          <select class="form-control" id="editCategoryCode"
+                  name="selectedCatCode"
+                  required
+                  [compareWith]="utilService.compareObjectsById"
+                  (change)="categoryCodeChanged()"
+                  [(ngModel)]="spaceBulkUpdateService.roomCategoryCodeUpdate">
+            <option [ngValue]=""></option>
+            <option
+              *ngFor="let categoryCode of spaceService.facilityFunctionCategoryCodes | orderBy:'code'; index as i"
+              id="{{'category-code-1' + i}}"
+              label="{{categoryCode.code + ' - ' + categoryCode.name}}" [ngValue]="categoryCode"></option>
+          </select>
+        </div>
+      </div>
+      <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4">
+        <lc-readonly-label-value
+          [label]="spaceBulkUpdateService.categoryCodeFacLabel"
+          [value]="(spaceBulkUpdateService.roomCategoryCodeUpdate && spaceBulkUpdateService.roomCategoryCodeUpdate.facCodeRef.name) ?
+                  (spaceBulkUpdateService.roomCategoryCodeUpdate.facCodeRef.code + ' - '+ spaceBulkUpdateService.roomCategoryCodeUpdate.facCodeRef.name) : ''">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+  </form>
+</div>

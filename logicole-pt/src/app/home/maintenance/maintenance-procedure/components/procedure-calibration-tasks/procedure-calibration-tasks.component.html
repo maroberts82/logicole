@@ -1,0 +1,172 @@
+<div class="mb-2" *ngIf="showTaskCopy">
+  <lc-procedure-task-copy [procedureTaskId]="procedureTasksId"
+                          [taskType]="taskType"
+                          [maintenanceProcedure]="maintenanceProcedure"
+                          (cancelCopy)="onCancelCopy()"
+                          (saveCopyComplete)="onSaveCopiesComplete($event)"></lc-procedure-task-copy>
+</div>
+
+<form id="{{procedureTasksId}}Form" name="{{procedureTasksId}}Form" *ngIf="task">
+  <div class="card mb-2">
+    <div class="card-header">
+      <span class="h5">{{isAllowedToEdit ? (task.taskId ? 'Edit' : 'New') : 'View'}} Task</span>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-10">
+          <lc-text-input inputId="{{procedureTasksId}}Statement"
+                         label="Task Statement"
+                         name="statement"
+                         [isRequired]="true"
+                         [isReadOnly]="!isAllowedToEdit"
+                         [(ngModel)]="task.statement"></lc-text-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-8">
+          <div class="row">
+            <div class="col">
+              <lc-text-input inputId="calibrationAcceptableValues"
+                             label="Acceptable Values"
+                             name="acceptableValues"
+                             [trim]="false"
+                             [isRequired]="true"
+                             [isReadOnly]="!isAllowedToEdit"
+                             [(ngModel)]="task.acceptableValuesText"></lc-text-input>
+            </div>
+            <div class="col-2 pt-3" *ngIf="isAllowedToEdit">
+              <lc-special-character-select targetId="calibrationAcceptableValues"
+                                           [(value)]="task.acceptableValuesText"
+                                           [specialCharacters]="specialCharacters$ | async"></lc-special-character-select>
+            </div>
+          </div>
+        </div>
+        <div class="col-2">
+          <lc-number-formatted-input inputId="calibrationTestPoint"
+                                     label="Test Points"
+                                     name="testPoint"
+                                     [min]="1"
+                                     [max]="100"
+                                     [maxDecimalPlaces]="0"
+                                     [isRequired]="true"
+                                     [isReadOnly]="!isAllowedToEdit"
+                                     [(ngModel)]="task.testPoint"></lc-number-formatted-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-10">
+          <lc-text-area-input inputId="{{procedureTasksId}}Text"
+                              label="Task Text"
+                              name="text"
+                              [rows]="5"
+                              [trim]="false"
+                              [isReadOnly]="!isAllowedToEdit"
+                              [(ngModel)]="task.text"></lc-text-area-input>
+        </div>
+        <div class="col-2 pt-3">
+          <lc-special-character-select *ngIf="isAllowedToEdit"
+                                       targetId="{{procedureTasksId}}Text"
+                                       [(value)]="task.text"
+                                       [specialCharacters]="specialCharacters$ | async"></lc-special-character-select>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="cancelView{{procedureTasksId}}Task"
+                 type="cancel"
+                 ariaLabel="Cancel {{isAllowedToEdit ? (task.taskId ? 'Edit' : 'New') : 'View'}} for {{label}} Task"
+                 (buttonClicked)="onCancel()">
+      </lc-button>
+      <div class="float-right">
+        <lc-button *ngIf="isAllowedToEdit"
+                   buttonId="saveView{{procedureTasksId}}Task"
+                   ariaLabel="Save {{task.taskId ? 'Edit' : 'New'}} for {{label}} Task"
+                   type="save"
+                   (buttonClicked)="onSave()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+</form>
+
+
+<lc-data-wrapper [settings]="tasksDataWrapperSettings"
+                 [dataList]="tasks"
+                 (dataDisplayUpdated)="displayTasks=$event">
+  <div class="table-responsive" tabindex="0">
+    <table id="{{procedureTasksId}}Table" class="table table-striped table-sm m-0"
+           role="table" [attr.aria-label]="label + ' Tasks Table'"
+           [attr.aria-rowcount]="displayTasks?.length">
+      <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col">Task Statement</th>
+        <th role="columnheader" scope="col">Acceptable Values</th>
+        <th role="columnheader" scope="col">Test Points</th>
+        <th role="columnheader" scope="col" style="width: 5%;"><span class="sr-only">edit and delete actions</span>
+        </th>
+      </tr>
+      </thead>
+      <tbody role="rowgroup">
+      <tr role="row" id="{{procedureTasksId}}Row{{index}}"
+          *ngFor="let record of displayTasks; index as index; trackBy: trackIndex">
+        <td role="cell">
+          {{record.statement}}
+        </td>
+        <td role="cell">
+          {{record.acceptableValuesText}}
+        </td>
+        <td role="cell">
+          {{record.testPoint}}
+        </td>
+        <td *ngIf="!isAllowedToEdit" class="text-right" role="cell">
+          <button class="float-right vertical-line-right pr-2 cursor-pointer btn btn-link" (click)="onView(record)"
+                  id="view{{procedureTasksId}}Task{{index}}"
+                  [attr.aria-label]="'View ' + label +' Task '  + record.statement"
+                  title="View {{label}} Task" tabindex="0">
+            <i class="fas fa-eye"></i>
+          </button>
+        </td>
+        <td *ngIf="isAllowedToEdit" class="text-right" role="cell">
+          <ng-container *ngIf="!isEditDisabled">
+            <div *ngIf="!task && !record.isMarkedForDelete"
+                 class="btn-group center-block"
+                 role="group" [attr.aria-label]="label + ' Task Actions'">
+              <button class="float-right vertical-line-right pr-2 cursor-pointer btn btn-link"
+                      (click)="onEditTask(record)"
+                      id="edit{{procedureTasksId}}Task{{index}}" role="button" type="button"
+                      [attr.aria-label]="'Edit ' + label + ' Task '  + record.statement"
+                      title="Edit {{label}} Task" tabindex="0">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="float-right pl-2 cursor-pointer btn btn-link" (click)="onDelete(record)"
+                      id="delete{{procedureTasksId}}Task{{index}}" role="button"
+                      [attr.aria-label]="'Delete ' + label +' Task ' + record.statement"
+                      title="Delete {{label}} Task" tabindex="0">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </ng-container>
+          <div *ngIf="record.isMarkedForDelete" class="btn-group center-block" role="group"
+               [attr.aria-label]="label + ' Task Actions'">
+            <button class="float-right vertical-line-right pr-2 cursor-pointer btn btn-link"
+                    (click)="onCancelRemove(record)"
+                    title="Cancel Delete" tabindex="0" role="button"
+                    [attr.aria-label]="'Cancel Delete ' + label +' Task ' + record.statement">
+              <i class="fas fa-times"></i>
+            </button>
+            <button class="float-right pl-2 cursor-pointer btn btn-link" (click)="onConfirmDelete()"
+                    id="onDeleteConfirmation{{index}}"
+                    title="Confirm Delete" tabindex="0" role="button"
+                    [attr.aria-label]="'Confirm Delete ' + label +' Task ' + record.statement">
+              <i class="fas fa-check"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="displayTasks?.length === 0 || !displayTasks" role="row">
+        <td role="cell" [attr.colspan]="4" class="text-center">No records found</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>

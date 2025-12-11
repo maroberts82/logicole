@@ -1,0 +1,179 @@
+<ui-view>
+  <div class="container-fluid mt-2">
+
+    <div class="row" style="height: 90px"
+         *ngIf="authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage.workflowState && authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep">
+      <div class="col">
+        <lc-workflow-steps [workflowItem]="authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage"
+                           [workflowApiService]="authoritativeAssemblageStagingApiService"
+                           workflowItemName="Authoritative Assemblage"></lc-workflow-steps>
+      </div>
+    </div>
+
+    <div class="card animated" id="assemblage">
+      <div id="authoritativeAssemblageHeader" class="card-header text-white bg-gradient-secondary">
+        <h4 class="float-left mt-1 mb-0" tabindex="0"><i class="fas fa-syringe"></i>
+          Authoritative Assemblage
+        </h4>
+      </div>
+      <div class="card-body">
+        <div *ngIf="!viewOnly" class="mb-4">
+          <lc-expand-collapse
+            [collapsed]="templateCollapsed"
+            [id]="'templateSearchHeader'"
+            headerTitle='Stage Authoritative Assemblage Template Search'>
+            <div section>
+              <lc-search-input
+                inputId="stageTemplateSearchInput"
+                inputPlaceholder="Search for an Authoritative Assemblage in Stage to use as a template to populate your Authoritative Assemblage."
+                [inputSearchText]="templateSearchInput"
+                (searchCallback)="executeTemplateSearch($event)"
+                (clearCallback)="clearTemplateSearchInput()">
+              </lc-search-input>
+              <div class="mt-2" *ngIf="templateSearchButtonClicked">
+                <lc-data-wrapper
+                  #templateSearchWrapper
+                  [isLoading]="areTemplateResultsLoading"
+                  [settings]="templateSearchWrapperSettings"
+                  [pagingSelections]="templateSearchPagingSelections"
+                  (allDataUpdated)="templateSearchAllDataUpdated($event)"
+                  (dataDisplayUpdated)="templateSearchDataDisplayUpdated($event)">
+                  <table id="stageTemplateSearchResultsTable" role="table"
+                         class="table table-hover table-striped table-sm m-0"
+                         *ngIf="!areTemplateResultsLoading"
+                         [attr.aria-label]="templateSearchWrapperSettings.title"
+                         [attr.aria-rowcount]="templateSearchWrapper.recordCount + 1">
+                    <thead role="rowgroup">
+                    <tr>
+                      <th role="columnheader" scope="col">Identifier</th>
+                      <th role="columnheader" scope="col">Increment</th>
+                      <th role="columnheader" scope="col">Description</th>
+                      <th role="columnheader" scope="col">Sub Assemblage</th>
+                      <th role="columnheader" scope="col">Associated Organization</th>
+                      <th role="columnheader" scope="col">Stock Number</th>
+                      <th role="columnheader" scope="col">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                    <tr role="row" id="{{'templateSection' + i}}"
+                        (click)="populateStageAuthoritativeAssemblage(authoritativeAssemblage);"
+                        *ngFor="let authoritativeAssemblage of displayTemplateSearchSummaries; trackBy: trackActiveTemplateSectionSummary; index as i">
+                      <td role="cell">{{authoritativeAssemblage.identifier}}</td>
+                      <td role="cell">{{authoritativeAssemblage.increment}}</td>
+                      <td role="cell">{{authoritativeAssemblage.description}}</td>
+                      <td role="cell">{{authoritativeAssemblage.subAssemblage}}</td>
+                      <td role="cell">{{authoritativeAssemblage.associatedOrganization}}</td>
+                      <td role="cell">{{authoritativeAssemblage.stockNumber}}</td>
+                      <td role="cell">{{authoritativeAssemblage.workflowState.currentStep.name}}</td>
+                    </tr>
+                    <tr *ngIf="displayTemplateSearchSummaries?.length === 0">
+                      <td class="text-center" colspan="7">No records found</td>
+                    </tr>
+                    </tbody>
+                  </table>
+                </lc-data-wrapper>
+              </div>
+            </div>
+          </lc-expand-collapse>
+        </div>
+        <lc-authoritative-assemblage-header
+          [isNew]="!viewOnly"
+          [authoritativeAssemblage]="authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage">
+        </lc-authoritative-assemblage-header>
+        <lc-authoritative-assemblages-additional-details
+          #authoritativeAssemblagesAdditionalDetailsComponent
+          [isStage]=true
+          [isNew]="!viewOnly"
+          [authoritativeAssemblage]="authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage">
+        </lc-authoritative-assemblages-additional-details>
+        <br/>
+        <lc-workflow-history
+          [workflowStepHistories]="authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage.workflowState?.workflowStepHistories"></lc-workflow-history>
+        <br/>
+        <lc-text-area-input
+          *ngIf="(hasApproverRole && authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep &&
+      authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep.name === 'Pending Approval') ||
+(authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage.rejectComments && authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep &&
+      authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep.name === 'Draft')"
+          inputId="commentText"
+          [(ngModel)]="authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage.rejectComments"
+          name="reason" #reason="ngModel"
+          label="Rejection Reason"
+          [isReadOnly]="authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep &&
+      authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep.name === 'Draft'"
+          placeholder="Add a reason"
+          [rows]="3">
+        </lc-text-area-input>
+      </div>
+    </div>
+  </div>
+  <div class="card mt-2" style="clear: both;">
+    <div class="card-footer">
+      <lc-button buttonId="backButton"
+                 type="back"
+                 (buttonClicked)="goBack()"
+                 title="Click here to cancel and return to viewing Authoritative Assemblage Staging"
+                 [titleAsTooltip]="true">
+      </lc-button>
+      <div class="float-right" *ngIf="hasCreatorRole &&
+      (!authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep ||
+      authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep.name === 'Draft')">
+        <lc-button buttonId="saveButton"
+                   type="save"
+                   (buttonClicked)="onSaveRecord()"
+                   title="Click here to save your Authoritative Assemblage"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+      </div>
+      <div class="float-right" *ngIf="hasCreatorRole && authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep &&
+      authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep.name === 'Draft'">
+        <lc-button buttonId="sendForApprovalButton"
+                   type="next"
+                   text="Send For Approval"
+                   (buttonClicked)="onSendForApproval()"
+                   title="Click here to send your draft Authoritative Assemblage for approval"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+      </div>
+      <div class="float-right" *ngIf="hasCreatorRole && authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep &&
+      (authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep.name === 'Pending Approval' ||
+authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep.name === 'Approved' ||
+authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep.name === 'Publish')">
+        <lc-button buttonId="recallButton"
+                   type="reset"
+                   text="Recall"
+                   (buttonClicked)="onRecall()"
+                   title="Click here to recall your Authoritative Assemblage"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+      </div>
+      <div class="float-right" *ngIf="hasApproverRole && authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep &&
+      authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep.name === 'Pending Approval'">
+        <lc-button buttonId="approve"
+                   type="other"
+                   icon="fa-thumbs-up"
+                   text="Approve"
+                   (buttonClicked)="onApprove()"
+                   title="Click here to approve the draft Authoritative Assemblage"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+      </div>
+      <div class="float-right" *ngIf="hasApproverRole && authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep &&
+      authoritativeAssemblageStagingService.selectedAuthoritativeAssemblage?.workflowState.currentStep.name === 'Pending Approval'">
+        <lc-button buttonId="reject"
+                   type="other"
+                   icon="fa-thumbs-down"
+                   text="Reject"
+                   (buttonClicked)="onReject()"
+                   title="Click here to reject the Authoritative Assemblage"
+                   [titleAsTooltip]="true"
+                   classes="btn-success">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+</ui-view>

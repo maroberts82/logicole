@@ -1,0 +1,43 @@
+<ui-view>
+
+  <lc-button *ngIf="!showDetailPanel" type="new" text="New Enterprise Product Identifier Type" classes="mb-2"
+             (buttonClicked)="addNewEnterpriseProductIdentifierType()"
+             [titleAsTooltip]="true" tooltipPlacement="top"></lc-button>
+
+  <lc-enterprise-product-identifier-type-detail #enterpriseProductIdentifierTypeDetailComponent
+                                                (canceled)="hideDetailPanel()" (saved)="submit($event)"
+                                                (deleted)="delete($event)"
+                                                [enterpriseProductIdentifierType]="selectedEnterpriseProductIdentifierType">
+  </lc-enterprise-product-identifier-type-detail>
+  <div class="mt-2">
+    <lc-data-wrapper #enterpriseProductIdentifierTypeWrapper
+                     [isLoading]="isLoading"
+                     [settings]="wrapperSettings"
+                     (refreshButtonClicked)="onRefreshClick()"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0" *ngIf="enterpriseProductIdentifierTypes">
+        <table role="table" class="table table-hover table-striped table-sm m-0 table-clickable"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="enterpriseProductIdentifierTypeWrapperComponent.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Allow Delete</th>
+            <th role="columnheader" scope="col">Enterprise Product Identifier Type</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row" (click)="showDetails(enterpriseProductIdentifierType)"
+              *ngFor="let enterpriseProductIdentifierType of enterpriseProductIdentifierTypes;">
+            <td role="cell">{{enterpriseProductIdentifierType.allowDeleteText}}</td>
+            <td role="cell">{{enterpriseProductIdentifierType.enterpriseProductIdentifierType}}</td>
+          </tr>
+          <tr role="row"
+              *ngIf="enterpriseProductIdentifierTypes === null || enterpriseProductIdentifierTypes.length === 0">
+            <td role="cell" colspan="3" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

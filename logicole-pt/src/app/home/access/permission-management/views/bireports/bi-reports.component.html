@@ -1,0 +1,106 @@
+<button *ngIf="!showReportCard" type="button" id="newReportBtn" class="btn btn-primary mb-1" title="New Report" (click)="setupNewReport()">
+  <i class="fas fa-plus"></i> New Report Name
+</button>
+<div class="card mb-2" *ngIf="showReportCard">
+  <div class="card-header" tabindex="0">{{title}}</div>
+  <div class="card-body row">
+    <div class="col-lg">
+      <form #newReportForm="ngForm" id="newReportForm" name="newReportForm">
+        <div class="form-group">
+          <lc-text-input inputId="reportName" name="reportName" label="Name" [(ngModel)]="reportEdit.name"
+                         [title]="'The Report name must be unique.'"
+                         [isRequired]="true"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-text-input inputId="reportCuid" name="reportCuid" label="BI Object Identifier" [(ngModel)]="reportEdit.cuid"
+                         [title]="'The Report Object Identifier must be unique.'"
+                         [isRequired]="true"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="reportFunctionalArea" name="reportFunctionalArea" [isRequired]="true" label="Functional Area"
+                           [(ngModel)]="reportEdit.functionalArea"
+                           [options]="functionalAreaOptions"></lc-select-input>
+
+        </div>
+        <div class="form-group">
+          <lc-text-area-input inputId="reportPermission" name="reportPermission" label="Permissions" [(ngModel)]="reportPermissions"
+                              title="Permissions containing this report." [isReadOnly]="true"
+                              [rows]="3" *ngIf="!newReport"></lc-text-area-input>
+        </div>
+      </form>
+      <div class="form-group" *ngIf="reportJson">
+        <button type="button" id="editJsonBtn" class="btn btn-primary btn-sm mb-1" title="Show and hide this report's json" (click)="toggleJson()">
+          Show/Hide Json
+        </button>
+        <textarea class="form-control" rows="6" readonly id="editJson" *ngIf="showJson">{{reportJson}}</textarea>
+      </div>
+    </div>
+    <div class="col-sm" *lcElementChecker="featureFlagView">
+      <lc-feature-flag-selector
+        [featureFlag]="featureFlag"
+        [featureFlagRef]="reportEdit.featureFlagRef"
+        [displayText]="reportEdit.name"
+        [featureFlagList]="systemFeatureFlagService.featureFlagList"
+        (removeClicked)=removeFeatureFlag()
+        (addClicked)="addFeatureFlag()"
+      ></lc-feature-flag-selector>
+    </div>
+  </div>
+  <div class="card-footer">
+    <button type="button" id="cancelReportBtn" class="btn btn-primary" title="Cancel" (click)="cancel()">
+      <i class="fas fa-times"></i> Cancel
+    </button>
+    <div class="float-right">
+      <button type="button" id="saveReportBtn" class="btn btn-success mr-2" title="Save Report" [disabled]="newReportForm.invalid"
+              (click)="submit()">
+        <i class="fas fa-save"></i> Save
+      </button>
+      <button type="button" id="deleteReportBtn" class="btn btn-danger" title="Delete Report" (click)="prepareForDelete()" *ngIf="!newReport">
+        <i class="fas fa-trash"></i> Delete
+      </button>
+    </div>
+  </div>
+
+</div>
+<div class="row">
+  <div class="col-sm-12 clearfix">
+  </div>
+</div>
+<div class="mt-2">
+  <lc-data-wrapper #reportWrapper [settings]="wrapperSettings"
+                   (dataDisplayUpdated)="reportDataDisplayUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0 table-clickable"
+             tabindex="0"
+             [attr.aria-label]="wrapperSettings.title"
+             [attr.aria-rowcount]="reportWrapperComponent.recordCount + 1">
+        <thead>
+        <tr>
+          <th tabindex="0" scope="col">Name</th>
+          <th tabindex="0" scope="col">Functional Area</th>
+          <th tabindex="0" scope="col">BI Object Identifier</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let report of reports; trackBy: trackReports; index as i" id="{{'report' + i}}"
+            (click)="goToReportDetails(report)">
+          <td tabindex="0">
+            <div>
+              {{report.name}}
+              <span *lcElementChecker="featureFlagView"><label class="text-info" *ngIf="report.featureFlagRef">&nbsp;*FEATURE FLAG: {{report.featureFlagRef.name}}</label></span>
+            </div>
+          </td>
+          <td tabindex="0">{{report.functionalArea}}</td>
+          <td tabindex="0">{{report.cuid}}</td>
+        </tr>
+        <tr *ngIf="reports === null || reports.length === 0">
+          <td tabindex="0" colspan="8" align="center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+<lc-message-box messageBoxId="messageBox" #messageBox [title]="'Confirmation'"
+                [message]="'Are you sure you want to delete the Report?'"
+                [configuration]="messageConfig" (buttonClicked)="deleteReport($event)"></lc-message-box>

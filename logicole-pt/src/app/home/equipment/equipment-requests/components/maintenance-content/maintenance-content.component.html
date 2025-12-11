@@ -1,0 +1,519 @@
+<div class="card">
+  <div class="card-header">
+    <lc-button buttonId="saveMaintenanceButton" type="save" title="Save this request"
+               [titleAsTooltip]="true" tooltipPlacement="top" classes="float-left mr-2"
+               (buttonClicked)="saveMaintenance()">
+    </lc-button>
+    <lc-review-submit-buttons [reviewName]="reviewName"
+                              (holdReviewClicked)="holdReview()"
+                              (submitReviewClicked)="submitReview(maintForm.valid && requestService.isMaintenanceFormCompleted)"></lc-review-submit-buttons>
+    <lc-button buttonId="maintenanceRefreshRequestButton" type="refresh"
+               [isDisabled]="requestService.refreshing" classes="float-left"
+               *ngIf="requestService.workflowProcessing && !requestService.workflowProcessing.isCompleted"
+               title="Refresh the request" [titleAsTooltip]="true" tooltipPlacement="top"
+               (buttonClicked)="requestService.refreshNer()">
+    </lc-button>
+    <lc-review-status-result-label [reviewName]="reviewName"></lc-review-status-result-label>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="maintenanceSectionName"
+                                    [hasPermission]="requestService.hasMaintenancePermission"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <lc-review-comments [review]="requestService.reviewSelected"
+                      reviewId="maintenanceReviewComments"
+                      *ngIf="requestService.workflowProcessing != null && requestService.workflowProcessing.currentLevelId == 0"></lc-review-comments>
+  <hr
+    *ngIf="requestService.performingReview(reviewName) && requestService.workflowProcessing.currentLevelId == 0"/>
+  <form name="maintForm" #maintForm="ngForm">
+    <div class="row">
+      <div class="col-sm-4">
+        <div class="form-group">
+          <label id="acceptanceInspectionRequiredLabel">
+            <span class="text-danger" *ngIf="requestService.workflowProcessing">* </span>
+            <strong>Is Acceptance Inspection Required?</strong>
+            <i class="ml-1 fas fa-info-circle"
+               popover="This field is determined by the catalog item selected."
+               container="body"
+               aria-label="This field is determined by the catalog item selected."
+               aria-haspopup="true"
+               triggers="hover focus"
+               tabindex="0"
+               *ngIf="requestService.request.catalogItem?.eiMaintReqrCd == 'Y'"></i>
+          </label>
+          <div aria-labelledby="acceptanceInspectionRequiredLabel" role="radiogroup">
+            <div class="form-check form-check-inline">
+              <input type="radio" class="form-check-input" id="acceptanceInspectionNo" name="acceptanceInspection"
+                     [value]="false" aria-label="No"
+                     [(ngModel)]="requestService.request.maintenanceInformation.acceptanceInspection"
+                     (change)="setAcceptanceInspection()" [required]="requestService.workflowProcessing != null"
+                     [disabled]="requestService.request.catalogItem?.eiMaintReqrCd === 'Y'"
+                     title="A acceptance inspection is not required for this piece of of equipment">
+              <label class="form-check-label" for="acceptanceInspectionNo">No</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input type="radio" class="form-check-input" id="acceptanceInspectionYes" name="acceptanceInspection"
+                     [value]="true" aria-label="Yes"
+                     [(ngModel)]="requestService.request.maintenanceInformation.acceptanceInspection"
+                     (change)="setAcceptanceInspection()" [required]="requestService.workflowProcessing != null"
+                     [disabled]="requestService.request.catalogItem?.eiMaintReqrCd === 'Y'"
+                     title="A acceptance inspection is required for this piece of of equipment">
+              <label class="form-check-label" for="acceptanceInspectionYes">Yes</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="form-group">
+          <label>
+            <span class="text-danger"
+                  *ngIf="requestService.request.maintenanceInformation.acceptanceInspection && requestService.workflowProcessing">* </span>
+            <strong>Maintenance will be provided by</strong>
+            <i class="text-danger"
+               *ngIf="requestService.request.maintenanceInformation.acceptanceInspection && requestService.workflowProcessing">
+              At least one field is required
+            </i>
+          </label>
+          <br/>
+          <div class="form-check-inline">
+            <lc-switch switchId="maintenanceByOrg" name="maintenanceByOrg" label="Organization"
+                       [(ngModel)]="requestService.request.maintenanceInformation.maintProvidedByOrganization"
+                       (change)="verifyMaintenanceForm()"
+                       ></lc-switch>
+          </div>
+          <div class="form-check-inline">
+            <lc-switch switchId="maintenanceProvidedByContract" name="maintenanceProvidedByContract" label="Service Contract"
+                       [(ngModel)]="requestService.request.maintenanceInformation.maintProvidedByContract"
+                       (change)="verifyMaintenanceForm()"
+                       ></lc-switch>
+          </div>
+          <div class="form-check-inline">
+            <lc-switch switchId="maintenanceByOGA" name="maintenanceByOGA" label="Other Government Agency"
+                       [(ngModel)]="requestService.request.maintenanceInformation.maintProvidedByGovtAgency"
+                       (change)="verifyMaintenanceForm()"
+                       ></lc-switch>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="form-group">
+          <lc-currency-input inputId="annualServiceCost" name="annualServiceCost"
+                             [(ngModel)]="requestService.request.maintenanceInformation.estimatedAnnualServiceCost"
+                             label="Estimated Annual Service Cost"
+                             [isRequired]="requestService.request.maintenanceInformation.maintProvidedByContract ||
+                                requestService.request.maintenanceInformation.maintProvidedByGovtAgency ||
+                                requestService.request.maintenanceInformation.maintProvidedByOrganization"
+                             (change)="verifyMaintenanceForm()"
+                             title="What is the estimated annual maintenance cost?">
+          </lc-currency-input>
+        </div>
+      </div>
+    </div>
+    <div class="row mt-1">
+      <div class="col-sm-4">
+        <div class="form-group">
+          <label id="provideMaintenanceLabel">
+            <strong>Do you foresee problems providing Maintenance Support?</strong>
+          </label>
+          <div aria-labelledby="provideMaintenanceLabel" role="radiogroup">
+            <div class="form-check form-check-inline">
+              <input type="radio" id="provideMaintenanceNo" name="provideMaintenance" [value]="false"
+                     [(ngModel)]="provideMaintenance" [required]="true" class="form-check-input"
+                     aria-label="No"
+                     (change)="requestService.request.maintenanceInformation.maintenanceExplanation=''; verifyMaintenanceForm()">
+              <label class="form-check-label" for="provideMaintenanceNo">No</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input type="radio" id="provideMaintenanceYes" name="provideMaintenance" [value]="true"
+                     class="form-check-input"
+                     aria-label="Yes"
+                     [(ngModel)]="provideMaintenance" [required]="true" (change)="verifyMaintenanceForm()">
+              <label class="form-check-label" for="provideMaintenanceYes">Yes</label>
+            </div>
+          </div>
+        </div>
+        <div class="mt-1" *ngIf="provideMaintenance">
+          <div class="form-group">
+            <lc-text-area-input inputId="maintenanceExplanation" name="maintenanceExplanation"
+                                [(ngModel)]="requestService.request.maintenanceInformation.maintenanceExplanation"
+                                label="Explain"
+                                [isRequired]="provideMaintenance"
+                                (change)="verifyMaintenanceForm()"
+                                title="Explain issues with providing maintenance.">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row mt-1">
+      <div class="col-sm-4">
+        <lc-switch [(ngModel)]="tmdeRequired" switchId="tmdeRequired" name="tmdeRequired"
+                   (change)="verifyMaintenanceForm()" label="TMDE Required"></lc-switch>
+        <div class="form-group mt-1" *ngIf="tmdeRequired">
+          <lc-text-area-input inputId="tmdeRequiredInput" name="tmdeRequiredInput"
+                              [(ngModel)]="requestService.request.maintenanceInformation.tmdeRequired"
+                              label="Specify"
+                              [isRequired]="tmdeRequired"
+                              (change)="verifyMaintenanceForm()"
+                              title="Explain the TMDE required">
+          </lc-text-area-input>
+        </div>
+      </div>
+    </div>
+    <div class="row mt-2">
+      <div class="col-sm-4">
+        <lc-switch [(ngModel)]="installationRequired" switchId="installationRequiredCheckbox" name="installationRequiredCheckbox"
+                   (change)="verifyMaintenanceForm()" label="Installation Required"></lc-switch>
+        <div class="form-group mt-1" *ngIf="installationRequired">
+          <lc-select-input inputId="installationRequired" name="installationRequired"
+                           label="Installation" [hideLabel]="true"
+                           [(ngModel)]="requestService.request.maintenanceInformation.installationRequired"
+                           [isRequired]="installationRequired" (change)="verifyMaintenanceForm()"
+                           [options]="installationOptions"></lc-select-input>
+        </div>
+      </div>
+    </div>
+    <div class="mt-2" *ngIf="installationRequired">
+      <h4>Installation Requirements
+        <lc-button type="new" title="Add requirement to the list" buttonId="addRequirementButton"
+                   classes="ml-2"
+                   (buttonClicked)="requestService.addInstallationRequirement()" text="Add">
+        </lc-button>
+      </h4>
+      <div class="table-responsive" tabindex="0">
+        <table class="table"
+               *ngIf="requestService.request.maintenanceInformation.installationRequirements.length>0"
+               id="installationRequirementTable">
+          <thead>
+          <tr>
+            <th scope="col" style="width: 60%"><span class="text-danger">*</span> Description</th>
+            <th scope="col"><span class="text-danger">*</span> Cost</th>
+            <th scope="col" class="text-center" title="Include the cost in the request">Included</th>
+            <th scope="col"></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr
+            *ngFor="let req of requestService.request.maintenanceInformation.installationRequirements; let index=index"
+            id="req{{index}}">
+            <td>
+              <lc-text-input [(ngModel)]="req.description"
+                             inputId="reqDescriptionInput{{index}}"
+                             name="reqDescriptionInput{{index}}"
+                             [isRequired]="true"
+                             label="Description" [hideLabel]="true"
+                             (change)="verifyMaintenanceForm()"
+                             title="Description of the installation requirement">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-currency-input [(ngModel)]="req.cost"
+                                 inputId="reqCostInput{{index}}"
+                                 name="reqCostInput{{index}}"
+                                 [isRequired]="true"
+                                 label="Cost" [hideLabel]="true"
+                                 (change)="verifyMaintenanceForm()"
+                                 title="The cost of this installation requirement">
+              </lc-currency-input>
+            </td>
+            <td class="text-center">
+              <div class="form-check">
+                <input type="checkbox" name="installationRequirementIncluded{{index}}"
+                       id="installationRequirementIncluded{{index}}" class="form-check-input"
+                       [(ngModel)]="req.includedCost" (change)="requestService.calculateTotalInstallationCosts()">
+                <label class="form-check-label" for="installationRequirementIncluded{{index}}"
+                       title="Include the cost in the request"></label>
+              </div>
+              <div class="sr-only">Include the cost in the request</div>
+            </td>
+            <td>
+              <lc-button type="delete" text="" classes="btn-light"
+                         (buttonClicked)="requestService.removeInstallationRequirement(req)"
+                         buttonId="requirementRemoveButton{{index}}"
+                         title="Remove this requirement">
+              </lc-button>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <hr>
+    <div class="mt-2">
+      <h4>Literature
+        <lc-button type="new" buttonId="addLitButton" text="Add"
+                   title="Add literature to support the maintenance/installation of this equipment" classes="ml-2"
+                   (buttonClicked)="requestService.addLiterature()">
+        </lc-button>
+      </h4>
+      <div class="table-responsive" tabindex="0">
+        <table class="table" id="literature"
+               *ngIf="requestService.request.maintenanceInformation.literature.length>0">
+          <thead>
+          <tr>
+            <th scope="col"><span class="text-danger">*</span> Type</th>
+            <th scope="col" style="width:20%"><span class="text-danger">*</span> Cost</th>
+            <th scope="col" style="width:20%"><span class="text-danger">*</span> Quantity</th>
+            <th scope="col" style="width:20%">Total Cost</th>
+            <th scope="col" style="width: 20px" aria-hidden="true"></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr id="literature{{index}}"
+              *ngFor="let lit of requestService.request.maintenanceInformation.literature; let index=index">
+            <td>
+              <lc-select-input [(ngModel)]="lit.type" title="What type of literature"
+                               [isRequired]="true" inputId="litTypeInput{{index}}"
+                               [options]="literatureTypes"
+                               label="Type" [hideLabel]="true"
+                               (change)="verifyMaintenanceForm()">
+              </lc-select-input>
+            </td>
+            <td>
+              <lc-currency-input [(ngModel)]="lit.cost"
+                                 inputId="litCostInput{{index}}"
+                                 name="litCostInput{{index}}"
+                                 [isRequired]="true"
+                                 label="Cost" [hideLabel]="true"
+                                 (change)="verifyMaintenanceForm()"
+                                 title="The cost of this literature">
+              </lc-currency-input>
+            </td>
+            <td>
+              <lc-number-input [(ngModel)]="lit.quantity"
+                               inputId="litQuantityInput{{index}}"
+                               name="litQuantityInput{{index}}"
+                               [isRequired]="true"
+                               label="Quantity" [hideLabel]="true"
+                               (change)="verifyMaintenanceForm()"
+                               title="Quantity of this literature">
+              </lc-number-input>
+            </td>
+            <td id="litTotalCost{{index}}">
+              {{lit.cost * lit.quantity | currency}}
+            </td>
+            <td>
+              <lc-button type="delete" text="" classes="btn-light"
+                         (buttonClicked)="requestService.removeLiterature(lit)"
+                         buttonId="literatureRemoveButton{{index}}"
+                         title="Remove this literature">
+              </lc-button>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="mt-2">
+      <h4>Training
+        <lc-button type="new" text="Add" title="Add training to the list" classes="ml-2" buttonId="addMaintTrainingButton"
+                   (buttonClicked)="requestService.addTraining('Support Tech')">
+        </lc-button>
+      </h4>
+      <div class="table-responsive" tabindex="0">
+        <table class="table" id="training"
+               *ngIf="getSupportTechs().length>0">
+          <thead>
+          <tr>
+            <th scope="col" style="width:13%">Trainees</th>
+            <th scope="col" style="width:7%"><span class="text-danger">*</span> People</th>
+            <th scope="col" style="width:10%"><span class="text-danger">*</span> Location</th>
+            <th scope="col" style="width:10%">Registration Cost</th>
+            <th scope="col" title="Include the registration cost in the request">Included</th>
+            <th scope="col" style="width:10%">Travel Cost</th>
+            <th scope="col" style="width:10%">Per Diem</th>
+            <th scope="col" style="width:5%">Days</th>
+            <th scope="col" style="width:10%">Total</th>
+            <th scope="col">Comments</th>
+            <th scope="col" style="width: 20px" aria-hidden="true"></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr id="maintenanceTraining{{index}}"
+              *ngFor="let train of getSupportTechs(); let index=index">
+            <td id="traineesType{{index}}">
+              {{train.trainees}}
+            </td>
+            <td>
+              <lc-number-input [(ngModel)]="train.people"
+                               inputId="numOfPeopleInput{{index}}"
+                               name="numOfPeopleInput{{index}}"
+                               [isRequired]="true"
+                               label="People" [hideLabel]="true"
+                               (change)="requestService.verifyTrainingForm(); verifyMaintenanceForm()"
+                               title="How many people need to be trained">
+              </lc-number-input>
+            </td>
+            <td>
+              <lc-select-input [(ngModel)]="train.location" title="Where will the training happen"
+                               inputId="locationInputMaintTab{{index}}"
+                               name="locationInputMaintTab{{index}}"
+                               [isRequired]="true"
+                               label="Location" [hideLabel]="true"
+                               (change)="requestService.verifyTrainingForm(); verifyMaintenanceForm()"
+                               [options]="trainingLocations">
+              </lc-select-input>
+            </td>
+            <td>
+              <lc-currency-input [(ngModel)]="train.registrationCost"
+                                 inputId="registrationCostInputMaintTab{{index}}"
+                                 name="registrationCostInputMaintTab{{index}}"
+                                 label="Registration Cost" [hideLabel]="true"
+                                 (change)="requestService.verifyTrainingForm(); verifyMaintenanceForm()"
+                                 title="Registration Cost">
+              </lc-currency-input>
+            </td>
+            <td class="text-center">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="registrationCostIncludedMaintTab{{index}}"
+                       id="registrationCostIncludedMaintTab{{index}}"
+                       [(ngModel)]="train.includedCost"
+                       (change)="requestService.verifyTrainingForm(); verifyMaintenanceForm()">
+                <label for="registrationCostIncludedMaintTab{{index}}"
+                       title="Include the registration cost in the request"></label>
+              </div>
+              <div class="sr-only">Include the registration cost in the request</div>
+            </td>
+            <td>
+              <lc-currency-input [(ngModel)]="train.travelCost"
+                                 inputId="travelCostInputMaintTab{{index}}"
+                                 name="travelCostInputMaintTab{{index}}"
+                                 (change)="requestService.verifyTrainingForm(); verifyMaintenanceForm()"
+                                 label="Travel Cost" [hideLabel]="true"
+                                 title="How much will the travel cost">
+              </lc-currency-input>
+            </td>
+            <td>
+              <lc-currency-input [(ngModel)]="train.perDiem"
+                                 inputId="perDiemInputMaintTab{{index}}"
+                                 name="perDiemInputMaintTab{{index}}"
+                                 (change)="requestService.verifyTrainingForm(); verifyMaintenanceForm()"
+                                 label="Per Diem" [hideLabel]="true"
+                                 title="What is the per diem">
+              </lc-currency-input>
+            </td>
+            <td>
+              <lc-number-input [(ngModel)]="train.days"
+                               inputId="numOfDaysInput{{index}}"
+                               name="numOfDaysInput{{index}}"
+                               (change)="requestService.verifyTrainingForm(); verifyMaintenanceForm()"
+                               label="Days" [hideLabel]="true"
+                               title="How many days will it take">
+              </lc-number-input>
+            </td>
+            <td id="totalTrainingCostMaintTab{{index}}">
+              {{(train.registrationCost * train.people) +
+            (train.people * train.travelCost) +
+            (train.people * train.perDiem * train.days)| currency}}
+            </td>
+            <td>
+              <lc-text-input [(ngModel)]="train.comments"
+                             inputId="trainingCommentsMaintTab{{index}}"
+                             name="trainingCommentsMaintTab{{index}}"
+                             label="Comments" [hideLabel]="true"
+                             title="Additional Comments">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-button type="delete" text="" classes="btn-light"
+                         (buttonClicked)="requestService.removeTraining(train)"
+                         buttonId="trainingRemoveButtonMaintTab{{index}}"
+                         title="Remove this training from the list">
+              </lc-button>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="mt-2">
+      <h4>Repair Parts
+        <lc-button type="new" text="Add" title="Add parts to the list" classes="ml-2" buttonId="addPartButton"
+                   (buttonClicked)="requestService.addExtraItem('Repair Part')">
+        </lc-button>
+      </h4>
+      <div class="table-responsive" tabindex="0">
+        <table class="table" id="repairPartsTable"
+               *ngIf="getRepairParts().length>0">
+          <thead>
+          <tr>
+            <th scope="col"><span class="text-danger">*</span> Type</th>
+            <th scope="col"><span class="text-danger">*</span> Description</th>
+            <th scope="col">Item Number</th>
+            <th scope="col"><span class="text-danger">*</span> Quantity</th>
+            <th scope="col"><span class="text-danger">*</span> Unit</th>
+            <th scope="col" style="width:15%"><span class="text-danger">*</span> Unit Cost</th>
+            <th scope="col">Total</th>
+            <th scope="col" style="width: 20px" aria-hidden="true"></th>
+          </tr>
+          </thead>
+          <tr id="repairPart{{index}}"
+              *ngFor="let item of getRepairParts(); let index=index">
+            <td id="parType{{index}}">
+              {{item.type}}
+            </td>
+            <td>
+              <lc-text-input [(ngModel)]="item.itemDescription"
+                             inputId="itemDescriptionInput{{index}}"
+                             name="itemDescriptionInput{{index}}"
+                             title="What is it?" [isRequired]="true"
+                             label="Item Description" [hideLabel]="true"
+                             (change)="requestService.verifyCompAccSuppliesForm()">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-text-input [(ngModel)]="item.catalogNumber"
+                             inputId="catalogNumberInput{{index}}"
+                             name="catalogNumberInput{{index}}"
+                             (change)="requestService.verifyCompAccSuppliesForm()"
+                             label="Catalog Number" [hideLabel]="true"
+                             title="The Catalog Number">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-number-input [(ngModel)]="item.quantity"
+                               inputId="quantityInput{{index}}"
+                               name="quantityInput{{index}}"
+                               [isRequired]="true"
+                               (change)="requestService.verifyCompAccSuppliesForm()"
+                               label="Quantity" [hideLabel]="true"
+                               title="How many do you need">
+              </lc-number-input>
+            </td>
+            <td>
+              <lc-text-input [(ngModel)]="item.unitOfPurchase"
+                             inputId="unitOfPurchaseInput{{index}}"
+                             name="unitOfPurchaseInput{{index}}"
+                             [isRequired]="true"
+                             (change)="requestService.verifyCompAccSuppliesForm()"
+                             label="Unit of Purchase" [hideLabel]="true"
+                             title="Unit of Purchase">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-currency-input [(ngModel)]="item.unitCost"
+                                 inputId="unitOfCostInput{{index}}"
+                                 name="unitOfCostInput{{index}}"
+                                 [isRequired]="true"
+                                 (change)="requestService.verifyCompAccSuppliesForm()"
+                                 label="Unit Cost" [hideLabel]="true"
+                                 title="Cost per item">
+              </lc-currency-input>
+            </td>
+            <td id="totalPartCost{{index}}">
+              {{item.unitCost * item.quantity | currency}}
+            </td>
+            <td>
+              <lc-button type="delete" text="" classes="btn-light"
+                         (buttonClicked)="requestService.removeExtraItem(item)"
+                         buttonId="compAccSuppRemoveButtonMaintTab{{index}}"
+                         title="Remove this item">
+              </lc-button>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </form>
+</div>

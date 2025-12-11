@@ -1,0 +1,153 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Real Property Requirements Planning page loaded</span>
+  <lc-left-side-panel id="requirementsManagementLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary m-0" id="searchOptionsHeading">
+        <span class="h6" role="heading" aria-level="2">
+          <button class="btn btn-link text-white p-0 m-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <span class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></span>
+            Search Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <lc-status-filter
+            filterName="Requirement Status"
+            configuredFieldName="recordStatus"
+            (statusChange)="executeSearch(searchText)">
+          </lc-status-filter>
+        </div>
+        <div class="card-body">
+          <lc-yes-no-filter
+            filterName="Requirement Package"
+            configuredFieldName="requirementPackage"
+            (statusChange)="executeSearch(searchText)">
+          </lc-yes-no-filter>
+        </div>
+      </div>
+
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+
+      <lc-search-input
+        newButtonTitle="Click to add a New Requirement"
+        newButtonId="newRequirementButton"
+        newButtonText="New"
+        [newButtonElementCheck]="createReqElement"
+        inputId="requirementSearchInput"
+        inputPlaceholder="Enter search text for Requirement Number, Facility Name, Facility Number, Title, Work FY, Local Project Number"
+        [inputSearchText]="searchText"
+        (newCallback)="goToNewRequirementView()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()"
+      ></lc-search-input>
+
+      <div class="mt-2 ml-0" *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><em class="fas fa-info-circle"></em> {{maxRecordInfoMessage}}</p>
+        <lc-data-wrapper
+            #requirementsWrapper
+            [settings]="requirementsWrapperSettings"
+            [pagingSelections]="requirementsPagingSelections"
+            [isLoading]="requirementsService.areRequirementSummariesLoading"
+            [dataList]="currentRequirementSummariesList"
+            (allDataUpdated)="requirementsService.allRequirementSummariesList=$event"
+            (dataDisplayUpdated)="currentRequirementSummariesList=$event"
+            (headerButtonClicked)="headerButtonClicked($event)"
+            (refreshButtonClicked)="executeSearch(searchText)">
+          <div class="table-responsive" tabindex="0">
+            <table id="requirementsTable" class="table table-striped table-sm m-0"
+                   [attr.aria-label]="requirementsWrapperSettings.title"
+                   [attr.aria-rowcount]="requirementsWrapper.recordCount + 1">
+              <thead>
+              <tr>
+                <th *ngIf="isAdvancedOptionsEnabled" scope="col"
+                    class="text-center no-padding switch-column">
+                  <lc-checkbox
+                    checkBoxId="selectAllCheckbox"
+                    ariaLabel="Click to select all or un-select all"
+                    title="Click to select all or un-select all"
+                    (change)="toggleAllCheckboxes(isAllSelected)"
+                    [(ngModel)]="isAllSelected"
+                  >
+                  </lc-checkbox>
+                </th>
+                <th scope="col">Requirement Number</th>
+                <th scope="col">Title</th>
+                <th scope="col">Requirement Type</th>
+                <th scope="col">Site Name</th>
+                <th scope="col">Facility Name</th>
+                <th scope="col">Facility Number</th>
+                <th scope="col" title="Real Property Unique Identifier">RPUID</th>
+                <th scope="col">Requester</th>
+                <th scope="col">Request Date</th>
+                <th scope="col">Requirement Priority</th>
+                <th scope="col">Associated Package Number</th>
+                <th scope="col">Local Project Number</th>
+                <th scope="col" title="Work Fiscal Year">Work FY</th>
+                <th scope="col">Current Status</th>
+                <th scope="col">Last Action</th>
+                <th scope="col">Record Status</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr id="{{'requirement' + i}}"
+                  *ngFor="let requirementSummary of currentRequirementSummariesList; trackBy: trackById; index as i">
+                <td *ngIf="isAdvancedOptionsEnabled">
+                  <lc-checkbox
+                    checkBoxId="requirementCheckbox{{i}}"
+                    ariaLabel="{{requirementSummary.requirementNumber + ' - ' + requirementSummary.title}}"
+                    [(ngModel)]="requirementSummary.selected"
+                  >
+                  </lc-checkbox>
+                </td>
+                <th scope="row" class="font-weight-normal">
+                  <a href="#" (click)="onRequirementSummaryClick($event, requirementSummary.id)"
+                     title="View requirement details for {{requirementSummary.title}}">
+                    {{requirementSummary.requirementNumber}}</a>
+                </th>
+                <td>
+                  <em class="fas fa-box-open mr-1" role="img" title="This is a package" aria-label="This is a package"
+                     *ngIf="requirementSummary.isPackageInd"></em>{{requirementSummary.title}}
+                </td>
+                <td>{{requirementSummary.requirementType}}</td>
+                <td>{{requirementSummary.siteName}}</td>
+                <td>{{requirementSummary.facilityName}}</td>
+                <td>{{requirementSummary.facilityNumber}}</td>
+                <td>{{requirementSummary.facilityRpuid}}</td>
+                <td>{{requirementSummary.requester}}</td>
+                <td>{{requirementSummary.requestDate | dmlesDate}}</td>
+                <td>{{requirementSummary.requirementPriority}}</td>
+                <td>{{requirementSummary.packageNumber}}</td>
+                <td>{{requirementSummary.localProjectNumber}}</td>
+                <td>{{requirementSummary.programFiscalYear}}</td>
+                <td>{{requirementSummary.workflowCurrentStepName}}</td>
+                <td>{{requirementSummary.workflowPreviousActionName}}</td>
+                <td [ngClass]="requirementSummary.recordStatus?'text-success':'text-danger'">
+                  <strong>{{requirementSummary.isRecordActiveFormatted}}</strong>
+                </td>
+              </tr>
+              <tr *ngIf="currentRequirementSummariesList === null || currentRequirementSummariesList?.length === 0">
+                <td class="text-center" [attr.colspan]="isAdvancedOptionsEnabled ? 17 : 16">
+                  No records found
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

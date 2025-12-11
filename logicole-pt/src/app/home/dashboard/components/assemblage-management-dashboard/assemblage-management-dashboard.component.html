@@ -1,0 +1,139 @@
+<lc-dashboard-card-wrapper #cardWrapperComponent
+  cardId="assemblageManagementCard"
+  cardName="Assemblage Management"
+  flipCardToolTip="Flip to graphical view"
+  flipCardToolTipFlipped="Flip to textual view"
+  [isLoading]="isLoading"
+  [isFlipCard]="true"
+  (cardFlipped)="setChartSizes()"
+  (goToButtonClicked)="goToButtonClicked()"
+  (refreshButtonClicked)="refreshButtonClicked()">
+
+  <div class="project-front-content">
+
+    <lc-loading-icon *ngIf="isLoading"></lc-loading-icon>
+
+    <div *ngIf="!isLoading">
+
+      <div *ngIf="displayAssemblagesWithoutBuildControlNumber || displayInventoryCycle || displayFund">
+        <div class="mt-2" *ngIf="displayAssemblagesWithoutBuildControlNumber">
+          <div class="list-group-item disabled"><b>Build Control Number</b></div>
+          <lc-dashboard-badge
+            *ngIf="userProfile.dashboardConfiguration.assemblageDashboardConfiguration.assemblagesWithoutBuildControlNumber"
+            class="list-group-item"
+            [useLink]="true"
+            (linkClicked)="buildControlNumberClicked()"
+            textValue="Assemblages without a Build Control Number"
+            [numberValue]="dashboardService.assemblageManagementStats.buildControlNumberCount">
+          </lc-dashboard-badge>
+        </div>
+
+        <div class="mt-2" *ngIf="displayInventoryCycle">
+          <div class="list-group-item disabled"><b>Inventory</b></div>
+          <lc-dashboard-badge
+            *ngIf="userProfile.dashboardConfiguration.assemblageDashboardConfiguration.assemblagesWithoutInventoryCycle"
+            class="list-group-item"
+            [useLink]="true"
+            (linkClicked)="missingInventoryCycleClicked()"
+            textValue="Assemblages without Inventory Cycle"
+            [numberValue]="dashboardService.assemblageManagementStats.inventoryCycleCount">
+          </lc-dashboard-badge>
+          <lc-dashboard-badge
+            *ngIf="userProfile.dashboardConfiguration.assemblageDashboardConfiguration.assemblagesWithPastDueInventories"
+            class="list-group-item"
+            [useLink]="true"
+            (linkClicked)="inventoryCycleClicked(0)"
+            textValue="Assemblages with Past Due Inventories"
+            [numberValue]="dashboardService.assemblageManagementStats.inventoryCycleCountPastDue">
+          </lc-dashboard-badge>
+          <lc-dashboard-badge
+            *ngIf="userProfile.dashboardConfiguration.assemblageDashboardConfiguration.assemblageInventoriesDueIn30Days"
+            class="list-group-item"
+            [useLink]="true"
+            (linkClicked)="inventoryCycleClicked(30)"
+            textValue="Assemblages with Inventories Due in 30 Days"
+            [numberValue]="dashboardService.assemblageManagementStats.inventoryCycleCount30Day">
+          </lc-dashboard-badge>
+          <lc-dashboard-badge
+            *ngIf="userProfile.dashboardConfiguration.assemblageDashboardConfiguration.assemblageInventoriesDueIn60Days"
+            class="list-group-item"
+            [useLink]="true"
+            (linkClicked)="inventoryCycleClicked(60)"
+            textValue="Assemblages with Inventories Due in 60 Days"
+            [numberValue]="dashboardService.assemblageManagementStats.inventoryCycleCount60Day">
+          </lc-dashboard-badge>
+          <lc-dashboard-badge
+            *ngIf="userProfile.dashboardConfiguration.assemblageDashboardConfiguration.assemblageInventoriesDueIn90Days"
+            class="list-group-item"
+            [useLink]="true"
+            (linkClicked)="inventoryCycleClicked(90)"
+            textValue="Assemblages with Inventories Due in 90 Days"
+            [numberValue]="dashboardService.assemblageManagementStats.inventoryCycleCount90Day">
+          </lc-dashboard-badge>
+          <lc-dashboard-badge
+            *ngIf="userProfile.dashboardConfiguration.assemblageDashboardConfiguration.assemblageInventoriesDueIn180Days"
+            class="list-group-item"
+            [useLink]="true"
+            (linkClicked)="inventoryCycleClicked(180)"
+            textValue="Assemblages with Inventories Due in 180 Days"
+            [numberValue]="dashboardService.assemblageManagementStats.inventoryCycleCount180Day">
+          </lc-dashboard-badge>
+          <lc-dashboard-badge
+            *ngIf="userProfile.dashboardConfiguration.assemblageDashboardConfiguration.assemblageInventoriesDueIn12Months"
+            class="list-group-item"
+            [useLink]="true"
+            (linkClicked)="inventoryCycleClicked(12)"
+            textValue="Assemblages with Inventories Due in 12 Months"
+            [numberValue]="dashboardService.assemblageManagementStats.inventoryCycleCount12Month">
+          </lc-dashboard-badge>
+          <lc-dashboard-badge
+            *ngIf="userProfile.dashboardConfiguration.assemblageDashboardConfiguration.assemblageInventoriesDueIn24Months"
+            class="list-group-item"
+            [useLink]="true"
+            (linkClicked)="inventoryCycleClicked(24)"
+            textValue="Assemblages with Inventories Due in 24 Months"
+            [numberValue]="dashboardService.assemblageManagementStats.inventoryCycleCount24Month">
+          </lc-dashboard-badge>
+        </div>
+
+        <div class="mt-2" *ngIf="displayFund">
+          <div class="list-group-item disabled"><b>Fund</b></div>
+          <lc-dashboard-badge
+            *ngIf="userProfile.dashboardConfiguration.assemblageDashboardConfiguration.assemblagesWithoutFundLog"
+            class="list-group-item"
+            [useLink]="true"
+            (linkClicked)="missingFundClicked('LOG')"
+            textValue="Assemblages without Funds Association (LOG Owned)"
+            [numberValue]="dashboardService.assemblageManagementStats.missingFundCountLog">
+          </lc-dashboard-badge>
+        </div>
+      </div>
+
+      <div *ngIf="!displayAssemblagesWithoutBuildControlNumber && !displayInventoryCycle">
+        <span>To set Viewable Options, use "My Profile" to Configure</span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="project-back-content">
+    <lc-bar-chart-vertical
+      [view]="view"
+      [chartData]="barChartData"
+      [showXAxis]="true"
+      [showYAxis]="true"
+      [yAxisLabel]="'# of Records'"
+      [showLegend]="false"
+      [legendPosition]="'below'"
+      [showXAxisLabel]="true"
+      [showYAxisLabel]="true"
+      [useColorGradient]="true"
+      [colorScheme]="colorScheme"
+      [headerLabel]="'Assemblage Management Info'"
+      [showGridLines]="true"
+      (chartClicked)="goToPageBySelection($event)">
+    </lc-bar-chart-vertical>
+  </div>
+
+</lc-dashboard-card-wrapper>

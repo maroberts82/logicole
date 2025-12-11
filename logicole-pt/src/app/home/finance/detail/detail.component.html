@@ -1,0 +1,599 @@
+<ui-view>
+  <div class="row">
+    <div class="col-sm-4">
+      <div *ngIf="selectedFundingSource" class="form-group">
+        <label class="mb-0" for="org"><strong> Site </strong></label>
+        <input type="text" class="form-control" id="org" name="org"
+               disabled
+               value="{{selectedFundingSource.owningOrg.name}}"/>
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div *ngIf="selectedFundingSource" class="form-group">
+        <label class="mb-0" for="financialSystem"><strong> Financial System</strong></label>
+        <input type="text" class="form-control" id="financialSystem" name="financialSystem"
+               disabled value="{{selectedFundingSource.financialSystemRef.name}}"/>
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div *ngIf="selectedFundingSource" class="form-group">
+        <label class="mb-0" for="type"><strong> Type</strong></label>
+        <input type="text" class="form-control" id="type" name="type"
+               disabled
+               value="{{selectedFundingSource.subType}}"/>
+      </div>
+    </div>
+    <div class="col-sm-2">
+      <div *ngIf="selectedFundingSource && selectedFundingSource?.subType === 'Memorandum'" class="form-group">
+        <label class="mb-0" for="memorandumReason"><strong> Memorandum Reason</strong></label>
+        <input type="text" class="form-control" id="memorandumReason" name="memorandumReason"
+               disabled
+               value="{{MemorandumReasonDescription.get(selectedFundingSource?.memorandumReason)}}"/>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="app-table-header card-header bg-gradient-secondary text-white">
+      <span class="h5 card-title with-button float-left">
+         {{fundingSourceDisplay}}
+        <span *ngIf="selectedFundingSource" class="badge ml-1"
+              [ngClass]="(selectedFundingSource?.status === ACTIVE) ? 'badge-success':'badge-danger'">
+            {{selectedFundingSource.status | dmlesTitleCase}}
+        </span>
+        <lc-loading-icon *ngIf="loadingFundingSource" class="ml-1"></lc-loading-icon>
+      </span>
+      <button *ngIf="selectedFundingSource && fundingSourceConfig?.isEditable" class="btn btn-primary float-right"
+              title="Click to edit Source {{fundingSourceDisplay}}" (click)="onEditFundingSource()">
+        <i class="fas fa-edit"></i> Edit
+      </button>
+    </div>
+    <div class="card-body">
+      <div *ngIf="isFundingSourceContinuation" class="alert alert-danger" role="alert">
+        <p>There is a <strong>Continuing Resolution</strong> in effect. <strong>Authorization ID:</strong>
+          {{fundingSourceContinuation.authorizationId}}, <strong>End Date:</strong>
+          {{fundingSourceContinuation.endDate | date:'mediumDate'}}</p>
+      </div>
+      <div *ngIf="selectedFundingSource"
+           class="row pb-2">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body p-1">
+              <div class="row mb-0" *ngIf="selectedFund?.fundingNode?.fundingSourceRefs?.length <= 1">
+                <div class="col-12">
+                  <a data-toggle="collapse">
+                    <lc-sloa-line-display *ngIf="selectedFundingSource.sloa"
+                                          [sloa]="selectedFundingSource.sloa"
+                                          [startFiscalYear]="selectedFundingSource.startFiscalYear"
+                                          [endFiscalYear]="selectedFundingSource.endFiscalYear">
+                    </lc-sloa-line-display>
+                    <div *ngIf="!selectedFundingSource.sloa"
+                         class="alert alert-secondary p-0 mb-0" role="alert">
+                      <p class="pl-1 mb-0"><strong>Name</strong>:
+                        {{selectedFundingSource.name}}</p>
+                      <p class="pl-1 mb-0"><strong>Description</strong>:
+                        {{selectedFundingSource.description}}</p>
+                    </div>
+                  </a>
+                </div>
+              </div>
+              <div id="{{'collapseviewDetails'}}">
+                <div class="row pt-1">
+                  <div class="col-4 pr-0">
+                    <ul class="list-unstyled mb-0">
+                      <li><strong>Type</strong>: {{selectedFundingSource.subType}}</li>
+                      <li *ngIf="FundingSourceSubType.MEMORANDUM === selectedFundingSource.subType">
+                        <strong>Memorandum Reason</strong>: {{MemorandumReasonDescription.get(selectedFundingSource?.memorandumReason)}}
+                      </li>
+                      <li *ngIf="selectedFundingSource.sloa"><strong>Main Account Type</strong>:
+                        {{selectedFundingSource.sloa.mainAccountType}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-3 pr-0">
+                    <ul class="list-unstyled mb-0">
+                      <li><strong>Target</strong>: {{selectedFundingSource.target | currency}}</li>
+                      <li><strong>Start</strong>: {{selectedFundingSource.beginDate | date:'mediumDate'}}</li>
+                      <li><strong>End</strong>: {{selectedFundingSource.endDate | date:'mediumDate'}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-5">
+                    <ng-container *ngFor="let field of fundingSourceFinancialSystemConfigLabelValues">
+                      <div *ngIf="field.value">
+                        <strong>{{field.label}}</strong>: {{field.value}}
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="selectedFund?.fundingNode?.fundingSourceRefs?.length > 1" class="row pb-1">
+        <div class="col-12 mx-1">
+          <lc-data-wrapper #fundingSourceRefWrapper
+                           [settings]="fundingSourceRefWrapperSettings"
+                           [dataList]="selectedFund.fundingNode.fundingSourceRefs"
+                           [isLoading]="loadingDetailNodeList"
+                           [pagingSelections]="fundingChildPagingSelections"
+                           (dataDisplayUpdated)="onFundingSourceRefDataDisplayUpdated($event)"
+                           (refreshButtonClicked)="onRefreshFundingSourceRefList()">
+            <div class="table-responsive">
+              <table role="table" class="table table-sm table-hover"
+                     [attr.aria-label]="fundingSourceRefWrapperSettings.title">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader" scope="col">Status</th>
+                    <th role="columnheader" scope="col">SLOA</th>
+                  </tr>
+                </thead>
+                <tbody role="rowgroup">
+                  <tr role="row"
+                      *ngFor="let sourceRef of selectedFund.fundingNode.fundingSourceRefs"
+                      [ngClass]="{'bg-primary':selectedFundingSource?.id === sourceRef.id}">
+                    <td role="cell">
+                      <span [ngClass]="(sourceRef.status === ACTIVE) ? 'text-success':'text-danger'">
+                        <strong>{{sourceRef.status | dmlesTitleCase}}</strong>
+                      </span>
+                    </td>
+                    <td role="cell">
+                      <lc-sloa-line-display [sloa]="sourceRef.sloa"
+                                            [startFiscalYear]="sourceRef.startFiscalYear"
+                                            [endFiscalYear]="sourceRef.endFiscalYear">
+                      </lc-sloa-line-display>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </lc-data-wrapper>
+        </div>
+      </div>
+      <div class="row pb-1">
+        <div class="col col-lg">
+          <button *ngIf="canAddFundingNode"
+                  class="btn btn-primary animated fadeInLeft pt-1 pb-1"
+                  id="addFundingNodeButton" type="button" (click)="onAddFundingNode()">
+            <i aria-hidden="true" class="fas fa-plus"></i> Add {{fundingNodeDisplay}}
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="app-table-header card-header bg-gradient-secondary text-white">
+          <div class="row">
+            <div class="col-6 vertical-line-right">
+              <span class="h6 card-title with-button text-center pt-2">
+                <span aria-hidden="true" class="far"></span> {{fundingNodeDisplay}}s
+                <lc-loading-icon *ngIf="loadingDetailNodeList"
+                                 class="ml-1"></lc-loading-icon>
+              </span>
+            </div>
+            <div class="col-6">
+              <span class="h6 card-title with-button text-center pt-2">
+                {{fundingNodeDisplay}} Detail
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row pb-1">
+        <div class="col-6 pr-1">
+          <lc-data-wrapper #fundingNodeWrapper
+                           [settings]="fundingNodeWrapperSettings"
+                           [isLoading]="loadingDetailNodeList"
+                           (dataDisplayUpdated)="onFundingNodeDataDisplayUpdated($event)"
+                           [pagingSelections]="fundingNodePagingSelections"
+                           (refreshButtonClicked)="onRefreshFundingNodeList()">
+            <div class="card">
+              <div class="table-responsive">
+                <table role="table" class="table table-sm table-hover">
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th role="columnheader" scope="col">Edit</th>
+                      <th role="columnheader" scope="col">Name / Description</th>
+                      <th role="columnheader" scope="col">Status</th>
+                      <th role="columnheader" scope="col">Target</th>
+                    </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                    <tr role="row" *ngIf="!(detailFundingNodes?.length > 0)">
+                      <td role="cell">No results to show</td>
+                    </tr>
+                    <tr role="row" *ngFor="let cardRecord of detailFundingNodes; index as i"
+                        [ngClass]="{'bg-primary':selectedFund?.fundingNode?.id === cardRecord.id}"
+                        (click)="selectFundingNodeDetail(cardRecord)" tabindex="0">
+                      <td role="cell">
+                        <button class="btn btn-link pt-0 pb-0"
+                                [title]="'Edit ' + cardRecord.name + ' with target of ' + (cardRecord.target | currency)"
+                                (click)="onEditFundingNode(cardRecord)" tabindex="0">
+                          <i class="fas fa-edit">Edit</i>
+                        </button>
+                      </td>
+                      <td role="cell">
+                        <strong>{{cardRecord.name}}</strong><br>
+                        <span title="Description">
+                          <i>{{cardRecord.description}}</i>
+                        </span>
+                      </td>
+                      <td role="cell">
+                        <span [ngClass]="(cardRecord.status === ACTIVE) ? 'text-success':'text-danger'" title="Status">
+                          <strong>{{cardRecord.status | dmlesTitleCase}}</strong>
+                        </span>
+                      </td>
+                      <td role="cell">{{cardRecord.target | currency}}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </lc-data-wrapper>
+        </div>
+        <div class="col-6 pl-1">
+          <div *ngIf="!selectedFund" class="jumbotron">
+            <span class="h5">{{fundingNodeDisplay}} Details</span>
+            <p>Select {{fundingNodeDisplay}} to see the details.</p>
+          </div>
+          <div *ngIf="selectedFund" class="card">
+            <div class="card-header">
+              <div class="h5 card-title with-button float-left">
+                {{selectedFund.fundingNode.name}} - {{selectedFund.fundingNode.description}}
+                <span class="badge ml-1"
+                      [ngClass]="(selectedFund?.fundingNode?.status === ACTIVE) ? 'badge-success':'badge-danger'">
+                {{selectedFund.fundingNode.status | dmlesTitleCase}}</span>
+              </div>
+              <button class="btn btn-primary float-right pt-1 pb-1"
+                      title="Click to edit Project {{fundingNodeDisplay}}"
+                      (click)="editSelectedFundingNode(selectedFund.fundingNode.id)">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+            </div>
+            <div class="card-body" role="table">
+              <div class="row">
+                <div class="col col-4 vertical-line-right">
+                  <div class="row" role="row">
+                    <div class="col-12" role="cell">
+                      <ul class="list-unstyled">
+                        <li><strong>Target</strong></li>
+                        <li>{{selectedFund.fundingNode.target | currency}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-12" role="cell">
+                      <ul class="list-unstyled">
+                        <li>
+                          <strong>Available Balance</strong>
+                          <lc-icon-balance [displayText]="balanceFormula"></lc-icon-balance>
+                        </li>
+                        <li>{{selectedFund.fundingNode.balances.availableBalance | currency}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-12" *ngIf="selectedFund.fundingNode.target !== 0.00" role="cell">
+                      <ul class="list-unstyled">
+                        <li><strong>Daily Consumption Rate</strong></li>
+                        <li>{{selectedFund.consumptionRate | currency}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-12" *ngIf="selectedFund.fundingNode.target !== 0.00" role="cell">
+                      <ul class="list-unstyled">
+                        <li><strong>Projected Exhaustion Date</strong></li>
+                        <li [ngClass]="selectedFund.isNearExhaustion ? 'alert-warning' : ''">
+                          {{selectedFund.exhaustionDate | dmlesDate}}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="col col-8">
+                  <div class="row">
+                    <div class="col">
+                      <table class="table">
+                        <tbody>
+                        <tr *ngIf="!this.fundNodeFieldConfig['commitments'] || this.fundNodeFieldConfig['commitments']['display']">
+                          <td><strong>{{(this.fundNodeFieldConfig['commitments'] && this.fundNodeFieldConfig['commitments']['labelValue'])
+                          || 'Commitments'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFund.fundingNode.balances.commitments | currency}}
+                          </td>
+                        </tr>
+                        <tr *ngIf="!this.fundNodeFieldConfig['obligations'] || this.fundNodeFieldConfig['obligations']['display']">
+                          <td><strong>{{(this.fundNodeFieldConfig['obligations'] && this.fundNodeFieldConfig['obligations']['labelValue'])
+                          || 'Obligations'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFund.fundingNode.balances.obligations | currency}}
+                          </td>
+                        </tr>
+                        <tr *ngIf="!this.fundNodeFieldConfig['expenses'] || this.fundNodeFieldConfig['expenses']['display']">
+                          <td><strong>{{(this.fundNodeFieldConfig['expenses'] && this.fundNodeFieldConfig['expenses']['labelValue'])
+                              || 'Expenses'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFund.fundingNode.balances.expenses | currency}}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td><strong></strong></td>
+                          <td class="text-right"></td>
+                        </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="col">
+                      <table class="table">
+                        <tbody>
+                        <tr *ngIf="!this.fundNodeFieldConfig['credits'] || this.fundNodeFieldConfig['credits']['display']">
+                          <td><strong>{{(this.fundNodeFieldConfig['credits'] && this.fundNodeFieldConfig['credits']['labelValue'])
+                          || 'Credits'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFund.fundingNode.balances.credits | currency}}
+                          </td>
+                        </tr>
+                        <tr *ngIf="!this.fundNodeFieldConfig['surcharges'] || this.fundNodeFieldConfig['surcharges']['display']">
+                          <td><strong>{{(this.fundNodeFieldConfig['surcharges'] && this.fundNodeFieldConfig['surcharges']['labelValue'])
+                          || 'Surcharges'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFund.fundingNode.balances.surcharges | currency}}
+                          </td>
+                        </tr>
+                        <tr *ngIf="!this.fundNodeFieldConfig['reimbursable'] || this.fundNodeFieldConfig['reimbursable']['display']">
+                          <td><strong>{{(this.fundNodeFieldConfig['reimbursable'] && this.fundNodeFieldConfig['reimbursable']['labelValue'])
+                          || 'Reimbursable Sales'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFund.fundingNode.balances.rSales | currency}}
+                          </td>
+                        </tr>
+                        <tr *ngIf="!this.fundNodeFieldConfig['non-reimbursable'] || this.fundNodeFieldConfig['non-reimbursable']['display']">
+                          <td><strong>{{(this.fundNodeFieldConfig['non-reimbursable'] && this.fundNodeFieldConfig['non-reimbursable']['labelValue'])
+                          || 'Non-Reimbursable Sales'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFund.fundingNode.balances.nSales | currency}}
+                          </td>
+                        </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="selectedFund" class="row pb-1">
+        <div class="col col-lg">
+          <button *ngIf="canAddFundingChild"
+                  class="btn btn-primary animated fadeInLeft pt-1 pb-1"
+                  title="Add {{fundingChildDisplay}}"
+                  id="addFundingChildButton" type="button" (click)="onAddFundingChild()">
+            <i class="fas fa-plus"></i> Add {{fundingChildDisplay}}
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="app-table-header card-header bg-gradient-secondary text-white">
+          <div class="row">
+            <div class="col-6 vertical-line-right">
+              <span class="h6 card-title with-button text-center pt-2">
+                 {{fundingChildDisplay}}s
+              </span>
+            </div>
+            <div class="col-6">
+              <span class="h6 card-title with-button text-center pt-2">
+                {{fundingChildDisplay}} Detail
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row pb-1">
+        <div class="col-6 pr-1">
+          <lc-data-wrapper #fundingChildWrapper
+                           [settings]="fundingChildWrapperSettings"
+                           [isLoading]="loadingFundingNode"
+                           (dataDisplayUpdated)="onRundingChildDataDisplayUpdated($event)"
+                           [pagingSelections]="fundingChildPagingSelections"
+                           (refreshButtonClicked)="onRefreshFundingChildList()">
+            <div *ngIf="selectedFund" class="card">
+              <div class="table-responsive">
+                <table role="table" class="table table-sm table-hover">
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th role="columnheader" scope="col">Edit</th>
+                      <th role="columnheader" scope="col">Name / Description</th>
+                      <th role="columnheader" scope="col">Status</th>
+                      <th role="columnheader" scope="col">Is Default</th>
+                      <th role="columnheader" scope="col">Target</th>
+                    </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                    <tr role="row"
+                        *ngIf="!selectedFund.fundingNode.children || selectedFund.fundingNode.children.length === 0">
+                      <td role="cell">No results to show</td>
+                    </tr>
+                    <tr role="row" *ngFor="let cardRecord of selectedFund.fundingNode.children; index as i"
+                        [ngClass]="{'bg-primary':selectedFundChild?.fundingNodeChild?.id === cardRecord.id}"
+                        (click)="selectFundingChildDetail(cardRecord)" tabindex="0">
+                      <td role="cell">
+                        <button class="btn btn-link pt-0 pb-0"
+                                [title]="'Edit ' + cardRecord.name + ' with target of ' + (cardRecord.target | currency)"
+                                (click)="onEditFundingChild(cardRecord)" tabindex="0">
+                          <i class="fas fa-edit">Edit</i>
+                        </button>
+                      </td>
+                      <td role="cell">
+                        <span title="Name"><strong>{{cardRecord.name}}</strong></span><br>
+                        <span title="Description"><i>{{cardRecord.description}}</i></span>
+                      </td>
+                      <td role="cell">
+                        <span [ngClass]="(cardRecord.status === ACTIVE) ? 'text-success':'text-danger'" title="Status">
+                          <strong>{{cardRecord.status | dmlesTitleCase}}</strong>
+                        </span>
+                      </td>
+                      <td role="cell"><span title="Is Default">{{cardRecord.isDefault | dmlesTrueFalse}}</span></td>
+                      <td role="cell"><span title="Target">{{cardRecord.target | currency}}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </lc-data-wrapper>
+        </div>
+        <div class="col-6 pl-1">
+          <div *ngIf="!selectedFundChild" class="jumbotron">
+            <span class="h5">{{fundingChildDisplay}} Details</span>
+            <p>Select {{fundingChildDisplay}} to see the details.</p>
+          </div>
+          <div *ngIf="selectedFundChild" class="card">
+            <div class="card-header">
+              <span class="h5 card-title with-button float-left">
+                {{selectedFundChild?.fundingNodeChild?.name}} - {{selectedFundChild?.fundingNodeChild?.description}}
+                <span class="badge ml-1"
+                      [ngClass]="(selectedFundChild?.fundingNodeChild?.status === ACTIVE) ? 'badge-success':'badge-danger'">
+                {{selectedFundChild?.fundingNodeChild?.status | dmlesTitleCase}}</span>
+              </span>
+              <button *ngIf="selectedFundingSource" class="btn btn-primary float-right pt-1 pb-1"
+                      title="Click to edit Expense {{fundingChildDisplay}}"
+                      (click)="onEditFundingChild(selectedFundChild.fundingNodeChild)"><i class="fas fa-edit"></i> Edit
+              </button>
+            </div>
+            <div class="card-body" role="table">
+              <div class="row">
+                <div class="col col-4 vertical-line-right">
+                  <div class="row" role="row">
+                    <div class="col-12" role="cell">
+                      <ul class="list-unstyled">
+                        <li><strong>Fiscal Year</strong></li>
+                        <li>{{selectedFund?.fundingNode?.fiscalYear}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-12" role="cell">
+                      <ul class="list-unstyled">
+                        <li><strong>Fund Code</strong></li>
+                        <li>{{selectedFundChild?.fundingNodeChild?.fundingSourceRef.sloa.fundCode}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-12" role="cell">
+                      <ul class="list-unstyled">
+                        <li><strong>Type</strong></li>
+                        <li>{{selectedFundChild?.fundingNodeChild?.fundingSourceRef.subType}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-12" role="cell">
+                      <ul class="list-unstyled">
+                        <li><strong>Fund Usage</strong></li>
+                        <li>{{selectedFundChild?.fundingNodeChild?.usage}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-12" role="cell">
+                      <ul class="list-unstyled">
+                        <li><strong>Target</strong></li>
+                        <li>{{selectedFundChild?.fundingNodeChild?.target | currency}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-12" role="cell">
+                      <ul class="list-unstyled">
+                        <li>
+                          <strong>Available Balance</strong>
+                          <lc-icon-balance [displayText]="balanceFormula"></lc-icon-balance>
+                        </li>
+                        <li>{{selectedFundChild?.fundingNodeChild?.balances?.availableBalance | currency}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-12" role="cell">
+                      <ul *ngIf="selectedFundChild?.fundingNodeChild?.target !== 0.00" class="list-unstyled">
+                        <li><strong>Daily Consumption Rate</strong></li>
+                        <li>{{selectedFundChild.consumptionRate | currency}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-12" role="cell">
+                      <ul *ngIf="selectedFundChild?.fundingNodeChild?.target !== 0.00" class="list-unstyled">
+                        <li><strong>Projected Exhaustion Date</strong></li>
+                        <li [ngClass]="selectedFundChild.isNearExhaustion ? 'alert-warning' : ''">
+                          {{selectedFundChild.exhaustionDate | dmlesDate}}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="col col-8">
+                  <div class="row">
+                    <div class="col">
+                      <table class="table">
+                        <tbody>
+                        <tr *ngIf="!this.fundNodeFieldConfig['commitments'] || this.fundNodeFieldConfig['commitments']['display']">
+                          <td><strong>{{(this.childNodeFieldConfig['commitments'] && this.childNodeFieldConfig['commitments']['labelValue'])
+                          || 'Commitments'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFundChild?.fundingNodeChild?.balances?.commitments | currency}}
+                          </td>
+                        </tr>
+                        <tr *ngIf="!this.fundNodeFieldConfig['obligations'] || this.fundNodeFieldConfig['obligations']['display']">
+                          <td><strong>{{(this.childNodeFieldConfig['obligations'] && this.childNodeFieldConfig['obligations']['labelValue'])
+                          || 'Obligations'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFundChild?.fundingNodeChild?.balances?.obligations | currency}}
+                          </td>
+                        </tr>
+                        <tr *ngIf="!this.fundNodeFieldConfig['expenses'] || this.fundNodeFieldConfig['expenses']['display']">
+                          <td><strong>{{(this.childNodeFieldConfig['expenses'] && this.childNodeFieldConfig['expenses']['labelValue'])
+                          || 'Expenses'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFundChild?.fundingNodeChild?.balances?.expenses | currency}}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td><strong></strong></td>
+                          <td class="text-right"></td>
+                        </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="col">
+                      <table class="table">
+                        <tbody>
+                        <tr *ngIf="!this.fundNodeFieldConfig['credits'] || this.fundNodeFieldConfig['credits']['display']">
+                          <td><strong>{{(this.childNodeFieldConfig['credits'] && this.childNodeFieldConfig['credits']['labelValue'])
+                          || 'Credits'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFundChild?.fundingNodeChild?.balances?.credits | currency}}
+                          </td>
+                        </tr>
+                        <tr *ngIf="!this.fundNodeFieldConfig['surcharges'] || this.fundNodeFieldConfig['surcharges']['display']">
+                          <td><strong>{{(this.childNodeFieldConfig['surcharges'] && this.childNodeFieldConfig['surcharges']['labelValue'])
+                          || 'Surcharges'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFundChild?.fundingNodeChild?.balances?.surcharges | currency}}
+                          </td>
+                        </tr>
+                        <tr *ngIf="!this.fundNodeFieldConfig['reimbursable'] || this.fundNodeFieldConfig['reimbursable']['display']">
+                          <td><strong>{{(this.childNodeFieldConfig['reimbursable'] && this.childNodeFieldConfig['reimbursable']['labelValue'])
+                          || 'Reimbursable Sales'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFundChild?.fundingNodeChild?.balances?.rSales | currency}}
+                          </td>
+                        </tr>
+                        <tr  *ngIf="!this.fundNodeFieldConfig['non-reimbursable'] || this.fundNodeFieldConfig['non-reimbursable']['display']">
+                          <td><strong>{{(this.childNodeFieldConfig['non-reimbursable'] && this.childNodeFieldConfig['non-reimbursable']['labelValue'])
+                          || 'Non-Reimbursable Sales'}}</strong></td>
+                          <td class="text-right">
+                            {{selectedFundChild?.fundingNodeChild?.balances?.nSales | currency}}
+                          </td>
+                        </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="col-12">
+        <button type="button" class="btn btn-primary float-left"
+                (click)="goBack()" id="backButtonBottom" title="Return to Search">
+          <i class="fas fa-arrow-left"></i> Back
+        </button>
+      </div>
+    </div>
+  </div>
+</ui-view>

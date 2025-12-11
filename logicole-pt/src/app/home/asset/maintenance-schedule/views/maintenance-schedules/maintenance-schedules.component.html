@@ -1,0 +1,207 @@
+<ui-view>
+  <label class="sr-only" aria-live="polite">Equipment Maintenance Schedules loaded</label>
+  <lc-left-side-panel id="maintenanceSchedulesLeftSidePanel" panelWidth="400px" [isOpen]="sidePanelService.isLeftPanelShown">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <span class="h5 mb-0" role="heading" aria-level="2">
+          <button class="btn btn-link text-white btn-sm p-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <span class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></span>
+            Search Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show" data-parent="#searchOptionsAccordion">
+
+        <div class="card-body">
+          <lc-maintenance-plan-schedule-selector [activeFilter]="ASSET_MAINTENANCE_SCHEDULES"></lc-maintenance-plan-schedule-selector>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-date-range-filter #startDateFilter
+                                    filterId="startDate"
+                                    configuredFieldName="startDate"
+                                    filterName="Start Date (YYYY-MM-DD - YYYY-MM-DD)"
+                                    placeholder="Enter a Start Date"
+                                    (statusChange)="onSearchFilterChange()"></lc-date-range-filter>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-date-range-filter #endDateFilter
+                                    filterId="endDate"
+                                    configuredFieldName="endDate"
+                                    filterName="End Date (YYYY-MM-DD - YYYY-MM-DD)"
+                                    placeholder="Enter an End Date"
+                                    (statusChange)="onSearchFilterChange()"></lc-date-range-filter>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-yes-no-filter #qaRequiredFilter
+                                filterId="qualityAssuranceRequired"
+                                filterName="Quality Assurance Required"
+                                configuredFieldName="isQualityAssuranceRequired"
+                                (statusChange)="onSearchFilterChange()">
+              </lc-yes-no-filter>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-yes-no-filter #qcRequiredFilter
+                                filterId="qualityControlRequired"
+                                filterName="Quality Control Required"
+                                configuredFieldName="isQualityControlRequired"
+                                (statusChange)="onSearchFilterChange()">
+              </lc-yes-no-filter>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="onSearchFilterChange()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <lc-search-input
+        newButtonTitle="Create a new Schedule"
+        newButtonId="newScheduleButton"
+        newButtonText="New"
+        [newButtonElementCheck]="createScheduleElement"
+        inputId="scheduleSearchInput"
+        inputPlaceholder="Enter search text for schedules by Schedule Identifier, Procedure Identifier, Equipment/Group Identifier, Business Name or Legacy Identifier"
+        newButtonElementCheck="NoNewButton"
+        [inputSearchText]="maintenanceScheduleService.searchInput.searchText"
+        (newCallback)="onNewNonAssetSchedule()"
+        (searchCallback)="onSearch($event)"
+        (clearCallback)="onClearSearchInput()"
+      ></lc-search-input>
+      <div class="mt-2" [class.invisible]="!searchButtonClicked || isSearching">
+        <lc-data-wrapper #schedulesDataWrapper [settings]="schedulesDataWrapperSettings"
+                         [pagingSelections]="maintenanceSchedulesPagingSelections"
+                         [dataList]="maintenanceScheduleService.displayData"
+                         [isLoading]="isSearching"
+                         (dataDisplayUpdated)="updateDisplayData($event)"
+                         (headerButtonClicked)="onHeaderButtonClicked($event)"
+                         (refreshButtonClicked)="onSearch()">
+          <div class="table-responsive" tabindex="0">
+            <table class="table table-striped" [attr.aria-label]="schedulesDataWrapperSettings.title"
+                   [attr.aria-rowcount]="schedulesDataWrapper.recordCount + 1">
+              <thead>
+              <tr>
+                <th *ngIf="isMultiSelectEnabled" scope="col"
+                    class="text-center no-padding switch-column">
+                  <lc-checkbox checkBoxId="selectAll"
+                               title="Select all or un-select all"
+                               [ariaLabel]="'Select all or un-select all'"
+                               [(ngModel)]="maintenanceScheduleService.isAllSelected"
+                               (change)="onSelectAllSwitchClick()">
+                  </lc-checkbox>
+                </th>
+                <th scope="col">Schedule Identifier</th>
+                <th scope="col">Procedure Identifier</th>
+                <th scope="col">Equipment/Group Identifier</th>
+                <th scope="col">Site Name</th>
+                <th scope="col">Facility Name</th>
+                <th scope="col">Facility Number</th>
+                <th scope="col">Quality Assurance</th>
+                <th scope="col">Quality Control</th>
+                <th scope="col">Business Name</th>
+                <th scope="col">Start Date</th>
+                <th scope="col">End Date</th>
+                <th scope="col">Recurrence</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr
+                *ngFor="let record of maintenanceScheduleService.displayData; index as index; trackBy: trackByScheduleIdentifier"
+                id="procedure-row{{index}}">
+                <td *ngIf="isMultiSelectEnabled">
+                  <lc-checkbox ariaLabel="Select or un-select record"
+                               title="Select or un-select record"
+                               checkBoxId="checkBox{{index}}"
+                               [(ngModel)]="record['selected']">
+                  </lc-checkbox>
+                </td>
+                <th scope="row" class="font-weight-normal">
+                  <a href="#" title="view schedule"
+                     (click)="onScheduleClicked($event, record)">{{record.scheduleIdentifier}}</a>
+                </th>
+                <td>{{record.maintenanceProcedureRef?.procedureIdentifier}}</td>
+                <td>
+                  <ng-container
+                    *ngIf="(record.assetGroupRef && record.assetGroupRef.assetGroupName) else assetListTemplate">
+                    {{record.assetGroupRef.assetGroupName}}
+                  </ng-container>
+                  <ng-template #assetListTemplate>
+                    <ng-container *ngFor="let assetRef of record.assetRefs; last as last">
+                      {{assetRef.identifier}}<br *ngIf="!last"/>
+                    </ng-container>
+                  </ng-template>
+                </td>
+                <td>{{record.siteRef.name}}</td>
+                <td>{{record.facilityRef.name}}</td>
+                <td>{{record.facilityRef.facilityNumber}}</td>
+                <td>{{record.isQualityAssuranceRequired ? 'Yes' : 'No'}}</td>
+                <td>{{record.isQualityControlRequired ? 'Yes' : 'No'}}</td>
+                <td tabindex="0">
+                  {{record.scheduleBusinessContact?.businessContactRef?.name}}
+                  <span class="fas fa-address-card cursor-pointer"
+                     *ngIf="record.scheduleBusinessContact"
+                     [popover]="businessContactAndPersonnelPopover"
+                     [popoverContext]="{scheduleBusinessContact: record.scheduleBusinessContact}"
+                     triggers="mouseenter:mouseleave"></span>
+                  <span class="sr-only">
+                    Contact is {{record.scheduleBusinessContact?.contactName}}
+                    Default Labor Rate is {{record.scheduleBusinessContact?.service?.defaultLaborRate | currency}}
+                    <ng-container *ngIf="record.scheduleBusinessContact.personnel">
+                      <strong>Contact:</strong> {{record.scheduleBusinessContact?.personnel?.contact?.firstName}} {{record.scheduleBusinessContact?.personnel?.contact?.lastName}}
+                      <ng-container
+                        *ngIf="record.scheduleBusinessContact?.personnel?.laborRate">
+                          <strong>Labor Rate:</strong> {{record.scheduleBusinessContact?.personnel?.laborRate | currency}}
+                      </ng-container>
+                    </ng-container>
+                  </span>
+                </td>
+                <td>{{record.startDate | dmlesDate}}</td>
+                <td>{{record.endDate | dmlesDate}}</td>
+                <td>
+                  <lc-recurrence-input componentId="recurrence{{index}}"
+                                       [recurrence]="record.recurrence"
+                                       [startDate]="record.startDate"
+                                       [isEditable]="false" [hideLabel]="true"></lc-recurrence-input>
+                </td>
+              </tr>
+              <tr
+                *ngIf="!maintenanceScheduleService.displayData || maintenanceScheduleService.displayData.length === 0">
+                <td [attr.colspan]="isMultiSelectEnabled ? 10 : 9" class="text-center">No
+                  records found
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>
+
+<ng-template #businessContactAndPersonnelPopover let-scheduleBusinessContact="scheduleBusinessContact">
+  <ng-container *ngIf="scheduleBusinessContact.personnel else businessContactTemplate">
+    <strong>Contact:</strong> {{scheduleBusinessContact.personnel?.contact?.firstName}} {{scheduleBusinessContact.personnel?.contact?.lastName}}
+    <br>
+    <strong>Labor
+      Rate:</strong> {{scheduleBusinessContact.personnel?.laborRate || scheduleBusinessContact.service?.defaultLaborRate | currency}}
+  </ng-container>
+  <ng-template #businessContactTemplate>
+    <strong>Contact:</strong> {{scheduleBusinessContact.contactName}}
+    <br>
+    <strong>Default Labor Rate:</strong> {{scheduleBusinessContact.service?.defaultLaborRate | currency}}
+  </ng-template>
+</ng-template>

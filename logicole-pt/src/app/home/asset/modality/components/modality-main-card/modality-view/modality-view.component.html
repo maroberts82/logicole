@@ -1,0 +1,88 @@
+<div class="card mt-2 mb-2">
+  <div id="mainCardHeader" class="card-header">
+    <span id="mainCardHeaderText" class="h5">Main</span>
+    <div *ngIf="modality.isActive" class="float-right">
+      <lc-button *ngIf="canEdit"
+                 buttonId="editMain" type="edit" classes="btn-sm"
+                 title="Edit Main Information"
+                 ariaLabel="Edit Main Information"
+                 (click)="clickEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-3">
+        <lc-text-value label="Name"
+                       [value]="modality.name || '&nbsp;'">
+        </lc-text-value>
+      </div>
+      <div class="col-3">
+        <lc-text-value label="Managed By"
+                       [value]="modality.managedByNodeRef?.name || '&nbsp;'">
+        </lc-text-value>
+      </div>
+      <div class="col-3">
+        <dl>
+          <dt>Revised By Date</dt>
+          <dd>{{ modality.revisedByDate | dmlesDate }}</dd>
+        </dl>
+      </div>
+      <div class="col-3">
+        <dl>
+          <dt>Revised By</dt>
+          <dd>{{ modality.revisedBy || '&nbsp;' }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <lc-text-value label="Associated Consultants"
+                       [value]="consultants || [] | orderBy: 'fullName' | pluck:'fullName' | join:'; '">
+        </lc-text-value>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <lc-text-value label="Associated Nomenclatures"
+                       [value]="nomenclatures || [] | orderBy: 'nomenclatureCodeAndText' | pluck:'nomenclatureCodeAndText' | join:'; '">
+        </lc-text-value>
+      </div>
+    </div>
+
+    <div class="mt-2">
+      <lc-data-wrapper #documentationRequirementsDataWrapper
+                       [settings]="documentationRequirementsDataWrapperSettings"
+                       [isLoading]="loadingDocRequirements"
+                       (dataDisplayUpdated)="docRequirementsDisplayList=$event">
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-striped"
+                 [attr.aria-label]="documentationRequirementsDataWrapperSettings.title"
+                 [attr.aria-rowcount]="documentationRequirementsDataWrapper.recordCount + 1">
+            <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col" title="Location of the file. For example, a hyperlink">Location</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let docRequirement of docRequirementsDisplayList; trackBy: trackDocRequirements; index as i" id="{{'documentationRequirement' + i}}">
+              <td>
+                {{docRequirement.name}}
+              </td>
+              <td>
+                {{docRequirement.location}}
+              </td>
+            </tr>
+            <tr *ngIf="docRequirementsDisplayList == null || docRequirementsDisplayList.length < 1">
+              <td colspan="2" class="text-center">
+                No Documentation Requirements
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</div>

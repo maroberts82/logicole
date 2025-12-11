@@ -1,0 +1,71 @@
+<form #toolsAndMaterialsForm="ngForm" id="toolsAndMaterialsForm" name="toolsAndMaterialsForm">
+  <div class="card">
+    <div class="card-header">
+      <span role="heading" aria-level="2" class="h5 pt-1 mb-0 mr-2 float-left">Tools and Materials</span>
+      <ng-container *ngIf="canEdit">
+        <lc-button buttonId="toolsAndMaterialNewButton"
+                   type="new"
+                   (click)="onNew()"
+                   ariaLabel="New Tools and Materials"
+                   *ngIf="editMode || maintenanceProcedureService.newMaintenanceProcedure"></lc-button>
+        <div class="float-right" *ngIf="!maintenanceProcedureService.newMaintenanceProcedure">
+          <lc-button buttonId="toolsAndMaterialEditButton"
+                     type="edit"
+                     (click)="onEdit()"
+                     ariaLabel="Edit Tools and Materials"
+                     [isDisabled]="maintenanceProcedureService.isSectionBeingEdited"
+                     *ngIf="!editMode"></lc-button>
+          <lc-button buttonId="toolsAndMaterialSaveButton"
+                     type="save"
+                     (click)="onSave()"
+                     ariaLabel="Save Tools and Materials"
+                     *ngIf="editMode"></lc-button>
+          <lc-button buttonId="toolsAndMaterialCancelButton"
+                     type="cancel"
+                     (click)="onCancel()"
+                     ariaLabel="Cancel Tools and Materials Edit"
+                     *ngIf="editMode"></lc-button>
+        </div>
+      </ng-container>
+    </div>
+    <div class="card-body" id="toolsAndMaterialBody">
+      <div class="row" *ngFor="let toolsAndMaterial of toolsAndMaterials; index as index; trackBy: trackIndex">
+        <div class="col">
+          <div class="form-group">
+            <lc-text-area-input inputId="toolsAndMaterialName{{index}}"
+                                label="Name"
+                                name="toolsAndMaterialName{{index}}"
+                                [hideLabel]="true"
+                                [isRequired]="true"
+                                [isReadOnly]="!(canEdit && (editMode || maintenanceProcedureService.newMaintenanceProcedure))"
+                                [charLimit]="500"
+                                [rows]="3"
+                                [lcValue]="toolsAndMaterial.description"
+                                [(ngModel)]="toolsAndMaterial.description">
+            </lc-text-area-input>
+          </div>
+        </div>
+        <div class="col-1" *ngIf="canEdit && (editMode || maintenanceProcedureService.newMaintenanceProcedure)">
+          <lc-delete-button-set
+            [uniqueIdPrefix]="'toolsAndMaterialDelete'"
+            [uniqueTextDescription]="'Tools and Materials'"
+            [recordIndex]="index"
+            [showMarkedForDeleteAndUndoButton]="toolsAndMaterial.isMarkedForDelete && !toolsAndMaterial.isNew"
+            (undoCallback)="toolsAndMaterial.isMarkedForDelete = false;"
+            [showDeleteButton]="!toolsAndMaterial.isMarkedForDelete && !toolsAndMaterial.isNew"
+            [shouldDeleteButtonBeDisabled]="toolsAndMaterial.isNew"
+            (deleteCallback)="toolsAndMaterial.isMarkedForDelete = true;"
+            [showRemoveButton]="!toolsAndMaterial.isMarkedForDelete && toolsAndMaterial.isNew"
+            (removeCallback)="onRemoveToolsAndMaterial(index)">
+          </lc-delete-button-set>
+        </div>
+      </div>
+      <div class="row" *ngIf="toolsAndMaterials == null || toolsAndMaterials.length === 0">
+        <div class="col text-center" *ngIf="!editMode && !maintenanceProcedureService.newMaintenanceProcedure"
+             [attr.colspan]="editMode || maintenanceProcedureService.newMaintenanceProcedure ? 3 : 2">
+          No tools or materials
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,35 @@
+export class SiteEquipmentRecord {
+  public siteDodaac: string = '';
+  public siteName: string = '';
+  public meId: number = 0;
+  public ecn: string = '';
+  public guid: string = '';
+  public nameplateModel: string = '';
+  public systemId: number = 0;
+  public systemType: string = '';
+  public accessControlNumber: string = '';
+  public networkConnectionType: string = '';
+  public networkConnected: string = '';
+  public ehrIndicator: string = '';
+  public acquisitionCost: number = 0;
+  public acquisitionDate: string = '';
+  public equipmentManufacturer: string = '';
+  public commonModel: string = '';
+  public deviceCode: string = '';
+  public deviceText: string = '';
+  public federalSupplyClass: string = '';
+  public deviceClassCode: string = '';
+  public deviceClassText: string = '';
+  public itemSerial: number = 0;
+  public itemId: string = '';
+  public shortItemDescription: string = '';
+  public longItemDescription: string = '';
+  public nsn: string = '';
+  public manufacturer: string = '';
+  public commodityClass: string = '';
+  public productSeqId: string = '';
+  public preferredProductSeqId: number = 0;
+  public supplierName: string = '';
+  public sosTypeCode: string = '';
+  public enterpriseProductIdentifier: string = '';
+}

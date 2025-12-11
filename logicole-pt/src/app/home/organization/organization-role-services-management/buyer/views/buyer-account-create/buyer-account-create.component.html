@@ -1,0 +1,186 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Create Customer page loaded</span>
+  <form #buyerCreateForm="ngForm">
+    <div class="card">
+      <div class="card-header" id="accountInfoSection">
+        <div class="row">
+          <div class="col-lg-6">
+            <h5 class="float-left text-dark bold padding-top-5 no-bottom-margin">
+              Create New Customer
+            </h5>
+          </div>
+        </div>
+      </div>
+
+      <div id="customerInfo">
+        <div class="card-body">
+          <form #newCustomerAccountForm="ngForm" id="newCustomerAccountForm" name="newCustomerAccountForm">
+            <div class="row">
+              <div class="col-lg">
+                <div class="row">
+                  <div class="col-md">
+                    <div class="row">
+                      <div class="col-lg">
+                        <lc-org-finder class="float-left" [expandFindTxt]="'Expand Find a Buyer [-]'"
+                                       [collapseFindTxt]="'Collapse Find a Buyer [-]'"
+                                       [popoverPlacement]="'left'" (orgFoundEmitter)="onOrgFound($event)"></lc-org-finder>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md form-group">
+                        <lc-text-input
+                          [name]="'organizationInput'"
+                          [placeholder]="'Organization'"
+                          [(ngModel)]="buyerService.currentBuyer?.organizationRef.organizationIdentifier + ' ' + buyerService.currentBuyer?.organizationRef.name"
+                          [inputId]="'organizationRefName'"
+                          [label]="'Organization'"
+                          [isRequired]="true"
+                          [isReadOnly]=true
+                          [title]="'Selected Organization'">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-text-area-input
+                              name="descriptionInput"
+                              [(ngModel)]="buyerService.currentBuyer.description"
+                              [inputId]="'description'"
+                              [label]="'Name'"
+                              [isRequired]="true"
+                              [title]="'Name of the Customer'">
+                      </lc-text-area-input>
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-text-input
+                        name="buyerNameInput"
+                        [(ngModel)]="buyerService.currentBuyer.name"
+                        [inputId]="'accountName'"
+                        [label]="'Identifier'"
+                        [isRequired]="true"
+                        [title]="'The identifier of the Customer'">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-dropdown
+                              bindLabel='text'
+                              inputId="acceptedDocumentType"
+                              label="Accepted Document Type"
+                              loadingText="Loading ..."
+                              name="acceptedDocumentType"
+                              placeHolder='Choose an Accepted Document Type'
+                              [closeOnSelect]="true"
+                              [isRequired]="true"
+                              [multiple]="false"
+                              [addTag]="true"
+                              [options]="buyerService.acceptedDocumentTypes"
+                              [searchUntilTermFound]="true"
+                              [virtualScroll]="true"
+                              [(ngModel)]="buyerService.currentBuyer.acceptedDocumentType">
+                      </lc-dropdown>
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-currency-input
+                        name="orderLimitInput"
+                        [(ngModel)]="buyerService.currentBuyer.maxOrderLimit"
+                        inputId="maxOrderLimit"
+                        label="Maximum Order Limit"
+                        [isRequired]="true"
+                        title="The maximum amount of the order">
+                      </lc-currency-input>
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-text-input
+                        name="drugEnforcementInput"
+                        ngDefaultControl="drugEnforcementInput"
+                        [(ngModel)]="buyerService.currentBuyer.drugEnforcementData"
+                        [ngModelOptions]="{standalone: true}"
+                        [inputId]="'drugEnforcementData'"
+                        [label]="'Drug Enforcement Data'"
+                        [title]="'The Customer Cost Center'">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md">
+                    <div class="form-group">
+                      <lc-text-input
+                        name="costCenterInput"
+                        [(ngModel)]="buyerService.currentBuyer.costCenter"
+                        [inputId]="'costCenter'"
+                        [label]="'Cost Center'"
+                        [isRequired]="buyerService.currentBuyer.isCostCenterRequired"
+                        [title]="'The Customer Cost Center'">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="col-sm-2 form-group h6 d-flex align-items-center justify-content-start">
+                    <lc-switch switchId="verifyOrdersCheckbox" name="verifyOrdersCheckbox" [classes]="'bold'"
+                               [(ngModel)]="buyerService.currentBuyer.isVerifyOrders" ngDefaultControl
+                               aria-label="Do orders placed by this customer need to be verified?"
+                               [label]="'Verify Orders'">
+                    </lc-switch>
+                  </div>
+                  <div class="col-sm-2 form-group h6 d-flex align-items-center justify-content-start">
+                    <lc-switch switchId="autoReceiptsCheckbox" name="autoReceiptsCheckbox" [classes]="'bold'"
+                               [(ngModel)]="buyerService.currentBuyer.isAutoReceipts" ngDefaultControl
+                               aria-label="Do orders received by this customer need to be verified?"
+                               [label]="'Auto Receipts'">
+                    </lc-switch>
+                  </div>
+                  <div class="col-sm-4 form-group h6 d-flex align-items-center justify-content-start">
+                    <lc-switch switchId="issueIndicatorCheckbox" name="issueIndicatorCheckbox" [classes]="'bold'"
+                               [(ngModel)]="buyerService.currentBuyer.isIssueIndicator" ngDefaultControl
+                               [label]="'Issue Indicator'">
+                    </lc-switch>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-4">
+                    <div class="form-group">
+                      <label for="buyerAdviceCode" class="mr-2 bold">Advice Code</label>
+                      <select [compareWith]="compareCode" class="form-control" id="buyerAdviceCode" name="buyerAdviceCode"
+                              [(ngModel)]="buyerService.currentBuyer.adviceCodeRef">
+                        <option *ngFor="let adviceCode of adviceCodes" [ngValue]="adviceCode">{{adviceCode.description}}</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-sm-4">
+                    <div class="form-group">
+                      <label for="buyerDemandCode" class="mr-2 bold">Demand Code</label>
+                      <select [compareWith]="compareCode" class="form-control" id="buyerDemandCode" name="buyerDemandCode"
+                              [(ngModel)]="buyerService.currentBuyer.demandCodeRef">
+                        <option *ngFor="let demandCode of demandCodes" [ngValue]="demandCode">{{demandCode.description}}</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="card-footer" role="navigation">
+        <lc-button type="back" [titleAsTooltip]="true" buttonId="buyerAccountBackButton" (click)="goBack()">
+        </lc-button>
+        <lc-button type="save" [titleAsTooltip]="true" buttonId="saveBuyerAccountButton" title="Save the New Customer" (click)="saveBuyer()" classes="float-right">
+        </lc-button>
+      </div>
+
+    </div>
+
+  </form>
+</ui-view>

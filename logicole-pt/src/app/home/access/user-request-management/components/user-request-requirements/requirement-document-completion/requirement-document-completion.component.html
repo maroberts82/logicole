@@ -1,0 +1,448 @@
+<ui-view>
+  <div class="card mt-2" id="documentCompletionRequirementCard{{index}}">
+    <div id="documentCompletionRequirementHeading{{index}}" class="card-header" role="heading" aria-level="2">
+      <div class="row">
+        <div class="col-6 lc-card-header-text">
+          <span class="h5 cursor-pointer pt-1 mb-0 mr-2 float-left"
+             tabindex="0"
+             (click)="panelCollapsed = !panelCollapsed"
+             (keyup.enter)="panelCollapsed = !panelCollapsed"
+             [attr.aria-expanded]="!panelCollapsed">
+            <i class="fas mr-1" [ngClass]="panelCollapsed ? 'fa-caret-right':'fa-caret-down'"></i>{{requirementEdit.name}}
+          </span>
+          <ng-container *ngIf="requirement.status === userRequestRequirementsService.REQUIREMENT_VERIFIED">
+            <i class="text-success fas fa-check-circle mt-1" style="font-size:1.1rem"
+               popover="Requirement verified" placement="top" triggers="hover focus click"></i>
+          </ng-container>
+        </div>
+        <div class="col-6">
+          <div class="float-right">
+            <lc-button *ngIf="userRequestRequirementsService.editRequirementAllowed(requirement, currentUserIsTheRequiringParty, currentUserIsThePrimaryAccessManager, currentUserIsTheSupplyingParty) && !editingRequirement"
+                       buttonId="editDocumentCompletionRequirementButton{{index}}" type="edit"
+                       title="Edit Requirement"
+                       classes="btn-sm"
+                       [isDisabled]="userRequestRequirementsService.editingAnyRequirement"
+                       (buttonClicked)="editRequirement()">
+            </lc-button>
+            <lc-button *ngIf="editingRequirement"
+                       buttonId="saveDocumentCompletionRequirementButton{{index}}" type="save"
+                       classes="btn-sm"
+                       title="Save changes to this Requirement"
+                       [isDisabled]="saving || deleting"
+                       (buttonClicked)="saveRequirement()">
+            </lc-button>
+            <lc-button *ngIf="editingRequirement && !utilService.isNullOrEmpty(requirement.id)"
+                       buttonId="cancelDocumentCompletionRequirementEditButton{{index}}" type="cancel"
+                       classes="btn-sm"
+                       title="Cancel Requirement edit"
+                       (buttonClicked)="cancelRequirementEdit()">
+            </lc-button>
+            <lc-button *ngIf="!userRequestManagementService.userRequestIsInApprovedOrTerminalState() && (currentUserIsTheRequiringParty || (currentUserIsThePrimaryAccessManager && !currentUserIsTheSupplyingParty))"
+                       type="delete" text=""
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       buttonId="deleteDocumentCompletionRequirementButton{{index}}"
+                       title="Delete this Requirement"
+                       classes="btn-sm"
+                       [isDisabled]="saving || deleting"
+                       (buttonClicked)="deleteRequirementConfirm()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <form #documentCompletionRequirementForm="ngForm" id="documentCompletionRequirementForm{{index}}" name="documentCompletionRequirementForm{{index}}"
+          *ngIf="editingRequirement">
+      <div class="card-body" id="documentCompletionRequirementDetailsEdit{{index}}" [collapse]="panelCollapsed"
+           [attr.aria-labelledby]="'documentCompletionRequirementHeading'+index" [attr.aria-hidden]="panelCollapsed">
+        <div class="row">
+          <div class="col-4">
+            <div class="row">
+              <div class="col-6 form-group">
+                  <lc-text-input inputId="editRequirementName{{index}}" name="editRequirementName{{index}}" [isRequired]="true"
+                                 label="Requirement Name"
+                                 [title]="'Enter a name for this Requirement'"
+                                 [charLimit]="150"
+                                 [(ngModel)]="requirementEdit.name"
+                                 [isReadOnly]="!userRequestRequirementsService.editNonExpirationFieldsAllowed(requirement, currentUserIsTheRequiringParty, currentUserIsThePrimaryAccessManager, currentUserIsTheSupplyingParty) ? true : null"
+                                 #requirementName="ngModel"></lc-text-input>
+              </div>
+              <div class="col-6 form-group">
+                <lc-select-input
+                  inputId="requiredForDropdown{{index}}"
+                  name="requiredForDropdown{{index}}"
+                  label="Required For"
+                  title="Select a participant to assign the requirement to. This is a required field."
+                  [isRequired]="true"
+                  [optionsAsValueAndText]="true"
+                  [options]="availableRequiredForOptions"
+                  [(ngModel)]="selectedRequiredForId"
+                  [isDisabled]="!userRequestRequirementsService.editNonExpirationFieldsAllowed(requirement, currentUserIsTheRequiringParty, currentUserIsThePrimaryAccessManager, currentUserIsTheSupplyingParty) ? '' : null"
+                  #requiredFor="ngModel">
+                </lc-select-input>
+                <div class="text-danger mt-1" *ngIf="availableRequiredForOptions == null || availableRequiredForOptions.length < 1">
+                  Supervisor must provide Candidate First Name and Last Name to assign a requirement to the Candidate.
+                </div>
+              </div>
+            </div>
+            <div class="row form-group mt-2">
+              <div class="col-6 mb-2">
+                <input id="documentCompletionExpiringEditCheckbox{{index}}"
+                       name="documentCompletionExpiringEditCheckbox{{index}}"
+                       type="checkbox" class="align-middle"
+                       [style.cursor]="userRequestManagementService.userRequest.state === userRequestManagementService.REJECTED_BY_ACCESS_MANAGER_LABEL
+                       || userRequestManagementService.userRequest.state === userRequestManagementService.CANCELLED_LABEL
+                       || userRequestManagementService.userRequest.state === userRequestManagementService.USER_DECLINED_LABEL ? 'default' : 'pointer'"
+                       [(ngModel)]="requirementEdit.isExpiringRequirement"
+                       [attr.disabled]="userRequestManagementService.userRequest.state === userRequestManagementService.REJECTED_BY_ACCESS_MANAGER_LABEL
+                       || userRequestManagementService.userRequest.state === userRequestManagementService.CANCELLED_LABEL
+                       || userRequestManagementService.userRequest.state === userRequestManagementService.USER_DECLINED_LABEL ? '' : null">
+                <label for="documentCompletionExpiringEditCheckbox{{index}}"
+                       class="ml-1"
+                       [style.color]="userRequestManagementService.userRequest.state === userRequestManagementService.REJECTED_BY_ACCESS_MANAGER_LABEL
+                       || userRequestManagementService.userRequest.state === userRequestManagementService.CANCELLED_LABEL
+                       || userRequestManagementService.userRequest.state === userRequestManagementService.USER_DECLINED_LABEL ? '#737373' : null"
+                       title="Check this option if this requirement will expire, and will therefore need to be re-verified after an expiration date.">
+                  Expiring Requirement
+                </label>
+              </div>
+              <div class="col-6">
+                <lc-date-input *ngIf="requirementEdit.isExpiringRequirement"
+                               inputId="documentCompletionRequirementExpirationDateEdit{{index}}"
+                               name="documentCompletionRequirementExpirationDateEdit{{index}}"
+                               label="Expiration Date"
+                               [(ngModel)]="requirementEdit.expirationDate"
+                               [placeholder]="constantDatePlaceholder"
+                               [dateFormat]="constantDateFormat"
+                               [minDate]="minDate"
+                               [dateFormatAsAriaLabel]="true"
+                               title="Please provide Expiration Date either before or after the requirement is completed."></lc-date-input>
+              </div>
+            </div>
+            <div class="row form-group mt-3">
+              <div class="col-6 form-group">
+                  <lc-readonly-label-value [label]="'Requirement Type'"
+                                           [value]="requirement.requirementType">
+                  </lc-readonly-label-value>
+              </div>
+              <div class="col-6 form-group">
+                <lc-readonly-label-value [label]="'Added By'"
+                                         [value]="requirement.requiringParty ? requirement.requiringParty.userProfileRef.fullName : null">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+          <div class="col vertical-line-left form-group">
+            <div class="row">
+              <div class="col-8">
+                <lc-text-area-input inputId="editDocumentCompletionInstructions{{index}}" [isRequired]="true"
+                                    name="editDocumentCompletionInstructions{{index}}"
+                                    label="Instructions"
+                                    maxlength="10000"
+                                    [title]="'Enter instructions for this requirement or use the default instructions included here'"
+                                    rows="5" [(ngModel)]="requirementEdit.instructions"
+                                    [isReadOnly]="!userRequestRequirementsService.editNonExpirationFieldsAllowed(requirement, currentUserIsTheRequiringParty, currentUserIsThePrimaryAccessManager, currentUserIsTheSupplyingParty) ? true : null"
+                                    #requirementInstructions="ngModel"></lc-text-area-input>
+              </div>
+            </div>
+            <div class="row mt-2">
+              <div class="col form-group">
+                <lc-single-attachment [uniqueElementIndex]="index.toString()"
+                                      label="Document to be Completed"
+                                      aria-required="true"
+                                      [isRequired]="true"
+                                      attachmentDescription="User Requirement Template File"
+                                      [isReadOnly]="isTemplateAttachmentReadOnly() || !userRequestRequirementsService.editNonExpirationFieldsAllowed(requirement, currentUserIsTheRequiringParty, currentUserIsThePrimaryAccessManager, currentUserIsTheSupplyingParty)"
+                                      (saveAttachment)="saveTemplateAttachment($event)"
+                                      (removeAttachment)="removeTemplateAttachment($event)"
+                                      [attachment]="fileCompletionTemplate"
+                                      [maxFileSize]="userRequestManagementService.maxFileSize"
+                                      [currentUserFirstName]="candidateMode ? userRequestManagementService.userRequest?.firstName : loginService.getCurrentUser().profile.firstName"
+                                      [currentUserLastName]="candidateMode ? userRequestManagementService.userRequest?.lastName : loginService.getCurrentUser().profile.lastName"
+                                      [allowRemove]="allowTemplateAttachmentRemoval()"
+                                      [uploadApi]="'userRequest/uploadFile'"
+                                      [documentTypes]="userRequestManagementService.documentTypes"
+                                      [showDocumentTypeSelection]="true"
+                                      [documentTypeRequired]="false"></lc-single-attachment>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="card-body" id="documentCompletionRequirementDetails{{index}}" *ngIf="!editingRequirement"
+         [collapse]="panelCollapsed"
+         [attr.aria-labelledby]="'documentCompletionRequirementHeading'+index" [attr.aria-hidden]="panelCollapsed">
+      <div class="row">
+        <div class="col-6">
+          <div class="row">
+            <div class="col-3" *ngIf="userRequestRequirementsService.canVerifyRequirement(requirement, candidateMode, currentUserIsTheRequiringParty, currentUserIsThePrimaryAccessManager, currentUserIsTheSupplyingParty)">
+              <div class="btn-group">
+                <button type="button" id="documentCompletionNotVerifiedButton{{index}}" class="btn btn-danger">Not Verified</button>
+                <button type="button" id="documentCompletionNotVerifiedDropdownButton{{index}}"
+                        class="btn btn-danger dropdown-toggle dropdown-toggle-split"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                        [attr.aria-label]="'Choose one of the following options'"></button>
+                <div class="dropdown-menu">
+                  <button type="button" id="documentCompletionNotVerifiedVerifyActionButton{{index}}"
+                          class="dropdown-item btn btn-link"
+                          aria-label="Verify the information for this requirement is correct and complete"
+                          popover="Verify the information for this requirement is correct and complete"
+                          placement="right" triggers="hover focus click"
+                          (click)="verifyRequirement()">I verify this requirement is correct</button>
+                  <button type="button" id="documentCompletionNotVerifiedReworkActionButton{{index}}"
+                          class="dropdown-item btn btn-link"
+                          aria-label="The user required to complete this requirement needs to rework the requirement and complete it again"
+                          popover="The user required to complete this requirement needs to rework the requirement and complete it again"
+                          placement="right" triggers="hover focus click"
+                          (click)="determineWhichReworkSave()">This requirement needs to be reworked</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-3" *ngIf="userRequestRequirementsService.canReworkRequirement(requirement, candidateMode, currentUserIsTheRequiringParty, currentUserIsThePrimaryAccessManager, currentUserIsTheSupplyingParty)">
+              <div class="btn-group">
+                <button type="button" id="documentCompletionVerifiedButton{{index}}" class="btn btn-primary btn-success">Verified</button>
+                <button type="button" id="documentCompletionVerifiedDropdownButton{{index}}"
+                        class="btn btn-primary btn-success dropdown-toggle dropdown-toggle-split"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                        [attr.aria-label]="'Choose one of the following options'"></button>
+                <div class="dropdown-menu">
+                  <button type="button" id="documentCompletionVerifiedReworkActionButton{{index}}"
+                          class="dropdown-item btn btn-link"
+                          aria-label="The user required to complete this requirement needs to rework the requirement and complete it again"
+                          popover="The user required to complete this requirement needs to rework the requirement and complete it again"
+                          placement="right" triggers="hover focus click"
+                          (click)="determineWhichReworkSave()">This requirement needs to be reworked</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-3" *ngIf="userRequestRequirementsService.showNotVerifiedStatus(requirement, candidateMode, currentUserIsTheRequiringParty, currentUserIsThePrimaryAccessManager, currentUserIsTheSupplyingParty)">
+              <div class="form-group">
+                <dl>
+                  <dt>Verification Status</dt>
+                  <dd class="text-danger bold">Not Verified</dd>
+                </dl>
+              </div>
+            </div>
+            <div class="col-3" *ngIf="userRequestRequirementsService.showVerifiedStatus(requirement, candidateMode, currentUserIsTheRequiringParty, currentUserIsThePrimaryAccessManager, currentUserIsTheSupplyingParty)">
+              <div class="form-group">
+                <dl>
+                  <dt>Verification Status</dt>
+                  <dd class="text-success bold">Verified</dd>
+                </dl>
+              </div>
+            </div>
+            <div class="col-3" *ngIf="userRequestRequirementsService.canCompleteRequirement(requirement, candidateMode, currentUserIsTheSupplyingParty)">
+              <div class="btn-group">
+                <button type="button" id="documentCompletionNotCompletedButton{{index}}" class="btn btn-danger"
+                        [disabled]="!requirement.attachment">Not Completed</button>
+                <button type="button" id="documentCompletionNotCompletedDropdownButton{{index}}"
+                        class="btn btn-danger dropdown-toggle dropdown-toggle-split"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                        [disabled]="!requirement.attachment"
+                        [attr.aria-label]="'Choose one of the following options'"></button>
+                <div class="dropdown-menu">
+                  <button type="button" id="documentCompletionNotCompletedCompleteActionButton{{index}}"
+                          class="dropdown-item btn btn-link"
+                          (click)="determineWhichCompletionSave()">I have completed this requirement</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-3" *ngIf="userRequestRequirementsService.canUncompleteRequirement(requirement, candidateMode, currentUserIsTheSupplyingParty)">
+              <div class="btn-group">
+                <button type="button" id="documentCompletionCompletedButton{{index}}" class="btn btn-primary btn-success">Completed</button>
+                <button type="button" id="documentCompletionCompletedDropdownButton{{index}}"
+                        class="btn btn-primary btn-success dropdown-toggle dropdown-toggle-split"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                        [attr.aria-label]="'Choose one of the following options'"></button>
+                <div class="dropdown-menu">
+                  <button type="button" id="documentCompletionCompletedReworkActionButton{{index}}"
+                          class="dropdown-item btn btn-link"
+                          (click)="determineWhichReworkSave()">I need to rework this requirement</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-3" *ngIf="userRequestRequirementsService.showNotCompletedStatus(requirement, candidateMode, currentUserIsTheSupplyingParty)">
+              <div class="form-group">
+                <dl>
+                  <dt>Completion Status</dt>
+                  <dd class="text-danger bold">Not Completed</dd>
+                </dl>
+              </div>
+            </div>
+            <div class="col-3" *ngIf="userRequestRequirementsService.showCompletedStatus(requirement, candidateMode, currentUserIsTheSupplyingParty)">
+              <div class="form-group">
+                <dl>
+                  <dt>Completion Status</dt>
+                  <dd class="text-success bold">Completed</dd>
+                </dl>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="form-group">
+                <lc-readonly-label-value [label]="'Requirement Name'"
+                                         [value]="requirement.name">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="col-3" *ngIf="!candidateMode">
+              <div class="form-group">
+                <lc-readonly-label-value [label]="'Required For'"
+                                         [value]="requirement.supplyingParty.userProfileRef.fullName">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-3">
+              <div class="form-group">
+                <lc-readonly-label-value [label]="'Verified Date'"
+                                         [value]="requirement.verifiedDate | dmlesDate">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="form-group">
+                <lc-readonly-label-value [label]="'Completed Date'"
+                                         [value]="requirement.completedDate | dmlesDate">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="form-group">
+                <lc-readonly-label-value [label]="'Requirement Type'"
+                                         [value]="requirement.requirementType">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="col-3" *ngIf="!candidateMode">
+              <div class="form-group">
+                <lc-readonly-label-value [label]="'Added By'"
+                                         [value]="requirement.requiringParty.userProfileRef.fullName">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+          <div class="row form-group mt-2" *ngIf="requirement.isExpiringRequirement">
+            <div class="col-3 mb-2">
+              <input id="documentCompletionExpiringCheckbox{{index}}"
+                     name="documentCompletionExpiringCheckbox{{index}}"
+                     type="checkbox" class="align-middle"
+                     style="cursor:default"
+                     [(ngModel)]="requirement.isExpiringRequirement"
+                     [disabled]="true">
+              <label for="documentCompletionExpiringCheckbox{{index}}"
+                     class="ml-1" style="color:#737373"
+                     title="Check this option if this requirement will expire, and will therefore need to be re-verified after an expiration date.">
+                Expiring Requirement
+              </label>
+            </div>
+            <div class="col-3">
+              <div class="form-group">
+                <lc-readonly-label-value *ngIf="requirement.isExpiringRequirement && requirement.expirationDate"
+                                         [label]="'Expiration Date'"
+                                         [value]="requirement.expirationDate | dmlesDate">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 vertical-line-left">
+          <div class="row">
+            <div class="col-12">
+              <div class="form-group">
+                <lc-readonly-label-value [label]="'Instructions'"
+                                         [value]="requirement.instructions">
+                </lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <div class="form-group">
+                <ng-container *ngIf="isTemplateAttachmentReadOnly()">
+                  <span class="text-danger text-italic" *ngIf="!candidateMode && !requirement.completionTemplateAttachment">
+                    Required field. Document must be provided.
+                  </span>
+                  <span class="text-danger text-italic" *ngIf="candidateMode && !requirement.completionTemplateAttachment">
+                    Document must be provided by the person who added this requirement. Please contact your Supervisor.
+                  </span>
+                  <lc-readonly-label-value label="Document to be Completed"
+                                           [value]="requirement.completionTemplateAttachment ? requirement.completionTemplateAttachment.fileRef.uploadedFileName : 'None'">
+                  </lc-readonly-label-value>
+                </ng-container>
+
+                <ng-container *ngIf="!isTemplateAttachmentReadOnly()">
+                  <lc-single-attachment [uniqueElementIndex]="index.toString()"
+                                        label="Document to be Completed"
+                                        aria-required="true"
+                                        [isRequired]="true"
+                                        attachmentDescription="User Requirement Template File"
+                                        [isReadOnly]="false"
+                                        (saveAttachment)="saveTemplateAttachment($event)"
+                                        (removeAttachment)="removeTemplateAttachment($event)"
+                                        [attachment]="fileCompletionTemplate"
+                                        [maxFileSize]="userRequestManagementService.maxFileSize"
+                                        [currentUserFirstName]="candidateMode ? userRequestManagementService.userRequest?.firstName : loginService.getCurrentUser().profile.firstName"
+                                        [currentUserLastName]="candidateMode ? userRequestManagementService.userRequest?.lastName : loginService.getCurrentUser().profile.lastName"
+                                        [allowRemove]="false"
+                                        [uploadApi]="'userRequest/uploadFile'"
+                                        [documentTypes]="userRequestManagementService.documentTypes"
+                                        [showDocumentTypeSelection]="true"
+                                        [documentTypeRequired]="false"></lc-single-attachment>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-3">
+            <div class="col">
+              <div class="form-group">
+                <ng-container *ngIf="isAttachmentReadOnly()">
+                  <lc-readonly-label-value [label]="'Completed Document'"
+                                           [value]="requirement.attachment ? requirement.attachment.fileRef.uploadedFileName : 'None'">
+                  </lc-readonly-label-value>
+                </ng-container>
+
+                <ng-container *ngIf="!isAttachmentReadOnly()">
+                  <lc-single-attachment [uniqueElementIndex]="index.toString()"
+                                        label="Completed Document"
+                                        aria-required="true"
+                                        [isRequired]="true"
+                                        attachmentDescription="User Requirement File"
+                                        [isReadOnly]="false"
+                                        (saveAttachment)="determineWhichAttachmentSave($event)"
+                                        (removeAttachment)="determineWhichAttachmentRemove($event)"
+                                        [attachment]="attachedFile"
+                                        [maxFileSize]="userRequestManagementService.maxFileSize"
+                                        [currentUserFirstName]="candidateMode ? userRequestManagementService.userRequest?.firstName : loginService.getCurrentUser().profile.firstName"
+                                        [currentUserLastName]="candidateMode ? userRequestManagementService.userRequest?.lastName : loginService.getCurrentUser().profile.lastName"
+                                        [allowRemove]="allowAttachmentRemoval()"
+                                        [uploadApi]="'userRequest/uploadFile'"
+                                        [documentTypes]="userRequestManagementService.documentTypes"
+                                        [showDocumentTypeSelection]="true"
+                                        [documentTypeRequired]="false"></lc-single-attachment>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <lc-requirement-comments
+            [requirement]="requirement"
+            [candidateMode]="candidateMode"
+            [requirementIndex]="index"
+            [currentUserIsThePrimaryAccessManager]="currentUserIsThePrimaryAccessManager"
+            [currentUserIsTheRequiringParty]="currentUserIsTheRequiringParty"
+            [currentUserIsTheSupplyingParty]="currentUserIsTheSupplyingParty"></lc-requirement-comments>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <lc-message-box messageBoxId="removeConfirmMessageBox{{index}}" #removeConfirmMessageBox [title]="'Delete Requirement Confirmation'"
+                  [message]="'Are you sure you want to delete this Requirement?'"
+                  [configuration]="removeConfirmMessageConfig" (buttonClicked)="deleteRequirement($event)"></lc-message-box>
+</ui-view>

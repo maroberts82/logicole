@@ -1,0 +1,91 @@
+<div class="mb-2">
+  <lc-data-wrapper #scheduledMaintWrapper
+                   [settings]="scheduledMaintWrapperSettings"
+                   [dataList]="assetService.scheduledMaintList"
+                   (dataDisplayUpdated)="scheduledMaintDataDisplayUpdated($event)">
+    <ng-container>
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="loadingScheduledMaintRecords"></lc-loading-icon>
+        <table class="table table-hover table-striped table-sm m-0"
+               tabindex="0"
+               [attr.aria-label]="scheduledMaintWrapperSettings.title"
+               [attr.aria-rowcount]="(assetService !== null ? assetService.scheduledMaintList?.length + 1 : 1)"
+               *ngIf="!loadingScheduledMaintRecords">
+          <thead>
+          <tr role="row">
+            <th scope="col">Work Order Number</th>
+            <th scope="col">Completion Date</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Close Out Reason</th>
+            <th scope="col">Costs</th>
+            <th scope="col">Current State</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr role="row" *ngFor="let history of assetService.scheduledMaintList">
+            <td role="cell">
+              <a title="View work order details" (click)="viewWorkOrderDetails(history.id)" *ngIf="canViewWorkOrders"
+                 tabindex="0">{{history.workOrderNumber}}</a>
+
+              <span *ngIf="!canViewWorkOrders">{{history.workOrderNumber}}</span>
+            </td>
+            <td role="cell">{{history.completionDate | dmlesDateTime}}</td>
+            <td role="cell">{{history.subject}}</td>
+            <td role="cell">{{history.closeOutReason}}</td>
+            <td role="cell">{{history.totalActualCosts | currency}}</td>
+            <td role="cell">{{history.currentStateName}}</td>
+          </tr>
+          <tr role="row" *ngIf="assetService.scheduledMaintList.length === 0">
+            <td role="cell" colspan="8" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </lc-data-wrapper>
+</div>
+<div>
+  <lc-data-wrapper #unscheduledMaintWrapper
+                   [settings]="unscheduledMaintWrapperSettings"
+                   [dataList]="assetService.unscheduledMaintList"
+                   (dataDisplayUpdated)="unscheduledMaintDataDisplayUpdated($event)">
+    <ng-container>
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="loadingUnScheduledMaintRecords"></lc-loading-icon>
+        <table class="table table-hover table-striped table-sm m-0"
+               tabindex="0"
+               [attr.aria-label]="unscheduledMaintWrapperSettings.title"
+               [attr.aria-rowcount]="(assetService !== null ? assetService.unscheduledMaintList?.length + 1 : 1)"
+               *ngIf="!loadingUnScheduledMaintRecords">
+          <thead>
+          <tr role="row">
+            <th scope="col">Work Order Number</th>
+            <th scope="col">Completion Date</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Close Out Reason</th>
+            <th scope="col">Costs</th>
+            <th scope="col">Current State</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr role="row" *ngFor="let history of assetService.unscheduledMaintList">
+            <td role="cell">
+              <a *ngIf="canViewWorkOrders" title="View work order details" (click)="viewWorkOrderDetails(history.id)"
+                 tabindex="0">{{history.workOrderNumber}}</a>
+              <span *ngIf="!canViewWorkOrders">{{history.workOrderNumber}}</span>
+            </td>
+            <td role="cell">{{history.completionDate | dmlesDateTime}}</td>
+            <td role="cell">{{history.subject}}</td>
+            <td role="cell">{{history.closeOutReason}}</td>
+            <td role="cell">{{history.totalActualCosts | currency}}</td>
+            <td role="cell">{{history.currentStateName}}</td>
+          </tr>
+          <tr role="row" *ngIf="assetService.unscheduledMaintList.length === 0">
+            <td role="cell" colspan="8" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </lc-data-wrapper>
+</div>

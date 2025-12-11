@@ -1,0 +1,42 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="lc-card-header-text bold" id="roleServicesHeader">Role Services</span>
+    <div class="form-inline float-right" *ngIf="editServices">
+      <input id="serviceFilter" class="form-control mr-2 card-filter" placeholder="Filter services"
+             [(ngModel)]="serviceFilter" aria-label="Filter services">
+      <div class="btn-group" role="group" aria-label="Services options">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="showSelectedServices()"
+                [class.active]="!isShowAllSelectedServices" role="button">Selected
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="showAllServices()"
+                [class.active]="isShowAllSelectedServices" role="button">All
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="readonlyServicesCardBody" class="card-body" *ngIf="!isNewOrganization && !editServices">
+    <div *ngIf="isServiceProviderRefsFound; else noneAssigned">
+      <ul role="list" aria-live="polite" aria-labelledby="roleServicesHeader">
+        <li *ngFor="let service of organization.serviceProviderRefs; index as i" id="{{'service-ref' + i}}"
+            role="listitem">
+          {{ service.name }}
+        </li>
+      </ul>
+    </div>
+    <ng-template #noneAssigned>
+      <div>None Assigned</div>
+    </ng-template>
+  </div>
+  <div id="editableServicesCardBody" class="card-body" *ngIf="isNewOrganization || editServices">
+    <div class="row">
+      <div class="col-6" *ngFor="let serviceWrapper of getServices(); trackBy: trackByServiceId; let index=index"
+           id="{{'service' + index}}">
+        <lc-switch switchId=serviceSwitch{{index}} [(ngModel)]="serviceWrapper.selected"
+                   [label]="serviceWrapper.serviceProviderRef.name"
+                   (valueChange)="onValueChange($event)">
+        </lc-switch>
+      </div>
+    </div>
+    <p *ngIf="noServices">No Services Found</p>
+  </div>
+</div>

@@ -1,0 +1,245 @@
+<lc-expand-collapse
+  *ngIf="!isSoftwareInfoEditing && !newSoftware"
+  [collapsed]="collapsed"
+  [id]="'generalInformation'"
+  headerTitle='General Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="medicalEquipmentService.editMESoftware">
+      <lc-button buttonId="editGeneralButton"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Software Information"
+                 ariaLabel="Edit Software Information"
+                 [isDisabled]="medicalEquipmentService.editingAnySoftwareComponent"
+                 (click)="onEditSoftwareInfo()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Organization'"
+              [value]="medicalEquipmentService.selectedSoftware.ownedByNodeRef?.orgIdAndName">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Company'"
+              [value]="medicalEquipmentService.selectedSoftware.softwareCompanyRef?.name">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Nomenclature'"
+              [value]="medicalEquipmentService.selectedSoftware.softwareNomenclatureRef?.name">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Version'"
+              [value]="medicalEquipmentService.selectedSoftware.version">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Type'"
+              [value]="medicalEquipmentService.selectedSoftware.softwareType">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Operating System'"
+              [value]="medicalEquipmentService.selectedSoftware.operatingSystemRef?.name">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Literature Title'"
+              [value]="medicalEquipmentService.selectedSoftware.literatureTitle">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Literature Location'"
+              [value]="medicalEquipmentService.selectedSoftware.literatureLocation">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isSoftwareInfoEditing || newSoftware"
+  [collapsed]="collapsed"
+  [id]="'editGeneralInformation'"
+  headerTitle='Edit General Information'>
+  <div header>
+    <div class="float-right" *ngIf="!newSoftware">
+      <lc-button buttonId="saveGeneralInformationButton"
+                 type="save"
+                 classes="btn-sm"
+                 title="Save Software Information"
+                 ariaLabel="Save Software Information"
+                 (click)="onSaveSoftwareInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditGeneralButton"
+                 type="cancel"
+                 classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="onCancelSoftwareEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <form #editGeneralInformationForm="ngForm" id="editGeneralInformationForm" name="editGeneralInformationForm">
+        <div class="row" *ngIf="!newSoftware">
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Organization'"
+              [value]="medicalEquipmentService.selectedSoftware.ownedByNodeRef?.orgIdAndName">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Company'"
+              [value]="medicalEquipmentService.selectedSoftware.softwareCompanyRef?.name">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value
+              [label]="'Nomenclature'"
+              [value]="medicalEquipmentService.selectedSoftware.softwareNomenclatureRef?.name">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+        <div class="row" *ngIf="newSoftware">
+          <div class="col-3">
+            <lc-dropdown
+              inputId="managedByNodeRef"
+              name="managedByNodeRef"
+              label="Organization"
+              placeHolder='Select an Organization'
+              loadingText="Loading ..."
+              bindLabel="orgIdAndName"
+              bindValue="id"
+              [options]="customers"
+              [loading]="isCustomerLoading"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [(ngModel)]="medicalEquipmentService.selectedSoftware.ownedByNodeRef.id"
+              (valueChange)="onCustomerChange($event)">
+            </lc-dropdown>
+          </div>
+          <div class="col-3">
+            <lc-dropdown
+              inputId="softwareCompanyRef"
+              name="softwareCompanyRef"
+              label="Company"
+              placeHolder='Select a Company'
+              loadingText="Loading ..."
+              bindLabel="name"
+              bindValue="id"
+              [options]="softwareCompanyOptions"
+              [loading]="isLoadingSoftwareCompanies"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [(ngModel)]="medicalEquipmentService.selectedSoftware.softwareCompanyRef.id"
+              (valueChange)="onSoftwareCompanyChange($event)">
+            </lc-dropdown>
+          </div>
+          <div class="col-3">
+            <lc-dropdown
+              inputId="softwareNomenclatureRef"
+              name="softwareNomenclatureRef"
+              label="Nomenclature"
+              placeHolder='Select a Nomenclature'
+              loadingText="Loading ..."
+              bindLabel="name"
+              bindValue="id"
+              [options]="softwareNomenclatureOptions"
+              [loading]="isLoadingSoftwareNomenclature"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [(ngModel)]="medicalEquipmentService.selectedSoftware.softwareNomenclatureRef.id"
+              (valueChange)="onSoftwareNomenclatureChange($event)">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3" *ngIf="!newSoftware">
+            <lc-readonly-label-value
+              [label]="'Version'"
+              [value]="medicalEquipmentService.selectedSoftware.version">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3" *ngIf="newSoftware">
+            <lc-text-input inputId="version"
+                           label="Version"
+                           name="version"
+                           [isRequired]="true"
+                           [(ngModel)]="medicalEquipmentService.selectedSoftware.version">
+            </lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-dropdown
+              inputId="softwareType"
+              name="softwareType"
+              label="Type"
+              placeHolder='Select a Software Type'
+              loadingText="Loading ..."
+              [options]="softwareTypeOptions"
+              [loading]="isLoadingSoftwareTypes"
+              [closeOnSelect]="true"
+              [(ngModel)]="medicalEquipmentService.selectedSoftware.softwareType">
+            </lc-dropdown>
+          </div>
+          <div class="col-3">
+            <lc-dropdown
+              inputId="operatingSystem"
+              name="operatingSystem"
+              label="Operating System"
+              placeHolder='Select an Operating System'
+              loadingText="Loading ..."
+              bindLabel="name"
+              bindValue="id"
+              [options]="operationSystemOptions"
+              [loading]="isLoadingOperatingSystems"
+              [closeOnSelect]="true"
+              [(ngModel)]="medicalEquipmentService.selectedSoftware.operatingSystemRef.id"
+              (valueChange)="onOperatingSystemChange($event)">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-text-input inputId="literatureTitle"
+                           label="Literature Title"
+                           name="literatureTitle"
+                           [isRequired]="false"
+                           [(ngModel)]="medicalEquipmentService.selectedSoftware.literatureTitle">
+            </lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="literatureLocation"
+                           label="Literature Location"
+                           name="literatureLocation"
+                           [isRequired]="false"
+                           [(ngModel)]="medicalEquipmentService.selectedSoftware.literatureLocation">
+            </lc-text-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+

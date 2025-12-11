@@ -1,0 +1,27 @@
+<label [for]="inputId" class="bold no-bottom-margin" [class.sr-only]="hideLabel" *ngIf="label">
+  <span class="text-danger" *ngIf="isRequired && !isReadOnly">*</span> {{label}}
+</label>
+<div class="input-group no-bottom-margin">
+  <input type={{type}} class="form-control {{classes}}" data-toggle="password" [id]="inputId" [readonly]="isReadOnly"
+         [(ngModel)]="lcValue" [name]="inputId" (keyup)="emitUpdate()" (focus)="hasFocus=true"
+         (blur)="hasFocus=false;addTrim();onTouched()"
+         [required]="isRequired && !isReadOnly" [title]="title" [minlength]="charMinimum" [maxlength]="charLimit"
+         (change)="emitChange()" [pattern]="pattern"
+         [attr.aria-label]="label"
+         [placeholder]="placeholder" #textInput="ngModel">
+  <div class="input-group-append">
+    <lc-button buttonId="dataViewToggle" type="other" title="Show data" icon="fa fa-eye"
+               [isDisabled]="isReadOnly"
+               ariaLabel="Click to toggle data"
+               classes="btn-outline-primary"
+               (buttonClicked)="toggleDataView()">
+    </lc-button>
+  </div>
+</div>
+<small class="form-text text-muted" *ngIf="!isReadOnly && (charLimit>=20 && lcValue?.length >= (charLimit-20)) && hasFocus">
+  {{charLimit}} character limit. Characters left: {{getRemainingChars()}}
+</small>
+<div class="validation-error" tabindex="0" role="alert"
+     *ngIf="!isValueValid || (textInput.invalid && (textInput.dirty || textInput.touched)) && !isReadOnly">
+  {{errorDisplayMsg}}
+</div>

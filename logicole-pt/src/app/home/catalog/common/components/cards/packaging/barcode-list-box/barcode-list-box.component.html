@@ -1,0 +1,101 @@
+<div *ngIf="showConfirmationPanel">
+  <div class="card">
+    <div class="card-body">
+      <div class="form-group">
+        <p>{{confirmationPanelMessage}}</p>
+      </div>
+      <lc-button buttonId="{{inputId}}ConfirmYesButton"
+                 type="yes"
+                 classes="btn-sm"
+                 (buttonClicked)="onConfirmPanelYesClicked()">
+      </lc-button>
+      <lc-button buttonId="{{inputId}}ConfirmNoButton"
+                 type="no"
+                 classes="btn-sm"
+                 (buttonClicked)="onConfirmPanelNoClicked()">
+      </lc-button>
+    </div>
+  </div>
+</div>
+<div *ngIf="showParseStatusMessage()">
+  <div class="panel">
+    <div class="panel-body">
+      <div class="row">
+        <div class="col-sm-12">
+          <strong><em>{{ parseStatusMessage }}</em></strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="showAddEditPanel && !showConfirmationPanel">
+  <div class="card">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-sm-12">
+          <div class="form-group">
+            <lc-text-input
+              inputId="{{inputId}}Text"
+              label="Barcode"
+              autocomplete="off"
+              type="text"
+              name="{{inputId}}Text"
+              id="{{inputId}}Text"
+              [(ngModel)]="barcodeString">
+            </lc-text-input>
+          </div>
+          <div class="mt-1">
+            <lc-button buttonId="{{inputId}}AddButton"
+                       type="save"
+                       classes="btn-sm"
+                       (buttonClicked)="onAddEditStringClicked()">
+            </lc-button>
+            <lc-button buttonId="{{inputId}}CancelButton"
+                       type="cancel"
+                       classes="btn-sm"
+                       (buttonClicked)="onAddEditCancelClicked()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row" *ngIf="!showAddEditPanel && !showConfirmationPanel">
+  <div class="col">
+    <div class="form-group">
+      <label id="dropDownLabel" class="bold no-bottom-margin" for="{{ inputId }}List"
+             *ngIf="!showDropDownMode">{{ label}}</label>
+      <select class="form-control"
+              id="{{ inputId }}List"
+              name="{{inputId}}List"
+              size="4"
+              multiple
+              (change)="onSelectionChanged()"
+              [(ngModel)]="selectedBarcodes">
+        <option *ngFor="let value of packaging.barcodes" id="barcodeListBoxSelectedBarcodes{{value}}">{{value}}</option>
+      </select>
+    </div>
+    <div class="mt-1">
+      <lc-button buttonId="{{inputId}}AddButton"
+                 type="new"
+                 text="Add"
+                 (buttonClicked)="onAddStringClicked()"
+                 [isDisabled]="isReadOnly"
+                 classes="btn-sm">
+      </lc-button>
+      <lc-button buttonId="{{inputId}}EditButton"
+                 type="edit"
+                 [isDisabled]="(selectedBarcodes !== null && selectedBarcodes.length !== 1) || isReadOnly"
+                 (buttonClicked)="onEditStringClicked()"
+                 classes="btn-sm">
+      </lc-button>
+      <lc-button buttonId="{{inputId}}DeleteButton"
+                 type="delete"
+                 [isDisabled]="(selectedBarcodes !== null && selectedBarcodes.length === 0) || isReadOnly"
+                 (buttonClicked)="onDeleteStringClicked()"
+                 classes="btn-sm">
+      </lc-button>
+    </div>
+  </div>
+</div>

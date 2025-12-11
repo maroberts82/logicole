@@ -1,0 +1,273 @@
+<div>
+  <div *ngIf="canCreate">
+    <lc-button
+      *ngIf="addingFloor(); else addFloorTemplate"
+      classes="mb-2"
+      text="New Floor"
+      type="new"
+      [buttonId]="'addFloorButton'"
+      [isDisabled]="facilityService.editingAnyFacilitySection  || !isFacilityActive"
+      (buttonClicked)="addFloor()">
+    </lc-button>
+  </div>
+  <ng-template #addFloorTemplate>
+    <form #addFloorForm="ngForm">
+      <div class="card mt-2 mb-2">
+        <div class="card-header text-white bg-gradient-secondary">
+          <div class="row">
+            <div class="col">
+              <h2 class="h5 pt-1 mb-0 float-left">Add Floor</h2>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-4">
+              <lc-text-input
+                inputId="newFloorNumber"
+                label="Floor Number"
+                name="newFloorNumber"
+                [charLimit]="100"
+                [isRequired]="true"
+                [(ngModel)]="floor.identifier">
+              </lc-text-input>
+            </div>
+            <div class="col-4">
+              <lc-text-input
+                inputId="newFloorName"
+                label="Floor Name"
+                name="newFloorName"
+                [charLimit]="100"
+                [isRequired]="true"
+                [(ngModel)]="floor.name">
+              </lc-text-input>
+            </div>
+            <div class="col-4">
+              <lc-text-input
+                inputId="newFloorDescription"
+                label="Floor Description"
+                name="newFloorDescription"
+                [charLimit]="100"
+                [isRequired]="false"
+                [(ngModel)]="floor.description">
+              </lc-text-input>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-4">
+              <lc-number-input
+                inputId="newFloorHeight"
+                label="Floor Height"
+                name="newFloorHeight"
+                [charLimit]="100"
+                [isRequired]="false"
+                [(ngModel)]="floor.height">
+              </lc-number-input>
+            </div>
+            <div class="col-4">
+              <lc-number-input
+                inputId="newFloorElevation"
+                label="Floor Elevation"
+                name="newFloorElevation"
+                [charLimit]="100"
+                [isRequired]="false"
+                [(ngModel)]="floor.elevation">
+              </lc-number-input>
+            </div>
+            <div class="col-4 mt-4">
+              <lc-switch
+                label="Floor Vacant"
+                switchId="newFloorVacant"
+                [ngModelOptions]="{standalone: true}"
+                [(ngModel)]="floor.isVacant">
+              </lc-switch>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            buttonId="cancelNewFloorButton"
+            classes="float-left"
+            type="cancel"
+            [isDisabled]="false"
+            (buttonClicked)="cancelSaveNewFloor()">
+          </lc-button>
+          <lc-button
+            buttonId="saveNewFloorButton"
+            classes="float-right"
+            type="save"
+            [isDisabled]="addFloorForm.invalid || !addFloorForm.dirty"
+            (buttonClicked)="createFloor(floor)">
+          </lc-button>
+        </div>
+      </div>
+    </form>
+  </ng-template>
+
+  <lc-data-wrapper #floorDetailsWrapper
+                   [settings]="floorDetailsWrapperSettings"
+                   (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                   (refreshButtonClicked)="loadFloors()">
+    <div class="table-responsive" tabindex="0">
+      <form #floorDetailsForm="ngForm" id="floorDetailsForm" name="floorDetailsForm">
+        <table class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="floorDetailsWrapperSettings.title"
+               [attr.aria-rowcount]="floorDetailsWrapperComponent.recordCount + 1">
+          <caption></caption>
+          <thead>
+          <tr>
+            <th role="columnheader" scope="col">Floor Number</th>
+            <th role="columnheader" scope="col">Floor Name</th>
+            <th role="columnheader" scope="col">Floor Description</th>
+            <th role="columnheader" scope="col">Floor Height</th>
+            <th role="columnheader" scope="col">Floor Elevation</th>
+            <th role="columnheader" scope="col">Floor Vacant</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let floor of displayedFloors; index as i">
+            <td *ngIf="isEditingThisRow(floor); else viewFloorRow" class="align-middle">
+              <lc-text-input
+                inputId="editFloorNumber{{i}}"
+                name="editFloorNumber{{i}}"
+                [charLimit]="100"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="floor.identifier">
+              </lc-text-input>
+            </td>
+            <td *ngIf="isEditingThisRow(floor)">
+              <lc-text-input
+                inputId="editFloorName{{i}}"
+                name="editFloorName{{i}}"
+                [charLimit]="100"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [(ngModel)]="floor.name">
+              </lc-text-input>
+            </td>
+            <td *ngIf="isEditingThisRow(floor)">
+              <lc-text-input
+                inputId="editFloorDescription{{i}}"
+                name="editFloorDescription{{i}}"
+                [charLimit]="100"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="floor.description">
+              </lc-text-input>
+            </td>
+            <td *ngIf="isEditingThisRow(floor)">
+              <lc-number-input
+                inputId="editFloorHeight{{i}}"
+                name="editFloorHeight{{i}}"
+                [charLimit]="100"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="floor.height">
+              </lc-number-input>
+            </td>
+            <td *ngIf="isEditingThisRow(floor)">
+              <lc-number-input
+                inputId="editFloorElevation{{i}}"
+                name="editFloorElevation{{i}}"
+                [charLimit]="100"
+                [hideLabel]="true"
+                [isRequired]="false"
+                [(ngModel)]="floor.elevation">
+              </lc-number-input>
+            </td>
+            <td *ngIf="isEditingThisRow(floor)">
+              <lc-switch
+                label="Floor Vacant"
+                switchId="editFloorVacant{{i}}"
+                [ngModelOptions]="{standalone: true}"
+                [(ngModel)]="floor.isVacant">
+              </lc-switch>
+            </td>
+
+            <ng-template #viewFloorRow>
+              <td role="cell">{{floor.identifier}}</td>
+              <td role="cell">{{floor.name}}</td>
+              <td role="cell">{{floor.description}}</td>
+              <td role="cell">{{floor.height}}</td>
+              <td role="cell">{{floor.elevation}}</td>
+              <td role="cell">{{floor.isVacantStr}}</td>
+            </ng-template>
+
+            <td class="align-middle">
+              <div *ngIf="canUpdate">
+                <span *ngIf="isEditingThisRow(floor); else editButton" class="float-right">
+                  <lc-button
+                    buttonId="saveButton{{i}}"
+                    classes="btn-sm"
+                    type="save"
+                    [isDisabled]="floorDetailsForm.invalid"
+                    (buttonClicked)="saveClicked(floor)">
+                  </lc-button>
+                  <lc-button
+                    buttonId="cancelButton{{i}}"
+                    classes="btn-sm"
+                    type="cancel"
+                    (buttonClicked)="cancelClicked()">
+                  </lc-button>
+                </span>
+
+                <ng-template #editButton>
+                  <span class="float-right">
+                    <lc-button
+                      buttonId="viewFloorPlanButton{{i}}"
+                      classes="btn-sm"
+                      icon="fa-eye"
+                      text="View Floor Plan"
+                      type="other"
+                      [isDisabled]="isViewFloorPlanDisabled(floor)"
+                      (click)="onViewFloorPlanButtonClicked(floor)">
+                    </lc-button>
+                    <lc-button
+                      buttonId="editFloorButton{{i}}"
+                      classes="btn-sm"
+                      type="edit"
+                      [isDisabled]="facilityService.editingAnyFacilitySection || !isFacilityActive"
+                      (buttonClicked)="editClicked(floor)">
+                    </lc-button>
+                    <lc-button
+                      buttonId="deleteFloorButton{{i}}"
+                      class="btn-sm"
+                      type="delete"
+                      [isDisabled]="facilityService.editingAnyFacilitySection || !isFacilityActive"
+                      (buttonClicked)="deleteClicked(floor, deleteConfirmationTemplate)">
+                    </lc-button>
+                  </span>
+                </ng-template>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="displayedFloors && displayedFloors.length === 0">
+            <td class="text-center" colspan="7">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </form>
+    </div>
+  </lc-data-wrapper>
+</div>
+
+<ng-template #deleteConfirmationTemplate>
+  <div class="modal-header">
+    <span class="h4 modal-title pull-left" role="heading" aria-level="2">Delete Record Confirmation</span>
+  </div>
+  <div class="modal-body">
+    This record will be deleted. Select Yes to continue.
+  </div>
+  <div class="modal-footer">
+    <div class="float-right">
+      <lc-button buttonId="deleteConfirmationYesButton" type="yes" classes="mr-2"
+                 (click)="confirmDeletion()">
+      </lc-button>
+      <lc-button buttonId="deleteConfirmationNoButton" type="no"
+                 (click)="deleteModalRef.hide()">
+      </lc-button>
+    </div>
+  </div>
+</ng-template>

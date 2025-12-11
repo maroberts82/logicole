@@ -1,0 +1,115 @@
+<form #returnInfoForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="returnInfoSection">
+      <div class="row">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseReturnInfo" aria-expanded="true"
+             aria-controls="collapseReturnInfo"
+             (click)="collapseReturnInfoIsOpen=!collapseReturnInfoIsOpen">
+            <i class="fas fa-caret-down"
+               [ngClass]="(collapseReturnInfoIsOpen) ? 'fa-caret-right':'fa-caret-down'">
+            </i>
+            Return Information
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" [disabled]="confirmingDelete"
+                  *ngIf="isReturnInfoFormEnabled && !informationSectionEditable && selectedReturn.returnStatusRef.name !== 'Complete'"
+                  id="returnInfoEditButton" (click)="goToInformationEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="saveInformationSection()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="returnInfoSaveButton" title="Save this section">
+            <i class="fas fa-save"></i> <b>Save</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelInformationEdit()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="returnInfoCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="collapseReturnInfo" class="collapse show" aria-labelledby="returnInfoSection"
+         data-parent="#accordion">
+      <div class="card-body">
+        <div *ngIf="!informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Return Quantity</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invReturnService.getSelectedReturn().returnQuantity}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Customer</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invReturnService.getSelectedReturn().returnCustomerNodeRef.name}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-8">
+              <ul class="list-unstyled">
+                <li><strong>Reason</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item"> {{invReturnService.getSelectedReturn().returnReason}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-2">
+              <div class="form-group">
+                <lc-number-input
+                  [lcValue]="selectedReturn.returnQuantity"
+                  [inputId]="'returnQty'"
+                  [label]="'Return Quantity'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedReturn.returnQuantity = $event"
+                  (quantityChange)="verifyReturnInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The item quantity being returned.'">
+                </lc-number-input>
+              </div>
+            </div>
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Customer</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{invReturnService.getSelectedReturn().returnCustomerNodeRef.name}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-8">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedReturn.returnReason"
+                  [inputId]="'returnReason'"
+                  [label]="'Reason'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedReturn.returnReason = $event"
+                  (quantityChange)="verifyReturnInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'Reason'">
+                </lc-text-input>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

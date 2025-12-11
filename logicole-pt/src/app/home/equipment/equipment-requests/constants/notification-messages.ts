@@ -1,0 +1,29 @@
+export class NotificationMessages {
+  public static REQUEST_INSUFFICIENT_DATA: string = 'Your request is missing required data. Check all the fields and try again.';
+  public static REQUEST_SAVE_SUCCESS: string = 'Request saved.';
+  public static REQUEST_EQUIPMENT_ITEM_FOUND_SUCCESS: string = 'Equipment verified. Added to request.';
+  public static REQUEST_EQUIPMENT_ITEM_NOT_FOUND: string = 'Multiple Equipment found, please verify the item id.';
+  public static REQUEST_EQUIPMENT_ITEM_NOT_ERROR: string = 'No Equipment found, please verify the item id.';
+  public static REQUEST_UPDATE_ATTACHMENT_SUCCESS: string = 'Attachment(s) successfully updated.';
+  public static REQUEST_ADD_ATTACHMENT_ERROR: string = 'There was an error adding the attachment';
+  public static REQUEST_REMOVE_ATTACHMENT_ERROR: string = 'There was an error removing the attachment';
+  public static REQUEST_FACILITIES_SAVE_SUCCESS: string = 'The \'Facilities\' tab has been saved';
+  public static REQUEST_MAINTENANCE_SAVE_SUCCESS: string = 'The \'Maintenance\' tab has been saved';
+  public static REQUEST_SAFETY_SAVE_SUCCESS: string = 'The \'Safety\' tab has been saved';
+  public static REQUEST_TECHNOLOGY_SAVE_SUCCESS: string = 'The \'Technology\' tab has been saved';
+  public static REQUEST_DO_NOT_HAVE_PERMISSION: string = 'Unable to open this request until it has been submitted';
+  public static REQUEST_SUBMIT_ERROR: string = 'There was an error submitting your request. Please try again later. If this error persists, contact the system admin.';
+  public static REQUEST_SUBMIT_SUCCESS: string = 'Request has been submitted. Now pending approval.';
+  public static REQUEST_SUBMITED_APPROVE_SUCCESS: string = 'Request has been approved.';
+  public static REQUEST_SUBMITED_FORCEUP_SUCCESS: string = 'Request has been pushed up for further approval.';
+  public static REQUEST_SUBMITED_DELETE_SUCCESS: string = 'Request has been deleted.';
+  public static REQUEST_SUBMITED_REJECT_SUCCESS: string = 'Request has been rejected.';
+  public static REQUEST_SUBMITED_CANCEL_SUCCESS: string = 'Request has been canceled.';
+  public static REQUEST_SUBMITED_HOLD_SUCCESS: string = 'Request has been put on hold.';
+  public static REQUEST_SUBMITED_RETRACT_SUCCESS: string = 'Request has been pulled back to your level for modification.';
+  public static REQUEST_SUBMITED_REWORK_SUCCESS: string = 'Request has been sent back for rework.';
+  public static REQUEST_SUBMITED_RESUME_SUCCESS: string = 'Request review has been resumed.';
+  public static REQUEST_SUBMITED_PRIORITIZATION_SUCCESS: string = 'Request has been send to Prioritization.';
+  public static REQUEST_REVIEW_SUCCESS: string = 'Action completed.';
+  public static REQUEST_REVIEW_COMMENT_ADDED: string = 'Comment was added.';
+}

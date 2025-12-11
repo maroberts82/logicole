@@ -1,0 +1,40 @@
+<div class="card mb-2">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text">{{configurationGroup.groupName}}</span>
+  </div>
+  <div class="card-body">
+    <div>
+      <lc-add-update-configuration *ngIf="showAddUpdateCard"
+                                   [selectedConfiguration]="selectedConfiguration"
+                                   (submitClicked)="saveConfiguration()"
+                                   (cancelClicked)="cancelAddEdit()"
+                                   [title]=formTitle
+      ></lc-add-update-configuration>
+    </div>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0 table-clickable">
+        <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Value</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let configuration of configurationGroup.groupConfigurations; trackBy: trackConfigurations">
+          <ng-container id="edit-user-configs" *ngIf="allowUserSystemEdits && !configuration.userEditable else editItem">
+            <td>{{configuration.name}}</td>
+            <td>{{configuration.value}}</td>
+          </ng-container>
+          <ng-template #editItem>
+          <td><a (click)="editConfiguration(configuration)">{{configuration.name}}</a></td>
+          <td>{{configuration.value}}</td>
+          </ng-template>
+        </tr>
+        <tr *ngIf="configurationGroup === null || configurationGroup.groupConfigurations === null || configurationGroup.groupConfigurations.length === 0">
+          <td colspan="2" class="align-content-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

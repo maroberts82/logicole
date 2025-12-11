@@ -1,0 +1,69 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Equipment Warranty Info page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h5" tabindex="0">
+        Project Journal Action Due:
+      </span>
+    </div>
+    <div class="card-body">
+      <lc-data-wrapper
+          #projectJournalActionDataWrapper
+          [isLoading]="isLoading"
+          [settings]="projectJournalActionDataSettings"
+          (dataDisplayUpdated)="dataDisplayUpdated($event)"
+          (refreshButtonClicked)="onRefresh()"
+      >
+        <div class="table-responsive" tabindex="0">
+          <table role="table" class="table table-striped table-sm m-0"
+                 [attr.aria-label]="projectJournalActionDataSettings.title"
+                 [attr.aria-rowcount]="projectJournalActionDataWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Project Number</th>
+              <th role="columnheader" scope="col">Site</th>
+              <th role="columnheader" scope="col">Project Title</th>
+              <th role="columnheader" scope="col">Action Required</th>
+              <th role="columnheader" scope="col">Action Required Date</th>
+              <th role="columnheader" scope="col">Journal Subject</th>
+              <th role="columnheader" scope="col">Project Status</th>
+              <th role="columnheader" scope="col">Construction Fiscal Year</th>
+              <th role="columnheader" scope="col">Journal Date</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" id="{{'action' + i}}"
+                *ngFor="let action of projectJournalActionList; trackBy: trackActions; index as i">
+              <td role="cell">
+                <a id="{{'projectNumber' + i}}"
+                   href="javascript:void(0);"
+                   title="View project details"
+                   aria-label="View Project details"
+                   (click)="onJournalActionClick(action)">
+                  {{action.projectNumber}}
+                </a>
+              </td>
+               <td role="cell">{{action.siteRef?.name}}</td>
+              <td role="cell">{{action?.title}}</td>
+              <td role="cell" style="word-break: break-word">{{action?.actionRequired}}</td>
+              <td role="cell" >{{action?.actionRequiredDate | dmlesDate}}</td>
+              <td role="cell">{{action?.journalSubject}}</td>
+              <td role="cell">{{action?.projectStatus}}</td>
+              <td role="cell">{{action?.constructionFiscalYear}}</td>
+              <td role="cell">{{action?.journalDate | dmlesDate}}</td>
+             </tr>
+            <tr role="row"
+                *ngIf="projectJournalActionList === null || projectJournalActionList?.length === 0">
+              <td colspan="10" align="center">No journal actions required found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton" type="back" (buttonClicked)="goBack()" title="Go Back"></lc-button>
+    </div>
+  </div>
+</ui-view>
+

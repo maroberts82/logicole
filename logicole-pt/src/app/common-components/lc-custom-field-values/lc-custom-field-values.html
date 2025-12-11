@@ -1,0 +1,141 @@
+<lc-expand-collapse
+  *ngIf="!newRecordMode && !editingCustomFieldValues"
+  [collapsed]="collapsed"
+  [isPrimaryHeader]="isPrimaryHeader"
+  [id]="'customFieldsInformation'"
+  headerTitle='Custom Fields'>
+  <div header>
+    <div class="float-right" *ngIf="hasEditPermission">
+      <lc-button *ngIf="!editButtonHidden"
+                 buttonId="editCustomFields"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Custom Field Values"
+                 ariaLabel="Edit Custom Field Values"
+                 [isDisabled]="editButtonDisabled"
+                 (buttonClicked)="editCustomFieldValues()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div tabindex="0">
+        <table class="table table-striped table-sm m-0">
+          <thead>
+          <tr *ngIf="customFieldValues != null && customFieldValues.length > 0">
+            <th scope="col">Label</th>
+            <th scope="col">Type</th>
+            <th scope="col">Value</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let customFieldValue of customFieldValues | orderByCaseInsensitive:'customFieldRef.label'">
+            <th scope="row" class="font-weight-normal wrap-word">{{customFieldValue.customFieldRef?.label}}</th>
+            <td>{{customFieldValue.customFieldRef?.fieldType}}</td>
+            <td *ngIf="customFieldValue.customFieldRef?.fieldType === FIELD_TYPE_STRING" class="wrap-word">{{customFieldValue.valString}}</td>
+            <td *ngIf="customFieldValue.customFieldRef?.fieldType === FIELD_TYPE_DATE" class="wrap-word">{{customFieldValue.valDate | dmlesDate}}</td>
+            <td *ngIf="customFieldValue.customFieldRef?.fieldType === FIELD_TYPE_INTEGER" class="wrap-word">{{customFieldValue.valInteger}}</td>
+            <td *ngIf="customFieldValue.customFieldRef?.fieldType === FIELD_TYPE_CURRENCY" class="wrap-word">{{customFieldValue.valCurrency | currency}}</td>
+          </tr>
+          <tr *ngIf="customFieldValues == null || customFieldValues.length < 1">
+            <td colspan="3" class="text-center">No Custom Fields found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="newRecordMode || editingCustomFieldValues"
+  [collapsed]="collapsed"
+  [id]="'editCustomFieldsInformation'"
+  headerTitle='Edit Custom Fields'>
+  <div header>
+    <div class="float-right" *ngIf="hasEditPermission">
+      <lc-button *ngIf="editingCustomFieldValues"
+                 buttonId="saveCustomFieldValues"
+                 type="save"
+                 classes="btn-sm"
+                 title="Save Custom Fields Values"
+                 ariaLabel="Save Custom Field Values"
+                 (buttonClicked)="saveCustomFieldValuesClicked()">
+      </lc-button>
+      <lc-button *ngIf="editingCustomFieldValues"
+                 buttonId="cancelEditCustomFields"
+                 type="cancel"
+                 classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (buttonClicked)="cancelCustomFieldsEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <form #editCustomFieldValuesForm="ngForm" id="editCustomFieldValuesForm" name="editCustomFieldValuesForm">
+        <div>
+          <table class="table table-striped table-sm m-0">
+            <thead>
+            <tr *ngIf="customFieldValuesEdit != null && customFieldValuesEdit.length > 0">
+              <th>Label</th>
+              <th>Type</th>
+              <th>Value</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let customFieldValueCopy of customFieldValuesEdit | orderByCaseInsensitive:'customFieldRef.label'; index as i">
+              <td class="wrap-word">{{customFieldValueCopy.customFieldRef?.label}}</td>
+              <td>{{customFieldValueCopy.customFieldRef?.fieldType}}</td>
+              <td *ngIf="customFieldValueCopy.customFieldRef?.fieldType === FIELD_TYPE_STRING">
+                <lc-text-input
+                  [inputId]="'customFieldValue' + i"
+                  [name]="'customFieldValue' + i"
+                  label="Value"
+                  [hideLabel]="true"
+                  [(ngModel)]="customFieldValueCopy.valString">
+                </lc-text-input>
+              </td>
+              <td *ngIf="customFieldValueCopy.customFieldRef?.fieldType === FIELD_TYPE_DATE">
+                <lc-date-input
+                  [inputId]="'customFieldValue' + i"
+                  [name]="'customFieldValue' + i"
+                  label="Value"
+                  [placeholder]="datePlaceholder"
+                  [dateFormat]="dateFormat"
+                  [dateFormatAsAriaLabel]="true"
+                  [hideLabel]="true"
+                  [(ngModel)]="customFieldValueCopy.valDate">
+                </lc-date-input>
+              </td>
+              <td *ngIf="customFieldValueCopy.customFieldRef?.fieldType === FIELD_TYPE_INTEGER">
+                <lc-text-input
+                  [inputId]="'customFieldValue' + i"
+                  [name]="'customFieldValue' + i"
+                  label="Value"
+                  pattern="^\d{0,9}$"
+                  patternMessage="Invalid number. Value must be up to 9 numeric characters"
+                  [hideLabel]="true"
+                  [(ngModel)]="customFieldValueCopy.valInteger">
+                </lc-text-input>
+              </td>
+              <td *ngIf="customFieldValueCopy.customFieldRef?.fieldType === FIELD_TYPE_CURRENCY">
+                <lc-currency-input
+                  [inputId]="'customFieldValue' + i"
+                  [name]="'customFieldValue' + i"
+                  label="Value"
+                  [hideLabel]="true"
+                  [(ngModel)]="customFieldValueCopy.valCurrency">
+                </lc-currency-input>
+              </td>
+            </tr>
+            <tr *ngIf="customFieldValuesEdit == null || customFieldValuesEdit.length < 1">
+              <td colspan="3" class="text-center">No Custom Fields found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

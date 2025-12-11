@@ -1,0 +1,43 @@
+import {InvAuditRef} from './inv-audit-ref.model';
+import {InvStratificationRef} from '../../models/inv-stratification-ref.model';
+import {InventoryStorageLocationRef} from '../../models/inventory-storage-location-ref.model';
+import { Product } from 'app/home/order/catalog/catalog-search/models/product.model';
+
+export class InvAuditCount {
+  public id: string = '';
+  public invAuditRef: InvAuditRef;
+  public inventoryRecordId: string;
+  public itemLocationId: string;
+  public storageAreaRef: InventoryStorageLocationRef;
+  public locationRef: InventoryStorageLocationRef;
+  public product: Product;
+  public itemStorageId: string;
+  public itemId: string;
+  public itemDescription: string;
+  public controlledInventoryCode: string;
+  public transferredDuringAudit: boolean;
+  public createdDuringAudit: boolean;
+  public createdBy: string;
+  public createdDate: Date;
+  public stratificationRef: InvStratificationRef;
+  public lotNumber: string;
+  public expirationDate: Date;
+  public manufacturerDate: Date;
+  public onHandQty: number;
+  public unitOfInventoryPrice: number;
+  public unitOfInventoryQty: number;
+  public unitOfInventory: string;
+  public countComplete: boolean;
+  public countQuantity: number;
+  public countEnteredBy: string;
+  public countEnteredDate: Date;
+  public researchRequired: boolean;
+  public researchQuantity: number;
+  public researchComments: string;
+  public researchEnteredBy: string;
+  public researchEnteredDate: Date;
+  public adjustedQuantity: number;
+  public adjustedValue: number;
+  public supervisorConcur: boolean;
+  public isActive: boolean;
+}

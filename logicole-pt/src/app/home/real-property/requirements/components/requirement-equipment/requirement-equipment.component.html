@@ -1,0 +1,144 @@
+<lc-expand-collapse
+  [collapsed]="assetsCollapsed"
+  [id]="'requirementAssets'"
+  headerTitle='Equipment'>
+  <div header="descriptionHeader" *ngIf="this.hasEditAssetsPermission">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editAssets"
+      title="Edit Equipment"
+      ariaLabel="Edit"
+      [isDisabled]="requirementsService.editingAnyComponent || requirementsService.readonlySelectedRequirement || !isEditable || hasInterimFacilityNumber"
+      (click)="editAssets()"
+      *ngIf="!editingAssets">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelAssets"
+      title="Cancel Edit Equipment"
+      ariaLabel="Cancel"
+      (click)="cancelEditAssets()"
+      *ngIf="!newRequirement && editingAssets">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveAssets"
+      title="Save Equipment"
+      ariaLabel="Save"
+      (click)="onConfirmSaveAssets()"
+      *ngIf="!newRequirement && editingAssets">
+    </lc-button>
+  </div>
+  <div section>
+    <div class="card-body">
+      <div *ngIf="!newRequirement && !editingAssets">
+        <table class="table table-striped table-sm m-0" aria-label="Selected Equipment">
+          <thead>
+          <tr>
+            <th scope="col">Equipment Identifier</th>
+            <th scope="col">Facility Name</th>
+            <th scope="col">Facility Number</th>
+            <th scope="col">Facility System</th>
+            <th scope="col">Facility Subsystem</th>
+            <th scope="col">Assembly Category</th>
+            <th scope="col">Nomenclature</th>
+            <th scope="col">Record Status</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let assets of this.assetsList; index as i">
+            <th scope="row" class="font-weight-normal" *ngIf="canViewSelectedAssets">
+              <a id="{{'assetIdentifier' + i}}"
+                 href="javascript:void(0);"
+                 title="View equipment details"
+                 aria-label="View equipment details"
+                 (click)="selectAssetSummary(assets)">
+                {{assets.identifier}}
+              </a>
+            </th>
+            <th scope="row" class="font-weight-normal" *ngIf="!canViewSelectedAssets">{{assets.identifier}}</th>
+            <td>{{assets.facilityRef.name}}</td>
+            <td>{{assets.facilityRef.facilityNumber}}</td>
+            <td>{{assets.facilitySystemRef.description}}</td>
+            <td>{{assets.facilitySubsystemRef.description}}</td>
+            <td>{{assets.assemblyCategoryRef.description}}</td>
+            <td>{{assets.nomenclatureRef.nomenclatureText}}</td>
+            <td [ngClass]="assets.isActive ? 'text-success' : 'text-danger'"><strong>{{assets.isAssetActiveFormatted}}</strong></td>
+          </tr>
+          <tr *ngIf="assetsList === null || assetsList.length === 0">
+            <td colspan="9" style="text-align: center;">No equipment found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <div *ngIf="newRequirement || editingAssets">
+        <div class="row">
+          <div class="col-12">
+            <div class="ml-0">
+              <lc-data-wrapper
+                  #availableAssetsTableWrapper
+                  [settings]="availableAssetsTableWrapperSettings"
+                  [pagingSelections]="availableAssetsPagingSelections"
+                  (allDataUpdated)="availableAssetsAllDataUpdated($event)"
+                  (dataDisplayUpdated)="availableAssetsDataUpdated($event)"
+                  (refreshButtonClicked)="loadAssets()">
+                <div class="table-responsive" tabindex="0">
+                  <lc-loading-icon *ngIf="loadingAssets"></lc-loading-icon>
+                  <table class="table table-striped table-sm m-0"
+                         *ngIf="!loadingAssets"
+                         [attr.aria-label]="availableAssetsTableWrapperSettings?.title"
+                         [attr.aria-rowcount]="(availableAssetsTableWrapperComponent?.recordCount || 0) + 1">
+                    <thead>
+                    <tr>
+                      <th scope="col">
+                        <lc-checkbox
+                          (change)="toggleAllCheckboxes(isAllSelected)"
+                          [(ngModel)]="isAllSelected"
+                          [ariaLabel]="'Click to select all or un-select all equipment'"
+                          checkBoxId="selectAllCheckbox"
+                          title="Click to select all or un-select all equipment">
+                        </lc-checkbox>
+                      </th>
+                      <th scope="col">Equipment Identifier</th>
+                      <th scope="col">Facility Name</th>
+                      <th scope="col">Facility Number</th>
+                      <th scope="col">Facility System</th>
+                      <th scope="col">Facility Subsystem</th>
+                      <th scope="col">Assembly Category</th>
+                      <th scope="col">Nomenclature</th>
+                      <th scope="col">Record Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr *ngFor="let asset of currentAvailableAssets; trackBy: trackById; index as i">
+                      <td>
+                        <lc-checkbox
+                          (change)='onCheckboxChange($event, asset)'
+                          [(ngModel)]="asset.selected"
+                          [ariaLabel]="'Click to select equipment ' + asset.identifier"
+                          checkBoxId="availableAssetsCheckbox{{i}}">
+                        </lc-checkbox>
+                      </td>
+                      <th scope="row" class="font-weight-normal">{{asset.identifier}}</th>
+                      <td>{{asset.facilityRef.name}}</td>
+                      <td>{{asset.facilityRef.facilityNumber}}</td>
+                      <td>{{asset.facilitySystemRef.description}}</td>
+                      <td>{{asset.facilitySubsystemRef.description}}</td>
+                      <td>{{asset.assemblyCategoryRef.description}}</td>
+                      <td>{{asset.nomenclatureRef.nomenclatureText}}</td>
+                      <td [ngClass]="asset.isActive ? 'text-success' : 'text-danger'"><strong>{{asset.isAssetActiveFormatted}}</strong></td>
+                    </tr>
+                    <tr *ngIf="currentAvailableAssets.length < 1">
+                      <td colspan="9" style="text-align: center;">No equipment found</td>
+                    </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </lc-data-wrapper>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>

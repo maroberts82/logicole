@@ -1,0 +1,122 @@
+<div>
+  <div *lcElementChecker="editElement">
+    <lc-button [buttonId]="'addingLookupButton'" *ngIf="addingLookup(); else addLookupTemplate" type="new"
+                text="New {{lookupTypeText}}"
+                title=""
+                classes="mb-2" (buttonClicked)="addLookup()"></lc-button>
+  </div>
+  <ng-template #addLookupTemplate>
+    <form #addLookupForm="ngForm">
+     <div class="card padding-5">
+       <div class="card-header">{{lookupTitleText}}
+       </div>
+       <div class="card-body">
+         <lc-text-input
+           inputId="newType{{lookupTypeText}}"
+           label="{{lookupTypeText}}"
+           name="newType{{lookupTypeText}}"
+           [hideLabel]="false"
+           [isRequired]="true"
+           [(ngModel)]="lookup.type"></lc-text-input>
+       </div>
+       <div class="card-footer">
+         <lc-button
+           [classes]="'float-left'"
+           buttonId="cancelSaveNewLookupButton"
+           type="cancel"
+           title=""
+           [isDisabled]="false"
+           (buttonClicked)="cancelSaveNewLookup()">
+         </lc-button>
+         <lc-button
+           [classes]="'float-right'"
+           buttonId="saveNewLookupButton"
+           type="save"
+           title=""
+           [isDisabled]="addLookupForm.invalid || !addLookupForm.dirty"
+           (buttonClicked)="saveNewLookup()">
+         </lc-button>
+       </div>
+     </div>
+   </form>
+ </ng-template>
+ <lc-data-wrapper #lookupWrapper
+                  [settings]="wrapperSettings"
+                  [pagingSelections]="paintTypePagingSelections"
+                  (dataDisplayUpdated)="dataDisplayUpdated($event)">
+   <div class="table-responsive" tabindex="0">
+     <form #lookupForm="ngForm" id="lookupForm" name="lookupForm">
+       <table class="table table-hover table-striped table-sm m-0"
+              [attr.aria-label]="wrapperSettings.title"
+              [attr.aria-rowcount]="lookupWrapperComponent.recordCount + 1">
+         <thead>
+         <tr>
+           <th scope="col">Type</th>
+           <th scope="col">Managed By</th>
+         </tr>
+         </thead>
+         <tbody>
+         <tr *ngFor="let lookup of lookups; index as i; trackBy: trackLookups">
+           <td *ngIf="isEditingThisRow(lookup); else viewType" tabindex="0" class="align-middle">
+             <lc-text-input
+               inputId="editType{{i}}"
+               label="{{lookupTypeText}} Type"
+               name="editType{{i}}"
+               [hideLabel]="true"
+               [isRequired]="true"
+               [(ngModel)]="lookups[i].type"></lc-text-input>
+           </td>
+           <ng-template #viewType>
+             <td tabindex="0" class="align-middle">{{lookup.type}}</td>
+           </ng-template>
+           <td class="align-middle">{{lookup.managedByNodeRef?.name || 'N/A'}}</td>
+           <td class="align-middle">
+             <div *lcElementChecker="editElement">
+              <span *ngIf="isEditingThisRow(lookup); else editButton" class="float-right">
+              <lc-button buttonId="saveButton{{i}}"
+                        type="save"
+                        title=""
+                        classes="btn-sm"
+                        [isDisabled]="lookupForm.invalid || !lookupForm.dirty"
+                        (buttonClicked)="saveClicked(lookup)"></lc-button>
+              <lc-button buttonId="cancelButton{{i}}"
+                        type="cancel"
+                        title=""
+                        classes="btn-sm"
+                        [isDisabled]="false"
+                        (buttonClicked)="cancelClicked()"></lc-button>
+              </span>
+               <ng-template #editButton>
+               <span *ngIf="hasManagePermission(lookup.managedByNodeRef)" class="float-right">
+                 <lc-button buttonId="editButton{{i}}"
+                            type="edit"
+                            title=""
+                            classes="btn-sm float-left"
+                            [isDisabled]="isEditingAnyRow()"
+                            (buttonClicked)="editClicked(lookup)"></lc-button>
+                 <lc-button buttonId="deleteLookupButton{{i}}"
+                            type="delete"
+                            title="Delete {{lookupTypeText}} Lookup"
+                            [titleAsTooltip]="true"
+                            tooltipPlacement="top"
+                            class="float-right"
+                            text=""
+                            (buttonClicked)="setDeletionLookup(lookup)"></lc-button>
+               </span>
+               </ng-template>
+              </div>
+           </td>
+         </tr>
+         <tr *ngIf="lookups && lookups.length === 0">
+           <td tabindex="0" class="align-middle" colspan="8">No records found</td>
+         </tr>
+        </tbody>
+      </table>
+    </form>
+  </div>
+ </lc-data-wrapper>
+ <lc-message-box messageBoxId="messageBox" #messageBox [title]="'Deletion Confirmation'"
+                 [message]="getDeletionConfirmationMessage()"
+                 [configuration]="messageConfig" (buttonClicked)="confirmDeletion($event)"></lc-message-box>
+</div>
+

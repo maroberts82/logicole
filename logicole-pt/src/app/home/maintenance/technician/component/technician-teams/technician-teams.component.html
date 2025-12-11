@@ -1,0 +1,113 @@
+<ng-container *ngIf="technician">
+  <lc-data-wrapper #teamAssignmentsDataWrapper
+                   lcObserveVisibility
+                   [isLoading]="isLoading"
+                   (visible)="loadTeams(technician)"
+                   [settings]="teamAssignmentsDataWrapperSettings"
+                   (dataDisplayUpdated)="displayedTeamAssignments=$event">
+    <form #teamAssignmentForm="ngForm" id="teamAssignmentForm" name="teamAssignmentForm">
+      <div id="teamAssignmentTable" class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="teamAssignmentsDataWrapperSettings.title"
+               [attr.aria-rowcount]="teamAssignmentsDataWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th id="descriptionHeader" scope="col">Name</th>
+            <th id="leadHeader" scope="col">Lead</th>
+            <th id="primaryHeader" scope="col">Primary Assignment</th>
+            <th id="dateAssignedHeader" scope="col">Date Assigned</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr *ngIf="newTeamAssignment" role="row">
+            <td role="cell">
+              <lc-dropdown inputId="team"
+                           name="team"
+                           bindLabel="name"
+                           label="Team"
+                           [hideLabel]="true"
+                           loadingText="Loading ..."
+                           [loading]="isLoadingAvailableTeams"
+                           [options]="availableTeams"
+                           [isRequired]="true"
+                           [(ngModel)]="newTeamAssignment.maintenanceTeamRef">
+              </lc-dropdown>
+            </td>
+            <td role="cell">
+              {{newTeamAssignment.isTeamLead | dmlesTrueFalse}}
+            </td>
+            <td role="cell">
+              <lc-checkbox name="newIsPrimary"
+                           checkBoxId="newIsPrimary"
+                           ariaLabel="Team Assignment Primary"
+                           title="New Team Assignment is Primary"
+                           [(ngModel)]="newTeamAssignment.isPrimaryAssignment"></lc-checkbox>
+            </td>
+            <td role="cell">
+              {{newTeamAssignment.dateAssigned | dmlesDate}}
+              <div class="float-right">
+                <lc-inline-edit-delete-buttons
+                  buttonId="newTeamAssignment"
+                  label="Team Assignment"
+                  [isAllowedToEdit]="isAllowedToEdit"
+                  [record]="newTeamAssignment"
+                  (cancelEdit)="onCancelNew()"
+                  (save)="onSaveNew()"></lc-inline-edit-delete-buttons>
+              </div>
+            </td>
+          </tr>
+          <tr *ngFor="let teamAssignment of displayedTeamAssignments; index as i; trackBy: trackBy"
+              role="row">
+            <td role="cell">
+              <a href="javascript:void(0)" (click)="onViewTeam(teamAssignment)">
+                {{teamAssignment.maintenanceTeamRef.name}}
+              </a>
+            </td>
+            <td role="cell">
+              {{teamAssignment.isTeamLead | dmlesTrueFalse}}
+            </td>
+            <td role="cell">
+              <ng-container *ngIf="!teamAssignment.isMarkedForEdit">
+                {{teamAssignment.isPrimaryAssignment | dmlesTrueFalse}}
+              </ng-container>
+              <ng-container *ngIf="teamAssignment.isMarkedForEdit">
+                <lc-checkbox name="isPrimary"
+                             checkBoxId="isPrimary"
+                             ariaLabel="Team Assignment"
+                             title="New Team Assignment is Primary"
+                             [(ngModel)]="teamAssignment.isPrimaryAssignment"></lc-checkbox>
+              </ng-container>
+            </td>
+            <td role="cell">
+              {{teamAssignment.dateAssigned | dmlesDate}}
+              <div class="float-right">
+                <lc-inline-edit-delete-buttons
+                  buttonId="teamAssignment{{i}}"
+                  message="Team Assignment"
+                  label="Team Assignment"
+                  [isAllowedToEdit]="isAllowedToEdit && !teamAssignment.isPrimaryAssignment"
+                  [isAllowedToDelete]="isAllowedToEdit"
+                  [isEditDisabled]="isEditDisabled"
+                  [record]="teamAssignment"
+                  (edit)="onEdit()"
+                  (cancelEdit)="onCancelEdit()"
+                  (save)="onSave($event)"
+                  (remove)="onRemove()"
+                  (cancelRemove)="onCancelRemove()"
+                  (confirmRemove)="onConfirmRemove($event)"></lc-inline-edit-delete-buttons>
+              </div>
+            </td>
+          </tr>
+          <tr
+            *ngIf="displayedTeamAssignments && displayedTeamAssignments.length === 0 && !newTeamAssignment"
+            role="row">
+            <td role="cell" tabindex="0"
+                class="text-center" colspan="4">No records found
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </lc-data-wrapper>
+</ng-container>

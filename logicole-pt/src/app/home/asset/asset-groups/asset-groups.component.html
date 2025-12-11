@@ -1,0 +1,81 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Equipment Groups page loaded</span>
+  <lc-left-side-panel [panelWidth]="'400px'">
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <lc-search-input
+        [newButtonElementCheck]="createElement"
+        newButtonTitle="Click to create a new Equipment Group"
+        newButtonId="newAssetGroupButton"
+        newButtonText="New"
+        inputId="assetGroupSearchInput"
+        inputPlaceholder="Enter search criteria that describes the equipment group(s) you would like to see"
+        [inputSearchText]="searchInput"
+        (newCallback)="createNewAssetGroup()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <div class="mt-2" *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><em class="fas fa-info-circle"></em> {{maxRecordInfoMessage}}</p>
+        <lc-data-wrapper #assetGroupSearchResultsWrapper
+                         [settings]="assetGroupSearchResultsWrapperSettings"
+                         [pagingSelections]="assetGroupsPagingSelections"
+                         [isLoading]="isSearchingAssetGroupsRecord"
+                         (dataDisplayUpdated)="assetGroupsRecordDataUpdated($event)"
+                         (headerButtonClicked)="onHeaderButtonClick($event)"
+                         (refreshButtonClicked)="executeSearch()">
+          <table id="assetGroupTable" class="table table-striped table-sm m-0" role="table" aria-label="Asset Groups">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th *ngIf="isMultiSelectEnabled" role="columnheader" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox checkBoxId="selectAllCheckbox"
+                             ariaLabel="Click to select all or un-select all"
+                             title="Click to select all or un-select all"
+                             (change)="onSelectAllSwitchClick()"
+                             [(ngModel)]="isAllSelected">
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Name</th>
+              <th role="columnheader" scope="col">Site</th>
+              <th role="columnheader" scope="col">Facility</th>
+              <th role="columnheader" scope="col">Nomenclature</th>
+              <th role="columnheader" scope="col">Risk Factor</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" *ngFor="let record of assetGroupService.assetGroupSearchResults; trackBy: trackAssetGroupsRecords; index as i" id="{{'assetGroupRecord' + i}}">
+              <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+                <lc-checkbox checkBoxId="checkBox{{i}}"
+                             ariaLabel="{{'Select ' + record.assetGroupName}}"
+                             [(ngModel)]="record.selected"
+                             (change)="assetManagementBulkUpdateService.onSelectedEquipmentGroupChange(record.selected, record)">
+                </lc-checkbox>
+              </td>
+              <td role="cell">
+                <a href="javascript:void(0);"
+                   title="View Equipment Group details"
+                   (click)="viewAssetGroupsRecordDetails(record)">
+                  {{record.assetGroupName}}
+                </a>
+              </td>
+              <td role="cell">{{record.installationSiteRef?.name}}</td>
+              <td role="cell">{{record.facilityRef?.name}}</td>
+              <td role="cell">{{record.nomenclatureRef?.nomenclatureCode + ' - ' + record.nomenclatureRef?.nomenclatureText}}</td>
+              <td role="cell">{{record.riskFactor}}</td>
+            </tr>
+            <tr *ngIf="assetGroupService.assetGroupSearchResults === null || assetGroupService.assetGroupSearchResults.length === 0">
+              <td colspan="12" class="text-center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

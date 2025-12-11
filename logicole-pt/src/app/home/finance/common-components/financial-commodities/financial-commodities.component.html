@@ -1,0 +1,182 @@
+<div class="row pt-3 pb-1">
+  <div class="col col-lg">
+    <button *ngIf="!showNewCommodityCode" id="fccShowAddButton" type="button"
+            class="btn btn-primary animated fadeInLeft pt-1 pb-1"
+            title="Add Financial Commodity Code(s) to the list"
+            (click)="onShowAddFcc()">
+      <i class="fas fa-plus"></i> Add Commodity Code
+    </button>
+    <button *ngIf="showNewCommodityCode" id="fccCloseAddButton" type="button"
+            class="btn btn-primary animated fadeInLeft pt-1 pb-1"
+            title="Stop adding Financial Commodity Code(s) to the list"
+            (click)="onCancelAddFcc()">
+      <i class="fas fa-times"></i> Cancel
+    </button>
+    <div class="btn-group float-right">
+      <button class="btn btn-primary pt-1 pb-1"
+        (click)="onValidateAllFundingNodeTargets()">
+        <i class="fas"></i> Validate
+      </button>
+      <button class="btn btn-primary pt-1 pb-1 ml-1 mr-1" (click)="expandDetails()">
+        <i class="fas fa-caret-down"></i> Expand All
+      </button>
+      <button class="btn btn-primary pt-1 pb-1" (click)="collapseDetails()">
+        <i class="fas fa-caret-right"></i> Collapse All
+      </button>
+    </div>
+  </div>
+</div>
+<div *ngIf="showNewCommodityCode" class="card">
+  <div class="card-body alert-secondary pt-1 pb-1">
+    <div class="row mb-0">
+      <div class="col-5 pr-0">
+        <div class="form-group">
+          <label for="newFccCode" class="bold no-bottom-margin">Commodity Code
+            <span aria-hidden="true" class="text-danger"> *</span>
+          </label>
+          <select class="form-control" id="newFccCode" name="newFccCode" required
+                  [(ngModel)]="selectedFundingCategory"
+                  (change)="onSelectFcc(selectedFundingCategory)" aria-live="assertive">
+            <option *ngFor="let fcc of commodityCodeList | categoryFilterPipe:selectedCommodityCodes | orderBy:'financialCommodityCode'"
+                    [ngValue]="fcc">{{fcc.commodityCodeRef?.code}} - {{fcc.commodityCodeRef?.name}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="col-4 pr-0">
+        <div *ngIf="selectedFundingCategory" class="form-group">
+          <label for="newFccObjectClass" class="bold no-bottom-margin">Object Class</label>
+          <input type="text" class="form-control" id="newFccObjectClass" name="newFccObjectClass" disabled
+                 [(ngModel)]="selectedFundingCategory.commodityCodeRef.commodityClassName"/>
+        </div>
+      </div>
+      <div class="col-2 pr-0">
+        <div *ngIf="selectedFundingCategory" class="form-group">
+          <lc-target-currency-input inputId="newFccTarget"
+                                    [title]="'Financial Commodity Target'" [label]="'Target'"
+                                    [isRequired]="true" [isReadOnly]="false" [showLabel]="true"
+                                    [data]="selectedFundingCategory.target"
+                                    (callback)="selectedFundingCategory.target = $event">
+          </lc-target-currency-input>
+        </div>
+      </div>
+      <div *ngIf="selectedFundingCategory" class="col-1">
+        <lc-button classes="float-left mt-3" type="save" text="Add"
+                   (click)="onAddFccToFundingNode()"
+                   [buttonId]="'saveNewFcc'"
+                   [title]="'Add Commodity Code'">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+</div>
+<lc-data-wrapper #financialCommoditiesWrapper
+                 [dataList]="categories"
+                 [settings]="financialCommoditiesWrapperSettings"
+                 (dataDisplayUpdated)="onFinancialCommoditiesDisplayUpdated($event)"
+                 [pagingSelections]="financialCommoditiesPagingSelections">
+  <div class="table-responsive">
+    <span *ngIf="!isCategoryTargetTotalValid" class="text-danger text-italic">{{commodityError}}</span>
+    <table role="table" class="table table-sm table-striped"
+           [attr.aria-label]="financialCommoditiesWrapperSettings.title"
+           [attr.aria-rowcount]="financialCommoditiesWrapper.recordCount + 1">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Financial Commodity Code</th>
+          <th role="columnheader" scope="col">Financial Commodity Type</th>
+          <th role="columnheader" scope="col">Name</th>
+          <th role="columnheader" scope="col">Object Class</th>
+          <th role="columnheader" scope="col">Type</th>
+          <th role="columnheader" scope="col">Target ({{commodityTargetsTotal | currency}})</th>
+          <th role="columnheader" scope="col">Available Balance<lc-icon-balance [displayText]="balanceFormula"></lc-icon-balance></th>
+          <th role="columnheader" scope="col"></th>
+        </tr>
+      </thead>
+      <tbody *ngIf="!hasFundingCategories()" role="rowgroup">
+        <tr role="row">
+          <td colspan="8" role="cell">No results to show</td>
+        </tr>
+      </tbody>
+      <tbody *ngIf="categories?.length > 0" role="rowgroup">
+        <ng-container *ngFor="let cardRecord of categories; index as i">
+          <tr role="row">
+            <td role="cell" class="row-hover"
+                 [title]="(expandedDetailsFlag[i]) ? 'Show less detail':'Show more detail'">
+              <a class="fas text-decoration-none commodity-code"
+                 data-toggle="collapse"
+                 aria-expanded="false"
+                 [attr.data-target]="'#viewCommodityDetails'+i"
+                 [attr.aria-controls]="'viewCommodityDetails'+i"
+                 [ngClass]="(expandedDetailsFlag[i]) ? 'fa-caret-down':'fa-caret-right'"
+                 (click)="iconChange(i)">
+                <span ><strong> {{cardRecord.commodityCodeRef?.code}}</strong></span>
+              </a>
+            </td>
+            <td role="cell">{{cardRecord.commodityCodeRef?.commodityType}}</td>
+            <td role="cell">{{cardRecord.commodityCodeRef?.name}}</td>
+            <td role="cell">{{cardRecord.commodityCodeRef?.commodityClassName}}</td>
+            <td role="cell">{{cardRecord.commodityCodeRef?.type}}</td>
+              <td role="cell">
+                <lc-target-currency-input [data]="cardRecord.target"
+                                          [title]="'Financial Commodity Target'"
+                                          [inputId]="'commodityTarget'+i"
+                                          [isRequired]="false"
+                                          [isReadOnly]="!allowCategoryTargets"
+                                          [showParent]="showParent" [showLabel]="false"
+                                          [hasParentTarget]="hasParentTarget"
+                                          [hasParentAvailableBalance]="false"
+                                          [parentTarget]="cardRecord.parentTarget"
+                                          [totalUsage]="cardRecord.balances.total"
+                                          (callback)="onCallBack($event, cardRecord)"
+                                          (isValueValid)="isCategoryTargetValid = $event"
+                                          (change)="onCheckFinancialCommodityCodeData()">
+                </lc-target-currency-input>
+              </td>
+              <td role="cell">{{cardRecord.target - cardRecord.balances.total | currency}}</td>
+              <td role="cell">
+                <lc-button [buttonId]="'fccRemoveButton'" classes="float-right" type="delete" text=""
+                           [isDisabled]="cardRecord.balances.total !== 0"
+                           (click)="onRemoveFundingNodeFcc(cardRecord)"
+                           [title]="'Remove this Financial Commodity Code from the list'">
+                </lc-button>
+              </td>
+          </tr>
+          <ng-container [ngTemplateOutlet]="fundingCategoryBalancesTemplate"
+                        [ngTemplateOutletContext]="{categoryBalances: cardRecord.balances, categoryIndex: i}">
+          </ng-container>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>
+<ng-template #fundingCategoryBalancesTemplate let-categoryBalances="categoryBalances" let-categoryIndex="categoryIndex">
+  <tr id="{{'viewCommodityDetails'+categoryIndex}}" role="row" [ngClass]="(expandedDetailsFlag[categoryIndex]) ? 'collapse.show':'collapse'">
+    <td role="cell" colspan="8" class="row-selected">
+      <table class="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Commitments</th>
+            <th role="columnheader" scope="col">Obligations</th>
+            <th role="columnheader" scope="col">Expenses</th>
+            <th role="columnheader" scope="col">Credits</th>
+            <th role="columnheader" scope="col">Surcharges</th>
+            <th role="columnheader" scope="col">Reimbursable Sales</th>
+            <th role="columnheader" scope="col">Non-Reimbursable Sales</th>
+            <th role="columnheader" scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr role="row">
+          <td role="cell">{{categoryBalances.commitments | currency}}</td>
+          <td role="cell">{{categoryBalances.obligations | currency}}</td>
+          <td role="cell">{{categoryBalances.expenses | currency}}</td>
+          <td role="cell">{{categoryBalances.credits | currency}}</td>
+          <td role="cell">{{categoryBalances.surcharges | currency}}</td>
+          <td role="cell">{{categoryBalances.rSales | currency}}</td>
+          <td role="cell">{{categoryBalances.nSales | currency}}</td>
+          <td role="cell">{{categoryBalances.total | currency}}</td>
+        </tr>
+        </tbody>
+      </table>
+    </td>
+  </tr>
+</ng-template>

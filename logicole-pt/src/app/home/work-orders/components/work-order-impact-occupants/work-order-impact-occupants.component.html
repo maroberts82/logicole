@@ -1,0 +1,101 @@
+<div class="card">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text pr-2">Impact Occupants</span>
+    <lc-button *ngIf="workOrderService.editingImpacts"
+               buttonId="newOccupantButton"
+               type="new"
+               (click)="onNew()"></lc-button>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive" tabindex="0">
+      <table id="impactOccupantTable" role="table" aria-label="Impact Occupants"
+             [attr.aria-rowcount]="workOrderService.currentImpact.impactOccupants.length"
+             class="table table-striped mb-0">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col" style="width: 30%;">Department ID - Name</th>
+          <th role="columnheader" scope="col" style="width: 30%;">Service ID - Name</th>
+          <th role="columnheader" scope="col" style="width: 30%;">POC</th>
+          <th role="columnheader" scope="col" style="width: 25%">Date</th>
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr role="row" id="impactOccupantRow{{i}}"
+            *ngFor="let impactOccupant of workOrderService.currentImpact.impactOccupants; trackBy: trackById; index as i">
+          <ng-container *ngIf="workOrderService.editingImpacts">
+            <td role="cell">
+              <lc-dropdown id="departmentId{{i}}"
+                           inputId="departmentInputId{{i}}"
+                           name="department{{i}}"
+                           placeHolder="Choose A Department"
+                           loadingText="Loading..."
+                           bindLabel="departmentIdDepartmentName"
+                           bindValue="departmentId"
+                           [options]="departmentList"
+                           [loading]="occupantRefsLoading"
+                           [hideLabel]="true"
+                           [multiple]="false"
+                           [virtualScroll]="true"
+                           (valueChange)="onOccupantDepartmentChanged(impactOccupant, $event)"
+                           [(ngModel)]="impactOccupant.occupantRef.departmentId"></lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-dropdown id="customerId{{i}}"
+                           inputId="customerInputId{{i}}"
+                           placeHolder="Choose A Service"
+                           loadingText="Loading..."
+                           bindLabel="customerIdCustomerName"
+                           bindValue="customerId"
+                           [options]="impactOccupant.customerList"
+                           [loading]="occupantRefsLoading"
+                           [hideLabel]="true"
+                           [multiple]="false"
+                           [virtualScroll]="true"
+                           (valueChange)="onOccupantCustomerChanged(impactOccupant, $event)"
+                           [(ngModel)]="impactOccupant.occupantRef.customerId"></lc-dropdown>
+            </td>
+            <td role="cell">
+              <lc-text-input inputId="impactPoc{{i}}"
+                             label="Point of Contact"
+                             [hideLabel]="true"
+                             [(ngModel)]="impactOccupant.pointOfContact"></lc-text-input>
+            </td>
+            <td role="cell">
+              <lc-date-input inputId="impactOccupantDate{{i}}"
+                             label="Impact Occupant Date"
+                             [hideLabel]="true"
+                             [(ngModel)]="impactOccupant.date"></lc-date-input>
+            </td>
+            <td role="cell" class="text-right pr-2">
+              <lc-delete-button-set
+                (deleteCallback)="impactOccupant.isMarkedForDelete = true"
+                (removeCallback)="onRemove(i)"
+                (undoCallback)="impactOccupant.isMarkedForDelete = false"
+                [recordIndex]="i"
+                [showDeleteButton]="!impactOccupant.isMarkedForDelete && !impactOccupant.isNewOccupant"
+                [showMarkedForDeleteAndUndoButton]="impactOccupant.isMarkedForDelete"
+                [showRemoveButton]="!impactOccupant.isMarkedForDelete && impactOccupant.isNewOccupant"
+                [uniqueIdPrefix]="'deleteImpactOccupantButton'"
+                [uniqueTextDescription]="'Impact Occupant'">
+              </lc-delete-button-set>
+            </td>
+          </ng-container>
+          <ng-container *ngIf="!workOrderService.editingImpacts">
+            <td role="cell">{{impactOccupant.departmentIdNameDisplay}}</td>
+            <td role="cell">{{impactOccupant.serviceIdNameDisplay}}</td>
+            <td role="cell">{{impactOccupant.pointOfContact}}</td>
+            <td role="cell">{{impactOccupant.date | dmlesDate}}</td>
+            <td role="cell"></td>
+          </ng-container>
+        </tr>
+        <tr
+          *ngIf="!workOrderService.currentImpact.impactOccupants || !workOrderService.currentImpact?.impactOccupants.length">
+          <td colspan="5" class="text-center">
+            No records found
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

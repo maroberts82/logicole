@@ -1,0 +1,99 @@
+<form #resourcesForm="ngForm" id="resourcesForm" name="resourcesForm">
+  <div class="card">
+    <div class="card-header">
+      <span role="heading" aria-level="2" class="h5 pt-1 mb-0 mr-2 float-left">Resources</span>
+      <ng-container *ngIf="canEdit">
+        <lc-button buttonId="resourceNewButton" type="new"
+                   (click)="onNew()"
+                   ariaLabel="New Resource"
+                   *ngIf="!editMode || maintenanceProcedureService.newMaintenanceProcedure || !maintenanceProcedureService.isSectionBeingEdited"></lc-button>
+        <div class="float-right" *ngIf="!maintenanceProcedureService.newMaintenanceProcedure">
+          <lc-button buttonId="resourceSaveButton"
+                     type="save"
+                     (click)="onSave()"
+                     ariaLabel="Save Resources"
+                     *ngIf="editMode"></lc-button>
+          <lc-button buttonId="resourceCancelButton" type="cancel"
+                     (click)="onCancel()"
+                     ariaLabel="Cancel Resources Edit"
+                     *ngIf="editMode"></lc-button>
+        </div>
+      </ng-container>
+    </div>
+    <div class="card-body p-0" id="resourceBody">
+      <div class="table-responsive" tabindex="0">
+        <table id="resourcesTable" class="table table-striped table-sm m-0" aria-label="Resources" [attr.aria-rowcount]="resources.length">
+          <thead>
+          <tr>
+            <th scope="col" style="width: 240px;">Name<span *ngIf="editMode || (maintenanceProcedureService.newMaintenanceProcedure && (resources?.length || 0) > 0)" class="text-danger"> *</span></th>
+            <th scope="col">Description<span *ngIf="editMode || (maintenanceProcedureService.newMaintenanceProcedure && (resources?.length || 0) > 0)" class="text-danger"> *</span></th>
+            <td style="width: 80px;"></td>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let resource of resources; index as index; trackBy: trackIndex" id="resources-row{{index}}">
+            <th scope="row" class="font-weight-normal">
+              <div *ngIf="!resource.isMarkedForEdit && !maintenanceProcedureService.newMaintenanceProcedure">{{resource.name}}</div>
+              <div *ngIf="resource.isMarkedForEdit || maintenanceProcedureService.newMaintenanceProcedure" class="form-group">
+                <lc-text-input inputId="resourceName{{index}}"
+                               label="Resource Name"
+                               name="resourceName{{index}}"
+                               [hideLabel]="true"
+                               [isRequired]="true"
+                               [charLimit]="80"
+                               [lcValue]="resource.name"
+                               [(ngModel)]="resource.name">
+                </lc-text-input>
+              </div>
+            </th>
+            <td>
+              <div *ngIf="!resource.isMarkedForEdit && !maintenanceProcedureService.newMaintenanceProcedure">{{resource.description}}</div>
+              <div *ngIf="resource.isMarkedForEdit || maintenanceProcedureService.newMaintenanceProcedure" class="form-group">
+                <lc-text-area-input inputId="resourceDescription{{index}}"
+                                    name="resourceDescription{{index}}"
+                                    label="Resource Description"
+                                    [hideLabel]="true"
+                                    [rows]="4"
+                                    [isRequired]="true"
+                                    [charLimit]="500"
+                                    [(ngModel)]="resource.description">
+                </lc-text-area-input>
+              </div>
+            </td>
+            <td>
+              <div *ngIf="canEdit && !editMode" class="col-4 text-right">
+                <div *ngIf="!resource.isMarkedForDelete && !showDeleteActions" class="btn-group center-block" role="group" aria-label="resourceActions">
+                  <ng-container *ngIf="!maintenanceProcedureService.newMaintenanceProcedure">
+                    <lc-button (buttonClicked)="onEditRow(resource)" [buttonId]="'resource' + index"
+                               [otherUseBtnPrimary]="false" classes="btn-link p-0" icon="fa-edit" title="Edit Resource"
+                               type="other">
+                    </lc-button>
+                    <span class="vertical-line-right mr-2 ml-2"></span>
+                  </ng-container>
+                  <lc-button (buttonClicked)="onDelete(resource, true)" [buttonId]="'deleteResource' + index"
+                             [otherUseBtnPrimary]="false" classes="btn-link p-0" icon="fa-trash" title="Delete Resource"
+                             type="other">
+                  </lc-button>
+                </div>
+                <div *ngIf="resource.isMarkedForDelete" class="btn-group center-block" role="group" aria-label="resourceActions">
+                  <lc-button classes="btn-link p-0" (buttonClicked)="onDelete(resource, false)"
+                     title="Cancel Delete" type="other" [otherUseBtnPrimary]="false" icon="fa-times">
+                  </lc-button>
+                  <span class="vertical-line-right mr-2 ml-2"></span>
+                  <lc-button (buttonClicked)="onDeleteConfirmation()" [buttonId]="'deleteConfirmation' + index"
+                             [otherUseBtnPrimary]="false" classes="btn-link p-0" icon="fa-check" title="Confirm Delete"
+                             type="other">
+                  </lc-button>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="resources == null || resources.length === 0">
+            <td colspan="3" class="text-center">No resources</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</form>

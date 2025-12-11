@@ -1,0 +1,137 @@
+<div class="card animated fadeIn">
+  <div class="card-header lc-card-header text-white bg-gradient-secondary">
+    <h4 class="lc-card-header-text">Asset Review - Internal Assemblage Transfer of Items</h4>
+  </div>
+  <div class="card-body">
+    <div class="form-group col-12 pt-12">
+      <div>
+        <h4>{{catalogSearchService.selectedNonCatalogSearchItem.item.longItemDescription}} by {{catalogSearchService.selectedNonCatalogSearchItem.item.manufacturer}}</h4>
+      </div>
+    </div>
+    <div class="mt-2">
+      <lc-data-wrapper
+        #assemblageTransferToWrapper
+        [settings]="assemblageTransferToWrapperSettings">
+        <table id="assemblageTransferToTable" role="table"
+               class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="assemblageTransferToWrapperSettings.title">
+          <thead role="rowgroup">
+          <tr>
+            <th role="columnheader" scope="col">Assemblage</th>
+            <th role="columnheader" scope="col">Customer Item Identifier</th>
+            <th role="columnheader" scope="col">Enterprise Product Identifier</th>
+            <th role="columnheader" scope="col">Item Description</th>
+            <th role="columnheader" scope="col">Order Quantity</th>
+            <th role="columnheader" scope="col">Location</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row" id="'assemblageTransferToSection'">
+              <td role="cell">{{catalogSearchService.selectedNonCatalogSearchItem.assemblageRef.identifier}} {{catalogSearchService.selectedNonCatalogSearchItem.assemblageRef.increment}}
+                {{catalogSearchService.selectedNonCatalogSearchItem.assemblageRef.instance}} {{catalogSearchService.selectedNonCatalogSearchItem.assemblageRef.subAssemblage}}</td>
+              <td role="cell">{{catalogSearchService.selectedNonCatalogSearchItem.catalog.catalogItemIdentifier}}</td>
+              <td role="cell">{{catalogSearchService.selectedNonCatalogSearchItem.item.enterpriseProductIdentifier}}</td>
+              <td role="cell">{{catalogSearchService.selectedNonCatalogSearchItem.item.shortItemDescription}}</td>
+              <td role="cell">{{catalogSearchService.selectedNonCatalogSearchItem.orderQuantity}}</td>
+              <td>
+                <div class="form-group" style="min-width: 250px">
+                  <lc-dropdown inputId="storageAreaLocationsSelect"
+                               name="storageAreaLocationsSelect"
+                               label="Location"
+                               bindLabel="displayText"
+                               ngDefaultControl
+                               [disabled]="false"
+                               [isRequired]="true"
+                               [hideLabel]="true"
+                               [options]="catalogSearchService.inventoryStorageLocationRefs"
+                               [(ngModel)]="transferToLocation"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true">
+                  </lc-dropdown>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </lc-data-wrapper>
+    </div>
+    <div class="mt-2">
+      <lc-data-wrapper
+        #assemblageTransferWrapper
+        [isLoading]="areResultsLoading"
+        [settings]="assemblageTransferWrapperSettings"
+        [dataList]="catalogSearchService.displayAssemblageAssetReviewLocationDetails"
+        (dataDisplayUpdated)="assemblageTransferDataDisplayUpdated($event)">
+        <table id="assemblageTransferResultsTable" role="table"
+               class="table table-hover table-striped table-sm m-0"
+               *ngIf="!areResultsLoading"
+               [attr.aria-label]="assemblageTransferWrapperSettings.title">
+          <thead role="rowgroup">
+            <tr>
+              <th role="columnheader" scope="col">Assemblage</th>
+              <th role="columnheader" scope="col">Customer Item Identifier</th>
+              <th role="columnheader" scope="col">Enterprise Product Identifier</th>
+              <th role="columnheader" scope="col">Item Description</th>
+              <th role="columnheader" scope="col">Location</th>
+              <th role="columnheader" scope="col">Stratification</th>
+              <th role="columnheader" scope="col">Lot Number</th>
+              <th role="columnheader" scope="col">Manufacturer Name</th>
+              <th role="columnheader" scope="col">Expired Date</th>
+              <th role="columnheader" scope="col">Allow Quantity</th>
+              <th role="columnheader" scope="col">On Hand Quantity</th>
+              <th role="columnheader" scope="col">Transfer Quantity </th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row" id="{{'assemblageTransferSection' + i}}" *ngFor="let location of this.displayAssemblageAssetReviewLocationDetails; trackBy: trackActiveAssemblageTransferSectionSummary; index as i">
+              <td role="cell">{{location.assemblage}}</td>
+              <td role="cell">{{location.customerItemIdentifier}}</td>
+              <td role="cell">{{location.enterpriseProductIdentifier}}</td>
+              <td role="cell">{{location.itemDescription}}</td>
+              <td role="cell">{{location.location}}</td>
+              <td role="cell">{{location.stratificationRef.name}}</td>
+              <td role="cell">{{location.lotNumber}}</td>
+              <td role="cell">{{location.manufacturerName}}</td>
+              <td role="cell">{{location.expiredDate | dmlesDate}}</td>
+              <td role="cell">{{location.allowQuantity}}</td>
+              <td role="cell">{{location.onHandQuantity}}</td>
+              <td>
+                <lc-number-input
+                  inputId="transferQuantity{{i}}"
+                  label="Transfer Quantity:"
+                  hideLabel="true"
+                  title="Transfer Quantity"
+                  [minimumValue]="minTransferQuantity"
+                  [maximumValue]="location.onHandQuantity"
+                  [(ngModel)]="location.transferQuantity">
+                </lc-number-input>
+              </td>
+            </tr>
+            <tr *ngIf="this.displayAssemblageAssetReviewLocationDetails?.length === 0">
+              <td class="text-center" colspan="12">No records found</td>
+            </tr>
+          </tbody>
+        </table>
+      </lc-data-wrapper>
+    </div>
+
+  </div>
+  <div class="card-footer clearfix">
+    <div class="col-md-12">
+      <lc-button
+        type="back"
+        (buttonClicked)="goBack()"
+        buttonId="backButton">
+      </lc-button>
+      <lc-button
+        type="save"
+        classes="float-right"
+        (buttonClicked)="saveTransfer()"
+        buttonId="saveButton">
+      </lc-button>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,37 @@
+<ui-view>
+
+  <lc-button *ngIf="!showDetailPanel" type="new" text="New Product Type" classes="mb-2"
+             (buttonClicked)="addNewProductType()"
+             [titleAsTooltip]="true" tooltipPlacement="top"></lc-button>
+
+  <lc-product-type-detail #productTypeDetailComponent (canceled)="hideDetailPanel()" (saved)="submit($event)"
+                               (deleted)="delete($event)" [productType]="selectedProductType">
+  </lc-product-type-detail>
+  <div class="mt-2">
+    <lc-data-wrapper #productTypeWrapper
+                     [isLoading]="isLoading"
+                     [settings]="wrapperSettings"
+                     (refreshButtonClicked)="onRefreshClick()"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0" *ngIf="productTypes">
+        <table role="table" class="table table-hover table-striped table-sm m-0 table-clickable"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="productTypeWrapperComponent.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Product Type</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row" (click)="showDetails(productType)" *ngFor="let productType of productTypes;">
+            <td role="cell">{{productType.productType}}</td>
+          </tr>
+          <tr role="row" *ngIf="productTypes === null || productTypes.length === 0">
+            <td role="cell" colspan="3" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

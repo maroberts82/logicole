@@ -1,0 +1,86 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="wrapperId + 'Section'"
+  headerTitle="{{discrepancyType}}">
+  <div class="p-1" section>
+    <lc-data-wrapper
+        #discrepanciesWrapper
+        [pagingSelections]="discrepanciesPagingSelections"
+        [settings]="discrepanciesWrapperSettings"
+        (allDataUpdated)="discrepanciesAllDisplayUpdated($event)"
+        (dataDisplayUpdated)="discrepanciesDataDisplayUpdated($event)"
+        (headerButtonClicked)="onHeaderButtonClicked($event)"
+        (refreshButtonClicked)="loadDiscrepancies()">
+      <ng-container>
+        <div class="table-responsive" tabindex="0">
+          <lc-loading-icon *ngIf="isLoading">
+          </lc-loading-icon>
+          <table *ngIf="!isLoading"
+                 class="table table-hover table-striped table-sm m-0"
+                 [attr.aria-label]="discrepanciesWrapperSettings.title"
+                 [attr.aria-rowcount]="getRecordCount(discrepanciesWrapper)">
+            <thead>
+            <tr>
+              <th *ngIf="isAdvancedOptionsEnabled" scope="col" class="switch-column">
+                <lc-checkbox
+                  checkBoxId="selectAllCheckbox"
+                  ariaLabel="Click to select all or un-select all"
+                  title="Click to select all or un-select all"
+                  (change)="toggleAllCheckboxes(isAllSelected)"
+                  [(ngModel)]="isAllSelected"
+                >
+                </lc-checkbox>
+              </th>
+              <th scope="col">Room Number</th>
+              <th scope="col">Discrepancy Type</th>
+              <th scope="col">Database Area</th>
+              <th scope="col">Floor Plan Area</th>
+              <th scope="col">Area Difference</th>
+              <th scope="col">Database Perimeter</th>
+              <th scope="col">Floor Plan Perimeter</th>
+              <th scope="col">Perimeter Difference</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let roomDiscrepancy of currentPageDiscrepancies; index as i">
+              <td *ngIf="isAdvancedOptionsEnabled">
+                <lc-checkbox
+                  ariaLabel="Click to select the record"
+                  checkBoxId="discrepancyCheckbox{{i}}"
+                  title="Click to select the record"
+                  [(ngModel)]="roomDiscrepancy.selected"
+                >
+                </lc-checkbox>
+              </td>
+              <th scope="row" *ngIf="roomDiscrepancy.discrepancyType !== NO_DATABASE_DISCREPANCY_DESCRIPTION" class="font-weight-normal">
+                <a id="{{'discrepancyRoomNumber' + i}}"
+                   href="javascript:void(0);"
+                   title="View space details"
+                   (click)="goToSpaceDetails(roomDiscrepancy.roomNumber)">
+                  {{roomDiscrepancy.roomNumber}}
+                </a>
+              </th>
+              <th scope="row" *ngIf="roomDiscrepancy.discrepancyType === NO_DATABASE_DISCREPANCY_DESCRIPTION" class="font-weight-normal">
+                {{roomDiscrepancy.roomNumber}}
+              </th>
+              <td>{{roomDiscrepancy.discrepancyType}}</td>
+              <td>{{roomDiscrepancy.databaseArea ? roomDiscrepancy.databaseArea : 'Not Available'}}</td>
+              <td>{{roomDiscrepancy.floorPlanArea ? roomDiscrepancy.floorPlanArea : 'Not Available'}}</td>
+              <td>{{roomDiscrepancy.areaDifference ? roomDiscrepancy.areaDifference : '-'}}</td>
+              <td
+               >{{roomDiscrepancy.databasePerimeter ? roomDiscrepancy.databasePerimeter : 'Not Available'}}</td>
+              <td
+               >{{roomDiscrepancy.floorPlanPerimeter ? roomDiscrepancy.floorPlanPerimeter : 'Not Available'}}</td>
+              <td>
+                {{roomDiscrepancy.perimeterDifference ? roomDiscrepancy.perimeterDifference : '-'}}</td>
+            </tr>
+            <tr *ngIf="floorPlanDiscrepancy.roomDiscrepancies === null || floorPlanDiscrepancy.roomDiscrepancies.length === 0">
+              <td [attr.colspan]="8 + (isAdvancedOptionsEnabled ? 1 : 0)" class="text-center">No discrepancies found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+    </lc-data-wrapper>
+  </div>
+</lc-expand-collapse>

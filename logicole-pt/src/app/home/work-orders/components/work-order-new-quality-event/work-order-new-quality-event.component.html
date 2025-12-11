@@ -1,0 +1,71 @@
+<div class="row">
+  <div class="col-3">
+    <lc-readonly-label-value label="Step"
+                             [value]="(workOrder.workflowState?.currentStep?.name || 'Closed')"></lc-readonly-label-value>
+  </div>
+  <div class="col-3">
+    <lc-readonly-label-value label="Action" [value]="action"></lc-readonly-label-value>
+  </div>
+</div>
+<div class="row">
+  <div class="col-3">
+    <div class="form-group">
+      <lc-dropdown inputId="businessContactDropdown"
+                   name="businessContactDropdown"
+                   label="Business Contact"
+                   bindLabel="name"
+                   loadingText="Loading..."
+                   [options]="businessContactOptions"
+                   [loading]="isBusinessContactsLoading"
+                   [isRequired]="action === QUALITY_CONTROL_PASS || action === QUALITY_CONTROL_FAIL"
+                   [(ngModel)]="workOrder.newQualityEvent.businessContactRef"
+                   (valueChange)="businessContactValueChanged($event)"></lc-dropdown>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="form-group">
+      <lc-dropdown inputId="personnelDropdown"
+                   name="personnelDropdown"
+                   label="Personnel"
+                   bindLabel="text"
+                   loadingText="Loading..."
+                   [options]="personnelOptions"
+                   [loading]="isPersonnelLoading"
+                   [isRequired]="action === QUALITY_CONTROL_PASS || action === QUALITY_CONTROL_FAIL"
+                   [(ngModel)]="workOrder.newQualityEvent.personnel"></lc-dropdown>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="form-group">
+      <lc-date-input inputId="evaluationDate"
+                     name="evaluationDate"
+                     label="Evaluation Date"
+                     [maxDate]="maximumEvaluationDate"
+                     [isRequired]="action === QUALITY_CONTROL_PASS || action === QUALITY_CONTROL_FAIL"
+                     [(ngModel)]="workOrder.newQualityEvent.evaluationDate"></lc-date-input>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="form-group">
+      <lc-number-input inputId="evaluationHours"
+                       name="evaluationHours"
+                       label="Evaluation Hours"
+                       [minimumValue]="0"
+                       [maximumValue]="99.99"
+                       [(ngModel)]="workOrder.newQualityEvent.evaluationHours"></lc-number-input>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <lc-text-area-input *ngIf="workOrder.newComment"
+                        inputId="commentText"
+                        [(ngModel)]="workOrder.newComment.text"
+                        name="reason" #reason="ngModel"
+                        label="Comment"
+                        placeholder="Add a comment"
+                        [isRequired]="action === QUALITY_CONTROL_FAIL || action === QUALITY_CONTROL_NOT_PERFORMED || action === QUALITY_CONTROL_NOT_REQUIRED"
+                        [rows]="3">
+    </lc-text-area-input>
+  </div>
+</div>

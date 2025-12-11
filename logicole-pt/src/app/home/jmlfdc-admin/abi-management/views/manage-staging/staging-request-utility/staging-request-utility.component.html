@@ -1,0 +1,260 @@
+<div class="row">
+    <div class="col-sm-4">
+        <div class="form-group">
+            <lc-select-input inputId="stagingRequestQueueOptions"
+                             label="Request Type"
+                             [(ngModel)]="selectedStagingRequest"
+                             [options]="stagingRequestQueueOptions"
+                             [optionsAsValueAndText]="true"
+                             (valueChange)="onStagingRequestTypeChanged($event)"></lc-select-input>
+        </div>
+    </div>
+</div>
+<div class="row"
+     *ngIf="showSearchControl()">
+    <div class="col-sm-6">
+        <div class="form-group">
+            <lc-abi-staging-search [showSearchButton]="false"
+                                   (searchCriteriaChanged)="onSearchCriteriaChanged($event)">
+            </lc-abi-staging-search>
+        </div>
+    </div>
+</div>
+<div class="row"
+     *ngIf="isPromoteApprovalCandidatesRadioSelected()">
+    <div class="col-sm-4">
+        <div class="form-group">
+            <lc-select-input inputId="catalogSourceDropdown"
+                             label="Catalog Source"
+                             [(ngModel)]="selectedCatalogSource"
+                             [options]="catalogSourceList">
+            </lc-select-input>
+        </div>
+    </div>
+</div>
+<div class="row"
+     *ngIf="isSiteCatalogNoABiRecordWorksheetRadioSelected()">
+    <div class="col-sm-4">
+        <div class="form-group">
+            <lc-number-input inputId="minGroupSize"
+                             label="Minimum Group Size"
+                             [isReadOnly]="false"
+                             [(ngModel)]="minGroupSize">
+            </lc-number-input>
+        </div>
+        <div class="form-group">
+            <lc-number-input inputId="minOrderAmount"
+                             label="Minimum Order Amount"
+                             [isReadOnly]="false"
+                             [(ngModel)]="minOrderAmount">
+            </lc-number-input>
+        </div>
+        <div class="form-group">
+            <lc-switch switchId="mmcIdExistsCheckbox"
+                       label="MMC ID Exists?"
+                       [(ngModel)]="mmcIdExists"></lc-switch>
+        </div>
+    </div>
+    <div class="form-group">
+        <lc-select-input inputId="mfrNameRange"
+                         label="Manufacturer Name Range"
+                         [excludeBlankOptionTag]=true
+                         [(ngModel)]="manufacturerNameRange"
+                         [options]="manufacturerNameRangeOptions"
+                         [optionsAsValueAndText]="true"></lc-select-input>
+    </div>
+</div>
+<div class="row"
+     *ngIf="showBufferingControls()">
+    <div class="col-sm-12">
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <lc-number-input inputId="startIndex"
+                                     label="Start Index"
+                                     [isReadOnly]="false"
+                                     [minimumValue]=0
+                                     [maximumValue]=999999
+                                     [(ngModel)]="startIndex">
+                    </lc-number-input>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <lc-number-input inputId="endIndex"
+                                     label="End Index"
+                                     [isReadOnly]="false"
+                                     [minimumValue]=0
+                                     [maximumValue]=999999
+                                     [(ngModel)]="endIndex">
+                    </lc-number-input>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <lc-number-input inputId="chunkSize"
+                                     label="Chunk Size"
+                                     [isReadOnly]="false"
+                                     [minimumValue]=0
+                                     [maximumValue]="getChunkSize()"
+                                     [(ngModel)]="chunkSize">
+                    </lc-number-input>
+                </div>
+            </div>
+        </div>
+        <div class="row mb-1 mt-2">
+            <div class="col">
+              <lc-button buttonId="getInUseRecordCountButton"
+                         type="refresh"
+                         text="Refresh In Use Records Count"
+                         (buttonClicked)="getInUseRecordsCount()">
+              </lc-button>
+            </div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-4">
+              <div class="alert alert-warning mb-0" role="alert" *ngIf="showInUseRecordsMessage()">
+                There are <strong>{{ inUseRecordCount }}</strong> 'In Use' records available to be processed.
+              </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row mb-2">
+    <div class="col-sm-4">
+        <lc-button buttonId="runButton"
+                   classes="btn-success"
+                   type="other"
+                   text="Run"
+                   icon="fa-clock"
+                   (buttonClicked)="onRunButtonClicked()">
+        </lc-button>
+    </div>
+    <div class="col pt-3">
+        <div class="form-inline float-right">
+            <lc-switch switchId="showSubtaskCheckbox"
+                       label="Show Subtasks"
+                       (valueChange)="onShowSubtasksChanged()"
+                       [(ngModel)]="showSubtasks"></lc-switch>
+        </div>
+    </div>
+</div>
+<lc-data-wrapper #stagingQueueDataWrapper
+                 [isLoading]="showLoadingIcon"
+                 [settings]="stagingQueueDataWrapperSettings"
+                 (refreshButtonClicked)="refreshStagingQueueData()"
+                 (dataDisplayUpdated)="stagingQueueDataUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped">
+        <thead>
+        <tr>
+          <th scope="col"></th>
+          <th scope="col">Request Id</th>
+          <th scope="col">Request Date</th>
+          <th scope="col">Request Type</th>
+          <th scope="col">Status</th>
+          <th scope="col">Notes</th>
+        </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let record of stagingQueueData; trackBy: trackByRequestId; index as index;" id="stagingRequestUtilityStagingQueueData{{index}}">
+                    <td>
+                        <button id="viewLogButton{{index}}"
+                                class="btn btn-link p-1"
+                                title="Click to view log"
+                                (click)="onStagingQueueTableCallback('viewLog', record)">
+                            <i class="fas fa-table"></i>
+                        </button>
+                        <button id="downloadButton{{index}}"
+                                class="btn btn-link p-1"
+                                title="Click to download log"
+                                (click)="onStagingQueueTableCallback('downloadLog', record)">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button id="deleteRecordButton{{index}}"
+                                class="btn btn-link p-1"
+                                title="Click to delete request"
+                                (click)="onStagingQueueTableCallback('deleteStagingQueueRecord', record)">
+                            <i class="fas fa-times-circle"></i>
+                        </button>
+                    </td>
+                    <td>{{record.requestId}}</td>
+                    <td>{{record.requestDate | dmlesDateTime}}</td>
+                    <td>{{record.requestType}}</td>
+                    <td>{{record.status}}</td>
+                    <td>{{record.notes}}</td>
+                </tr>
+                <tr *ngIf="!stagingQueueData || stagingQueueData.length === 0">
+                    <td colspan="6"
+                        class="text-center">No records found</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</lc-data-wrapper>
+<div class="card mt-2"
+     *ngIf="showStagingQueueLog">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-12">
+                <label>
+                    <strong>Request ID:</strong> {{logRequestId}}
+                </label>
+                <div class="float-right">
+                    <lc-button buttonId="closeLogButton"
+                               type="other"
+                               text="Close Log"
+                               icon="fa-window-close"
+                               (buttonClicked)="showStagingQueueLog = false;">
+                    </lc-button>
+                </div>
+            </div>
+        </div>
+        <lc-data-wrapper #logEventsDataWrapper
+                         [settings]="logEventsDataWrapperSettings"
+                         (refreshButtonClicked)="onRefreshStagingQueueLogClicked()"
+                         (dataDisplayUpdated)="stagingQueueLogDataUpdated($event)">
+          <div class="table-responsive" tabindex="0">
+            <table class="table table-striped">
+              <thead>
+              <tr>
+                <th scope="col"
+                    style="width:10%">Date
+                </th>
+                <th scope="col"
+                    style="width:10%">Category
+                </th>
+                <th scope="col"
+                    style="width:10%">Log Level
+                </th>
+                <th scope="col"
+                                style="width:30%">Message</th>
+                            <th scope="col"
+                                style="width:10%">User</th>
+                            <th scope="col"
+                                style="width:30%">Exception</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let record of logEventsData; index as index" id="stagingRequestUtilityLogEventsData{{index}}">
+                            <td>{{record.entryDate | dmlesDateTime}}</td>
+                            <td>{{record.category}}</td>
+                            <td>{{record.logLevel}}</td>
+                            <td>{{record.message}}</td>
+                            <td>{{record.userPkiDn}}</td>
+                            <td><textarea rows="5"
+                                          *ngIf="record.exceptionText"
+                                          readonly
+                                          style="width: 100%">{{record.exceptionText}}</textarea>
+                            </td>
+                        </tr>
+                        <tr *ngIf="!stagingQueueData || stagingQueueData.length === 0">
+                            <td colspan="6"
+                                class="text-center">No records found</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </lc-data-wrapper>
+    </div>
+</div>

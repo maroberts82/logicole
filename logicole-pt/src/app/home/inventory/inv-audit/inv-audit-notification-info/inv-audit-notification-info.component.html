@@ -1,0 +1,161 @@
+<form #notificationForm="ngForm">
+  <div class="card">
+    <div class="card-header">
+      <div class="row">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseNotification" aria-expanded="true"
+             aria-controls="collapseNotification" (click)="collapseNotification=!collapseNotification">
+            <i class="fas" [ngClass]="(collapseNotification) ? 'fa-caret-right':'fa-caret-down'">
+            </i> Notification Contacts
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" title="Edit this section"
+                  [disabled]="confirmingDelete || !isNotificationFormEnabled"
+                  *ngIf="isNotificationFormEnabled && !notificationSectionEditable && auditType !== 'CREATE'" id="notificationEditButton"
+                  (click)="goToAuditNotificationEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="save()" [disabled]="confirmingDelete"
+                  *ngIf="notificationSectionEditable && auditType !== 'CREATE'" id="notificationSaveButton" title="Save this section">
+            <i [ngClass]="!loadingNotifications?'fas fa-save':'fas fa-spinner fa-spin'"></i> <b>Save</b>
+          </button>
+          <button type="button" title="Add a person to the list" class="btn btn-primary btn-sm left-margin-20"
+                  onclick="this.blur()" [disabled]="confirmingDelete"
+                  (click)="addPerson()" id="addPersonButton"
+                  *ngIf="notificationSectionEditable">
+            <i class="fas fa-plus"></i> <b>Add</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelAuditNotificationEdit()"
+                  [disabled]="confirmingDelete" *ngIf="notificationSectionEditable && auditType !== 'CREATE'" id="notificationCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="collapseNotification" class="collapse show" data-parent="#accordion">
+      <div *ngIf="!notificationSectionEditable">
+        <div *ngFor="let contact of invAuditsService.selectedAudit?.notificationContacts;index as i">
+          <div class="card-body border" id="{{'notificationInfo'+i}}">
+            <div class="row">
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Email</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{contact.email}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>First Name</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{contact.firstName}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Last Name</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{contact.lastName}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-sm-3">
+                <ul class="list-unstyled">
+                  <li><strong>Work Phone</strong></li>
+                  <li>
+                    <ul class="list-unstyled">
+                      <li class="list-inline-item">{{contact.workPhone}}</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="notificationSectionEditable">
+        <div *ngFor="let contact of invAuditsService.selectedAudit?.notificationContacts;index as i">
+          <div class="card-body animated fadeInDown" id="{{'notification'+i}}">
+            <div class="row">
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-email-input
+                    [lcValue]="contact.email"
+                    [inputId]="'notificationEmail'+i"
+                    [label]="'Email'"
+                    (callback)="contact.email = $event"
+                    [isRequired]="true"
+                    [isReadOnly]="!notificationSectionEditable"
+                    (quantityChange)="verifyNotificationInformationForm()"
+                    [title]="'The email of person to be notified'">
+                  </lc-email-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="contact.firstName"
+                    [inputId]="'notificationFirstName'+i"
+                    [label]="'First Name'"
+                    [isRequired]="false"
+                    [isReadOnly]="!notificationSectionEditable"
+                    (callback)="contact.firstName = $event"
+                    (quantityChange)="verifyNotificationInformationForm()"
+                    [title]="'The first name of person to be notified'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="contact.lastName"
+                    [inputId]="'notificationLastName'+i"
+                    [label]="'Last Name'"
+                    [isRequired]="false"
+                    [isReadOnly]="!notificationSectionEditable"
+                    (callback)="contact.lastName = $event"
+                    (quantityChange)="verifyNotificationInformationForm()"
+                    [title]="'The last name of person to be notified'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <lc-text-input
+                    [lcValue]="contact.workPhone"
+                    [inputId]="'notificationWorkPhone'+i"
+                    [label]="'Work Phone'"
+                    [isReadOnly]="!notificationSectionEditable"
+                    (callback)="contact.workPhone = $event"
+                    (quantityChange)="verifyNotificationInformationForm()"
+                    [title]="'The work phone of person to be notified'">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="col-sm-1">
+                <lc-button classes="float-right"
+                           type="delete"
+                           text=""
+                           [isDisabled]="!notificationSectionEditable && !confirmingDelete"
+                           (click)="removeContact(contact)"
+                           [buttonId]="'notificationRemoveButton'+i"
+                           [title]="'Remove this person from the list'">
+
+                </lc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

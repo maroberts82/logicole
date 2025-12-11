@@ -1,0 +1,71 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Equipment Warranty Info page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h5" tabindex="0">
+        Project Milestones Due:
+      </span>
+    </div>
+    <div class="card-body">
+      <lc-data-wrapper
+          #projectMilestoneDueDataWrapper
+          [isLoading]="isLoading"
+          [settings]="projectMilestoneDueDataSettings"
+          (dataDisplayUpdated)="dataDisplayUpdated($event)"
+          (refreshButtonClicked)="onRefresh()"
+      >
+        <div class="table-responsive" tabindex="0">
+          <table role="table" class="table table-striped table-sm m-0"
+                 [attr.aria-label]="projectMilestoneDueDataSettings.title"
+                 [attr.aria-rowcount]="projectMilestoneDueDataWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Project Number</th>
+              <th role="columnheader" scope="col">Project Title</th>
+              <th role="columnheader" scope="col">Site</th>
+              <th role="columnheader" scope="col">Milestone</th>
+              <th role="columnheader" scope="col">Projected Start Date</th>
+              <th role="columnheader" scope="col">Projected Completion Date</th>
+              <th role="columnheader" scope="col">Percent Complete</th>
+              <th role="columnheader" scope="col">Construction Fiscal Year</th>
+              <th role="columnheader" scope="col">Record Status</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" id="{{'action' + i}}"
+                *ngFor="let action of projectMilestoneDueList; trackBy: trackActions; index as i">
+              <td role="cell">
+                <a id="{{'projectNumber' + i}}"
+                   href="javascript:void(0);"
+                   title="View project details"
+                   aria-label="View Project details"
+                   (click)="onMilestoneDueClick(action)">
+                  {{action.projectNumber}}
+                </a>
+              </td>
+              <td role="cell">{{action.title}}</td>
+              <td role="cell">{{action.siteName}}</td>
+              <td role="cell">{{action.milestoneRef.code}}</td>
+              <td role="cell">{{action.startDate | dmlesDate}}</td>
+              <td role="cell">{{action.projectedCompletionDate | dmlesDate}}</td>
+              <td role="cell">{{action.percentComplete}}</td>
+              <td role="cell">{{action.constructionFiscalYear}}</td>
+              <td role="cell" *ngIf="action.isRecordActive">Active</td>
+              <td role="cell" *ngIf="!action.isRecordActive">Inactive</td>
+            </tr>
+            <tr role="row"
+                *ngIf="projectMilestoneDueList === null || projectMilestoneDueList?.length === 0">
+              <td colspan="7" align="center">No Project Milestones Due</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton" type="back" (buttonClicked)="goBack()" title="Go Back"></lc-button>
+    </div>
+  </div>
+</ui-view>
+
+

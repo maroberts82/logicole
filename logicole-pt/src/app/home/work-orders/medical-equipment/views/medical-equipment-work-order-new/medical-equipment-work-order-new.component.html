@@ -1,0 +1,158 @@
+<ui-view>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h4" id="pageTitle">{{pageTitle}}</span>
+    </div>
+    <div class="card-body">
+      <form id="newWorkOrderForm" name="newWorkOrderForm" #newWorkOrderForm="ngForm">
+        <div class="form-row">
+          <div class="col-3">
+            <div class="form-group">
+              <lc-dropdown inputId="type"
+                           name="type"
+                           label="Type"
+                           bindLabel="name"
+                           [loading]="isLoadingWorkOrderTypes"
+                           [isRequired]="true"
+                           [options]="workOrderService.unscheduledWorkOrderTypeRefs"
+                           [(ngModel)]="workOrder.workOrderTypeRef">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <lc-dropdown inputId="priority"
+                           name="priority"
+                           label="Priority"
+                           bindLabel="name"
+                           [loading]="isLoadingPriorityGroups"
+                           [isRequired]="true"
+                           [options]="workOrderService.priorityGroupRefs"
+                           [(ngModel)]="workOrder.priorityGroupRef">
+              </lc-dropdown>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-3">
+            <div class="form-group">
+              <lc-dropdown inputId="workLocation"
+                           name="workLocation"
+                           label="Work Location"
+                           [loading]="isLoadingWorkLocations"
+                           [isRequired]="true"
+                           [options]="workOrderService.workLocations"
+                           [(ngModel)]="workOrder.workLocation">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="tempLocation"
+                           name="tempLocation"
+                           label="Temp Location"
+                           [(ngModel)]="workOrder.medicalEquipmentWrapper.location.temporaryLocation"></lc-text-input>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-3">
+            <div class="form-group">
+              <lc-datetime-input inputId="requestTime"
+                                 name="requestTime"
+                                 label="Request Time"
+                                 [isRequired]="true"
+                                 [maxDate]="maxRequestDate"
+                                 [(ngModel)]="workOrder.requestDate"></lc-datetime-input>
+            </div>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="requester"
+                           name="requester"
+                           label="Requester"
+                           [isRequired]="true"
+                           [(ngModel)]="workOrder.requesterName"></lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="requesterPhoneNumber"
+                           name="requesterPhoneNumber"
+                           label="Requester Phone #"
+                           [(ngModel)]="workOrder.requesterContactNumber"></lc-text-input>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col">
+            <lc-text-area-input inputId="serviceRequested"
+                                name="serviceRequested"
+                                label="Service Requested"
+                                [isRequired]="true"
+                                [(ngModel)]="workOrder.serviceRequested"></lc-text-area-input>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-3">
+            <div class="form-group">
+              <lc-dropdown inputId="customer"
+                           name="customer"
+                           label="** Customer"
+                           bindLabel="name"
+                           [loading]="isLoadingCustomers"
+                           [options]="workOrderService.customerRefs"
+                           [(ngModel)]="workOrder.medicalEquipmentWrapper.customerRef"
+                           (valueChange)="onCustomerChange($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-group">
+              <lc-dropdown inputId="medicalEquipmentAsset"
+                           name="medicalEquipmentAsset"
+                           label="** ECN"
+                           loadingText="Loading ..."
+                           bindLabel="displayText"
+                           [loading]="isLoadingEquipment"
+                           [options]="availableEquipmentAssets"
+                           [(ngModel)]="selectedEquipmentAsset"
+                           (valueChange)="onEquipmentChange($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col">
+            <div class="alert alert-info mb-0 mt-3" role="alert">
+              ** Either <b>Customer</b> or <b>ECN</b> is required.
+            </div>
+          </div>
+        </div>
+        <div class="form-row mt-2" *ngIf="isOpenWorkOrders">
+          <div class="col">
+            <div id="procedureAlert" class="alert alert-warning" role="alert">
+              There already exists {{displayWorkOrders.length}} open work orders for the selected Customer and/or ECN.
+            </div>
+          </div>
+        </div>
+        <div class="form-row" [class.d-none]="!isOpenWorkOrders">
+          <div class="col">
+            <lc-data-wrapper #workOrdersDataWrapper
+                             [settings]="workOrdersDataWrapperSettings"
+                             [dataList]="displayWorkOrders"
+                             [isLoading]="isLoadingOpenWorkOrders"
+                             (dataDisplayUpdated)="displayWorkOrders=$event"
+                             [useBuiltInTable]="true">
+            </lc-data-wrapper>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="cancelButton"
+                 type="cancel"
+                 ariaLabel="Cancel New Work Order"
+                 (buttonClicked)="onCancel()"></lc-button>
+      <div class="float-right">
+        <lc-button buttonId="saveButton"
+                   type="save"
+                   ariaLabel="Save New Work Order"
+                   (buttonClicked)="onSave()"></lc-button>
+      </div>
+    </div>
+  </div>
+</ui-view>
+

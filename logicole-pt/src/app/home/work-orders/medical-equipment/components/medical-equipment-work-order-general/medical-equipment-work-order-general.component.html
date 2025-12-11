@@ -1,0 +1,88 @@
+<lc-expand-collapse [id]="'generalCard'" headerTitle="General">
+  <div header>
+    <div class="float-right">
+      <lc-button buttonId="editGeneralButton" type="edit" ariaLabel="Edit General"
+                 (buttonClicked)="onEditGeneralClicked()"
+                 [isDisabled]="isEditDisabled"
+                 *ngIf="!isInEdit"></lc-button>
+      <lc-button buttonId="saveGeneralButton" type="save" ariaLabel="Save General"
+                 (buttonClicked)="onSaveGeneralClicked()"
+                 *ngIf="isInEdit"></lc-button>
+      <lc-button buttonId="cancelEditGeneralButton" type="cancel" ariaLabel="Cancel General Edit"
+                 (buttonClicked)="onCancelEditGeneralClicked()"
+                 *ngIf="isInEdit"></lc-button>
+    </div>
+  </div>
+  <div section>
+    <form id="generalForm" name="generalForm" #generalForm="ngForm">
+      <div class="row">
+        <div class="col-2">
+          <lc-readonly-label-value label="Type"
+                                   [value]="workOrder.workOrderTypeRef.name"></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Category"
+                                   [value]="workOrder.classificationTypeRef.name"></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Priority"
+                                   [value]="workOrder.priorityGroupRef.name"
+                                   *ngIf="!isInEdit"></lc-readonly-label-value>
+          <div class="form-group" *ngIf="isInEdit">
+            <lc-dropdown inputId="priority"
+                         name="priority"
+                         label="Priority"
+                         bindLabel="name"
+                         [isRequired]="true"
+                         [options]="workOrderService.priorityGroupRefs"
+                         [(ngModel)]="workOrder.priorityGroupRef">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Status"
+                                   [value]="(workOrder.workflowState?.currentStep?.name || 'Closed')"></lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-2">
+          <lc-readonly-label-value label="Equipment Location"
+                                   [value]="workOrder.medicalEquipmentWrapper.location.permanentLocation"></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Work Location" [value]="workOrder.workLocation"
+                                   *ngIf="!isInEdit"></lc-readonly-label-value>
+          <div class="form-group" *ngIf="isInEdit">
+            <lc-dropdown inputId="workLocation"
+                         name="workLocation"
+                         label="Work Location"
+                         [isRequired]="true"
+                         [options]="workOrderService.workLocations"
+                         [(ngModel)]="workOrder.workLocation">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Temp Location"
+                                   [value]="workOrder.medicalEquipmentWrapper.location.temporaryLocation"
+                                   *ngIf="!isInEdit"></lc-readonly-label-value>
+          <lc-text-input inputId="tempLocation"
+                         name="tempLocation"
+                         label="Temp Location"
+                         [(ngModel)]="workOrder.medicalEquipmentWrapper.location.temporaryLocation"
+                         *ngIf="isInEdit"></lc-text-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-2">
+          <lc-readonly-label-value label="Risk"
+                                   [value]="workOrder.medicalEquipmentWrapper.risk"></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Life Support Indicator"
+                                   [value]="workOrder.medicalEquipmentWrapper.isLifeSupport | dmlesTrueFalse"></lc-readonly-label-value>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

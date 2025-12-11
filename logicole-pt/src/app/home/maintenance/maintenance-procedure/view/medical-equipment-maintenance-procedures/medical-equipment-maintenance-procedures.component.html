@@ -1,0 +1,95 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Maintenance Procedures loaded</span>
+  <lc-left-side-panel id="maintenanceProceduresLeftSidePanel" panelWidth="400px"
+                      [isOpen]="sidePanelService.isLeftPanelShown">
+    <lc-expand-collapse [id]="'searchOptionPanel'"
+                        headerTitle="Search Options"
+                        [isPrimaryHeader]="true"
+                        [isSideNav]="true">
+      <div section>
+        <lc-maintenance-procedure-domain-selector
+          [activeFilter]="MEDICAL_EQUIPMENT_MAINTENANCE_PROCEDURES"></lc-maintenance-procedure-domain-selector>
+        <div class="row my-2">
+          <div class="col">
+            <lc-date-range-filter #versionDateFilter
+                                  filterId="versionDateFilter"
+                                  configuredFieldName="modifiedDate"
+                                  filterName="Version Date (YYYY-MM-DD - YYYY-MM-DD)"
+                                  (statusChange)="onSearch()"></lc-date-range-filter>
+          </div>
+        </div>
+        <div class="row my-2">
+          <div class="col">
+            <lc-status-filter #statusFilter
+                              id="statusFilter"
+                              filterName="Status"
+                              configuredFieldName="isActive"
+                              (statusChange)="onSearch()">
+            </lc-status-filter>
+          </div>
+        </div>
+        <div class="row my-2">
+          <div class="col">
+            <lc-yes-no-filter #draftFilter
+                              filterId="draftFilter"
+                              filterName="Draft"
+                              selectedValue="All"
+                              configuredFieldName="isDraft"
+                              (statusChange)="onSearch()">
+            </lc-yes-no-filter>
+          </div>
+        </div>
+      </div>
+    </lc-expand-collapse>
+    <lc-search-filters [class.d-none]="isSearchLoading"
+                       [facets]="searchFacets"
+                       (searchFiltersUpdated)="onSearch()"
+                       [showSearchWithinResults]="false"></lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+
+      <div class="input-group input-group-lg">
+        <div class="input-group-prepend" *lcElementChecker="MAINTENANCE_PROCEDURE_CREATE">
+          <lc-button buttonId="newMaintenanceProcedure"
+                     type="new"
+                     classes="btn-lg"
+                     ariaLabel="New Maintenance Procedure"
+                     (buttonClicked)="onNewMaintenanceProcedure()">
+          </lc-button>
+        </div>
+        <input id="maintenanceProcedureSearch" type="search" class="form-control" style="padding-right: 60px"
+               aria-label="Search input. Enter search criteria that describes the maintenance procedure you would like to see"
+               placeholder="Enter search text by Procedure Number or Procedure Title"
+               [(ngModel)]="searchInput.searchText" [ngModelOptions]="{standalone: true}"
+               (keyup.enter)="onSearch()"/>
+        <div class="input-group-append">
+          <button id="clearButton" class="btn transparent-button-with-border" role="button"
+                  *ngIf="searchInput.searchText && searchInput.searchText.length > 0"
+                  aria-label="Clear Search Criteria"
+                  title="Clear your search"
+                  (click)="onClearSearchInput()">
+            <em class="fas fa-times fa-lg"></em>
+          </button>
+          <button id="searchButton" class="btn btn-primary" type="submit" role="button"
+                  aria-label="Search"
+                  title="Search Maintenance Procedures"
+                  (click)="onSearch()">
+            <em class="fas fa-search"></em> Search
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2" [class.invisible]="!searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage" class="mb-1">
+          <i class="fas fa-info-circle"></i> {{maxRecordInfoMessage}}
+        </p>
+        <lc-data-wrapper #maintenanceProcedureDataWrapper
+                         [isLoading]="isSearchLoading"
+                         [settings]="maintenanceProcedureDataWrapperSettings"
+                         [useBuiltInTable]="true"
+                         (refreshButtonClicked)="onSearch()"></lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

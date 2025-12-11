@@ -1,0 +1,308 @@
+<div class="card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-3">
+        <span class="text-danger mr-1">*</span> <label for="fiscalYear" class="bold no-bottom-margin">Fiscal Year</label>
+        <select #fiscalYear class="form-control" id="fiscalYear" name="fiscalYear" title="Fiscal Year" [disabled]="isEditing">
+          <option *ngFor="let fiscalYear of programFiscalYears"
+                  label="{{fiscalYear}}"
+                  value="{{fiscalYear}}"
+                  [ngValue]="fiscalYear" [selected]="fiscalYear === selectedFiscalYear">
+          </option>
+        </select>
+      </div>
+      <div class="col align-self-end">
+        <lc-button
+          (buttonClicked)="onFiscalYearSelected(fiscalYear.value)"
+          [hidden]="isEditing"
+          [isDisabled]="isLoadingFiscalYear || isLoadingRequirements"
+          buttonId="searchFiscalYear"
+          text="Search"
+          type="search">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header bg-gradient-secondary text-white lc-card-header">
+    <h2 class="h4 lc-card-header-text">Requirements</h2>
+    <div class="float-right">
+      <lc-button
+        *ngIf="!isEditing"
+        (buttonClicked)="onEdit()"
+        [isDisabled]="isLoadingRequirements"
+        ariaLabel="Edit Requirement Priority"
+        buttonId="editButtonTop"
+        type="edit">
+      </lc-button>
+      <lc-button
+        *ngIf="isEditing"
+        (buttonClicked)="onSave(fiscalYear.value)"
+        [isDisabled]="isLoadingRequirements"
+        ariaLabel="Save Requirement Priority"
+        buttonId="saveButtonTop"
+        type="save">
+      </lc-button>
+      <lc-button
+        *ngIf="isEditing"
+        (buttonClicked)="onCancel()"
+        [isDisabled]="isLoadingRequirements"
+        ariaLabel="Cancel Requirement Priority"
+        buttonId="cancelButtonTop"
+        type="cancel">
+      </lc-button>
+      <lc-button
+        *ngIf="isEditing"
+        (buttonClicked)="onResetOrder(fiscalYear.value)"
+        [isDisabled]="isLoadingRequirements"
+        ariaLabel="Reset Requirement Priority"
+        buttonId="resetButtonTop"
+        type="reset">
+      </lc-button>
+    </div>
+  </div>
+  <div class="card-body p-2">
+    <div [hidden]="isEditing" class="pt-2">
+      <lc-data-wrapper
+        #allRequirementsTableWrapper
+        (allDataUpdated)="allDataUpdated($event)"
+        (dataDisplayUpdated)="displayDataUpdated($event)"
+        (refreshButtonClicked)="getUnfundedRequirements(fiscalYear.value)"
+        [dataList]="allLcDataWrapperRequirements"
+        [pagingSelections]="allRequirementsPagingSelections"
+        [settings]="allRequirementsTableWrapperSettings">
+        <div class="table-responsive" tabindex="0">
+          <lc-loading-icon *ngIf="isLoadingRequirements"></lc-loading-icon>
+          <table class="table table-striped table-sm m-0"
+                 *ngIf="!isLoadingRequirements"
+                 [attr.aria-label]="allRequirementsTableWrapperSettings?.title"
+                 [attr.aria-rowcount]="(allRequirementsTableWrapperComponent?.recordCount || 0) + 1">
+            <thead>
+            <tr>
+              <th scope="col">Requirement #</th>
+              <th scope="col">Title</th>
+              <th scope="col">Site</th>
+              <th scope="col">Fiscal Year</th>
+              <th scope="col">Estimated Design Amt</th>
+              <th scope="col">Estimated Work Amt</th>
+              <th scope="col">Estimated Total Amt</th>
+              <th scope="col">Site Priority</th>
+              <th scope="col">Region Priority</th>
+              <th scope="col">Service Priority</th>
+              <th scope="col">Agency Priority</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr id="{{'requirement' + i}}"
+                *ngFor="let requirement of displayLcDataWrapperRequirements; trackBy: trackById; index as i">
+              <th scope="row" class="font-weight-normal">
+                <a href="#" (click)="viewRequirement($event, requirement)" aria-label="View requirement details">{{requirement.requirementNumber}}</a>
+              </th>
+              <td>{{requirement.title}}</td>
+              <td>{{requirement.siteRef.name}}</td>
+              <td>{{requirement.programFiscalYear}}</td>
+              <td>{{requirement.estimateDesignAmt | currency : 'USD' : 'symbol' : '1.0-0'}}</td>
+              <td>{{requirement.estimateWorkAmt | currency : 'USD' : 'symbol' : '1.0-0'}}</td>
+              <td>{{requirement.estimateTotal | currency : 'USD' : 'symbol' : '1.0-0'}}</td>
+              <td>{{requirement.prioritySite}}</td>
+              <td>{{requirement.priorityRegion}}</td>
+              <td>{{requirement.priorityService}}</td>
+              <td>{{requirement.priorityAgency}}</td>
+            </tr>
+            <tr *ngIf="(allLcDataWrapperRequirements?.length || 0) < 1">
+              <td colspan="11" style="text-align: center;">No requirements found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+    <div *ngIf="isEditing">
+      <lc-expand-collapse #prioritizedPanel
+        [id]="'Prioritized'"
+        [collapsed]="prioritizedPanelCollapsed"
+        headerTitle='Prioritized'>
+        <div header="prioritized">({{prioritizedRequirements.length || 0}})
+          <lc-button
+            (buttonClicked)="onRemoveSelectedFromPrioritized()"
+            *ngIf="isEditing"
+            [hidden]="(prioritizedRequirements.length || 0) === 0 || prioritizedPanel.collapsed"
+            [isDisabled]="isLoadingRequirements"
+            [text]="'Remove Selected from Prioritized'"
+            ariaLabel="Remove Selected from Prioritized"
+            buttonId="removeFromPrioritizedTop"
+            classes="float-right btn-sm"
+            type="remove">
+          </lc-button>
+        </div>
+        <div section>
+          <lc-loading-icon *ngIf="isLoadingRequirements"></lc-loading-icon>
+          <div class="table-responsive" tabindex="0" [hidden]="isLoadingRequirements">
+            <table class="table table-striped mb-0" aria-label="Prioritized Requirements">
+              <thead>
+              <tr>
+                <th scope="col">
+                  <lc-checkbox
+                    (change)="onToggleAllCheckboxes($event, prioritizedRequirements)"
+                    [(ngModel)]="isAllPrioritizedSelected"
+                    ariaLabel="Remove All from Prioritized Checkbox"
+                    checkBoxId="selectAllPrioritizedCheckbox">
+                  </lc-checkbox>
+                </th>
+                <th scope="col">Priority</th>
+                <th scope="col">Requirement #</th>
+                <th scope="col">Title</th>
+                <th scope="col">Site</th>
+                <th scope="col">Fiscal Year</th>
+                <th scope="col">Estimated Design Amt</th>
+                <th scope="col">Estimated Work Amt</th>
+                <th scope="col">Total Estimated Cost</th>
+                <th scope="col" [hidden]="nodeTypeRef.level === 400">Site Priority</th>
+                <th scope="col" [hidden]="nodeTypeRef.level === 300">Region Priority</th>
+                <th scope="col" [hidden]="nodeTypeRef.level === 200">Service Priority</th>
+                <th scope="col" [hidden]="nodeTypeRef.level === 100">Agency Priority</th>
+                <th scope="col"><span class="sr-only">Prioritization Controls</span></th>
+              </tr>
+              </thead>
+              <tbody
+                #prioritized="cdkDropList"
+                (cdkDropListDropped)="requirementDropped($event)"
+                [cdkDropListConnectedTo]="notPrioritized"
+                [cdkDropListData]="prioritizedRequirements"
+                cdkDropList>
+              <tr
+                *ngFor="let requirement of prioritizedRequirements; index as index; first as first; last as last; trackBy: trackById"
+                cdkDrag class="draggable item">
+                <td>
+                  <lc-checkbox
+                    (change)='onCheckboxChange($event, requirement)'
+                    [(ngModel)]="requirement.selected"
+                    ariaLabel="Remove {{requirement.requirementNumber}} from Prioritized Checkbox"
+                    checkBoxId="prioritizedRequirementsCheckbox{{index}}">
+                  </lc-checkbox>
+                </td>
+                <td>
+                  {{index + 1}}
+                  <span
+                    class="text-italic"
+                    *ngIf="requirement.priorityToEdit != index + 1"> (was {{requirement.priorityToEdit}})
+                  </span>
+                </td>
+                <th scope="row" class="font-weight-normal">{{requirement.requirementNumber}}</th>
+                <td>{{requirement.title}}</td>
+                <td>{{requirement.siteRef.name}}</td>
+                <td>{{requirement.programFiscalYear}}</td>
+                <td>{{requirement.estimateDesignAmt | currency : 'USD' : 'symbol' : '1.0-0'}}</td>
+                <td>{{requirement.estimateWorkAmt | currency : 'USD' : 'symbol' : '1.0-0'}}</td>
+                <td>{{requirement.estimateTotal | currency : 'USD' : 'symbol' : '1.0-0'}}</td>
+                <td [hidden]="nodeTypeRef.level === 400">{{requirement.prioritySite}}</td>
+                <td [hidden]="nodeTypeRef.level === 300">{{requirement.priorityRegion}}</td>
+                <td [hidden]="nodeTypeRef.level === 200">{{requirement.priorityService}}</td>
+                <td [hidden]="nodeTypeRef.level === 100">{{requirement.priorityAgency}}</td>
+                <td>
+                  <button #moveDownButton id="{{'moveDownButton' + requirement.id}}" (click)="moveItemDown(prioritized.data, index)" *ngIf="(first || !last) && !(first && last)" [attr.aria-label]="'Move ' + requirement.requirementNumber + ' Down'"
+                          class="btn-link border-0 fas fa-chevron-down p-0 m-0 bold"></button>
+                  <span *ngIf="!first && !last">&nbsp;&nbsp;</span>
+                  <button #moveUpButton id="{{'moveUpButton' + requirement.id}}" (click)="moveItemUp(prioritized.data, index)" *ngIf="(last || !first)  && !(first && last)" [attr.aria-label]="'Move ' + requirement.requirementNumber + ' Up'"
+                          class="btn-link border-0 fas fa-chevron-up p-0 m-0 bold"></button>
+                </td>
+                <td *cdkDragPreview class="preview-item text-center">
+                  {{requirement.requirementNumber}} - {{requirement.title}}
+                </td>
+              </tr>
+              <tr *ngIf="!prioritizedRequirements || prioritizedRequirements.length === 0">
+                <td class="text-center" [attr.colspan]="prioritizedTableColspan">No requirements found. Drag and drop requirements here to prioritize requirements.</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </lc-expand-collapse>
+      <lc-expand-collapse #notPrioritizedPanel
+                          [collapsed]="notPrioritizedPanelCollapsed"
+                          [id]="'notPrioritized'"
+                          headerTitle='Not Prioritized'>
+        <div header="Not Prioritized">
+          ({{notPrioritizedRequirements.length || 0}})
+          <lc-button
+            (buttonClicked)="onAddSelectedToPrioritized()"
+            *ngIf="isEditing"
+            [hidden]="(notPrioritizedRequirements.length || 0) === 0 || notPrioritizedPanel.collapsed"
+            [isDisabled]="isLoadingRequirements"
+            [text]="'Add Selected to Prioritized'"
+            ariaLabel="Add Selected to Prioritized"
+            buttonId="addToPrioritizedTop"
+            classes="float-right btn-sm"
+            type="add">
+          </lc-button>
+        </div>
+        <div section>
+          <lc-loading-icon *ngIf="isLoadingRequirements"></lc-loading-icon>
+          <div class="table-responsive" tabindex="0" [hidden]="isLoadingRequirements">
+            <table class="table table-striped mb-0" aria-label="Not Prioritized Requirements">
+              <thead>
+              <tr>
+                <th scope="col">
+                  <lc-checkbox
+                    (change)="onToggleAllCheckboxes($event, notPrioritizedRequirements)"
+                    [(ngModel)]="isAllNotPrioritizedSelected"
+                    ariaLabel="Add All to Prioritized Checkbox"
+                    checkBoxId="selectAllNotPrioritizedCheckbox">
+                  </lc-checkbox>
+                </th>
+                <th scope="col">Requirement #</th>
+                <th scope="col">Title</th>
+                <th scope="col">Site</th>
+                <th scope="col">Fiscal Year</th>
+                <th scope="col">Estimated Design Amt</th>
+                <th scope="col">Estimated Work Amt</th>
+                <th scope="col">Total Estimated Cost</th>
+                <th scope="col" [hidden]="nodeTypeRef.level === 400">Site Priority</th>
+                <th scope="col" [hidden]="nodeTypeRef.level === 300">Region Priority</th>
+                <th scope="col" [hidden]="nodeTypeRef.level === 200">Service Priority</th>
+                <th scope="col" [hidden]="nodeTypeRef.level === 100">Agency Priority</th>
+              </tr>
+              </thead>
+              <tbody
+                #notPrioritized="cdkDropList"
+                (cdkDropListDropped)="requirementDropped($event)"
+                [cdkDropListConnectedTo]="prioritized"
+                [cdkDropListData]="notPrioritizedRequirements"
+                cdkDropList>
+              <tr
+                *ngFor="let requirement of notPrioritizedRequirements; index as index; first as first; last as last; trackBy: trackById"
+                cdkDrag class="draggable item">
+                <td>
+                  <lc-checkbox
+                    (change)='onCheckboxChange($event, requirement)'
+                    [(ngModel)]="requirement.selected"
+                    ariaLabel="Add {{requirement.requirementNumber}} to Prioritized Checkbox"
+                    checkBoxId="notPrioritizedRequirementsCheckbox{{index}}">
+                  </lc-checkbox>
+                </td>
+                <th scope="row" class="font-weight-normal">{{requirement.requirementNumber}}</th>
+                <td>{{requirement.title}}</td>
+                <td>{{requirement.siteRef.name}}</td>
+                <td>{{requirement.programFiscalYear}}</td>
+                <td>{{requirement.estimateDesignAmt | currency : 'USD' : 'symbol' : '1.0-0'}}</td>
+                <td>{{requirement.estimateWorkAmt | currency : 'USD' : 'symbol' : '1.0-0'}}</td>
+                <td>{{requirement.estimateTotal | currency : 'USD' : 'symbol' : '1.0-0'}}</td>
+                <td [hidden]="nodeTypeRef.level === 400">{{requirement.prioritySite}}</td>
+                <td [hidden]="nodeTypeRef.level === 300">{{requirement.priorityRegion}}</td>
+                <td [hidden]="nodeTypeRef.level === 200">{{requirement.priorityService}}</td>
+                <td [hidden]="nodeTypeRef.level === 100">{{requirement.priorityAgency}}</td>
+                <td *cdkDragPreview class="preview-item text-center">{{requirement.requirementNumber}} - {{requirement.title}}</td>
+              </tr>
+              <tr *ngIf="!notPrioritizedRequirements || notPrioritizedRequirements.length === 0">
+                <td class="text-center" colspan="11">No requirements found. Drag and drop requirements here to set requirements to not prioritized.</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </lc-expand-collapse>
+    </div>
+  </div>
+</div>

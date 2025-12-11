@@ -1,0 +1,145 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Equipment Records page loaded</span>
+  <lc-left-side-panel [panelWidth]="'400px'">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <span class="h5 mb-0" role="heading" aria-level="2">
+          <button class="btn btn-link text-white btn-sm p-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="searchOptionsCollapsed=!searchOptionsCollapsed">
+            <em class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></em>
+            Search
+            Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show" aria-labelledby="searchOptionsHeading"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col">
+              <lc-status-filter
+                filterName="Equipment Status"
+                configuredFieldName="active"
+                (statusChange)="executeSearch()">
+              </lc-status-filter>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-yes-no-filter #isMaintenancePerformedOnParentAssetFilter
+                                filterId="isMaintenancePerformedOnParentAsset"
+                                filterName="PM Performed with Prime Component"
+                                configuredFieldName="maintenancePerformedOnParentAsset"
+                                (statusChange)="executeSearch()">
+              </lc-yes-no-filter>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-yes-no-filter #isConditionAssessmentRequiredFilter
+                                filterId="isAssessmentRequired"
+                                filterName="Condition Assessment Required"
+                                configuredFieldName="assessmentRequired"
+                                (statusChange)="executeSearch()">
+              </lc-yes-no-filter>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <lc-search-input
+        [newButtonElementCheck]="addButtonElement"
+        newButtonTitle="Click to create a new Equipment Record"
+        newButtonId="newAssetButton"
+        newButtonText="New"
+        inputId="assetSearchInput"
+        inputPlaceholder="Enter search criteria that describes the equipment record(s) you would like to see"
+        [inputSearchText]="searchInput"
+        (newCallback)="createNewAsset()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <div class="mt-2" *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><em class="fas fa-info-circle"></em> {{maxRecordInfoMessage}}</p>
+        <lc-data-wrapper #assetSearchResultsWrapper
+                         [settings]="assetSearchResultsWrapperSettings"
+                         [isLoading]="isSearchLoading"
+                         [pagingSelections]="assetSearchResultsPagingSelections"
+                         [dataList]="assetService.allAssetSearchResults"
+                         (dataDisplayUpdated)="assetService.displayedAssetSearchResults=$event"
+                         (headerButtonClicked)="onHeaderButtonClick($event)"
+                         (refreshButtonClicked)="executeSearch()">
+          <table id="assetsTable" class="table table-striped" role="table"
+                 [attr.aria-label]="assetSearchResultsWrapperSettings.title"
+                 [attr.aria-rowcount]="assetSearchResultsWrapper.recordCount + 1">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th *ngIf="isMultiSelectEnabled" role="columnheader" scope="col" class="text-center no-padding switch-column">
+                  <lc-checkbox checkBoxId="selectAllCheckbox"
+                               ariaLabel="Click to select all or un-select all"
+                               title="Click to select all or un-select all"
+                               (change)="onSelectAllSwitchClick()"
+                               [(ngModel)]="isAllSelected">
+                  </lc-checkbox>
+                </th>
+                <th role="columnheader" scope="col">Identifier</th>
+                <th role="columnheader" scope="col">Nomenclature</th>
+                <th role="columnheader" scope="col">Site Name</th>
+                <th role="columnheader" scope="col">Facility Name</th>
+                <th role="columnheader" scope="col">Facility Number</th>
+                <th role="columnheader" scope="col">Room Number</th>
+                <th role="columnheader" scope="col">Room Name</th>
+                <th role="columnheader" scope="col">Other Location</th>
+                <th role="columnheader" scope="col">Record Status</th>
+              </tr>
+            </thead>
+              <tbody role="rowgroup">
+              <tr role="row" *ngFor="let record of assetService.displayedAssetSearchResults; trackBy: trackAssetRecords; index as i" id="{{'assetRecord' + i}}">
+                <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+                  <lc-checkbox checkBoxId="checkBox{{i}}"
+                               ariaLabel="{{'Select equipment ' + record.identifier}}"
+                               #checkBox="ngModel"
+                               [(ngModel)]="record.selected"
+                               (change)="assetManagementBulkUpdateService.onSelectedChange(record.selected, record)">
+                  </lc-checkbox>
+                </td>
+                <td role="cell">
+                  <a href="javascript:void(0);"
+                     title="View equipment details"
+                     (click)="viewAssetRecordDetails(record)">
+                    {{record.identifier}}
+                  </a>
+                </td>
+                <td role="cell">{{record.nomenclatureFormatted}}</td>
+                <td role="cell">{{record.locationInformation?.installationSiteRef?.name}}</td>
+                <td role="cell">{{record.locationInformation?.facilityRef?.name}}</td>
+                <td role="cell">{{record.locationInformation?.facilityRef?.facilityNumber}}</td>
+                <td role="cell">{{record.locationInformation?.spaceRef?.identifier}}</td>
+                <td role="cell">{{record.locationInformation?.spaceRef?.localName}}</td>
+                <td role="cell">{{record.locationInformation?.otherLocation}}</td>
+                <td role="cell" [ngClass]="record.isActive?'text-success':'text-danger'">
+                  <strong>{{record.isEquipmentActiveFormatted}}</strong>
+                </td>
+              </tr>
+              <tr *ngIf="assetService.allAssetSearchResults === null || assetService.allAssetSearchResults.length === 0">
+                <td class="text-center" attr.colspan="{{isMultiSelectEnabled ? 10 : 9}}">
+                  No records found
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

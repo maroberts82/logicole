@@ -1,0 +1,66 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'sectionAudit'"
+  headerTitle='Audit'>
+  <div header="sectionAuditHeader">
+    <div *lcElementChecker="updateElement">
+      <lc-button type="edit" classes="btn-sm float-right" ariaLabel="Edit"
+                 buttonId="editAuditInfo"
+                 title="Edit Audit Information"
+                 [isDisabled]="!sectionService.selectedSection.isRecordActive || sectionService.editingAnyComponent || sectionService.editingCustomFields"
+                 (click)="editSectionAuditInfo()"
+                 *ngIf="!newSection && !sectionService.editingAudit">
+      </lc-button>
+      <lc-button type="cancel" ariaLabel="Cancel" classes="btn-sm float-right ml-2"
+                 buttonId="cancelAuditUpdate"
+                 title="Cancel Edit Audit Information"
+                 (click)="cancelEditSectionAuditInfo()"
+                 *ngIf="!newSection && sectionService.editingAudit">
+      </lc-button>
+      <lc-button type="save" classes="btn-sm float-right" ariaLabel="Save"
+                 buttonId="saveAuditInfo"
+                 title="Save Audit Information"
+                 (click)="save()"
+                 *ngIf="!newSection && sectionService.editingAudit">
+      </lc-button>
+    </div>
+  </div>
+  <div section>
+    <div *ngIf="!newSection && !sectionService.editingAudit">
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Audit By'" [value]="sectionService.selectedSection.lastAuditBy">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Audit Date'"
+                                   [value]="sectionService.selectedSection.lastAuditDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newSection || sectionService.editingAudit">
+      <form #editSectionAuditForm="ngForm" id="editSectionAuditForm" name="editSectionAuditForm">
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-text-input inputId="lastAuditBy" name="lastAuditBy" label="Audit By"
+                           [isRequired]="!utilService.isNullOrUndefined(sectionAuditEdit.lastAuditDate) ||
+                           !utilService.isNullOrEmpty(sectionAuditEdit.lastAuditBy)"
+                           [(ngModel)]="sectionAuditEdit.lastAuditBy">
+            </lc-text-input>
+          </div>
+          <div class="col-4 form-group">
+            <lc-date-input inputId="lastAuditDate" name="lastAuditDate" label="Audit Date"
+                           title="Enter the date (yyyy-mm-dd) when the Section was last audited."
+                           [isRequired]="!utilService.isNullOrUndefined(sectionAuditEdit.lastAuditDate) ||
+                           !utilService.isNullOrEmpty(sectionAuditEdit.lastAuditBy)"
+                           (ngModelChange)="setLastAuditDate($event)"
+                           [maxDate]="maxDate"
+                           [(ngModel)]="sectionAuditEdit.lastAuditDate">
+            </lc-date-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

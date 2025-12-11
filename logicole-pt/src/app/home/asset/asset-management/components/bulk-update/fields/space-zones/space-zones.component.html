@@ -1,0 +1,91 @@
+<div class="row mb-2">
+  <div class="form-group col-1">
+    <lc-checkbox
+      checkBoxId="spaceZonesCheckbox"
+      name="spaceZonesCheckbox"
+      [label]="assetManagementBulkUpdateService.SPACE_ZONES_FIELD"
+      [(ngModel)]="assetManagementBulkUpdateService.isSpaceZonesFieldSelected"
+      (ngModelChange)="assetManagementBulkUpdateService.initializeSpaceZones()"
+      #spaceZonesCheckbox="ngModel"
+    >
+    </lc-checkbox>
+  </div>
+</div>
+<div *ngIf="assetManagementBulkUpdateService.isSpaceZonesFieldSelected">
+  <div class="row mb-2" *ngIf="allSameFacilityId; else notAllSameFacility">
+    <div class="col-lg-1">
+      <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+                 buttonId="bulkUpdateZoneAddButton"
+                 [titleAsTooltip]="true"
+                 (click)="addZoneUpdate()">
+      </lc-button>
+    </div>
+  </div>
+  <form #editBulkUpdateZonesForm="ngForm" id="editBulkUpdateZonesForm" name="editBulkUpdateZonesForm">
+    <table class="table table-hover table-striped table-sm m-0">
+      <thead>
+      <tr *ngIf="assetManagementBulkUpdateService.spaceZonesUpdatedValue.length > 0">
+        <th scope="col" style="width: 15%">Update Action</th>
+        <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.zoneLabel}}</th>
+        <th scope="col" style="width: 15%"></th>
+        <th scope="col" style="width: 55%"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let zoneUpdate of assetManagementBulkUpdateService.spaceZonesUpdatedValue; index as i">
+        <td>
+          <lc-select-input
+            inputId="editUpdateAction{{i}}"
+            name="editUpdateAction{{i}}"
+            label="Update Action"
+            [hideLabel]="true"
+            [isRequired]="true"
+            [excludeBlankOptionTag]="true"
+            [options]="assetManagementBulkUpdateService.updateActionListMinusUpdate"
+            [optionsAsValueAndText]="true"
+            [(ngModel)]="zoneUpdate.updateAction">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-dropdown
+            inputId="zones{{i}}"
+            name="zones{{i}}"
+            label="Zones"
+            hideLabel="true"
+            placeHolder="Choose Applicable Zone"
+            loadingText="Loading ..."
+            bindLabel="text"
+            bindValue="value"
+            [options]="availableZoneOptions"
+            [loading]="loadingZones"
+            [multiple]="false"
+            [closeOnSelect]="true"
+            [isRequired]="true"
+            [(ngModel)]="zoneUpdate.zoneOption"
+            (valueChange)="setZoneUpdate(zoneUpdate, $event)">
+          </lc-dropdown>
+        </td>
+        <td>
+          <lc-button
+            buttonId="spaceUpdateRemoveButton{{i}}"
+            type="other"
+            text="Remove"
+            classes="float-right btn-danger"
+            (buttonClicked)="removeZoneUpdate(i)"
+            [title]="'Remove this Room'"
+            [titleAsTooltip]="true"
+            tooltipPlacement="top">
+          </lc-button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </form>
+  <ng-template #notAllSameFacility>
+    <div class="row mb-2">
+      <div class="form-group col-12 text-danger bold">
+        When doing a zones bulk update, the selected equipment records must all be in the same facility.
+      </div>
+    </div>
+  </ng-template>
+</div>

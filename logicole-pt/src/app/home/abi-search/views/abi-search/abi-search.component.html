@@ -1,0 +1,150 @@
+<ui-view>
+  <label class="sr-only">A B I Search page loaded</label>
+  <lc-left-side-panel id="abiLeftSidePanel" [panelWidth]="'400px'">
+    <lc-search-filters [categories]="searchCategories" [facets]="searchFacets"
+                       (searchFiltersUpdated)="searchFacetsUpdated()"></lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <label for="inputTypeButton"><i class="fas fa-info-circle"></i>&nbsp;
+        <em *ngIf="usingScannerInput">Click the {{inputTypeButtonText}} button to enable keyboard and mouse input.</em>
+        <em *ngIf="!usingScannerInput">Click the {{inputTypeButtonText}} button to enable scanner input</em>
+      </label>
+      <div class="input-group input-group-lg">
+        <div class="input-group-prepend">
+          <button id="inputTypeButton"
+                  class="btn"
+                  [ngClass]="{'btn-success': usingScannerInput, 'btn-primary': !usingScannerInput}"
+                  (click)="toggleInputType(true)"
+                  (keydown.enter)="toggleInputTypeViaKeyboard($event);"
+                  title="Click to toggle input type between human user (using keyboard and mouse) and scanner"
+                  role="button">
+            {{inputTypeButtonText}}
+          </button>
+        </div>
+        <input id="searchInput" type="search" class="form-control" style="padding-right: 60px"
+               aria-label="Search input"
+               placeholder="What are you looking for? Try searching with ABi ..."
+               [(ngModel)]="searchInput" [ngModelOptions]="{standalone: true}"
+               (keyup.enter)="executeSearchViaKeyboard($event)"/>
+        <div class="input-group-append">
+          <button id="clearButton" class="btn transparent-button-with-border"
+                  title="Clear your search" *ngIf="searchInput.length > 0"
+                  (click)="clearSearchInput()" role="button">
+            <i class="fas fa-times fa-lg"></i>
+          </button>
+          <button id="searchButton" class="btn btn-primary"
+                  title="Click to search with ABi" (click)="executeSearch()"
+                  role="button">
+            <i class="fas fa-search"></i> Search
+          </button>
+        </div>
+      </div>
+      <p *ngIf="showMaxRecordInfoMessage()" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+        {{maxRecordInfoMessage}}</p>
+      <div [class.mt-2]="!showMaxRecordInfoMessage()" [class.invisible]="!searchButtonClicked">
+        <lc-data-wrapper [settings]="wrapperSettings" (dataDisplayUpdated)="dataDisplayUpdated($event, tbody)"
+                         (headerButtonClicked)="headerButtonClicked($event)">
+          <div class="table-responsive">
+            <table class="table table-hover table-striped table-sm table-clickable m-0">
+              <thead>
+              <tr>
+                <th scope="col">Selected</th>
+                <th scope="col" width="350">Long Item Description</th>
+                <th scope="col" width="200" class="text-center">Enterprise Product Identifier</th>
+                <th scope="col" width="200">Manufacturer</th>
+                <th scope="col">Manufacturer Catalog Number</th>
+                <th scope="col">National Drug Code (NDC)</th>
+                <th scope="col">Common Model</th>
+                <th scope="col">Product Status</th>
+                <th scope="col" class="text-center">Related Site Records</th>
+                <th scope="col" class="text-center">Site Equipment</th>
+                <th scope="col" class="text-center">Related Products</th>
+                <th scope="col" class="text-center">Equivalent Products</th>
+                <th scope="col" class="text-center">Preferred Product</th>
+              </tr>
+              </thead>
+              <tbody #tbody>
+              <tr #row *ngFor="let record of searchResults; trackBy: trackByRecordId; let rowIndex=index">
+                <td role="cell" class="text-center">
+                  <lc-checkbox
+                    ariaLabel="Click to select row for Enterprise Product Identifier {{record.enterpriseProductIdentifier}}"
+                    checkBoxId="abiProduct{{rowIndex}}"
+                    title="Click to select row for Enterprise Product Identifier {{record.enterpriseProductIdentifier}}"
+                    (change)="onCheckboxClicked(record)"
+                    [(ngModel)]="record.selected">
+                  </lc-checkbox>
+                </td>
+                <th scope="row">{{record.longItemDescription}}</th>
+                <td class="text-center">{{record.enterpriseProductIdentifier}}</td>
+                <td>{{record.manufacturer}}</td>
+                <td>{{record.manufacturerCatalogNumber}}</td>
+                <td>{{record.ndc}}</td>
+                <td>{{record.commonModel}}</td>
+                <td>{{record.productStatus}}</td>
+                <td class="text-center">
+                  <button id="viewRelatedSiteRecordsButtonLink{{rowIndex}}" type="button" class="btn btn-link"
+                          *ngIf="record.enterpriseProductIdentifier && record.siteCount > 0"
+                          [attr.aria-label]="'View related site records for ' + record.enterpriseProductIdentifier"
+                          title="View {{ record.siteCount }} related site records for {{record.enterpriseProductIdentifier}}"
+                          (click)="viewRelatedSiteRecords(record)"
+                          role="link"> View
+                    <span class="badge badge-secondary">{{record.siteCount}}</span>
+                  </button>
+                </td>
+                <td class="text-center">
+                  <button id="viewRelatedSiteEquipmentButtonLink{{rowIndex}}" type="button" class="btn btn-link"
+                          *ngIf="record.enterpriseProductIdentifier && record.equipmentCount > 0"
+                          [attr.aria-label]="'View related site equipment records for ' + record.enterpriseProductIdentifier"
+                          title="View {{record.equipmentCount}} related site equipment records for {{record.enterpriseProductIdentifier}}"
+                          (click)="viewSiteEquipment(record)" role="link">
+                    View
+                    <span class="badge badge-secondary">{{record.equipmentCount}}</span>
+                  </button>
+                </td>
+                <td class="text-center">
+                  <button id="viewRelatedProductsButtonLink{{rowIndex}}" type="button" class="btn btn-link"
+                          *ngIf="record.productGroup"
+                          [attr.aria-label]="'View related products for ' + record.enterpriseProductIdentifier"
+                          title="View related products for {{record.enterpriseProductIdentifier}}"
+                          (click)="viewRelatedProducts(record)"
+                          role="link">View
+                  </button>
+                </td>
+                <td class="text-center">
+                  <button id="viewEquivalentProductsButtonLink{{rowIndex}}" type="button" class="btn btn-link"
+                          *ngIf="record.productSubstituteGroup"
+                          [attr.aria-label]="'View equivalent products for ' + record.enterpriseProductIdentifier"
+                          title="View equivalent products for {{record.enterpriseProductIdentifier}}"
+                          (click)="viewEquivalentProducts(record)"
+                          role="link">View
+                  </button>
+                </td>
+                <td class="text-center">
+                  <span class="fa-stack" *ngIf="record.isPreferredProduct">
+                    <span class="sr-only">This is a preferred product</span>
+                    <i class="fas fa-circle fa-stack-2x"></i><i class="fas fa-star fa-stack-1x fa-inverse"></i>
+                  </span>
+                  <button id="viewPreferredProductButtonLink{{rowIndex}}" type="button" class="btn btn-link"
+                          (click)="viewPreferredProduct(record)"
+                          *ngIf="record.mmcPreferredProductIdentifier && !record.isPreferredProduct"
+                          [attr.aria-label]="'View preferred product information for ' + record.enterpriseProductIdentifier"
+                          title="View preferred product information for {{record.enterpriseProductIdentifier}}"
+                          role="link">View
+                  </button>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+      <lc-message-box messageBoxId="messageBox" #messageBox [title]="'Alternative Search?'"
+                      [message]="'The initial search for ALL search terms found no results. Do you want to do a search for results that match ANY search terms?'"
+                      [configuration]="messageConfig" (buttonClicked)="messageButtonClicked($event)"></lc-message-box>
+      <lc-message-box messageBoxId="maxResultsMessageBox" #maxResultsMessageBox [title]="'Maximum Search Results Exceeded.'"
+                      [message]="maxRecordInfoMessage"
+                      [configuration]="maxResultsMessageBoxConfig" ></lc-message-box>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,200 @@
+<ui-view>
+  <ng-container *ngIf="workOrder" [lcWorkOrderDomain]="workOrder?.workOrderDomain">
+    <div class="row" *ngIf="workOrder.workflowState" style="height: 90px">
+      <div class="col">
+        <lc-workflow-steps [workflowItem]="workOrder"
+                           [workflowApiService]="workOrderApi"
+                           workflowItemName="Work Order"></lc-workflow-steps>
+      </div>
+    </div>
+
+    <lc-core-work-order-header [workOrder]="workOrder"
+                               [workOrderApiService]="workOrderApi"
+                               [workOrderService]="workOrderService"
+                               [totalItemsToPage]="selectedWorkOrderIds"
+                               [currentPage]="coreWorkOrderService.currentPage"
+                               [isEditable]="isEditable"
+                               [(isEditDisabled)]="isChildInEdit"
+                               (pageChange)="onPage($event)">
+      <lc-medical-equipment-work-order-header [workOrder]="workOrder"
+                                              *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.MEDICAL_EQUIPMENT_WORK_ORDER_DETAILS_MAIN">
+      </lc-medical-equipment-work-order-header>
+    </lc-core-work-order-header>
+
+    <lc-tabs [activeTab]="activeTab">
+      <!-- Real Property Tabs -->
+      <lc-tab *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.REAL_PROPERTY_WORK_ORDER_DETAILS_DETAILS"
+              tabId="details" text="Details">
+        <lc-work-order-detail-tab-content [workOrder]="workOrder"
+                                          [isEditDisabled]="isChildInEdit"
+                                          (refreshNeeded)="loadWorkOrder(workOrder)"
+                                          (editTriggered)="isChildInEdit=$event"></lc-work-order-detail-tab-content>
+      </lc-tab>
+      <lc-tab *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.REAL_PROPERTY_WORK_ORDER_DETAILS_EQUIPMENT"
+              tabId="equipment" text="Equipment">
+        <lc-work-order-equipment-tab-content [workOrder]="workOrder"
+                                             (refreshNeeded)="loadWorkOrder(workOrder)"
+                                             [isEditDisabled]="isChildInEdit"
+                                             (editTriggered)="isChildInEdit=$event"
+                                             #workOrderEquipmentTabContentComponent
+                                             lcObserveVisibility
+                                             (visible)="workOrderEquipmentTabContentComponent.loadData()">
+        </lc-work-order-equipment-tab-content>
+      </lc-tab>
+      <lc-tab *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.REAL_PROPERTY_WORK_ORDER_DETAILS_SPACE"
+              tabId="space" text="Space">
+        <lc-work-order-space-tab-content [workOrder]="workOrder"
+                                         [isEditDisabled]="isChildInEdit"
+                                         (editTriggered)="isChildInEdit=$event"
+                                         #workOrderSpaceTabContentComponent
+                                         lcObserveVisibility
+                                         (visible)="workOrderSpaceTabContentComponent.loadData()"></lc-work-order-space-tab-content>
+      </lc-tab>
+      <lc-tab
+        *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.REAL_PROPERTY_WORK_ORDER_DETAILS_COSTS_ASSIGNMENT"
+        tabId="costAssignment"
+        text="Costs/Assignment">
+        <lc-work-order-cost-assignment [workOrder]="workOrder"
+                                       [isEditDisabled]="isChildInEdit"
+                                       (editTriggered)="isChildInEdit=$event"
+                                       (costsUpdated)="loadWorkOrder(workOrder)"
+                                       #workOrderCostAssignmentComponent
+                                       lcObserveVisibility
+                                       (visible)="workOrderCostAssignmentComponent.loadData()"></lc-work-order-cost-assignment>
+      </lc-tab>
+      <lc-tab *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.REAL_PROPERTY_WORK_ORDER_DETAILS_IMPACTS"
+              tabId="impacts" text="Impacts">
+        <div class="row">
+          <div class="col">
+            <lc-work-order-impact [workOrder]="workOrder"
+                                  [isEditDisabled]="isChildInEdit"
+                                  (editTriggered)="isChildInEdit=$event"
+                                  #workOrderImpactComponent
+                                  lcObserveVisibility
+                                  (visible)="workOrderImpactComponent.loadData()"></lc-work-order-impact>
+          </div>
+        </div>
+        <div class="row mt-2">
+          <div class="col">
+            <lc-work-order-environmental-impacts [workOrder]="workOrder"
+                                                 [isEditDisabled]="isChildInEdit"
+                                                 (editTriggered)="isChildInEdit=$event"
+                                                 #workOrderEnvironmentalImpactsComponent
+                                                 lcObserveVisibility
+                                                 (visible)="workOrderEnvironmentalImpactsComponent.loadData()"></lc-work-order-environmental-impacts>
+          </div>
+        </div>
+      </lc-tab>
+      <lc-tab
+        *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.REAL_PROPERTY_WORK_ORDER_DETAILS_WORKFLOW_HISTORY"
+        tabId="workflowHistory"
+        text="Workflow/History">
+        <lc-work-order-manage [workOrder]="workOrder" (refreshNeeded)="loadWorkOrder(workOrder)"
+                              [isEditDisabled]="isChildInEdit"
+                              (editTriggered)="isChildInEdit=$event"
+                              #workOrderManageComponent
+                              lcObserveVisibility
+                              (visible)="workOrderManageComponent.loadData()"></lc-work-order-manage>
+      </lc-tab>
+      <lc-tab *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.REAL_PROPERTY_WORK_ORDER_DETAILS_SURVEY"
+              tabId="survey" text="Survey">
+        <lc-work-order-survey [workOrder]="workOrder"
+                              [isEditDisabled]="isChildInEdit"
+                              (editTriggered)="isChildInEdit=$event"
+                              #workOrderSurveyComponent
+                              lcObserveVisibility
+                              (visible)="workOrderSurveyComponent.loadData()"></lc-work-order-survey>
+      </lc-tab>
+
+      <!-- Medical Equipment Tabs -->
+      <lc-tab *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.MEDICAL_EQUIPMENT_WORK_ORDER_DETAILS_MAIN"
+              tabId="main" text="Main">
+        <lc-medical-equipment-work-order-main-tab-content [workOrder]="workOrder"
+                                                          [(isEditDisabled)]="isChildInEdit"
+                                                          (refresh)="loadWorkOrder(workOrder)"></lc-medical-equipment-work-order-main-tab-content>
+      </lc-tab>
+      <lc-tab
+        *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.MEDICAL_EQUIPMENT_WORK_ORDER_DETAILS_WORK_ACTIONS"
+        tabId="workActions" text="Work Actions">
+        <lc-medical-equipment-work-order-work-actions-tab-content
+          [workOrder]="workOrder"></lc-medical-equipment-work-order-work-actions-tab-content>
+      </lc-tab>
+
+      <lc-tab *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.MEDICAL_EQUIPMENT_WORK_ORDER_DETAILS_ESTIMATE"
+              tabId="estimate" text="Estimate">
+        <lc-medical-equipment-work-order-estimate-tab-content
+          [workOrder]="workOrder"></lc-medical-equipment-work-order-estimate-tab-content>
+      </lc-tab>
+
+      <!-- Core Tabs -->
+      <lc-tab
+        *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.CORE_WORK_ORDER_DETAILS_PARTS_MATERIAL; configuration as configuration"
+        tabId="partsMaterial"
+        [text]="configuration.label">
+        <lc-work-order-parts-and-material
+          *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.REAL_PROPERTY_WORK_ORDER_DETAILS_PARTS_MATERIAL"
+          [workOrder]="workOrder"
+          [isEditDisabled]="isChildInEdit"
+          (editTriggered)="isChildInEdit=$event"></lc-work-order-parts-and-material>
+
+        <lc-medical-equipment-work-order-parts-materials-tab-content
+          *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.MEDICAL_EQUIPMENT_WORK_ORDER_DETAILS_PARTS_MATERIALS"
+          [workOrder]="workOrder"></lc-medical-equipment-work-order-parts-materials-tab-content>
+      </lc-tab>
+      <lc-tab *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.CORE_WORK_ORDER_DETAILS_ASSOCIATED_RECORDS"
+              tabId="associatedRecords"
+              text="Associated Records">
+        <ng-container
+          *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.CORE_WORK_ORDER_DETAILS_ASSOCIATED_PROJECT_REQUIREMENTS">
+          <lc-real-property-work-order-associated-project-requirements
+            [workOrder]="workOrder"></lc-real-property-work-order-associated-project-requirements>
+        </ng-container>
+        <ng-container
+          *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.CORE_WORK_ORDER_DETAILS_ASSOCIATED_WORK_ORDERS">
+          <lc-associated-work-orders #associatedWorkOrders
+                                     [workOrder]="workOrder"
+                                     [(isEditDisabled)]="isChildInEdit"
+                                     [editPermissionElement]="editAssociatedWorkOrdersElement"
+                                     lcObserveVisibility
+                                     (visible)="associatedWorkOrders.loadData()"></lc-associated-work-orders>
+        </ng-container>
+      </lc-tab>
+
+      <lc-tab *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.CORE_WORK_ORDER_DETAILS_NOTES"
+              tabId="notes" text="Notes">
+        <lc-medical-equipment-work-order-notes-tab-content
+          [workOrder]="workOrder"
+          [isEditDisabled]="isChildInEdit"></lc-medical-equipment-work-order-notes-tab-content>
+      </lc-tab>
+      <lc-tab *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.CORE_WORK_ORDER_DETAILS_ATTACHMENTS"
+              tabId="attachments" text="Attachments">
+        <lc-medical-equipment-work-order-attachments-tab-content
+          [workOrder]="workOrder"></lc-medical-equipment-work-order-attachments-tab-content>
+      </lc-tab>
+
+      <lc-tab-footer>
+        <lc-button buttonId="backButton"
+                   type="back"
+                   (buttonClicked)="onBack()"></lc-button>
+
+        <div class="float-right">
+          <lc-button
+            *lcWorkOrderDomainElement="WorkOrderDomainElementConstants.REAL_PROPERTY_WORK_ORDER_DETAILS_DETAILS"
+            buttonId="generateUnscheduledWorkRequestForm"
+            classes="btn-primary"
+            icon="fas fa-file-pdf"
+            text="Generate Form"
+            title="Click to generate Unscheduled Work Request form"
+            type="other"
+            (buttonClicked)="onGenerateForm()">
+          </lc-button>
+        </div>
+      </lc-tab-footer>
+    </lc-tabs>
+  </ng-container>
+
+</ui-view>
+
+<ng-template>
+
+</ng-template>

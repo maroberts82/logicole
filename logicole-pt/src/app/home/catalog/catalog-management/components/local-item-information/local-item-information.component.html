@@ -1,0 +1,172 @@
+<lc-expand-collapse-with-edit
+  headerTitle="Local Item Information"
+  [id]="'localItemInformation'"
+  [collapsed]="false"
+  [showEditButton]="showEditButton"
+  [showSaveCancelButtons]="showSaveCancelButtons"
+  (editButtonClicked)="onEditButtonClicked()"
+  (saveButtonClicked)="onSaveButtonClicked()"
+  (cancelButtonClicked)="onCancelButtonClicked()"
+  [isPrimaryHeader]="true">
+  <div section>
+    <div id="localItemInformationSection">
+      <div class="row" *ngIf="!isReadOnly">
+        <div class="col-8 offset-2">
+          <lc-edit-conflicts-summary [conflictDetails]="expandCollapseEditService.conflictDetails">
+          </lc-edit-conflicts-summary>
+        </div>
+      </div>
+      <div class="row" *ngIf="!isReadOnly">
+        <div class="col-md-4">
+          <div class="form-group">
+            <lc-text-input
+              inputId="catalogItemIdentifier"
+              label="{{ labels.catalogItemIdentifier }}"
+              name="catalogItemIdentifier"
+              [charLimit]="32"
+              [isReadOnly]="isCatalogItemIdentiferReadOnly"
+              [isRequired]="true"
+              (keyup)="onCatalogItemIdentifierKeyup()"
+              [(ngModel)]="catalogItemRecord.catalogItemIdentifier">
+            </lc-text-input>
+          </div>
+          <div class="form-group">
+            <lc-dropdown
+              bindLabel="text"
+              bindValue="value"
+              inputId="commodity"
+              [label]="labels.commodityCodeRef"
+              loadingText="Loading ..."
+              name="commodity"
+              placeHolder='Choose A {{labels.commodityCodeRef}}'
+              [isReadOnly]="false"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [loading]="false"
+              [multiple]="false"
+              [options]="catalogService.commodityList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              [(ngModel)]="selectedCommodityCodeId"
+              (valueChange)="setCommodityCodeRef($event)">
+            </lc-dropdown>
+          </div>
+          <div class="form-group">
+            <lc-switch
+              switchId="isActive"
+              label="{{ labels.isActive }}"
+              name="isActive"
+              [isDisabled]="isActiveSwitchDisabled"
+              [(ngModel)]="catalogItemRecord.isActive">
+            </lc-switch>
+          </div>
+          <div class="form-group">
+            <lc-switch
+              switchId="isStandardized"
+              label="{{ labels.isStandardized }}"
+              name="isStandardized"
+              [(ngModel)]="catalogItemRecord.isStandardized">
+            </lc-switch>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="form-group">
+            <lc-text-input
+              inputId="shortDescription"
+              label="{{ labels.shortDescription }}"
+              name="shortDescription"
+              [charLimit]="40"
+              [isRequired]="true"
+              [(ngModel)]="catalogItemRecord.shortDescription">
+            </lc-text-input>
+          </div>
+          <div class="form-group">
+            <lc-text-area-input
+              inputId="longDescription"
+              label="{{ labels.longDescription }}"
+              name="longDescription"
+              [isRequired]="true"
+              [charLimit]="255"
+
+              [rows]="3"
+              [(ngModel)]="catalogItemRecord.longDescription">
+            </lc-text-area-input>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="form-group">
+            <lc-custom-attributes inputId="customAttributes"
+                                  label="{{ labels.customAttributes }}"
+                                  [customAttributes]="catalogItemRecord.customAttributes">
+            </lc-custom-attributes>
+          </div>
+          <div class="form-group">
+            <lc-string-list-builder
+              name="additionalCatalogItemIdentifiersSl"
+              slId="additionalCatalogItemIdentifiersSl"
+              slLabel="{{labels.additionalCatalogItemIdentifiers}}"
+              [slModel]="catalogItemRecord.additionalCatalogItemIdentifiers"
+              [slPreventDuplicates]="true"
+              [slValueMaxLength]="32"
+              [uppercaseInput]="true">
+            </lc-string-list-builder>
+          </div>
+        </div>
+      </div>
+      <div class="row" *ngIf="isReadOnly">
+        <div class="col-md-4">
+          <dl class="form-row" id="catalogItemIdentifier-readOnly">
+            <dt class="col-4 text-right">{{ labels.catalogItemIdentifier }}:</dt>
+            <dd class="col-8 text-left">{{ catalogItemRecord.catalogItemIdentifier }}</dd>
+          </dl>
+          <dl class="form-row" id="commodityCodeRef-readOnly">
+            <dt class="col-4 text-right">{{ labels.commodityCodeRef }}:</dt>
+            <dd class="col-8 text-left">{{ selectedCommodityCode?.commodityClassName  }}</dd>
+          </dl>
+          <dl class="form-row" id="isActive-readOnly">
+            <dt class="col-4 text-right">{{ labels.isActive }}:</dt>
+            <dd class="col-8 text-left">{{ readonlyValues.isActive }}</dd>
+          </dl>
+          <dl class="form-row" id="isStandardized-readOnly">
+            <dt class="col-4 text-right">{{ labels.isStandardized }}:</dt>
+            <dd class="col-8 text-left">{{ readonlyValues.isStandardized }}</dd>
+          </dl>
+
+        </div>
+        <div class="col-md-4">
+          <dl class="form-row" id="shortDescription-readOnly">
+            <dt class="col-4 text-right">{{ labels.shortDescription }}:</dt>
+            <dd class="col-8 text-left">{{ catalogItemRecord.shortDescription }}</dd>
+          </dl>
+          <dl class="form-row" id="longDescription-readOnly">
+            <dt class="col-4 text-right">{{ labels.longDescription }}:</dt>
+            <dd class="col-8 text-left">{{ catalogItemRecord.longDescription }}</dd>
+          </dl>
+        </div>
+        <div class="col-md-4">
+          <dl class="form-row" id="customAttributes-readOnly">
+            <dt class="col-4 text-right">{{ labels.customAttributes }}:</dt>
+            <dd class="col-8 text-left">
+              <ul>
+                <li
+                  *ngFor="let row of catalogItemRecord.customAttributes; index as i"
+                  id="{{'customAttributes' + i}}">{{row.name + " : " + row.value}}</li>
+              </ul>
+            </dd>
+          </dl>
+          <dl class="form-row" id="additionalCatalogItemIdentifiers-readOnly">
+            <dt class="col-4 text-right">{{ labels.additionalCatalogItemIdentifiers }}:</dt>
+            <dd class="col-8 text-left">
+              <ul>
+                <li
+                  *ngFor="let row of catalogItemRecord?.additionalCatalogItemIdentifiers; index as i"
+                  id="{{'additionalCatalogItemIdentifiers' + i}}">{{row}}</li>
+              </ul>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse-with-edit>
+

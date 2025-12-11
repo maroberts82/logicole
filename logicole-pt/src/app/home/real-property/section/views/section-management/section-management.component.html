@@ -1,0 +1,211 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Real Property Section Management page loaded</span>
+  <lc-left-side-panel id="sectionManagementLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary m-0" id="searchOptionsHeading">
+        <span class="h6" role="heading" aria-level="2">
+          <button class="btn btn-link text-white p-0 m-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <span class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></span>
+            Search Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <lc-status-filter
+            filterName="Section Status"
+            configuredFieldName="recordStatus"
+            (statusChange)="executeSearch(searchInput)">
+          </lc-status-filter>
+          <hr>
+          <div class="list-group">
+            <div role="group" aria-label="status" id="statusExternal">
+              <label for="externalStatusButtons" class="mt-1 mr-1"><strong>External System:</strong></label>
+              <div id="externalStatusButtons" class="btn-group">
+                <button id="retrieveLinkedButton" class="btn pt-1 pb-1"
+                        title="Click to retrieve records linked to SMS" aria-label="Click to retrieve records linked to SMS"
+                        [ngClass]="{'btn-primary bold':selectedExternalValue === linkedExternalOption, 'btn-outline-dark':selectedExternalValue !== linkedExternalOption}"
+                        (click)="selectExternalValue(linkedExternalOption)">Linked
+                </button>
+                <button id="retrieveNotLinkedButton" class="btn pt-1 pb-1"
+                        title="Click to retrieve records not linked to SMS" aria-label="Click to retrieve records not linked to SMS"
+                        [ngClass]="{'btn-primary bold':selectedExternalValue === notLinkedExternalOption, 'btn-outline-dark':selectedExternalValue !== notLinkedExternalOption}"
+                        (click)="selectExternalValue(notLinkedExternalOption)">Not Linked
+                </button>
+                <button id="retrieveAllExternalButton" class="btn pt-1 pb-1"
+                        title="Click to retrieve all records" aria-label="Click to retrieve all records"
+                        [ngClass]="{'btn-primary bold':selectedExternalValue === externalAllOption, 'btn-outline-dark':selectedExternalValue !== externalAllOption}"
+                        (click)="selectExternalValue(externalAllOption)">All
+                </button>
+              </div>
+            </div>
+          </div>
+         <hr>
+          <div class="list-group">
+            <div role="group" aria-label="status" id="statusRating">
+              <label for="ratingStatusButtons" class="mt-1 mr-1"><strong>Section Rating:</strong></label>
+              <div id="ratingStatusButtons" class="btn-group">
+                <button id="redRatingButton" class="btn pt-1 pb-1"
+                        title="Click the sections with RED rating statuses" aria-label="Click to retrieve RED Rating statuses"
+                        [ngClass]="{'btn-primary bold':selectedRatingValue === redRatingOption, 'btn-outline-dark':selectedRatingValue !== redRatingOption}"
+                        (click)="selectRatingStatus(redRatingOption)">Red
+                </button>
+                <button id="amberRatingButton" class="btn pt-1 pb-1"
+                        title="Click the sections with AMBER rating statuses" aria-label="Click to retrieve AMBER Rating statuses"
+                        [ngClass]="{'btn-primary bold':selectedRatingValue === amberRatingOption, 'btn-outline-dark':selectedRatingValue !== amberRatingOption}"
+                        (click)="selectRatingStatus(amberRatingOption)">Amber
+                </button>
+                <button id="greenRatingButton" class="btn pt-1 pb-1"
+                        title="Click the sections with GREEN rating statuses" aria-label="Click to retrieve GREEN Rating statuses"
+                        [ngClass]="{'btn-primary bold':selectedRatingValue === greenRatingOption, 'btn-outline-dark':selectedRatingValue !== greenRatingOption}"
+                        (click)="selectRatingStatus(greenRatingOption)">Green
+                </button>
+                <button id="allButton" class="btn pt-1 pb-1"
+                        title="Click to retrieve all records" aria-label="Click to retrieve all records"
+                        [ngClass]="{'btn-primary bold':selectedRatingValue === allRatingOption, 'btn-outline-dark':selectedRatingValue !== allRatingOption}"
+                        (click)="selectRatingStatus(allRatingOption)">All
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <lc-search-input
+        [newButtonElementCheck]="createElement"
+        newButtonTitle="Click to create a new section"
+        newButtonId="createNewSectionButton"
+        newButtonText="New"
+        inputId="sectionSearchInput"
+        inputPlaceholder="Enter search text for Section Name, Facility Name, Facility Number, Facility System or Facility Subsystem"
+        [inputSearchText]="searchInput"
+        (newCallback)="goToNewSectionView()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <div class="mt-2" *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><i class="fas fa-info-circle"></i> {{maxRecordInfoMessage}}</p>
+        <lc-data-wrapper
+            #sectionsWrapper
+            [isLoading]="sectionService.areSectionSummariesLoading"
+            [settings]="sectionsWrapperSettings"
+            [pagingSelections]="sectionPagingSelections"
+            (allDataUpdated)="sectionAllDataUpdated($event)"
+            (dataDisplayUpdated)="sectionDataDisplayUpdated($event)"
+            (headerButtonClicked)="headerButtonClicked($event)"
+            (refreshButtonClicked)="executeSearch(searchInput)">
+          <table id="sectionTable" role="table" class="table table-striped table-sm m-0"
+                 *ngIf="!sectionService.areSectionSummariesLoading"
+                 [attr.aria-label]="sectionsWrapperSettings.title"
+                 [attr.aria-rowcount]="sectionsWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr>
+              <th *ngIf="isAdvancedOptionsEnabled" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox
+                  checkBoxId="selectAllCheckbox"
+                  ariaLabel="Click to select all or un-select all"
+                  title="Click to select all or un-select all"
+                  (change)="toggleAllCheckboxes(isAllSelected)"
+                  [(ngModel)]="isAllSelected"
+                >
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Section Name</th>
+              <th role="columnheader" scope="col">RPE Count</th>
+              <th role="columnheader" scope="col">Install Year</th>
+              <th role="columnheader" scope="col">Section Rating</th>
+              <th role="columnheader" scope="col">Section CSCI</th>
+              <th role="columnheader" scope="col">Site Name</th>
+              <th role="columnheader" scope="col">Facility Name</th>
+              <th role="columnheader" scope="col">Facility Number</th>
+              <th role="columnheader" scope="col">Facility System</th>
+              <th role="columnheader" scope="col">Facility Subsystem</th>
+              <th role="columnheader" scope="col">Assembly Category</th>
+              <th role="columnheader" scope="col">Component Subtype</th>
+              <th role="columnheader" scope="col">Floor</th>
+              <th role="columnheader" scope="col">Section ID</th>
+              <th role="columnheader" scope="col">Record Status</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" id="{{'section' + i}}"
+                *ngFor="let sectionSummary of sectionService.displayedSectionSummaries; trackBy: trackActiveSectionSummary; index as i">
+              <td *ngIf="isAdvancedOptionsEnabled" role="cell" class="text-center">
+                <lc-checkbox
+                  checkBoxId="sectionCheckbox{{i}}"
+                  ariaLabel="{{sectionSummary.sectionName}}"
+                  [(ngModel)]="sectionSummary.selected"
+                  #sectionCheckbox="ngModel">
+                </lc-checkbox>
+              </td>
+              <td role="cell">
+                <a href="#" title="View section details" (click)="onSectionSummaryClick($event, sectionSummary)"
+                   tabindex="0">{{sectionSummary.sectionName}}</a>
+              </td>
+              <td role="cell">
+                {{sectionSummary.rpieCount}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.installYear}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.sectionRating}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.sectionConditionIndex}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.siteName}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.facilityRef.name}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.facilityRef.facilityNumber}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.system}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.subsystem}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.assemblyCategory}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.componentSubtypeRef.description}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.floorRef.name}}
+              </td>
+              <td role="cell">
+                {{sectionSummary.id}}
+              </td>
+              <td role="cell" [ngClass]="sectionSummary.isRecordActive?'text-success':'text-danger'">
+                <b>{{sectionSummary.isRecordActiveFormatted}}</b>
+              </td>
+            </tr>
+            <tr *ngIf="sectionService.displayedSectionSummaries?.length === 0">
+              <td class="text-center" attr.colspan="{{isAdvancedOptionsEnabled ? 16 : 15}}">
+                No records found
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

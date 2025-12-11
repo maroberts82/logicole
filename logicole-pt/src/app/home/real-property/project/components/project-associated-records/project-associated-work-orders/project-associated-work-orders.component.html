@@ -1,0 +1,160 @@
+<lc-expand-collapse
+  [collapsed]="associatedWorkOrdersCollapsed"
+  [id]="'projectAssociatedWorkOrdersSection'"
+  headerTitle='Work Orders'>
+  <div header="associatedWorkOrderHeader">
+    <div *ngIf="canEditAssociatedWorkOrders">
+      <lc-button
+        type="edit" classes="btn-sm float-right"
+        buttonId="editWorkOrders"
+        title="Edit WorkOrders"
+        ariaLabel="Edit"
+        [isDisabled]="!isEditable"
+        (click)="editWorkOrders()"
+        *ngIf="!editingAssociatedWorkOrders">
+      </lc-button>
+      <lc-button
+        type="cancel" classes="btn-sm float-right ml-2"
+        buttonId="cancelWorkOrders"
+        title="Cancel Edit WorkOrders"
+        ariaLabel="Cancel"
+        (click)="cancelEditWorkOrders()"
+        *ngIf="editingAssociatedWorkOrders">
+      </lc-button>
+      <lc-button
+        type="save" classes="btn-sm float-right"
+        buttonId="saveWorkOrders"
+        title="Save WorkOrders"
+        ariaLabel="Save"
+        (click)="saveSelectedWorkOrders()"
+        *ngIf="editingAssociatedWorkOrders && currentAvailableWorkOrders.length > 0">
+      </lc-button>
+    </div>
+  </div>
+  <div section class="card-body">
+    <table class="table table-hover table-striped table-sm m-0" *ngIf="associatedWorkOrders.length > 0" aria-label="Associated Work Orders">
+      <thead>
+      <tr>
+        <th scope="col">Work Order Number</th>
+        <th scope="col">Request Date</th>
+        <th scope="col">Priority</th>
+        <th scope="col">Requester</th>
+        <th scope="col">Subject</th>
+        <th scope="col">Classification</th>
+        <th scope="col">Status</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr role="row" id="{{'associatedWOs' + i }}" *ngFor="let workOrder of associatedWorkOrders; index as i">
+        <td role="cell" *ngIf="canViewSelectedWorkOrders">
+          <a id="{{'associatedWO' + i}}"
+             href="javascript:void(0);"
+             title="View work order details"
+             aria-label="View work order details"
+             (click)="selectWorkOrder(workOrder)">
+            {{workOrder.workOrderNumber}}
+          </a>
+        </td>
+        <td role="cell" *ngIf="!canViewSelectedWorkOrders">{{workOrder.workOrderNumber}}</td>
+        <td role="cell">{{workOrder.requestDate | dmlesDate}}</td>
+        <td role="cell">{{workOrder.priorityGroupRef?.name}}</td>
+        <td role="cell">{{workOrder.requesterName}}</td>
+        <td role="cell">{{workOrder.subject}}</td>
+        <td role="cell">{{workOrder.classificationTypeRef?.name}}</td>
+        <td role="cell">{{workOrder.workflowState?.currentStep?.name}}</td>
+      </tr>
+      </tbody>
+    </table>
+    <div class="row" *ngIf="editingAssociatedWorkOrders" [ngClass]="{'mt-2' : associatedWorkOrders.length > 0}">
+      <div class="col">
+        <lc-data-wrapper
+          #availableWorkOrdersTableWrapper
+          [settings]="availableWorkOrdersTableWrapperSettings"
+          [pagingSelections]="availableWorkOrdersPagingSelections"
+          (allDataUpdated)="availableWorkOrdersAllDataUpdated($event)"
+          (dataDisplayUpdated)="availableWorkOrdersDataUpdated($event)"
+          (refreshButtonClicked)="loadWorkOrders()">
+          <div class="table-responsive" tabindex="0">
+            <lc-loading-icon *ngIf="loadingWorkOrders"></lc-loading-icon>
+            <table role="table" class="table table-striped table-sm m-0"
+                   *ngIf="!loadingWorkOrders"
+                   [attr.aria-label]="availableWorkOrdersTableWrapperSettings.title"
+                   [attr.aria-rowcount]="availableWorkOrdersTableWrapperComponent.recordCount + 1">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">
+                  <lc-checkbox
+                    checkBoxId="selectAllCheckbox"
+                    ariaLabel="Click to select all or un-select all"
+                    title="Click to select all or un-select all"
+                    (change)="toggleAllCheckboxes(isAllSelected)"
+                    [(ngModel)]="isAllSelected">
+                  </lc-checkbox>
+                </th>
+                <th scope="col">Work Order Number</th>
+                <th scope="col">Request Date</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Requester</th>
+                <th scope="col">Subject</th>
+                <th scope="col">Classification</th>
+                <th scope="col">Status</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr role="row" id="{{'availableWOs' + i}}"
+                  *ngFor="let workOrder of currentAvailableWorkOrders; trackBy: trackById; index as i">
+                <td role="cell">
+                  <lc-checkbox
+                    checkBoxId="availableWOCheckbox{{i}}"
+                    ariaLabel="{{'Associate Work Order ' + workOrder.workOrderNumber + ', ' + workOrder.subject}}"
+                    [(ngModel)]="workOrder.selected"
+                    (change)='onCheckboxChange($event, workOrder)'>
+                  </lc-checkbox>
+                </td>
+                <td role="cell">{{workOrder.workOrderNumber}}</td>
+                <td role="cell">{{workOrder.requestDate | dmlesDate}}</td>
+                <td role="cell">{{workOrder.priorityGroupRef?.name}}</td>
+                <td role="cell">{{workOrder.requesterName}}</td>
+                <td role="cell">{{workOrder.subject}}</td>
+                <td role="cell">{{workOrder.classificationTypeRef?.name}}</td>
+                <td role="cell">{{workOrder.workflowState.currentStep?.name || 'Closed' }}</td>
+              </tr>
+              <tr *ngIf="currentAvailableWorkOrders.length < 1" role="row">
+                <td role="cell" colspan="8" class="text-center">No Work Orders found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<lc-message-box2
+  messageBoxId="confirmSaveSelectedWorkOrdersBox"
+  #confirmSaveAssocWOBox
+  title="Work Order Associations Confirmation"
+  [configuration]="confirmSaveAssocWOBoxConfiguration"
+  (buttonClicked)="onConfirmSaveSelectedWorkOrdersBox($event)">
+  <p>The following Work Order(s) are about to be associated with this Project and cannot be unassociated once the Project is saved.</p>
+  <p>Click &quot;Yes&quot; to save the Project or &quot;No&quot; to return to the available work orders without saving.</p>
+  <table class="table table-hover table-striped table-sm m-0" *ngIf="selectedWorkOrders.length > 0" aria-label="Selected Work Orders">
+    <thead>
+    <tr>
+      <th scope="col">Work Order Number</th>
+      <th scope="col">Request Date</th>
+      <th scope="col">Subject</th>
+      <th scope="col">Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr role="row" id="{{'selectedWOs' + i }}" *ngFor="let workOrder of selectedWorkOrders; index as i">
+      <td role="cell">{{workOrder.workOrderNumber}}</td>
+      <td role="cell">{{workOrder.requestDate | dmlesDate}}</td>
+      <td role="cell">{{workOrder.subject}}</td>
+      <td role="cell">{{workOrder.workflowState?.currentStep?.name || 'Closed' }}</td>
+    </tr>
+    </tbody>
+  </table>
+</lc-message-box2>

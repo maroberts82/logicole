@@ -1,0 +1,93 @@
+<div class="card">
+  <div class="card-header bg-gradient-secondary text-white">
+    <span class="h4">Bulk Update - Confirm</span>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col">
+        <lc-data-wrapper [settings]="fieldsWrapperSettings">
+          <div class="table-responsive" tabindex="0">
+            <table class="table table-striped" aria-label="Bulk Update Details">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Field</th>
+                <th role="columnheader" scope="col">Action</th>
+                <th role="columnheader" scope="col">New Value(s)</th>
+              </tr>
+              </thead>
+              <tbody role="rowgroup">
+              <tr role="row">
+                <td role="cell">Record Status</td>
+                <td role="cell">Update</td>
+                <td role="cell">Record
+                  Status: {{maintenanceProcedureBulkUpdateService.isActive ? 'Active' : 'Inactive'}}</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+    <div class="row mt-2">
+      <div class="col">
+        <lc-data-wrapper #maintenanceProceduresDataWrapper
+                         [dataList]="maintenanceProcedureBulkUpdateService.maintenanceProcedures"
+                         [settings]="maintenanceProceduresDataWrapperSettings"
+                         (dataDisplayUpdated)="onUpdateDisplayData($event)"
+                         [pagingSelections]="maintenancePagingSelections">
+          <div class="table-responsive" tabindex="0">
+            <table id="maintenanceProceduresTable" class="table table-striped"
+                   role="table" [attr.aria-label]="maintenanceProceduresDataWrapperSettings.title"
+                   [attr.aria-rowcount]="maintenanceProceduresDataWrapper.recordCount + 1">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Procedure Identifier</th>
+                <th role="columnheader" scope="col">Nomenclature</th>
+                <th role="columnheader" scope="col">Frequency</th>
+                <th role="columnheader" scope="col">Shop</th>
+                <th role="columnheader" scope="col">Facility System</th>
+                <th role="columnheader" scope="col">Facility Subsystem</th>
+                <th role="columnheader" scope="col">Assembly Category</th>
+                <th role="columnheader" scope="col">Managed By</th>
+                <th role="columnheader" scope="col">Status</th>
+              </tr>
+              </thead>
+              <tbody role="rowgroup" *ngIf="maintenanceProcedureBulkUpdateService.displayData
+                   && maintenanceProcedureBulkUpdateService.displayData.length > 0">
+              <tr
+                *ngFor="let maintenanceProcedure of maintenanceProcedureBulkUpdateService.displayData; index as index"
+                role="row"
+                id="work-order-row{{index}}">
+                <td role="cell">{{maintenanceProcedure.procedureIdentifier}}</td>
+                <td role="cell">{{maintenanceProcedure.nomenclatureRef?.nomenclatureText}}</td>
+                <td role="cell">{{maintenanceProcedure.frequencyRef?.name}}</td>
+                <td role="cell">{{maintenanceProcedure.skillRef?.name}}</td>
+                <td role="cell">{{maintenanceProcedure.facilitySystemRef?.description}}</td>
+                <td role="cell">{{maintenanceProcedure.facilitySubsystemRef?.description}}</td>
+                <td role="cell">{{maintenanceProcedure.assemblyCategoryRef?.description}}</td>
+                <td role="cell">{{maintenanceProcedure.owningOrganizationRef?.name}}</td>
+                <td role="cell">{{maintenanceProcedure.isActive ? "Active" : "Inactive"}}</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer">
+    <lc-button buttonId="backButton"
+               type="back"
+               (buttonClicked)="onBack()"></lc-button>
+    <div class="float-right">
+      <lc-button buttonId="confirmButton"
+                 type="other"
+                 icon="fa-check"
+                 text="Confirm"
+                 ariaLabel="Confirm bulk update"
+                 title="Confirm bulk update"
+                 [titleAsTooltip]="true"
+                 (buttonClicked)="onConfirm()"></lc-button>
+    </div>
+  </div>
+</div>

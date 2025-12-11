@@ -1,0 +1,446 @@
+<div class="card mt-2">
+  <div class="card-header text-white bg-gradient-secondary" id="facilityAddressHeader">
+    <div class="row">
+      <div class="col-lg-6">
+        <h3 class="h5 pt-1 mb-0 mr-2 float-left">Address Information</h3>
+      </div>
+      <div class="col-lg-6" *ngIf="canEdit">
+        <lc-button type="edit" classes="btn-sm float-right"
+                   buttonId="editAddressInfo"
+                   title="Edit Address Information"
+                   ariaLabel="Edit"
+                   [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+                   (buttonClicked)="editFacilityAddressInfo()"
+                   *ngIf="!editingAddress"></lc-button>
+
+        <lc-button type="cancel" classes="btn-sm float-right ml-2"
+                   buttonId="cancelAddressUpdate"
+                   title="Cancel Edit Address Information"
+                   ariaLabel="Cancel"
+                   (buttonClicked)="cancelEditFacilityAddressInfo()"
+                   *ngIf="editingAddress"></lc-button>
+
+        <lc-button type="save" classes="btn-sm float-right"
+                   buttonId="saveAddressInfo"
+                   title="Save Address Information"
+                   ariaLabel="Save"
+                   (buttonClicked)="saveFacilityAddressInfo()"
+                   *ngIf="editingAddress"></lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="card-body collapse" id="facilityAddressSection" [ngClass]="(collapsed) ? '':'show'">
+    <div *ngIf="!editingAddress">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Addressee Title Name'"
+            [value]="(facilityService.selectedFacility.facilityAddress) ? facilityService.selectedFacility.facilityAddress.addresseeTitleName : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Street Number'"
+            [value]="facilityService.selectedFacility.facilityAddress?.streetNumber">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Street Name'"
+            [value]="facilityService.selectedFacility.facilityAddress?.streetName">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Street Type'"
+            [value]="getAddressStreetTypeCode(facilityService.selectedFacility.facilityAddress.streetTypeCode)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-1" *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+          <i class="float-right cursor-pointer">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                aria-label="Authoritative Data"
+                container="body"
+                [popover]="popTemplateRpimAddress"
+                tabindex="0"
+                triggers="hover focus">
+            Authoritative Data <i class="fas fa-info-circle" [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></i>
+          </span>
+            <ng-template #popTemplateRpimAddress let-message="message">
+              <div *ngIf="facilityService.rpimAsset?.realPropertyUniqueIdentifier" aria-live="polite">
+                <i>data was last imported: {{facilityService.rpimAsset?._metadata?.modifiedDate | dmlesDate}}</i>
+                <hr class="mt-sm-1 mb-sm-1">
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressStreetNumber(facilityService.selectedFacility.facilityAddress?.streetNumber)}">Street Number:</b> {{facilityService.rpimAsset?.addressStreetNumber}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressStreetName(facilityService.selectedFacility.facilityAddress?.streetName)}">Street Name:</b> {{facilityService.rpimAsset?.addressStreetName}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressStreetTypeCode(facilityService.selectedFacility.facilityAddress?.streetTypeCode)}">Street Type:</b> {{facilityService.rpimAsset?.addressStreetTypeCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressStreetPostdirectionCode(facilityService.selectedFacility.facilityAddress?.directionCode)}">Street Direction:</b> {{facilityService.rpimAsset?.addressStreetPostdirectionCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressUnitNumber(facilityService.selectedFacility.facilityAddress?.unitNumber)}">Unit Number:</b> {{facilityService.rpimAsset?.addressUnitNumber}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddresseeTitleName(facilityService.selectedFacility.facilityAddress?.addresseeTitleName)}">Addressee Title Name:</b> {{facilityService.rpimAsset?.addresseeTitleName}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressTypeCode(facilityService.selectedFacility.facilityAddress?.addressTypeCode)}">Address Type:</b> {{facilityService.rpimAsset?.addressTypeCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimCityCode(facilityService.selectedFacility.facilityAddress?.city?.code)}">City:</b> {{facilityService.rpimAsset?.cityCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimCountyCode(facilityService.selectedFacility.facilityAddress?.county?.code)}">County:</b> {{facilityService.rpimAsset?.countyCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimStateOrCountryPrimarySubdivisionCode(facilityService.selectedFacility.facilityAddress?.primarySubdivisionCode)}">State or Country Primary Subdivision:</b> {{facilityService.rpimAsset?.stateOrCountryPrimarySubdivisionCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimCountryCode(facilityService.selectedFacility.facilityAddress?.country?.code)}">Country:</b> {{facilityService.rpimAsset?.countryCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimPostalCode(facilityService.selectedFacility.facilityAddress?.postalCode)}">Postal Code:</b> {{facilityService.rpimAsset?.postalCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimLocationDirectionsText(facilityService.selectedFacility.facilityAddress?.locationDirections)}">Location Directions:</b> {{facilityService.rpimAsset?.locationDirectionsText}}<br>
+              </div>
+            </ng-template>
+          </i>
+        </div>
+      </div>
+
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Street Direction'"
+                                   [value]="getAddressStreetDirectionCode(facilityService.selectedFacility.facilityAddress.directionCode)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Unit Number'"
+                                   [value]="(facilityService.selectedFacility.facilityAddress) ? facilityService.selectedFacility.facilityAddress.unitNumber : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'State or Country Primary Subdivision'"
+                                   [value]="(facilityService.selectedFacility.facilityAddress) ? facilityService.selectedFacility.facilityAddress.primarySubdivisionCode : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Address Type'"
+                                   [value]="getAddressTypeDescription(facilityService.selectedFacility.facilityAddress.addressTypeCode)">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'City'"
+                                   [value]="(facilityService.selectedFacility.facilityAddress) ? facilityService.selectedFacility.facilityAddress.city.name : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'County'"
+                                   [value]="(facilityService.selectedFacility.facilityAddress) ? facilityService.selectedFacility.facilityAddress.county.name : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'State'"
+                                   [value]="(facilityService.selectedFacility.facilityAddress) ? facilityService.selectedFacility.facilityAddress.state.name : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'State Abbrev'"
+                                   [value]="(facilityService.selectedFacility.facilityAddress) ? facilityService.selectedFacility.facilityAddress.state.code : ''">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Country'"
+                                   [value]="(facilityService.selectedFacility.facilityAddress) ? facilityService.selectedFacility.facilityAddress.country.name : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Postal Code'"
+                                   [value]="(facilityService.selectedFacility.facilityAddress) ? facilityService.selectedFacility.facilityAddress.postalCode : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-9">
+          <lc-readonly-label-value [label]="'Location Directions'"
+            [value]="(facilityService.selectedFacility.facilityAddress) ? facilityService.selectedFacility.facilityAddress.locationDirections : ''">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-lg-3 col-md-3">
+          <lc-readonly-label-value [label]="'Latitude Coordinate'"
+            [value]="(facilityService.selectedFacility.geoLocation) ? facilityService.selectedFacility.geoLocation.coordinates[0] : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-lg-3 col-md-3">
+          <lc-readonly-label-value [label]="'Longitude Coordinate'"
+            [value]="(facilityService.selectedFacility.geoLocation) ? facilityService.selectedFacility.geoLocation.coordinates[1] : ''">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="editingAddress">
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.addresseeTitleName"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && isDifferenceWithRpimAddresseeTitleName(facilityAddressEdit.facilityAddress?.addresseeTitleName) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.addresseeTitleName)"
+            (click)="facilityAddressEdit.facilityAddress.addresseeTitleName = facilityService.rpimAsset?.addresseeTitleName"
+          >
+          </lc-rpim-data-copy>
+          <lc-text-input
+            inputId="editAddresseeTitleName" name="editAddresseeTitleName"
+            [(ngModel)]="facilityAddressEdit.facilityAddress.addresseeTitleName"
+            label="Addressee Title Name" title="Addressee Title Name" [charLimit]="100"
+            #editAddresseeTitleName="ngModel"
+            (callback)="facilityAddressEdit.facilityAddress.addresseeTitleName=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.addressStreetNumber"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && isDifferenceWithRpimAddressStreetNumber(facilityAddressEdit.facilityAddress?.streetNumber) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.addressStreetNumber)"
+            (click)="facilityAddressEdit.facilityAddress.streetNumber = facilityService.rpimAsset?.addressStreetNumber"
+          >
+          </lc-rpim-data-copy>
+          <lc-text-input
+            inputId="editStreetNumber" name="editStreetNumber"
+            [(ngModel)]="facilityAddressEdit.facilityAddress.streetNumber"
+            label="Street Number" title="Street Number" [charLimit]="50" #editStreetNumber="ngModel"
+            (callback)="facilityAddressEdit.facilityAddress.streetNumber=$event"
+            [isRequired]="false">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.addressStreetName"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && isDifferenceWithRpimAddressStreetName(facilityAddressEdit.facilityAddress?.streetName) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.addressStreetName)"
+            (click)="facilityAddressEdit.facilityAddress.streetName = facilityService.rpimAsset?.addressStreetName"
+          >
+          </lc-rpim-data-copy>
+          <lc-text-input
+            inputId="editStreetName" name="editStreetName"
+            [(ngModel)]="facilityAddressEdit.facilityAddress.streetName" label="Street Name"
+            title="Street Name" [charLimit]="255" #editStreetName="ngModel"
+            (callback)="facilityAddressEdit.facilityAddress.streetName=$event"
+            [isRequired]="false">
+          </lc-text-input>
+        </div>
+        <div class="col-2 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.addressStreetTypeCode"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && isDifferenceWithRpimAddressStreetTypeCode(facilityAddressEdit.facilityAddress?.streetTypeCode) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.addressStreetTypeCode)"
+            (click)="setStreetTypeByCode(facilityService.rpimAsset?.addressStreetTypeCode)"
+          >
+          </lc-rpim-data-copy>
+          <label for="editStreetTypeCode" class="bold no-bottom-margin">Street Type</label>
+          <select class="form-control" id="editStreetTypeCode" name="editStreetTypeCode"
+                  title="Street Type" [(ngModel)]="facilityAddressEdit.facilityAddress.streetTypeCode">
+            <option [ngValue]=""></option>
+            <option *ngFor="let addrStreetType of addressStreetType | orderBy:'title'"
+                    label="{{addrStreetType.title}}" value="{{addrStreetType.code}}" [ngValue]="addrStreetType.code"></option>
+          </select>
+        </div>
+        <div class="col-1" *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+          <i class="float-right cursor-pointer">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                aria-label="Authoritative Data"
+                container="body"
+                [popover]="popTemplateRpimAddress"
+                tabindex="0"
+                triggers="hover focus">
+            Authoritative Data <i class="fas fa-info-circle" [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></i>
+          </span>
+            <ng-template #popTemplateRpimAddress let-message="message">
+              <div *ngIf="facilityService.rpimAsset?.realPropertyUniqueIdentifier" aria-live="polite">
+                <i>data was last imported: {{facilityService.rpimAsset?._metadata?.modifiedDate | dmlesDate}}</i>
+                <hr class="mt-sm-1 mb-sm-1">
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressStreetNumber(facilityService.selectedFacility.facilityAddress?.streetNumber)}">Street Number:</b> {{facilityService.rpimAsset?.addressStreetNumber}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressStreetName(facilityService.selectedFacility.facilityAddress?.streetName)}">Street Name:</b> {{facilityService.rpimAsset?.addressStreetName}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressStreetTypeCode(facilityService.selectedFacility.facilityAddress?.streetTypeCode)}">Street Type:</b> {{facilityService.rpimAsset?.addressStreetTypeCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressStreetPostdirectionCode(facilityService.selectedFacility.facilityAddress?.directionCode)}">Street Direction:</b> {{facilityService.rpimAsset?.addressStreetPostdirectionCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressUnitNumber(facilityService.selectedFacility.facilityAddress?.unitNumber)}">Unit Number:</b> {{facilityService.rpimAsset?.addressUnitNumber}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddresseeTitleName(facilityService.selectedFacility.facilityAddress?.addresseeTitleName)}">Addressee Title Name:</b> {{facilityService.rpimAsset?.addresseeTitleName}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimAddressTypeCode(facilityService.selectedFacility.facilityAddress?.addressTypeCode)}">Address Type:</b> {{facilityService.rpimAsset?.addressTypeCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimCityCode(facilityService.selectedFacility.facilityAddress?.city?.code)}">City:</b> {{facilityService.rpimAsset?.cityCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimCountyCode(facilityService.selectedFacility.facilityAddress?.county?.code)}">County:</b> {{facilityService.rpimAsset?.countyCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimStateOrCountryPrimarySubdivisionCode(facilityService.selectedFacility.facilityAddress?.primarySubdivisionCode)}">State or Country Primary Subdivision:</b> {{facilityService.rpimAsset?.stateOrCountryPrimarySubdivisionCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimCountryCode(facilityService.selectedFacility.facilityAddress?.country?.code)}">Country:</b> {{facilityService.rpimAsset?.countryCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimPostalCode(facilityService.selectedFacility.facilityAddress?.postalCode)}">Postal Code:</b> {{facilityService.rpimAsset?.postalCode}}<br>
+                <b [ngClass]="{'bg-warning':isDifferenceWithRpimLocationDirectionsText(facilityService.selectedFacility.facilityAddress?.locationDirections)}">Location Directions:</b> {{facilityService.rpimAsset?.locationDirectionsText}}<br>
+              </div>
+            </ng-template>
+          </i>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.addressStreetPostdirectionCode"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && isDifferenceWithRpimAddressStreetPostdirectionCode(facilityAddressEdit.facilityAddress?.directionCode) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.addressStreetPostdirectionCode)"
+            (click)="setStreetDirectionByCode(facilityService.rpimAsset?.addressStreetPostdirectionCode)"
+          >
+          </lc-rpim-data-copy>
+          <label for="editStreetDirectionCode" class="bold no-bottom-margin">Street Direction</label>
+          <select class="form-control" id="editStreetDirectionCode" name="editStreetDirectionCode"
+                  title="Street Direction" [(ngModel)]="facilityAddressEdit.facilityAddress.directionCode">
+            <option [ngValue]=""></option>
+            <option *ngFor="let addressStreetDirection of addressStreetPostDirection | orderBy:'title'"
+                    label="{{addressStreetDirection.title}}" value="{{addressStreetDirection.code}}"></option>
+          </select>
+        </div>
+        <div class="col-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.addressUnitNumber"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && isDifferenceWithRpimAddressUnitNumber(facilityAddressEdit.facilityAddress?.unitNumber) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.addressUnitNumber)"
+            (click)="facilityAddressEdit.facilityAddress.unitNumber = facilityService.rpimAsset?.addressUnitNumber"
+          >
+          </lc-rpim-data-copy>
+          <lc-text-input
+            inputId="editUnitNumber" name="editUnitNumber"
+            [(ngModel)]="facilityAddressEdit.facilityAddress.unitNumber" label="Unit Number"
+            title="Unit Number" [charLimit]="20" #editUnitNumber="ngModel"
+            (callback)="facilityAddressEdit.facilityAddress.unitNumber=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.stateOrCountryPrimarySubdivisionCode"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && isDifferenceWithRpimStateOrCountryPrimarySubdivisionCode(facilityAddressEdit.facilityAddress?.primarySubdivisionCode) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.stateOrCountryPrimarySubdivisionCode)"
+            (click)="facilityAddressEdit.facilityAddress.primarySubdivisionCode = facilityService.rpimAsset?.stateOrCountryPrimarySubdivisionCode"
+          >
+          </lc-rpim-data-copy>
+          <lc-text-input
+            inputId="editSubdivisionCode" name="editSubdivisionCode"
+            [ngModel]="facilityAddressEdit.facilityAddress.primarySubdivisionCode"
+            label="State or Country Primary Subdivision" title="State or Country Primary Subdivision" [charLimit]="3"
+            #editSubdivisionCode="ngModel"
+            (callback)="facilityAddressEdit.facilityAddress.primarySubdivisionCode=$event">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.addressTypeCode"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && isDifferenceWithRpimAddressTypeCode(facilityAddressEdit.facilityAddress?.addressTypeCode) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.addressTypeCode)"
+            (click)="setAddressTypeCodeByCode(facilityService.rpimAsset?.addressTypeCode)"
+          >
+          </lc-rpim-data-copy>
+          <label for="editTypeCode" class="bold no-bottom-margin"> Address Type</label>
+          <select class="form-control" id="editTypeCode" name="editTypeCode"
+                  title="Address Type" [(ngModel)]="facilityAddressEdit.facilityAddress.addressTypeCode">
+            <option [ngValue]=""></option>
+            <option label="{{addrType.description}}" [ngValue]="addrType.code"
+                    *ngFor="let addrType of addressType | orderBy:'description'">
+              {{addrType.code}}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.cityCode"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && facilityAddressEdit.facilityAddress?.city?.code && facilityAddressEdit.facilityAddress?.city?.name && isDifferenceWithRpimCityCode(facilityAddressEdit.facilityAddress?.city?.code) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.cityCode)"
+            (click)="facilityAddressEdit.facilityAddress.city.code = facilityService.rpimAsset?.cityCode"
+          >
+          </lc-rpim-data-copy>
+          <lc-text-input
+            inputId="editCity" name="editCity" [(ngModel)]="addressCityEdit.name"
+            label="City" title="City"
+            [charLimit]="50" #editCity="ngModel"
+            (callback)="addressCityEdit.name=$event"
+            [isRequired]="false">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-text-input
+            inputId="editCounty" name="editCounty"
+            [(ngModel)]="addressCountyEdit.name" label="County"
+            title="County" [charLimit]="50" #editCountyCode="ngModel"
+            (callback)="addressCountyEdit.name=$event"
+            [isRequired]="false">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-text-input
+            inputId="editState" name="editState"
+            [(ngModel)]="addressStateEdit.name" label="State"
+            title="State" [charLimit]="50" #editState="ngModel"
+            (callback)="addressStateEdit.name=$event"
+            [isRequired]="false">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-text-input
+            inputId="editStateAbbrev" name="editStateAbbrev"
+            [(ngModel)]="addressStateEdit.code" label="State Abbrev"
+            title="State Abbrev" [charLimit]="2" #editStateAbbrev="ngModel"
+            (callback)="addressStateEdit.code=$event"
+            [isRequired]="false">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3 form-group">
+          <lc-text-input
+            inputId="editCountry" name="editCountry"
+            [(ngModel)]="addressCountryEdit.name" label="Country"
+            title="Country" [charLimit]="50" #editCountry="ngModel"
+            (callback)="addressCountryEdit.name=$event"
+            [isRequired]="false">
+          </lc-text-input>
+        </div>
+        <div class="col-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.postalCode"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && isDifferenceWithRpimPostalCode(facilityAddressEdit.facilityAddress?.postalCode) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.postalCode)"
+            (click)="facilityAddressEdit.facilityAddress.postalCode = facilityService.rpimAsset?.postalCode"
+          >
+          </lc-rpim-data-copy>
+          <lc-text-input
+            inputId="editPostalCode" name="editPostalCode"
+            [(ngModel)]="facilityAddressEdit.facilityAddress.postalCode"
+            label="Postal Code" title="Postal Code" [charLimit]="10" #editPostalCode="ngModel"
+            (callback)="facilityAddressEdit.facilityAddress.postalCode=$event"
+            [isRequired]="false">
+          </lc-text-input>
+        </div>
+        <div class="col-9 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="facilityService.rpimAsset?.locationDirectionsText"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editingAddress && isDifferenceWithRpimLocationDirectionsText(facilityAddressEdit.facilityAddress?.locationDirections) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.locationDirectionsText)"
+            (click)="facilityAddressEdit.facilityAddress.locationDirections = facilityService.rpimAsset?.locationDirectionsText"
+          >
+          </lc-rpim-data-copy>
+          <lc-text-input
+            inputId="editLocationDirections" name="editLocationDirections"
+            [(ngModel)]="facilityAddressEdit.facilityAddress.locationDirections"
+            label="Location Directions" title="Location Directions" [charLimit]="2000"
+            #editLocationDirections="ngModel"
+            (callback)="facilityAddressEdit.facilityAddress.locationDirections=$event">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-lg-3 col-md-3">
+          <lc-number-input
+            inputId="editLatitude" name="editLatitude" [isRequired]="false"
+            label="Latitude Coordinate" [minimumValue]="-90" [maximumValue]="90" [step]=".01"
+            [title]="'Latitude Coordinate'"
+            [lcValue]="facilityGeoLocationEdit.geoLocation.coordinates[0]"
+            [(ngModel)]="facilityGeoLocationEdit.geoLocation.coordinates[0]"
+            #editLatitude="ngModel"
+            (callback)="facilityGeoLocationEdit.geoLocation.coordinates[0]=convertToString($event)"
+            (quantityValid)="setLatitudeValid($event)">
+          </lc-number-input>
+        </div>
+        <div class="col-lg-3 col-md-3">
+          <lc-number-input
+            inputId="editLongitude" name="editLongitude" [isRequired]="false"
+            label="Longitude Coordinate" [minimumValue]="-180" [maximumValue]="180" [step]=".01"
+            [title]="'Longitude Coordinate'"
+            [lcValue]="facilityGeoLocationEdit.geoLocation.coordinates[1]"
+            [(ngModel)]="facilityGeoLocationEdit.geoLocation.coordinates[1]"
+            #editLongitude="ngModel"
+            (callback)="facilityGeoLocationEdit.geoLocation.coordinates[1]=convertToString($event)"
+            (quantityValid)="setLongitudeValid($event)">
+          </lc-number-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

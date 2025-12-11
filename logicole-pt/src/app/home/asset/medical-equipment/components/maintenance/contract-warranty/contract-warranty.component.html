@@ -1,0 +1,313 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'warrantyInformation'"
+  headerTitle='Warranty Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="medicalEquipmentService.editMEElement">
+      <lc-button type="edit" classes="btn-sm" title="Edit this section"
+                 buttonId="editWarranty" (buttonClicked)="onEditWarrantyInformation()"
+                 [isDisabled]="medicalEquipmentService.editingAnyComponent"
+                 *ngIf="!isContractWarrantyEditing">
+      </lc-button>
+      <lc-button type="save" classes="btn-sm" title="Save this section"
+                 buttonId="saveWarranty"
+                 (buttonClicked)="onSaveWarrantyInformation()" *ngIf="isContractWarrantyEditing">
+      </lc-button>
+      <lc-button type="cancel" classes="btn-sm" title="Cancel editing this section"
+                 buttonId="cancelEditWarranty"
+                 (buttonClicked)="onCancelWarrantyEdit()" *ngIf="isContractWarrantyEditing">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section *ngIf="!isContractWarrantyEditing">
+    <div class="col">
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value label="Installation Date"
+                                   [value]="medicalEquipmentService.selectedEquipment.conditionInformation?.installDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Vendor"
+                                   [value]="existingVendorContact.businessContactRef?.name">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col">
+          <dl class="mb-0">
+            <dt>Contact</dt>
+            <dd>
+              <div *ngFor="let contact of existingVendorContact?.contacts; index as j;">
+                <div class="row">
+                  <div class="col-12">
+                      {{contact?.firstName}} {{contact?.lastName}}
+                  </div>
+                </div>
+              </div>
+            </dd>
+          </dl>
+        </div>
+        <div class="col">
+          <dl>
+            <dt>
+              Phone Number
+            </dt>
+            <dd>
+              <div *ngFor="let contact of existingVendorContact?.contacts; index as j;">
+                <div class="row">
+                  <div class="col-12">
+                    <div [innerHTML]="formatPhones(contact?.phoneNumbers)"></div>
+                  </div>
+                </div>
+              </div>
+            </dd>
+          </dl>
+        </div>
+        <div class="col">
+          <lc-readonly-label-value label="Warranty Start Date"
+                         [value]="medicalEquipmentService.selectedEquipment.acquisitionInformation?.warranty?.warrantyBeginDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <dl>
+            <dt>Parts Duration</dt>
+            <dd>{{medicalEquipmentService.selectedEquipment.acquisitionInformation?.warranty?.warrantyPartsDuration || "&nbsp;"}}</dd>
+          </dl>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Calendar Type"
+                         [value]="medicalEquipmentService.selectedEquipment.acquisitionInformation?.warranty?.warrantyPartsCalendarType">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Parts Expiration Date"
+                         [value]="medicalEquipmentService.selectedEquipment.acquisitionInformation?.warranty?.warrantyPartsEndDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <dl>
+            <dt>Labor Duration</dt>
+            <dd>{{medicalEquipmentService.selectedEquipment.acquisitionInformation?.warranty?.warrantyLaborDuration || "&nbsp;"}}</dd>
+          </dl>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Calendar Type"
+                         [value]="medicalEquipmentService.selectedEquipment.acquisitionInformation?.warranty?.warrantyLaborCalendarType">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Labor Expiration Date"
+                         [value]="medicalEquipmentService.selectedEquipment.acquisitionInformation?.warranty?.warrantyLaborEndDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row p-1" section *ngIf="isContractWarrantyEditing">
+    <div class="col">
+      <div class="row">
+        <div class="col-3">
+          <div class="form-group">
+              <lc-date-input inputId="installDate"
+                             label="In Service Date"
+                             name="installDate"
+                             title="Enter the In Service Date for this equipment."
+                             [(ngModel)]="medicalEquipmentService.selectedEquipment.conditionInformation.installDate">
+              </lc-date-input>
+          </div>
+        </div>
+        <div class="col-3">
+          <lc-dropdown
+            #businessContactDropdown
+            inputId="businessContactDropdown"
+            name="businessContactDropdown"
+            label="Vendor"
+            bindLabel="name"
+            loadingText="Loading..."
+            [options]="businessOptions"
+            [loading]="isBusinessOptionsLoading"
+            [isRequired]="false"
+            [(ngModel)]="selectedVendorContact.businessContactRef"
+            (valueChange)="businessContactValueChanged($event)">
+          </lc-dropdown>
+        </div>
+        <div class="col">
+          <lc-dropdown
+            #personnelDropdown
+            inputId="personnelDropdown"
+            name="personnelDropdown"
+            label="Contact"
+            bindValue="value"
+            bindLabel="text"
+            loadingText="Loading..."
+            [options]="businessContactOptions"
+            [loading]="isPersonnelLoading"
+            [isRequired]="false"
+            [(ngModel)]="selectedContact.contactId"
+            (ngModelChange)="setSelectedContact($event)">
+          </lc-dropdown>
+        </div>
+        <div class="col">
+          <dl>
+            <dt>
+              Phone Number
+            </dt>
+            <dl>
+              <div [innerHTML]="formatPhones(selectedContact?.phoneNumbers)"></div>
+            </dl>
+          </dl>
+        </div>
+        <div class="col">
+          <div class="form-group">
+            <lc-date-input inputId="warrantyBeginDate"
+                           label="Warranty Start Date"
+                           name="warrantyBeginDate"
+                           title="Enter the warranty starting date for this asset."
+                           [(ngModel)]="medicalEquipmentService.selectedEquipment.acquisitionInformation.warranty.warrantyBeginDate">
+            </lc-date-input>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <lc-number-input inputId="warrantyPartsDuration"
+                           label="Parts Duration"
+                           [(ngModel)]="medicalEquipmentService.selectedEquipment.acquisitionInformation.warranty.warrantyPartsDuration">
+          </lc-number-input>
+        </div>
+        <div class="col-3">
+          <lc-dropdown
+            inputId="warrantyPartsDurationType"
+            name="warrantyPartsDurationType"
+            label="Calendar Type"
+            bindValue="value"
+            bindLabel="text"
+            loadingText="Loading..."
+            [options]="durationTypes"
+            [isRequired]="false"
+            [(ngModel)]="medicalEquipmentService.selectedEquipment.acquisitionInformation.warranty.warrantyPartsCalendarType">
+          </lc-dropdown>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <lc-number-input inputId="warrantyLaborDuration"
+                           label="Labor Duration"
+                           [(ngModel)]="medicalEquipmentService.selectedEquipment.acquisitionInformation.warranty.warrantyLaborDuration">
+          </lc-number-input>
+        </div>
+        <div class="col-3">
+          <lc-dropdown
+            inputId="warrantyPartsDurationType"
+            name="warrantyPartsDurationType"
+            label="Calendar Type"
+            bindValue="value"
+            bindLabel="text"
+            loadingText="Loading..."
+            [options]="durationTypes"
+            [isRequired]="false"
+            [(ngModel)]="medicalEquipmentService.selectedEquipment.acquisitionInformation.warranty.warrantyLaborCalendarType">
+          </lc-dropdown>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+
+
+<!--
+<lc-expand-collapse
+  *ngIf="!isContractWarrantyEditing"
+  [collapsed]="collapsed"
+  [id]="'warrantyInformationEdit'"
+  headerTitle='Contract/Warranty Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="medicalEquipmentService.editMEElement">
+      <lc-button buttonId="editContractWarrantyButton"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Contract/Warranty Information"
+                 ariaLabel="Edit Contract/Warranty Information"
+                 [isDisabled]="medicalEquipmentService.editingAnyComponent"
+                 (click)="onEditContractWarrantyInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value label="Contract/Warranty Field One"
+                         [value]="">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Contract/Warranty Field Two"
+                         [value]="">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value label="Contract/Warranty Field Three"
+                         [value]="">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isContractWarrantyEditing"
+  [collapsed]="collapsed"
+  [id]="'contractWarrantyInformationEdit'"
+  headerTitle='Edit Contract/Warranty Information'>
+  <div header>
+    <div class="float-right" *lcElementChecker="medicalEquipmentService.editMEElement">
+      <lc-button buttonId="saveContractWarrantyButton"
+                 type="save"
+                 classes="btn-sm"
+                 title="Save ContractWarranty Information"
+                 ariaLabel="Save ContractWarranty Information"
+                 (click)="onSaveContractWarrantyInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditContractWarrantyButton"
+                 type="cancel"
+                 classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="onCancelContractWarrantyEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div class="row p-1">
+        <div class="col">
+          <lc-text-input inputId="cW1"
+                         label="Contract/Warranty Field One"
+                         name="cW1"
+                         [(ngModel)]="medicalEquipmentService.selectedEquipment.id">
+          </lc-text-input>
+        </div>
+        <div class="col">
+          <lc-text-input inputId="cW2"
+                         label="Contract/Warranty Field Two"
+                         name="cW2"
+                         [(ngModel)]="medicalEquipmentService.selectedEquipment.id">
+          </lc-text-input>
+        </div>
+        <div class="col">
+          <lc-text-input inputId="cW3"
+                         label="Contract/Warranty Field Three"
+                         name="cW3"
+                         [(ngModel)]="medicalEquipmentService.selectedEquipment.id">
+          </lc-text-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+-->

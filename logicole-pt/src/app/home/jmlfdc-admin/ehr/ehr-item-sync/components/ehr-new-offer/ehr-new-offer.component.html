@@ -1,0 +1,59 @@
+<div class="card">
+  <div class="card-header text-white bg-gradient-secondary">
+    <h5 class="float-left mt-1 mb-0"><i class="fas fa-cubes"></i> Create New Item</h5>
+  </div>
+  <div class="card-body">
+    <div class="row mb-2">
+      <div class="col-12">
+        <lc-site-customer
+          [selectedSite]="selectedSiteOrgId"
+          [selectedCustomer]="selectedCustomerOrgId"
+          (siteChange)="selectedSiteOrgId = $event"
+          (customerChange)="selectedCustomerOrgId = $event"
+          [listSelector]="'Item'">
+        </lc-site-customer>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-4">
+        <lc-text-input inputId="editItemId" name="editItemId" [isRequired]="true" label="DMLSS Item ID" [charLimit]="100"
+                       [lcValue]="newOffer.siteItemIdentifier" [(ngModel)]="newOffer.siteItemIdentifier" (callback)="newOffer.siteItemIdentifier=$event"></lc-text-input>
+      </div>
+      <div class="col-4">
+        <div class="form-group">
+          <label for="packagingList" class="bold no-bottom-margin">Select ABi Packaging Record for Site</label>
+          <select class="form-control" id="packagingList"
+                  name="packagingList"
+                  [compareWith]="comparePackagingById"
+                  (change)="packagingChanged()"
+                  [(ngModel)]="selectedPackaging">
+            <option *ngFor="let packaging of packagingList"
+                    label="{{packaging.packageUnitText + ' (' + packaging.packageUnit + ') Pack Quantity: ' + packaging.packageQuantity}}"
+                    [ngValue]="packaging"></option>
+          </select>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="form-group">
+          <lc-currency-input [(ngModel)]="newOffer.price"
+                             name="price"
+                             inputId="price"
+                             [isRequired]="true"
+                             label="Price"
+                             title="Price">
+          </lc-currency-input>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer">
+    <lc-button buttonId="saveOffer"
+               classes="float-right"
+               title="Save"
+               type="save"
+               [titleAsTooltip]="true"
+               [isDisabled]="!isValid()"
+               (buttonClicked)="saveItem()">
+    </lc-button>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<span class="sr-only" role="alert" aria-live="assertive">Profile Roles panel loaded</span>
+<div class="card" *ngIf="newProfileMode">
+  <div class="card-header bg-gradient-secondary text-white"><span class="h4">Roles</span></div>
+  <div class="card-body">
+    <lc-role-collections #roleCollections [roleRefs]="roleRefs"
+                         [userRequestMode]="userRequestMode"
+                         [isAssignableRoles]="isAssignableRoles"
+                         [allAssignableRolesMode]="isAssignableRoles && allAssignableRolesMode"
+                         [viewOnly]="false"
+                         (isLoading)="isLoadingRoles($event)"
+                         (roleWithAssignableRolesIsSelected)="determineIfRoleWithAssignableRolesAssigned($event)">
+    </lc-role-collections>
+  </div>
+  <div class="card-footer" role="navigation" *ngIf="newProfileMode && !userProfileManagementService.isRoleWithAssignableRolesAssigned">
+    <lc-button buttonId="backButton" type="back" title="Go Back" [isDisabled]="isLoading" (buttonClicked)="goBack()"></lc-button>
+    <lc-button buttonId="nextButton" type="next" title="Next" [isDisabled]="isLoading" classes="float-right" (buttonClicked)="goToConfirm()"></lc-button>
+  </div>
+</div>
+
+<div *ngIf="!newProfileMode">
+  <form #rolesForm="ngForm" id="rolesForm" name="rolesForm">
+  <div *ngIf="!isAssignableRoles && !isGroupProfile" class="row">
+    <div class="col-6">
+      <lc-text-area-input inputId="roleUpdateReason"
+                          name="roleUpdateReason"
+                          label="Update Reason"
+                          title="Update Reason"
+                          ngDefaultControl
+                          [isReadOnly]="false"
+                          [isRequired]="true"
+                          [(ngModel)]="userProfileManagementService.userProfile.recentProfileUpdateReason"
+                          [rows]="2">
+      </lc-text-area-input>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+    <lc-role-collections #roleCollections [roleRefs]="roleRefs"
+                         [userRequestMode]="userRequestMode"
+                         [isAssignableRoles]="isAssignableRoles"
+                         [allAssignableRolesMode]="isAssignableRoles && allAssignableRolesMode"
+                         [viewOnly]="false"
+                         (isLoading)="isLoadingRoles($event)"
+                         (roleWithAssignableRolesIsSelected)="determineIfRoleWithAssignableRolesAssigned($event)">
+    </lc-role-collections>
+    </div>
+  </div>
+  </form>
+</div>
+
+<div class="card mt-2" *ngIf="newProfileMode && userProfileManagementService.isRoleWithAssignableRolesAssigned">
+  <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="1">
+    <div class="h5 lc-card-header-text" tabindex="0">
+      <h6>Assignable Roles</h6>
+      <i class="ml-1 fas fa-info-circle cursor-pointer"
+         style="font-size:14px"
+         popover="Select the roles that this user will be able to assign to other users"
+         container="body"
+         aria-haspopup="true"
+         triggers="hover focus click"></i>
+    </div>
+  </div>
+  <div class="card-body" tabindex="0" aria-label="Select the assignable roles that are assigned to this profile.">
+    <div class="row">
+      <div class="col-2">
+        <div class="form-group"
+             tooltip="If enabled, this user will be able to assign all roles to other users within the selected Organization Access scope. Current user must have All Assignable Roles in order to enable it for other users">
+          <lc-switch switchId="allAssignableRolesToggle"
+                     [isDisabled]="!currentUser?.profile?.isAllAssignableRoles"
+                     label="All Assignable Roles"
+                     [(ngModel)]="isAllAssignableRoles">
+          </lc-switch>
+        </div>
+      </div>
+    </div>
+    <lc-role-collections #groupAssignableRoleCollections *ngIf="groupInvitation"
+                         [roleRefs]="userProfileManagementService.groupInvitation.userProfileTemplate.assignableRoleRefs"
+                         [viewOnly]="false"
+                         [isAssignableRoles]="true"
+                         [allAssignableRolesMode]="isAllAssignableRoles"
+                         (isLoading)="isLoadingRoles($event)"
+    ></lc-role-collections>
+    <lc-role-collections #assignableRoleCollections *ngIf="!groupInvitation"
+                         [roleRefs]="userProfileManagementService.userProfile.assignableRoleRefs"
+                         [viewOnly]="false"
+                         [isAssignableRoles]="true"
+                         (isLoading)="isLoadingRoles($event)"
+                         [allAssignableRolesMode]="isAllAssignableRoles"></lc-role-collections>
+  </div>
+  <div class="card-footer" role="navigation">
+    <lc-button buttonId="backButton" type="back" title="Go Back" [isDisabled]="isLoading" (buttonClicked)="goBack()"></lc-button>
+    <lc-button buttonId="nextButton" type="next" title="Next" [isDisabled]="isLoading" classes="float-right" (buttonClicked)="goToConfirm()"></lc-button>
+  </div>
+</div>

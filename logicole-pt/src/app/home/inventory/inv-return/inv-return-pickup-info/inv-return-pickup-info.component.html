@@ -1,0 +1,237 @@
+<form #pickupInfoForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="pickupInfoSection">
+      <div class="row">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapsePickupInfo" aria-expanded="true"
+             aria-controls="collapsePickupInfo"
+             (click)="collapsePickupInfoIsOpen=!collapsePickupInfoIsOpen">
+            <i class="fas fa-caret-down"
+               [ngClass]="(collapsePickupInfoIsOpen) ? 'fa-caret-right':'fa-caret-down'">
+            </i>
+            Pickup Information
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" [disabled]="confirmingDelete"
+                  *ngIf="isPickupInfoFormEnabled && !informationSectionEditable" id="pickupInfoEditButton"
+                  (click)="goToInformationEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="saveInformationSection()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="pickupInfoSaveButton" title="Save this section">
+            <i class="fas fa-save"></i> <b>Save</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelInformationEdit()" [disabled]="confirmingDelete"
+                  *ngIf="informationSectionEditable" id="pickupInfoCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="collapsePickupInfo" class="collapse show" aria-labelledby="pickupInfoSection"
+         data-parent="#accordion">
+      <div class="card-body">
+        <div *ngIf="!informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Call Number</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedReturn.callNumber}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-4">
+              <ul class="list-unstyled">
+                <li><strong>Reference Document</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedReturn.returnPickup.referenceDoc}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-6">
+              <ul class="list-unstyled">
+                <li><strong>Comments</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item"> {{selectedReturn.returnPickup.comments}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Pickup Date</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedReturn.returnPickup.pickupDate | date:'dd MMM yyyy'}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Pickup First Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedReturn.returnPickup.pocFirstName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-2">
+              <ul class="list-unstyled">
+                <li><strong>Pickup Last Name</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedReturn.returnPickup.pocLastName}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Pickup Point of Contact Phone</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedReturn.returnPickup.pocPhone}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <div class="col-sm-3">
+              <ul class="list-unstyled">
+                <li><strong>Pickup Point of Contact Email</strong></li>
+                <li>
+                  <ul class="list-unstyled">
+                    <li class="list-inline-item">{{selectedReturn.returnPickup.pocEmail}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="informationSectionEditable">
+          <div class="row">
+            <div class="col-sm-2">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedReturn.callNumber"
+                  [inputId]="'callNumber'"
+                  [label]="'Call Number'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedReturn.callNumber = $event"
+                  (quantityChange)="verifyPickupInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The call number associated with the returned item.'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedReturn.returnPickup.referenceDoc"
+                  [inputId]="'referenceDocument'"
+                  [label]="'Reference Document'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedReturn.returnPickup.referenceDoc = $event"
+                  (quantityChange)="verifyPickupInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The reference document associated with the returned item.'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedReturn.returnPickup.comments"
+                  [inputId]="'comments'"
+                  [label]="'Comments'"
+                  (callback)="selectedReturn.returnPickup.comments = $event"
+                  (quantityChange)="verifyPickupInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The comments associated with the returned item.'">
+                </lc-text-input>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-2">
+              <div class="form-group">
+                <label for="pickupDate" aria-label="Pickup Date"><span class="text-danger">*</span> Pickup Date</label>
+                <input id="pickupDate" type="text" class="form-control" name="pickupDate"
+                       [required]="informationSectionEditable" [readOnly]="!informationSectionEditable"
+                       #dp="bsDatepicker" bsDatepicker [(ngModel)]="bsValue">
+              </div>
+            </div>
+            <div class="col-sm-2">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedReturn.returnPickup.pocFirstName"
+                  [inputId]="'pocFirstName'"
+                  [label]="'Pickup First Name'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedReturn.returnPickup.pocFirstName = $event"
+                  (quantityChange)="verifyPickupInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The first name of the point of contact associated with the pickup of the returned item(s).'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-2">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedReturn.returnPickup.pocLastName"
+                  [inputId]="'pocLastName'"
+                  [label]="'Pickup Last Name'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedReturn.returnPickup.pocLastName = $event"
+                  (quantityChange)="verifyPickupInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The last name of the point of contact associated with the pickup of the returned item(s).'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-text-input
+                  [lcValue]="selectedReturn.returnPickup.pocPhone"
+                  [inputId]="'pocPhone'"
+                  [label]="'Pickup Point of Contact Phone'"
+                  [isRequired]="informationSectionEditable"
+                  (callback)="selectedReturn.returnPickup.pocPhone = $event"
+                  (quantityChange)="verifyPickupInformationForm()"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The phone number of the point of contact associated with the pickup of the returned item(s).'">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <lc-email-input
+                  [lcValue]="selectedReturn.returnPickup.pocEmail"
+                  [inputId]="'pocEmail'"
+                  [label]="'Pickup Point of Contact Email'"
+                  (callback)="selectedReturn.returnPickup.pocEmail = $event"
+                  (quantityChange)="verifyPickupInformationForm()"
+                  (isValueValid)="setEmailValid($event)"
+                  [isReadOnly]="!informationSectionEditable"
+                  [title]="'The email address of the point of contact associated with the pickup of the returned item(s).'">
+                </lc-email-input>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+

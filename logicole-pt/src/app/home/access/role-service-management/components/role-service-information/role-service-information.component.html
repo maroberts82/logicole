@@ -1,0 +1,70 @@
+<div class="card" *ngIf="!newServiceProvider && !editServiceProviderInfo">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text" tabindex="0">Service Provider Information</span>
+    <lc-button type="edit" buttonId="editServiceProviderInfoBtn" classes="float-right"
+               title="Edit Service Provider Information"
+               (buttonClicked)="editServiceProviderInformation()"
+               [titleAsTooltip]="true"
+               tooltipPlacement="top"></lc-button>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-3">
+        <dl>
+          <dt>Name:</dt>
+          <dd>{{ serviceProvider.name }}</dd>
+        </dl>
+      </div>
+      <div class="col-3">
+        <dl>
+          <dt>Last Updated Date:</dt>
+          <dd>{{ serviceProvider._metadata?.modifiedDate | dmlesDateTime }}</dd>
+        </dl>
+        <dl>
+          <dt>Last Updated By:</dt>
+          <dd>{{ serviceProvider.updatedBy }}</dd>
+        </dl>
+      </div>
+      <div class="col">
+        <div class="form-group" *ngIf="serviceProviderJson">
+          <button type="button" id="editJsonBtn" class="btn btn-primary btn-sm mb-1" (click)="toggleJson()">
+            Show/Hide Json
+          </button>
+          <div class="col-sm-10" *ngIf="showJson">
+            <textarea class="form-control" rows="12" readonly id="editJson">{{serviceProviderJson}}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card" *ngIf="newServiceProvider || editServiceProviderInfo">
+  <div class="card-header">
+    <span class="h5 lc-card-header-text" tabindex="0"><span *ngIf="!newServiceProvider">
+      Edit </span>Service Provider Information</span>
+  </div>
+  <div class="card-body">
+    <form #newServiceProviderForm="ngForm" id="newServiceProviderForm" name="newServiceProviderForm">
+      <div class="form-group">
+        <lc-text-input inputId="editServiceProviderName" name="editServiceProviderName" [isRequired]="true" label="Name"
+                       [(ngModel)]="serviceProvider.name"></lc-text-input>
+      </div>
+    </form>
+    <div class="form-group">
+      <lc-switch switchId="serviceProviderActiveEdit" [(ngModel)]="serviceProvider.isEnabled" ngDefaultControl
+                 [label]="enabledSwitchLabel">
+      </lc-switch>
+    </div>
+  </div>
+  <div class="card-footer" *ngIf="!newServiceProvider">
+    <lc-button type="cancel" buttonId="cancelEditServiceProviderInfoBtn" (buttonClicked)="cancelEditServiceProviderInfo()"
+               title="Cancel"
+               [titleAsTooltip]="true"
+               tooltipPlacement="top"></lc-button>
+    <lc-button type="save" buttonId="saveServiceProviderInfoBtn" classes="float-right" (buttonClicked)="submitServiceProviderInformation()"
+               title="Save Service Provider information"
+               [titleAsTooltip]="true"
+               tooltipPlacement="top"
+               [isDisabled]="newServiceProviderForm.invalid"></lc-button>
+  </div>
+</div>

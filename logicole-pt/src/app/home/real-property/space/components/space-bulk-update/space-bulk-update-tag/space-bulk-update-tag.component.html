@@ -1,0 +1,90 @@
+<div>
+  <form #editBulkUpdateTagForm="ngForm" id="editBulkUpdateTagForm" name="editBulkUpdateTagForm">
+    <div class="row">
+      <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+        <lc-checkbox
+          checkBoxId="roomTagCheckbox"
+          name="roomTagCheckbox"
+          [label]="spaceBulkUpdateService.TAG"
+          [(ngModel)]="spaceBulkUpdateService.isTagSelected"
+          [disabled]="loadingTags"
+          (ngModelChange)="initializeTag($event)"
+          #roomTagCheckbox="ngModel"
+        >
+        </lc-checkbox>
+      </div>
+    </div>
+    <div class="row mb-2">
+      <div class="col-lg-1" *ngIf="spaceBulkUpdateService.isTagSelected">
+        <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+                   buttonId="bulkUpdateTagAddButton"
+                   [titleAsTooltip]="true"
+                   (click)="addTagUpdate()">
+        </lc-button>
+      </div>
+    </div>
+    <div class="row mb-2">
+      <div class="col" *ngIf="spaceBulkUpdateService.isTagSelected">
+        <table class="table table-hover table-striped table-sm m-0">
+          <thead>
+          <tr *ngIf="spaceTagUpdates.length > 0">
+            <th scope="col" style="width: 10%">Update Action</th>
+            <th scope="col" style="width: 50%">{{spaceBulkUpdateService.tagLabel}}(s)</th>
+            <th scope="col" style="width: 10%"></th>
+          </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let roomTagUpdate of spaceTagUpdates; index as i">
+              <td class="form-group">
+                <lc-select-input
+                  (valueChange)="setAction()"
+                  [(ngModel)]="roomTagUpdate.updateAction"
+                  [excludeBlankOptionTag]="true"
+                  [hideLabel]="true"
+                  [isRequired]="false"
+                  [optionsAsValueAndText]="true"
+                  [options]="spaceBulkUpdateService.updateActionListMinusUpdate"
+                  inputId="editUpdateAction{{i}}"
+                  label="Update Action"
+                  name="editUpdateAction{{i}}">
+                </lc-select-input>
+              </td>
+              <td class="form-group">
+                <lc-dropdown
+                  (valueChange)="setTags()"
+                  [(ngModel)]="roomTagUpdate.tagRefList"
+                  [closeOnSelect]="false"
+                  [loading]="loadingTags"
+                  [multiple]="true"
+                  [options]="roomTagUpdate.spaceTagOptionList"
+                  [searchUntilTermFound]="true"
+                  [virtualScroll]="true"
+                  bindLabel="name"
+                  hideLabel="true"
+                  inputId="roomTagUpdateTagRefList{{i}}"
+                  label="Tags"
+                  loadingText="Loading ..."
+                  name="roomTagUpdateTagRefList{{i}}"
+                  placeHolder='Select Tags'>
+                </lc-dropdown>
+              </td>
+              <td class="form-group">
+                <lc-button
+                  buttonId="roomAttributeUpdateRemoveButton{{i}}"
+                  type="other"
+                  [otherUseBtnPrimary]="false"
+                  text="Remove"
+                  classes="float-right btn-danger"
+                  (buttonClicked)="removeTag(i)"
+                  [title]="'Remove this Attribute'"
+                  [titleAsTooltip]="true"
+                  tooltipPlacement="top">
+                </lc-button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </form>
+</div>

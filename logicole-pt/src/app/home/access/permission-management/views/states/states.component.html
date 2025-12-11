@@ -1,0 +1,81 @@
+<button *ngIf="!showStateCard" type="button" id="newStateBtn" class="btn btn-primary mb-1" title="New State" (click)="setupNewState()">
+  <span class="fas fa-plus"></span> New State
+</button>
+<div class="card mb-2" *ngIf="showStateCard">
+  <div class="card-header" tabindex="0">{{title}}</div>
+  <div class="card-body row">
+    <div class="col-lg">
+      <form #newStateForm="ngForm" id="newStateForm" name="newStateForm">
+        <div class="form-group">
+          <lc-text-input inputId="stateName" name="stateName" label="Name" [(ngModel)]="stateEdit.name"
+                         [title]="'The name must be unique. Separate alphanumeric segments with a period.'"
+                         [isRequired]="true" (callback)="stateEdit.name=$event"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="editStateFunctionalArea" name="editStateFunctionalArea" [isRequired]="true" label="Functional Area"
+                           [(ngModel)]="stateEdit.functionalArea"
+                           [options]="functionalAreaOptions"
+                           (valueChange)="stateEdit.functionalArea=$event"></lc-select-input>
+        </div>
+        <div class="form-group">
+          <lc-text-area-input inputId="statePermission" name="statePermission" label="Permissions" [(ngModel)]="statePermissions"
+                              title="Permissions containing this state." [isReadOnly]="true"
+                              [rows]="3" *ngIf="!newState"></lc-text-area-input>
+        </div>
+      </form>
+      <div class="form-group" *ngIf="stateJson">
+        <button type="button" id="editJsonBtn" class="btn btn-primary btn-sm mb-1" title="Show and hide this state's json" (click)="toggleJson()">
+          Show/Hide Json
+        </button>
+        <textarea class="form-control" rows="6" readonly id="editJson" *ngIf="showJson" aria-label="Edit Json">{{stateJson}}</textarea>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer">
+    <button type="button" id="cancelStateBtn" class="btn btn-primary" title="Cancel" (click)="cancel()">
+      <span class="fas fa-times"></span> Cancel
+    </button>
+    <div class="float-right">
+      <button type="button" id="saveStateBtn" class="btn btn-success mr-2" title="Save State" (click)="submit()"
+              [disabled]="newStateForm.invalid">
+        <span class="fas fa-save"></span> Save
+      </button>
+      <button type="button" id="deleteStateBtn" class="btn btn-danger" title="Delete State" (click)="prepareForDelete()" *ngIf="!newState">
+        <span class="fas fa-trash"></span> Delete
+      </button>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <lc-data-wrapper #stateWrapper [settings]="wrapperSettings"
+                   (dataDisplayUpdated)="stateDataDisplayUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0 table-clickable"
+             tabindex="0"
+             [attr.aria-label]="wrapperSettings.title"
+             [attr.aria-rowcount]="stateWrapperComponent.recordCount + 1">
+        <thead>
+        <tr>
+          <th tabindex="0" scope="col">Name</th>
+          <th tabindex="0" scope="col">Functional Area</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let state of states; trackBy: trackStates; index as i" id="{{'state' + i}}"
+            (click)="goToStateDetails(state)">
+          <td tabindex="0">
+            <div>{{state.name}}</div>
+          </td>
+          <td tabindex="0">{{state.functionalArea}}</td>
+        </tr>
+        <tr *ngIf="states === null || states.length === 0">
+          <td tabindex="0" colspan="9" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+<lc-message-box messageBoxId="messageBox" #messageBox [title]="'Confirmation'"
+                [message]="'Are you sure you want to delete the state?'"
+                [configuration]="messageConfig" (buttonClicked)="deleteState($event)"></lc-message-box>

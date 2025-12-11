@@ -1,0 +1,68 @@
+<lc-expand-collapse
+  [id]="'subcustodianSection'"
+  [collapsed]="subcustodianCardCollapsed"
+  headerTitle='Subcustodian'
+  #subcustodianSection>
+  <div header="subcustodianHeader">
+    <lc-button
+      *ngIf="canEditCustodians && !displaySubcustodianDetails"
+      (buttonClicked)="onAddNew()"
+      [titleAsTooltip]="true"
+      buttonId="subcustodianAddButton"
+      classes="float-left"
+      title="Add New Subcustodian"
+      type="new"
+      [isDisabled]="custodianService.editingAnyComponent">
+    </lc-button>
+    <div *ngIf="displaySubcustodianDetails" class="float-right">
+      <lc-button
+        *ngIf="canEditCustodians && isEditingSubcustodian"
+        buttonId="saveSubcustodianButton"
+        type="save"
+        title="Save Subcustodian"
+        [titleAsTooltip]="true"
+        (click)="onSave()">
+      </lc-button>
+      <lc-button
+        *ngIf="canEditCustodians && !isEditingSubcustodian"
+        buttonId="editSubcustodianButton"
+        type="edit"
+        title="Edit Subcustodian"
+        [titleAsTooltip]="true"
+        (click)="onEdit()"
+        [isDisabled]="custodianService.editingAnyComponent">
+      </lc-button>
+      <lc-button
+        *ngIf="canEditCustodians"
+        buttonId="cancelEditSubcustodianButton"
+        type="cancel"
+        title="Cancel Subcustodian Edit"
+        [titleAsTooltip]="true"
+        (click)="onCancel()">
+      </lc-button>
+    </div>
+  </div>
+  <ng-container section>
+      <lc-subcustodian-view *ngIf="!displaySubcustodianDetails"
+                            (displaySubcustodianDetailsTriggered)="displaySubcustodianDetails=$event"></lc-subcustodian-view>
+      <lc-subcustodian-details *ngIf="displaySubcustodianDetails" #subcustodianDetails
+                               [isEditingSubcustodian]="isEditingSubcustodian"
+                               (editAndDisplayTriggered)="setEditAndDisplay($event)"></lc-subcustodian-details>
+    <lc-subcustodian-assigned-equipment *ngIf="displaySubcustodianDetails && !isEditingSubcustodian"></lc-subcustodian-assigned-equipment>
+  </ng-container>
+    <div footer class="card-footer"
+  *ngIf="isEditingSubcustodian && !utilService.isNullOrEmpty(custodianService.currentSubcustodianRecord.id)">
+      <div style="overflow: auto">
+        <lc-button
+          buttonId="removeSubcustodianButton"
+          type="delete"
+          title="Remove this Subcustodian"
+          [titleAsTooltip]="true"
+          tooltipPlacement="left"
+          classes="btn-sm float-right"
+          text="Remove Subcustodian"
+          (buttonClicked)="onRemove()">
+        </lc-button>
+      </div>
+    </div>
+</lc-expand-collapse>

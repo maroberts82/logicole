@@ -1,0 +1,417 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Facility Management Administration page loaded.</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary">
+      <ul class="nav nav-tabs card-header-tabs" role="tablist">
+        <li class="nav-item" role="tab" *lcElementChecker="'pull-facility-records'">
+          <a id="loadDataTab" class="nav-link" [ngClass]="{'active':activeTab == 'PullRecords'}" aria-label="Load Data From DMLSS"
+             aria-controls="loadData" (click)="activeTab='PullRecords'">Load Data</a>
+        </li>
+        <li class="nav-item" role="tab" *lcElementChecker="'send-facility-records'">
+          <a id="sendDataTab" class="nav-link" [ngClass]="{'active':activeTab == 'SendRecords'}" aria-label="Send Facility Data to DMLSS"
+             aria-controls="sendData" (click)="activeTab='SendRecords'">Send Facility Data</a>
+        </li>
+        <li class="nav-item" role="tab" *lcElementChecker="'send-facility-records'">
+          <a id="syncDataTab" class="nav-link" [ngClass]="{'active':activeTab == 'FailedRecords'}" aria-label="Sync Facility Data"
+             aria-controls="syncData" (click)="activeTab='FailedRecords'">Failed Facility Data Syncs</a>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body tab-content p-0">
+      <div id="loadData" class="tab-pane" [ngClass]="{'show active':activeTab == 'PullRecords'}" aria-labelledby="loadDataTab">
+        <div class="card">
+          <div class="card-header text-white bg-gradient-secondary h4" role="heading" aria-level="1" id="headingLoadData">
+            <span class="pull-left title" tabindex="0">Load Real Property Data from DMLSS</span>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-sm-4">
+                <div class="form-group">
+                  <lc-select-input inputId="facilityDodaacs"
+                                   label="DMLSS DoDAAC: "
+                                   [isRequired]="true"
+                                   [options]="siteOptions"
+                                   [optionsAsValueAndText]="true"
+                                   [ngModel]="dodaac"
+                                   [lcValue]="dodaac"
+                                   aria-label="Select the DMLSS system that will be the source of the Real Property or Facility Data"
+                                   (valueChange)="dodaac=$event;getDmlssFacilitiesForDodaac(dodaac)">
+                  </lc-select-input>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="form-group">
+                  <label class="bold no-bottom-margin">
+                    <span class="text-danger">*</span> Facility Content to Load:
+                  </label>
+                  <br/>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="facilityCheckboxData" name="facilityCheckboxData"
+                           [(ngModel)]="loadFacilityData">
+                    <label class="form-check-label" for="facilityCheckboxData">Data</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="facilityCheckboxAttachments" name="facilityCheckboxAttachments"
+                           [(ngModel)]="loadFacilityAttachments">
+                    <label class="form-check-label" for="facilityCheckboxAttachments">Attachments</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-4">
+                <div class="form-group">
+                  <lc-select-input inputId="facilities"
+                                   label="DMLSS Facilities: "
+                                   [isRequired]="false"
+                                   [options]="facilityOptions"
+                                   [optionsAsValueAndText]="true"
+                                   [ngModel]="dmlssFacilitySerial"
+                                   [lcValue]="dmlssFacilitySerial"
+                                   aria-label="Select the DMLSS facility that will be the source of the Real Property or Facility Data"
+                                   (valueChange)="dmlssFacilitySerial=$event">
+                  </lc-select-input>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-group card-footer p-1" role="navigation">
+            <lc-button buttonId="btnLoadDMLSSFacilityData" type="other"
+                       text="Load DMLSS Facility Data" title="Load DMLSS Facility Data"
+                       [titleAsTooltip]="false" tooltipPlacement="top"
+                       role="button" (click)="getDmlssFacilityData()"
+                       icon="fas fa-plus-circle"
+                       classes="m1-1">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+      <div id="sendData" class="tab-pane" [ngClass]="{'show active':activeTab == 'SendRecords'}" aria-labelledby="sendDataTab">
+        <div class="card">
+          <div class="card-header text-white bg-gradient-secondary h4" role="heading" aria-level="1" id="headingSendFacilityData">
+            <div class="row">
+              <div class="col-11">
+                <span class="pull-left title" tabindex="0">Send LogiCole Facility to DMLSS</span>
+              </div>
+              <div class="col-1" aria-label="Help for this page follows. Select an Installation. Select a Site at that Installation. Select a Facility at that Site. Select a DMLSS DODAAC. Select either Update or Create option. Click the Send to DMLSS button.">
+                <i class="float-right cursor-pointer">
+                  <span popoverTitle="Help"
+                        placement="left"
+                        aria-label="Help"
+                        container="body"
+                        [popover]="popTemplate"
+                        triggers="hover">
+                    <i class="fas fa-question-circle" [ngClass]="'text-primary'"></i>
+                    <label class="sr-only">Differences between the data</label>
+                  </span>
+                  <ng-template #popTemplate let-message="message">
+                    <b>Step 1:</b> Select an Installation<br>
+                    <b>Step 2:</b> Select a Site at that Installation<br>
+                    <b>Step 3:</b> Select a Facility at that Site<br>
+                    <b>Step 4:</b> Select a DMLSS DODAAC, the Facility Record will be sent to this system<br>
+                    <b>Step 5:</b> Select whether to Update or Create the Facility Record in DMLSS<br>
+                    <b>Step 6:</b> Review the Facility Details<br>
+                    <b>Step 7:</b> Click the 'Send to DMLSS' button<br>
+                  </ng-template>
+                </i>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="mt-2 ml-0">
+                  <lc-data-wrapper #installationsWrapper
+                                   [settings]="installationsWrapperSettings"
+                                   (dataDisplayUpdated)="installationsDataDisplayUpdated($event)"
+                                   (refreshButtonClicked)="installationSiteService.loadInstallations()">
+                    <div class="table-responsive" tabindex="0">
+                      <lc-loading-icon *ngIf="installationSiteService.areInstallationsLoading"></lc-loading-icon>
+                      <table class="table table-hover table-striped table-sm m-0 table-clickable"
+                             tabindex="0"
+                             *ngIf="!installationSiteService.areInstallationsLoading"
+                             [attr.aria-label]="installationsWrapperSettings.title"
+                             [attr.aria-rowcount]="installationsWrapperComponent.recordCount + 1">
+                        <thead>
+                        <tr>
+                          <th scope="col">Installation Name</th>
+                          <th scope="col">Installation Identifier</th>
+                            <th scope="col">Installation Creation Date</th>
+                            <th scope="col">Operational Status</th>
+                            <th scope="col">Reporting Component</th>
+                            <th scope="col">Record Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr id="{{'installation' + i}}"
+                              *ngFor="let installation of installationSiteService.currentInstallations; trackBy: trackActiveInstallation; index as i"
+                              (click)="activeInstallationSelected(installation)"
+                              (keyup.enter)="activeInstallationSelected(installation)">
+                            <td role="cell">{{installation.name}}</td>
+                            <td role="cell">{{installation.code}}</td>
+                            <td role="cell">{{installation.createdDateFormatted}}</td>
+                            <td role="cell">{{installation.operationalStatusFormatted}}</td>
+                            <td role="cell">{{installation.reportingComponentRef.description}}</td>
+                            <td role="cell" [ngClass]="installation.isRecordActive?'text-success':'text-danger'">
+                              <b>{{installation.isRecordActive?'Active':'Inactive'}}</b>
+                            </td>
+                          </tr>
+                          <tr *ngIf="installationSiteService.currentInstallations === null || installationSiteService.currentInstallations.length === 0">
+                            <td role="cell" colspan="8" align="center">No records found</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </lc-data-wrapper>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="mt-2 ml-0">
+                  <lc-data-wrapper #sitesWrapper
+                                   [settings]="sitesWrapperSettings"
+                                   (dataDisplayUpdated)="sitesDataDisplayUpdated($event)"
+                                   (refreshButtonClicked)="installationSiteService.loadSites()">
+                    <div class="table-responsive" tabindex="0">
+                      <lc-loading-icon *ngIf="installationSiteService.areSitesLoading"></lc-loading-icon>
+                      <table class="table table-hover table-striped table-sm m-0 table-clickable"
+                             tabindex="0"
+                             *ngIf="!installationSiteService.areSitesLoading"
+                             [attr.aria-label]="sitesWrapperSettings.title"
+                             [attr.aria-rowcount]="sitesWrapperComponent.recordCount + 1">
+                        <thead>
+                        <tr>
+                          <th scope="col">Site Name</th>
+                          <th scope="col">Site Identifier (Service)</th>
+                            <th scope="col">Site Unique Identifier</th>
+                            <th scope="col">Creation Date</th>
+                            <th scope="col">Operational Status</th>
+                            <th scope="col">Reporting Component</th>
+                            <th scope="col">Command</th>
+                            <th scope="col">Record Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr id="{{'site' + i}}"
+                              *ngFor="let site of installationSiteService.currentSites; trackBy: trackActiveSite; index as i"
+                              (click)="activeSiteSelected(site)"
+                              (keyup.enter)="activeSiteSelected(site)">
+                            <td role="cell">{{site.name}}</td>
+                            <td role="cell">{{site.code}}</td>
+                            <td role="cell">{{site.rpsuid}}</td>
+                            <td role="cell">{{site.createdDateFormatted}}</td>
+                            <td role="cell">{{site.operationalStatusFormatted}}</td>
+                            <td role="cell">{{site.reportingComponentRef.description}}</td>
+                            <td role="cell">{{(site.commandClaimantRef ? site.commandClaimantRef.description : '')}}
+                            </td>
+                            <td role="cell" [ngClass]="site.isRecordActive?'text-success':'text-danger'">
+                              <b>{{site.isRecordActive?'Active':'Inactive'}}</b>
+                            </td>
+                          </tr>
+                          <tr *ngIf="installationSiteService.currentSites === null || installationSiteService.currentSites.length === 0">
+                            <td role="cell" colspan="8" align="center">Please select an Installation</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </lc-data-wrapper>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <div class="mt-2 ml-0">
+                  <lc-data-wrapper #facilitiesWrapper
+                                   [settings]="facilitiesWrapperSettings"
+                                   (dataDisplayUpdated)="facilitiesDataDisplayUpdated($event)"
+                                   (refreshButtonClicked)="facilityService.loadFacilitySummaries(facilityService.facilitySummariesStatus)">
+                    <div class="table-responsive" tabindex="0">
+                      <lc-loading-icon *ngIf="facilityService.areFacilitiesLoading"></lc-loading-icon>
+                      <table class="table table-hover table-striped table-sm m-0 table-clickable"
+                             tabindex="0"
+                             *ngIf="!facilityService.areFacilitiesLoading"
+                             [attr.aria-label]="facilitiesWrapperSettings.title"
+                             [attr.aria-rowcount]="facilitiesWrapperComponent.recordCount + 1">
+                        <thead>
+                        <tr>
+                          <th scope="col">Site Name</th>
+                          <th scope="col">Site DODAAC</th>
+                            <th scope="col">Facility Name</th>
+                            <th scope="col">Facility Number</th>
+                            <th scope="col" title="Real Property Unique Identifier">RPUID</th>
+                            <th scope="col">Date Built</th>
+                            <th scope="col">Facility Type</th>
+                            <th scope="col">Asset Type</th>
+                            <th scope="col">Construction Type</th>
+                            <th scope="col">Command Code</th>
+                            <th scope="col">Record Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr id="{{'facility' + i}}"
+                              *ngFor="let facilitySummary of facilityService.currentFacilitySummaries; trackBy: trackActiveFacility; index as i"
+                              (click)="activeFacilitySummarySelected(facilitySummary)"
+                              (keyup.enter)="activeFacilitySummarySelected(facilitySummary)">
+                            <td role="cell">{{facilitySummary.siteRef.name}}</td>
+                            <td role="cell">{{facilitySummary.siteDodaac}}</td>
+                            <td role="cell">{{facilitySummary.name}}</td>
+                            <td role="cell">{{facilitySummary.facilityNumber}}</td>
+                            <td role="cell">{{facilitySummary.facilityRpuid}}</td>
+                            <td role="cell">{{facilitySummary.yearBuilt | dmlesDate }}</td>
+                            <td role="cell">{{facilitySummary.facilityType}}</td>
+                            <td role="cell">{{facilitySummary.assetType}}</td>
+                            <td role="cell">{{facilitySummary.constructionType}}</td>
+                            <td role="cell">{{facilitySummary.commandClaimantCode}}</td>
+                            <td role="cell" [ngClass]="facilitySummary.isFacilityActive?'text-success':'text-danger'">
+                              <b>{{facilitySummary.isFacilityActive?'Active':'Inactive'}}</b>
+                            </td>
+                          </tr>
+                          <tr *ngIf="facilityService.currentFacilitySummaries === null || facilityService.currentFacilitySummaries.length === 0">
+                            <td role="cell" colspan="10" align="center">Please select a Site</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </lc-data-wrapper>
+                </div>
+              </div>
+            </div>
+            <br>
+            <div class="row">
+              <div class="col-6">
+                <div class="form-group">
+                  <lc-select-input inputId="facilityDodaacsInput"
+                                   label="DMLSS DoDAAC: "
+                                   [isRequired]="true"
+                                   [options]="siteOptions"
+                                   [optionsAsValueAndText]="true"
+                                   [ngModel]="dodaacForFacility"
+                                   [lcValue]="dodaacForFacility"
+                                   aria-label="Select the DMLSS system to receive the Facility record"
+                                   (valueChange)="dodaacForFacility=$event"></lc-select-input>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="form-group" aria-label="Radio Button Group. The Radio buttons below allow you to select whether the Facility record should be created or updated in DMLSS" tabindex="0">
+                  <label id="updateOrCreateLabel">
+                    <span class="text-danger ng-star-inserted">* </span><strong tabindex="0">Update or Create?</strong></label>
+                  <div aria-labelledby="updateOrCreateLabel" role="radiogroup">
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadioUpdate" value="Update record in DMLSS" [(ngModel)]="updateCreateFilter" checked>
+                      <label class="form-check-label" for="inlineRadioUpdate">Update record in DMLSS</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadioCreate" value="Create record in DMLSS" [(ngModel)]="updateCreateFilter">
+                      <label class="form-check-label" for="inlineRadioCreate">Create record in DMLSS</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <br>
+            <hr>
+            <div class="row">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header lc-card-header" role="heading" aria-level="2">
+                    <span class="h5 lc-card-header-text" tabindex="0">{{'Facility Details' + (facilityService.selectedFacility === null ? ' - none selected' : ' - ' + facilityService.selectedFacility.name + ' at ' + installationSiteService.currentSite.name)}}</span>
+                  </div>
+
+                  <div class="panel-body padding-10">
+                    <lc-loading-icon *ngIf="facilityService.areFacilitiesLoading"></lc-loading-icon>
+                    <div *ngIf="!facilityService.areFacilitiesLoading">
+                    <textarea  id="facilityJson" class="form-control" rows="20" readonly
+                               name="EquipmentRequest"
+                               placeholder="Facility JSON"
+                               tabindex="0"
+                               aria-label="The Facility details are listed here, in JSON format"
+                               *ngIf="showJson">{{facilityJson}}</textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer" role="navigation">
+            <lc-button type="save"
+                       text="Send to DMLSS"
+                       title="Send to DMLSS"
+                       [titleAsTooltip]="true"
+                       (buttonClicked)="sendFacilityRecord()"
+                       classes="float-right"
+                       tabindex="0"
+                       aria-label="Click to sync the selected Facility record to DMLSS. This button will be unavailable if the DMLSS DODAAC or Facility are omitted."
+                       [isDisabled]="facilityService.selectedFacility === null || !dodaacForFacility"
+                       buttonId="SubmitReqByReqNumButton">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+      <div id="syncData" class="tab-pane" [ngClass]="{'show active':activeTab == 'FailedRecords'}" aria-labelledby="syncDataTab" >
+
+              <lc-data-wrapper #facilitiesSyncWrapper
+                               [settings]="facilitiesSyncWrapperSettings"
+                               (dataDisplayUpdated)="facilitiesSyncDataDisplayUpdated($event)"
+                               (refreshButtonClicked)="loadFailedFacilitiesToDmlssSync()">
+                <div class="table-responsive" tabindex="0">
+                  <lc-loading-icon *ngIf="facilityService.areFacilitiesLoading"></lc-loading-icon>
+                  <table class="table table-striped table-sm m-0"
+                         tabindex="0"
+                         *ngIf="!facilityService.areFacilitiesLoading"
+                         [attr.aria-label]="facilitiesSyncWrapperSettings.title"
+                         [attr.aria-rowcount]="facilitiesSyncWrapperComponent.recordCount + 1">
+                    <thead>
+                    <tr>
+                      <th scope="col">Facility Name</th>
+                      <th scope="col">Facility Number</th>
+                        <th scope="col">Site Name</th>
+                        <th scope="col">Site DODAAC</th>
+                        <th scope="col">Facility Type</th>
+                        <th scope="col">Construction Type</th>
+                        <th scope="col">Command Code</th>
+                        <th scope="col">Record Status</th>
+                        <th scope="col">Received Date</th>
+                        <th scope="col">Fail Details</th>
+                        <th scope="col">Re-Submit</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr id="{{'facilitySync' + i}}" *ngFor="let failedSyncFacility of unsyncedFacilities; trackBy: trackActiveFacility; index as i">
+                        <td role="cell">{{failedSyncFacility.name}}</td>
+                        <td role="cell">{{failedSyncFacility.facilityNumber}}</td>
+                        <td role="cell">{{failedSyncFacility.siteName}}</td>
+                        <td role="cell">{{failedSyncFacility.siteDodaac}}</td>
+                        <td role="cell">{{failedSyncFacility.facilityType}}</td>
+                        <td role="cell">{{failedSyncFacility.constructionType}}</td>
+                        <td role="cell">{{failedSyncFacility.commandClaimantCode}}</td>
+                        <td role="cell" [ngClass]="failedSyncFacility.isFacilityActive?'text-success':'text-danger'">
+                          <b>{{failedSyncFacility.isFacilityActive?'Active':'Inactive'}}</b>
+                        </td>
+                        <td role="cell">{{failedSyncFacility.lastDataSyncResponse !== null ? failedSyncFacility.lastDataSyncResponse.receivedDate : ''}}</td>
+                        <td role="cell"><b class="text-danger">{{failedSyncFacility.lastDataSyncResponse !== null ? failedSyncFacility.lastDataSyncResponse.message : ''}}</b></td>
+                        <td role="cell">
+                          <lc-button type="refresh"
+                                     text="Re-Submit"
+                                     title="Re-Submit Facility Data to DMLSS"
+                                     [titleAsTooltip]="true"
+                                     (buttonClicked)="syncSelectedFacility(failedSyncFacility.id)"
+                                     classes="float-right"
+                                     aria-label="Click to re-sync the selected Facility record to DMLSS."
+                                     [isDisabled]="false"
+                                     buttonId="ReSubmitFailedFacButton">
+                          </lc-button>
+                        </td>
+                      </tr>
+                      <tr *ngIf="unsyncedFacilities === null || unsyncedFacilities.length === 0">
+                        <td role="cell" colspan="11" align="center">No Unsynced Facilities Found</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

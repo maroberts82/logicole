@@ -1,0 +1,260 @@
+<ng-container *lcElementChecker="canEditRefData">
+  <lc-button buttonId='addButton' *ngIf="!newLookupData && !refData && refData?.isEditable"  type="new"
+             text="New {{title}}"
+             title=""
+             classes="mb-2" (buttonClicked)="newLookupData = {}">
+  </lc-button>
+</ng-container>
+
+<form #addReferenceDataForm="ngForm">
+  <div *ngIf="newLookupData" class="card padding-5">
+    <div class="card-header">{{title}}</div>
+    <div class="card-body">
+    <ng-container *ngFor="let columnDef of columnDefs; index as i;">
+      <div class="form-group" [ngSwitch]="columnDef.type">
+        <lc-text-input *ngSwitchCase="ColumnType.TEXT"
+                       inputId="textId{{i}}"
+                       [label]="columnDef.headerName"
+                       [name]="columnDef.field"
+                       [isRequired]="columnDef.isRequired"
+                       [(ngModel)]="newLookupData[columnDef.field]"></lc-text-input>
+        <lc-text-area-input *ngSwitchCase="ColumnType.TEXTAREA"
+                            inputId="textAreaId{{i}}"
+                            [label]="columnDef.headerName"
+                            [name]="columnDef.field"
+                            [isRequired]="columnDef.isRequired"
+                            [rows]="3"
+                            [(ngModel)]="newLookupData[columnDef.field]">
+        </lc-text-area-input>
+        <lc-number-input *ngSwitchCase="ColumnType.NUMBER"
+                         inputId="numberId{{i}}"
+                         [label]="columnDef.headerName"
+                         [name]="columnDef.field"
+                         [isRequired]="columnDef.isRequired"
+                         [(ngModel)]="newLookupData[columnDef.field]">
+        </lc-number-input>
+        <lc-checkbox *ngSwitchCase="ColumnType.BOOLEAN"
+                     checkBoxId="checkBoxId{{i}}"
+                     ariaLabel="checkBoxId{{i}}"
+                     [label]="columnDef.headerName"
+                     [name]="columnDef.field"
+                     [required]="columnDef.isRequired"
+                     [(ngModel)]="newLookupData[columnDef.field]">
+        </lc-checkbox>
+        <lc-dropdown *ngSwitchCase="ColumnType.DROPDOWN"
+                     inputId="dropdown{{i}}"
+                     placeHolder='Choose Item'
+                     [label]="columnDef.headerName"
+                     [name]="columnDef.field"
+                     [isRequired]="columnDef.isRequired"
+                     [options]="columnDef.staticOptions"
+                     [(ngModel)]="newLookupData[columnDef.field]"
+                     (valueChange)="onDropdownValueChange($event)">
+        </lc-dropdown>
+      </div>
+    </ng-container>
+  </div>
+    <div class="card-footer">
+    <lc-button
+      [classes]="'float-left'"
+      buttonId="cancelSaveReferenceDataButton"
+      type="cancel"
+      title=""
+      [isDisabled]="false"
+      (buttonClicked)="onCancelNewSaveReferenceData()">
+    </lc-button>
+    <lc-button
+      [classes]="'float-right'"
+      buttonId="saveReferenceDataButton"
+      type="save"
+      title=""
+      [isDisabled]="addReferenceDataForm.invalid || !addReferenceDataForm.dirty"
+      (buttonClicked)="onSaveNewReferenceData()">
+    </lc-button>
+  </div>
+  </div>
+</form>
+
+
+<lc-data-wrapper
+    #referenceDataWrapper
+    [settings]="referenceDataSettings"
+    [isLoading]="loadingData"
+    (dataDisplayUpdated)="referenceDisplayDataList=$event">
+  <div class="table-responsive" tabindex="0">
+    <table role="table" class="table table-sm table-striped"
+           [attr.aria-label]="referenceDataSettings.title"
+           [attr.aria-rowcount]="referenceDataWrapper.recordCount + 1">
+      <thead role="rowgroup">
+      <tr role="row">
+        <ng-container *ngFor="let columnDef of columnDefs; index as i;">
+          <th role="columnheader" scope="col">
+            <span class="text-danger" *ngIf="columnDef.isRequired">*&nbsp;</span>{{columnDef.headerName}}
+          </th>
+        </ng-container>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row" id="{{'referenceData' + i}}" *ngFor="let refDetailItem of referenceDisplayDataList; index as i;">
+          <ng-container *ngFor="let columnDef of columnDefs; index as c;">
+            <td role="cell">
+              <div class="form-group" [ngSwitch]="columnDef.type">
+                <ng-container *ngIf="!refDetailItem['isMarkedForEditing']">
+                  <ng-container *ngIf="columnDef.type === ColumnType.BOOLEAN">
+                    <label class="sr-only" for="columnDefCheckBox{{i}}{{c}}">{{refDetailItem[columnDef.field] === true ? 'Checked' : 'Not Checked'}}</label>
+                    <lc-checkbox  checkBoxId="columnDefCheckBox{{i}}{{c}}"
+                                  ariaLabel="columnDefCheckBox{{i}}{{c}}"
+                                  [disabled]="true"
+                                  [(ngModel)]="refDetailItem[columnDef.field]">
+                    </lc-checkbox>
+                  </ng-container>
+                  <ng-container *ngIf="columnDef.type === ColumnType.REFERENCE">
+                    <ng-container *ngIf="columnDef.field.split('.').length === 2">
+                      {{refDetailItem[columnDef.field.split('.')[0]][columnDef.field.split('.')[1]]}}
+                    </ng-container>
+                    <ng-container *ngIf="refDetailItem[columnDef.field] && refDetailItem[columnDef.field]['name']">
+                      {{refDetailItem[columnDef.field]['name']}}
+                    </ng-container>
+                  </ng-container>
+                  <ng-container *ngIf="columnDef.type === ColumnType.ORGREF && refDetailItem[columnDef.field] && refDetailItem[columnDef.field]['name']">
+                    {{refDetailItem[columnDef.field]['name']}}
+                  </ng-container>
+                  <ng-container *ngIf="columnDef.type === ColumnType.REFARRAY">
+                    <div *ngFor="let elem of refDetailItem[columnDef.filterField]; index as i;">
+                      {{ elem[columnDef.field] }}
+                    </div>
+                  </ng-container>
+                  <ng-container *ngIf="columnDef.type === ColumnType.STRINGARRAY && refDetailItem[columnDef.field]">
+                    <div *ngFor="let elem of refDetailItem[columnDef.field]; index as i;">
+                      - {{ elem}}
+                    </div>
+                  </ng-container>
+                  <ng-container *ngIf="columnDef.type !== ColumnType.BOOLEAN && columnDef.type !== ColumnType.ORGREF && columnDef.type !== ColumnType.REFERENCE && columnDef.type !== ColumnType.STRINGARRAY">
+                    {{refDetailItem[columnDef.field]}}
+                  </ng-container>
+                </ng-container>
+                <ng-container *ngIf="isEditingRow && refDetailItem['isMarkedForEditing']">
+                  <lc-text-input *ngSwitchCase="ColumnType.TEXT"
+                                 inputId="columnDefText{{i}}{{c}}"
+                                 [disabled]="!columnDef.isEditable"
+                                 [isRequired]="columnDef.isRequired"
+                                 [charLimit]="columnDef.maxLength"
+                                 [minCharLimit]="columnDef.minLength"
+                                 [ngModelOptions]="{standalone: true}"
+                                 [hideLabel]="true"
+                                 [(ngModel)]="refDetailItem[columnDef.field]">
+                  </lc-text-input>
+                  <lc-text-area-input *ngSwitchCase="ColumnType.TEXTAREA"
+                                      inputId="columnDefTextArea{{i}}{{c}}"
+                                      [disabled]="!columnDef.isEditable"
+                                      [isRequired]="columnDef.isRequired"
+                                      [charLimit]="columnDef.maxLength"
+                                      [minCharLimit]="columnDef.minLength"
+                                      [rows]="3"
+                                      [hideLabel]="true"
+                                      [ngModelOptions]="{standalone: true}"
+                                      [(ngModel)]="refDetailItem[columnDef.field]">
+                  </lc-text-area-input>
+                  <lc-number-input *ngSwitchCase="ColumnType.NUMBER"
+                                    inputId="columnDefNumber{{i}}{{c}}"
+                                    [hideLabel]="true"
+                                    [isRequired]="columnDef.isRequired"
+                                    [disabled]="!columnDef.isEditable"
+                                    [ngModelOptions]="{standalone: true}"
+                                    [(ngModel)]="refDetailItem[columnDef.field]">
+                  </lc-number-input>
+                  <lc-checkbox *ngSwitchCase="ColumnType.BOOLEAN"
+                                checkBoxId="columnDefCheckBox{{i}}{{c}}"
+                                [required]="columnDef.isRequired"
+                                [disabled]="!columnDef.isEditable"
+                                [ngModelOptions]="{standalone: true}"
+                                [(ngModel)]="refDetailItem[columnDef.field]">
+                  </lc-checkbox>
+                  <lc-dropdown *ngSwitchCase="ColumnType.DROPDOWN"
+                                inputId="dropdown{{i}}{{c}}"
+                                [hideLabel]="true"
+                                [disabled]="!columnDef.isEditable"
+                                [isRequired]="columnDef.isRequired"
+                                [options]="refDetailItem[columnDef.optionsNameField]"
+                                [(ngModel)]="refDetailItem[columnDef.field]"
+                              (valueChange)="onDropdownValueChange($event)">
+                  </lc-dropdown>
+                  <ng-container *ngSwitchCase="ColumnType.ORGREF">
+                    {{refDetailItem[columnDef.field]['name']}}
+                  </ng-container>
+                </ng-container>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container *lcElementChecker="canEditRefData">
+            <ng-container *ngIf="!isDeletingRow && !isEditingRow && !refDetailItem['isMarkedForEditing'] && !refData && refData?.isEditable">
+              <td width="15%" role="cell">
+              <span class="float-right">
+                <lc-button buttonId="editButton{{i}}"
+                           type="edit"
+                           title=""
+                           classes="btn-sm"
+                           [isDisabled]="isEditingRow"
+                           (buttonClicked)="onEditReferenceData(refDetailItem)">
+                </lc-button>
+                <lc-button buttonId="deleteButton{{i}}"
+                           type="delete"
+                           title="Delete {{title}} Lookup"
+                           text=""
+                           (buttonClicked)="onDeleteReferenceData(refDetailItem)">
+                </lc-button>
+              </span>
+              </td>
+            </ng-container>
+          </ng-container>
+          <ng-container *ngIf="isDeletingRow && refDetailItem['isMarkedForDeleting']">
+            <td width="15%" role="cell">
+              <span class="float-right">
+                <lc-button buttonId="cancelDeleteButton{{i}}"
+                           type="cancel"
+                           title="Cancel Delete {{refDetailItem['code'] || refDetailItem['name']}} Lookup"
+                           classes="btn-sm"
+                           (buttonClicked)="onCancelDeleteReferenceData(refDetailItem)">
+                </lc-button>
+                <lc-button buttonId="confirmDeleteButton{{i}}"
+                           type="delete"
+                           title="Confirm Delete {{refDetailItem['code'] || refDetailItem['name']}} Lookup"
+                           text=""
+                           (buttonClicked)="onConfirmDeleteReferenceData(refDetailItem)">
+                </lc-button>
+              </span>
+            </td>
+          </ng-container>
+          <ng-container *ngIf="(isEditingRow && !refDetailItem['isMarkedForEditing']) ||
+                               (isDeletingRow && !refDetailItem['isMarkedForDeleting'])">
+            <td role="cell">&nbsp;</td>
+          </ng-container>
+          <ng-container *ngIf="isEditingRow && refDetailItem['isMarkedForEditing']">
+            <td width="15%" role="cell">
+              <span class="float-right">
+                <lc-button buttonId="saveButton{{i}}"
+                           type="save"
+                           title=""
+                           classes="btn-sm"
+                           (buttonClicked)="onSaveReferenceData(refDetailItem)">
+                </lc-button>
+                <lc-button buttonId="cancelButton{{i}}"
+                           type="cancel"
+                           title=""
+                           classes="btn-sm"
+                           (buttonClicked)="onCancelSaveReferenceData(refDetailItem)">
+                </lc-button>
+              </span>
+            </td>
+          </ng-container>
+        </tr>
+        <tr id="noRecordsFound" role="row" *ngIf="referenceDisplayDataList && referenceDisplayDataList.length === 0">
+          <td role="cell" colspan="0" class="text-center">No records found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>
+
+
+

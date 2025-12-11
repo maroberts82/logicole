@@ -1,0 +1,50 @@
+<div class="card mt-2">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text" tabindex="0">States</span>
+    <button type="button" id="editPermissionStatesBtn" class="btn btn-primary float-right" *ngIf="!newPermission && !editStates"
+            title="Edit States"
+            (click)="editPermissionStates()">
+      <i class="fas fa-pencil-alt"></i> Edit
+    </button>
+    <div class="form-inline float-right" *ngIf="newPermission || editStates">
+      <input id="stateFilter" class="form-control mr-2 card-filter" placeholder="Filter states"
+             [(ngModel)]="stateFilter" aria-label="Filter states">
+      <div class="btn-group" role="group" aria-label="States options">
+        <button type="button" id="showSelectedStatesBtn" class="btn btn-secondary" title="Show selected States" (click)="showSelectedStates()"
+                [class.active]="!isShowAllSelectedStates">Selected
+        </button>
+        <button type="button" id="showAllStatesBtn" class="btn btn-secondary" title="Show all States" (click)="showAllStates()"
+                [class.active]="isShowAllSelectedStates">All
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="readonlyStatesCardBody" class="card-body" *ngIf="!newPermission && !editStates">
+    <div *ngIf="isStateRefsFound; else noneAssigned">
+      <ul class="no-padding">
+        <li style="list-style: none;" *ngFor="let state of permission.stateRefs">
+          {{ state.name }}
+        </li>
+      </ul>
+    </div>
+    <ng-template #noneAssigned><div>None Assigned</div></ng-template>
+  </div>
+  <div id="editableStatesCardBody" class="card-body" *ngIf="newPermission || editStates">
+    <div class="row">
+      <div class="col-4" *ngFor="let state of getStates(); trackBy: trackByStateId; let index=index">
+        <lc-switch switchId=stateSwitch{{index}} [(ngModel)]="state.selected"
+                   [label]="state.value.name">
+        </lc-switch>
+      </div>
+    </div>
+    <p *ngIf="noStates">No States Found</p>
+  </div>
+  <div class="card-footer" *ngIf="!newPermission && editStates">
+    <button type="button" id="cancelEditStatesBtn" class="btn btn-primary" title="Cancel" (click)="cancelEditStates()">
+      <i class="fas fa-times"></i> Cancel
+    </button>
+    <button type="button" id="saveStatesBtn" class="btn btn-success float-right" title="Save States" (click)="submitStates()">
+      <i class="fas fa-save"></i> Save
+    </button>
+  </div>
+</div>

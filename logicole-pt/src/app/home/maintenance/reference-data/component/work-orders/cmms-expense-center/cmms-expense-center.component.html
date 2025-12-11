@@ -1,0 +1,286 @@
+<div>
+  <div *ngIf="hasManageExpenseCenterPermission">
+    <p class="text-danger">This only applies to sites with an active electronic interface to the Installation
+      Engineering Organization's automated work order management system.
+    </p>
+    <lc-button [buttonId]="'addLookupButton'" *ngIf="addingLookup(); else addLookupTemplate" type="new"
+               text="New {{lookupTypeText}}"
+               title=""
+               classes="mb-2" (buttonClicked)="addLookup()"></lc-button>
+  </div>
+  <ng-template #addLookupTemplate>
+    <form #addLookupForm="ngForm">
+      <div class="card padding-5">
+        <div class="card-header">{{lookupTitleText}}
+        </div>
+        <div class="card-body">
+          <lc-text-input
+            inputId="newExpenseCenterId{{lookupTypeText}}"
+            label="External CMMS Expense Center ID"
+            name="newExpenseCenterId{{lookupTypeText}}"
+            [isRequired]="true"
+            [(ngModel)]="lookup.expenseCenterId"></lc-text-input>
+          <lc-text-input
+            inputId="newExpenseCenterDescription{{lookupTypeText}}"
+            label="External CMMS Expense Center Description"
+            name="newExpenseCenterDescription{{lookupTypeText}}"
+            [isRequired]="true"
+            [(ngModel)]="lookup.expenseCenterDescription"></lc-text-input>
+          <lc-number-input
+            inputId="newExpenseCenterFiscalYear{{lookupTypeText}}"
+            label="Fiscal Year"
+            name="newExpenseCenterFiscalYear{{lookupTypeText}}"
+            [isRequired]="true"
+            [(ngModel)]="lookup.fiscalYear"
+            [step]="1"
+            [minimumValue]="1900"
+            [maximumValue]="9999"
+            [charLimit]="4"></lc-number-input>
+          <div>
+            <p class="text-danger">Default Program Element (Project Center) and Expense Center to be used on Work Orders
+              when an Expense Center sent from the External CMMS System does not match any current FY Expense
+              Center.</p>
+            <lc-dropdown inputId="projectCenter{{lookupTypeText}}"
+                         name="projectCenter{{lookupTypeText}}"
+                         label="Project Center"
+                         bindLabel="optionValue"
+                         bindValue="id"
+                         [disabled]="!lookup.fiscalYear"
+                         [isRequired]="true"
+                         [options]="projectCenterOptions"
+                         [(ngModel)]="lookup.projectCenterSelectedOption.id"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true"
+                         (valueChange)="projectCenterValueChanged($event, lookup)">
+            </lc-dropdown>
+          </div>
+          <div class="mt-1">
+            <lc-dropdown inputId="expenseCenter{{lookupTypeText}}"
+                         name="expenseCenter{{lookupTypeText}}"
+                         label="Expense Center"
+                         bindLabel="optionValue"
+                         bindValue="id"
+                         [isRequired]="true"
+                         [disabled]="!lookup.projectCenterSelectedOption.id"
+                         [options]="expenseCenterOptions"
+                         [(ngModel)]="lookup.expenseCenterSelectedOption.id"
+                         [virtualScroll]="true"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [searchUntilTermFound]="true"
+                         (valueChange)="expenseCenterValueChanged($event, lookup)">
+            </lc-dropdown>
+          </div>
+          <div class="mt-1">
+            <lc-switch switchId="newExpenseCenterIsDefault"
+                       name="newExpenseCenterIsDefault{{lookupTypeText}}"
+                       label="Default"
+                       classes="font-weight-bold"
+                       [(ngModel)]="lookup.isDefault"></lc-switch>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            buttonId="cancelSaveNewLookupButton"
+            type="cancel"
+            title=""
+            (buttonClicked)="cancelSaveNewLookup()">
+          </lc-button>
+          <div class="float-right">
+            <lc-button
+              buttonId="saveNewLookupButton"
+              type="save"
+              title=""
+              [isDisabled]="addLookupForm.invalid"
+              (buttonClicked)="saveNewLookup()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </ng-template>
+  <lc-data-wrapper #cmmsExpenseCenterLookupWrapper
+                   [settings]="wrapperSettings"
+                   [pagingSelections]="expenseCenterPagingSelections"
+                   (dataDisplayUpdated)="dataDisplayUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <form #workOrderTypeLookupForm="ngForm" id="workOrderTypeLookupForm" name="workOrderTypeLookupForm">
+        <table class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="lookupWrapperComponent.recordCount + 1">
+          <caption></caption>
+          <thead>
+          <tr>
+            <th scope="col">External CMMS Expense Center ID</th>
+            <th scope="col">External CMMS Expense Center Description</th>
+            <th scope="col">Fiscal Year</th>
+            <th scope="col">Project Center</th>
+            <th scope="col">Expense Center</th>
+            <th scope="col">Managed By</th>
+            <th scope="col" colspan="2">Default</th>
+          </tr>
+          </thead>
+          <tbody>
+          <ng-container *ngFor="let lookup of lookups; index as i; trackBy: trackLookups">
+            <ng-container *ngIf="isEditingThisRow(lookup) else viewRow">
+              <tr>
+                <td>
+                  <lc-text-input
+                    inputId="editExpenseCenterId{{i}}"
+                    label="External CMMS Expense Center ID"
+                    name="editExpenseCenterId{{i}}"
+                    [hideLabel]="true"
+                    [isRequired]="true"
+                    [(ngModel)]="editRow.expenseCenterId"></lc-text-input>
+                </td>
+                <td>
+                  <lc-text-input
+                    inputId="editExpenseCenterDescription{{i}}"
+                    label="External CMMS Expense Center Description"
+                    name="editExpenseCenterDescription{{i}}"
+                    [hideLabel]="true"
+                    [isRequired]="true"
+                    [(ngModel)]="editRow.expenseCenterDescription"></lc-text-input>
+                </td>
+                <td>
+                  <lc-number-input
+                    inputId="editExpenseCenterFiscalYear{{i}}"
+                    label="Fiscal Year"
+                    name="editExpenseCenterFiscalYear{{i}}"
+                    [isRequired]="true"
+                    [(ngModel)]="editRow.fiscalYear"
+                    [step]="1"
+                    [minimumValue]="1900"
+                    [maximumValue]="9999"
+                    [charLimit]="4"
+                    [hideLabel]="true"></lc-number-input>
+                </td>
+                <td>
+                  <lc-dropdown inputId="projectCenter{{i}}"
+                               name="projectCenter{{i}}"
+                               label="Project Center"
+                               bindLabel="optionValue"
+                               bindValue="id"
+                               [hideLabel]="true"
+                               [isRequired]="true"
+                               [options]="projectCenterOptions"
+                               [(ngModel)]="editRow.projectCenterSelectedOption.id"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"
+                               (valueChange)="projectCenterValueChanged($event, editRow)">
+                  </lc-dropdown>
+                </td>
+                <td>
+                  <lc-dropdown inputId="expenseCenter{{i}}"
+                               name="expenseCenter{{i}}"
+                               label="Expense Center"
+                               bindLabel="optionValue"
+                               bindValue="id"
+                               [hideLabel]="true"
+                               [isRequired]="true"
+                               [disabled]="!editRow.projectCenterSelectedOption.id"
+                               [options]="expenseCenterOptions"
+                               [(ngModel)]="editRow.expenseCenterSelectedOption.id"
+                               [virtualScroll]="true"
+                               [multiple]="false"
+                               [closeOnSelect]="true"
+                               [searchUntilTermFound]="true"
+                               (valueChange)="expenseCenterValueChanged($event, editRow)">
+                  </lc-dropdown>
+                </td>
+                <td>{{editRow.managedByNodeRef?.name}}</td>
+                <td>
+                <span *ngIf="editRow.isDefault && isDefaultAtEditStart else normalIsDefault">
+                  Yes
+                  <span class="fas fa-info-circle"
+                        popover="A Default Expense Center is required for a given fiscal year and Organization. Update another Expense Center to be the default."
+                        tabindex="0"
+                        triggers="focus hover"></span>
+                  </span>
+                  <ng-template #normalIsDefault>
+                    <lc-switch switchId="editExpenseCenterIsDefault"
+                               name="editExpenseCenterIsDefault{{lookupTypeText}}"
+                               label="Default"
+                               [isDisabled]="editRow.isDefault"
+                               [hideLabel]="true"
+                               [(ngModel)]="editRow.isDefault"></lc-switch>
+                  </ng-template>
+                </td>
+                <td>
+                <span class="float-right">
+                <lc-button buttonId="saveButton{{i}}"
+                           type="save"
+                           title=""
+                           classes="btn-sm"
+                           [isDisabled]="workOrderTypeLookupForm.invalid"
+                           (buttonClicked)="saveClicked(lookup)"></lc-button>
+                <lc-button buttonId="cancelButton{{i}}"
+                           type="cancel"
+                           title=""
+                           classes="btn-sm"
+                           [isDisabled]="false"
+                           (buttonClicked)="cancelClicked()"></lc-button>
+                </span>
+                </td>
+              </tr>
+            </ng-container>
+            <ng-template #viewRow>
+              <tr>
+                <td style="width: 15%" class="text-left">{{lookup.expenseCenterId}}</td>
+                <td style="width: 15%" class="text-left">{{lookup.expenseCenterDescription}}</td>
+                <td style="width: 10%" class="text-left">{{lookup.fiscalYear}}</td>
+                <td style="width: 15%" class="text-left">{{lookup.projectCenterSelectedOptionFormatted}}
+                  <span *ngIf="lookup.projectFundingNodeRef?.name || '' !== ''" [outsideClick]="true"
+                        [popoverContext]="{fundingNodeRef: lookup.projectFundingNodeRef}"
+                        [popoverTitle]="'Appropriation Information'" [popover]="sloaPopover"
+                        class="fas fa-exclamation-circle"
+                        placement="right" tabindex="0" triggers="mouseenter focus">
+                </span></td>
+                <td style="width: 15%" class="text-left">{{lookup.expenseCenterSelectedOptionFormatted}}</td>
+                <td style="width: 15%" class="text-left">{{lookup.managedByNodeRef?.name}}</td>
+                <td style="width: 5%" class="text-left">{{lookup.isDefaultFormatted}}</td>
+                <td style="width: 10%" class="text-left">
+                <span class="float-right" *ngIf="hasManageExpenseCenterPermission">
+                  <lc-button buttonId="editButton{{i}}"
+                             type="edit"
+                             title=""
+                             classes="btn-sm float-left"
+                             [isDisabled]="isEditingAnyRow()"
+                             (buttonClicked)="editClicked(lookup)"></lc-button>
+                  <lc-button buttonId="deleteLookupButton{{i}}"
+                             type="delete"
+                             title="Delete"
+                             [titleAsTooltip]="true"
+                             tooltipPlacement="top"
+                             class="float-right"
+                             text=""
+                             (buttonClicked)="setDeletionLookup(lookup)">
+                  </lc-button>
+                </span>
+                </td>
+              </tr>
+            </ng-template>
+          </ng-container>
+          <tr *ngIf="lookups && lookups.length === 0">
+            <td tabindex="0" class="text-center" colspan="7">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </form>
+    </div>
+  </lc-data-wrapper>
+  <lc-message-box messageBoxId="messageBox" #messageBox [title]="'Deletion Confirmation'"
+                  [message]="getDeletionConfirmationMessage()"
+                  [configuration]="messageConfig" (buttonClicked)="confirmDeletion($event)"></lc-message-box>
+</div>
+<ng-template #sloaPopover let-fundingNodeRef="fundingNodeRef">
+  <strong>Fund ID:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.mainAccountCode}}<br/>
+  <strong>Functional Area:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.functionalArea}}<br/>
+  <strong>Fund Target:</strong> {{fundingNodeRef.target | currency}}<br/>
+  <strong>Fund Start Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].beginDate | dmlesDate}}<br/>
+  <strong>Fund End Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].endDate | dmlesDate}}
+</ng-template>

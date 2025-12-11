@@ -1,0 +1,175 @@
+<div class="card mt-2" id="{{categoryId}}" [attr.aria-label]="'Search Options Panel for ' + configuration.displayLabel">
+  <div id="{{categoryHeadingId}}Header" class="card-header bg-gradient-secondary text-white m-1">
+    <span class="h6" role="heading" aria-level="2" aria-live="polite">
+      <button (click)="togglePanel()"
+              [attr.aria-expanded]="categoryExpanded"
+              class="btn btn-link text-white m-0 p-0"
+              tabindex="0">
+        <span class="fas"
+              [ngClass]="{'fa-caret-right': !categoryExpanded, 'fa-caret-down': categoryExpanded}"></span>
+        {{configuration.displayLabel}}
+      </button>
+    </span>
+  </div>
+  <div id="collapse{{categoryHeadingId}}" class="collapse show" data-parent="#searchOptionsAccordion">
+    <div class="card-body" id="{{categoryBodyId}}" [attr.aria-labelledby]="categoryHeadingId"
+         [attr.data-parent]="categoryDataParent" [collapse]="!categoryExpanded" [attr.aria-hidden]="!categoryExpanded">
+      <div class="row">
+        <div class="col-4">
+          <button id="{{categoryId}}ClearAllSelectionsButton"
+                  type="button" class="btn btn-primary pull-left"
+                  title="Click to clear {{configuration.displayLabel}} category selections"
+                  role="button"
+                  (click)="clearSelectedCategoryOptions()">Clear Selections
+          </button>
+        </div>
+        <div class="col-2 align-self-center pr-0">
+          <label class="float-right">
+            <span aria-hidden="true"><strong>Filter: </strong></span>
+          </label>
+        </div>
+        <div class="col-6">
+          <lc-text-input inputId="{{categoryId}}FilterContentInput" label="Filter" [hideLabel]="true"
+                         title="Enter text to filter top level {{configuration.displayLabel}} category values"
+                         placeholder="Filter the {{configuration.displayLabel}} category values"
+                         [(ngModel)]="matchText">
+          </lc-text-input>
+          <button id="{{categoryId}}ClearFilterContentButton"
+                  type="button" class="btn transparent-button filter-clear"
+                  title="Click to clear text used to filter top level {{configuration.displayLabel}} category values"
+                  *ngIf="matchText.length > 0"
+                  (click)="matchText=''">
+            <span class="fas fa-times"></span>
+          </button>
+        </div>
+      </div>
+      <div class="mt-2 category-option-body" [style.height.px]="height">
+        <!--- support a category filter with up to 10 levels -->
+        <div *ngFor="let categoryOption0 of getOptions(); trackBy: trackByValue">
+          <span>{{determineIndentation(categoryOption0.level)}}</span>
+          <span class="dmlesCategoryValue" [class.bold]="categoryOption0.isSelected"
+                title="{{categoryOption0.optionValue}}"
+                tabindex="0"
+                (click)="setSelectedCategoryOptionForGivenLevel(categoryOption0)"
+                (keyup.enter)="setSelectedCategoryOptionForGivenLevel(categoryOption0)">
+                {{ categoryOption0.optionValue}}{{categoryOption0.optionValue.length > 50 ? '...' : ''}}
+            </span>
+          <ng-container *ngIf="categoryOption0.isSelected && displayLevel[1]">
+            <div *ngFor="let categoryOption1 of categoryLevels[1]">
+              <span>{{categoryOption1.indent}}</span>
+              <span class="dmlesCategoryValue" [ngClass]="{bold: categoryOption1.isSelected}"
+                    title="{{categoryOption1.optionValue}}"
+                    tabindex="0"
+                    (click)="setSelectedCategoryOptionForGivenLevel(categoryOption1)"
+                    (keyup.enter)="setSelectedCategoryOptionForGivenLevel(categoryOption1)">
+                    {{ categoryOption1.optionValue}}{{categoryOption1.optionValue.length > 50 ? '...' : ''}}
+                </span>
+              <ng-container *ngIf="categoryOption1.isSelected && displayLevel[2]">
+                <div *ngFor="let categoryOption2 of categoryLevels[2]">
+                  <span>{{categoryOption2.indent}}</span>
+                  <span class="dmlesCategoryValue" [ngClass]="{bold: categoryOption2.isSelected}"
+                        title="{{categoryOption2.optionValue}}"
+                        tabindex="0"
+                        (click)="setSelectedCategoryOptionForGivenLevel(categoryOption2)"
+                        (keyup.enter)="setSelectedCategoryOptionForGivenLevel(categoryOption2)">
+                        {{ categoryOption2.optionValue}}{{categoryOption2.optionValue.length > 45 ? '...' : ''}}
+                    </span>
+                  <ng-container *ngIf="categoryOption2.isSelected && displayLevel[3]">
+                    <div *ngFor="let categoryOption3 of categoryLevels[3]">
+                      <span>{{categoryOption3.indent}}</span>
+                      <span class="dmlesCategoryValue"
+                            [ngClass]="{bold: categoryOption3.isSelected}"
+                            title="{{categoryOption3.optionValue}}"
+                            tabindex="0"
+                            (click)="setSelectedCategoryOptionForGivenLevel(categoryOption3)"
+                            (keyup.enter)="setSelectedCategoryOptionForGivenLevel(categoryOption3)">
+                            {{ categoryOption3.optionValue}}{{categoryOption3.optionValue.length > 45 ? '...' : ''}}
+                        </span>
+                      <ng-container *ngIf="categoryOption3.isSelected && displayLevel[4]">
+                        <div *ngFor="let categoryOption4 of categoryLevels[4]">
+                          <span>{{categoryOption4.indent}}</span>
+                          <span class="dmlesCategoryValue"
+                                [ngClass]="{bold: categoryOption4.isSelected}"
+                                title="{{categoryOption4.optionValue}}"
+                                tabindex="0"
+                                (click)="setSelectedCategoryOptionForGivenLevel(categoryOption4)"
+                                (keyup.enter)="setSelectedCategoryOptionForGivenLevel(categoryOption4)">
+                                {{ categoryOption4.optionValue}}{{categoryOption4.optionValue.length > 45 ? '...' : ''}}
+                            </span>
+                          <ng-container *ngIf="categoryOption4.isSelected && displayLevel[5]">
+                            <div *ngFor="let categoryOption5 of categoryLevels[5]">
+                              <span>{{categoryOption5.indent}}</span>
+                              <span class="dmlesCategoryValue"
+                                    [ngClass]="{bold: categoryOption5.isSelected}"
+                                    title="{{categoryOption5.optionValue}}"
+                                    tabindex="0"
+                                    (click)="setSelectedCategoryOptionForGivenLevel(categoryOption5)"
+                                    (keyup.enter)="setSelectedCategoryOptionForGivenLevel(categoryOption5)">
+                                    {{ categoryOption5.optionValue}}{{categoryOption5.optionValue.length > 45 ? '...' : ''}}
+                                </span>
+                              <ng-container *ngIf="categoryOption5.isSelected && displayLevel[6]">
+                                <div *ngFor="let categoryOption6 of categoryLevels[6]">
+                                  <span>{{categoryOption6.indent}}</span>
+                                  <span class="dmlesCategoryValue"
+                                        [ngClass]="{bold: categoryOption6.isSelected}"
+                                        title="{{categoryOption6.optionValue}}"
+                                        tabindex="0"
+                                        (click)="setSelectedCategoryOptionForGivenLevel(categoryOption6)"
+                                        (keyup.enter)="setSelectedCategoryOptionForGivenLevel(categoryOption6)">
+                                        {{ categoryOption6.optionValue}}{{categoryOption6.optionValue.length > 45 ? '...' : ''}}
+                                    </span>
+                                  <ng-container *ngIf="categoryOption6.isSelected && displayLevel[7]">
+                                    <div *ngFor="let categoryOption7 of categoryLevels[7]">
+                                      <span>{{categoryOption7.indent}}</span>
+                                      <span class="dmlesCategoryValue"
+                                            [ngClass]="{bold: categoryOption7.isSelected}"
+                                            title="{{categoryOption7.optionValue}}"
+                                            tabindex="0"
+                                            (click)="setSelectedCategoryOptionForGivenLevel(categoryOption7)"
+                                            (keyup.enter)="setSelectedCategoryOptionForGivenLevel(categoryOption7)">
+                                            {{ categoryOption7.optionValue}}{{categoryOption7.optionValue.length > 45 ? '...' : ''}}
+                                        </span>
+                                      <ng-container *ngIf="categoryOption7.isSelected && displayLevel[8]">
+                                        <div *ngFor="let categoryOption8 of categoryLevels[8]">
+                                          <span>{{categoryOption8.indent}}</span>
+                                          <span class="dmlesCategoryValue"
+                                                [ngClass]="{bold: categoryOption8.isSelected}"
+                                                title="{{categoryOption8.optionValue}}"
+                                                tabindex="0"
+                                                (click)="setSelectedCategoryOptionForGivenLevel(categoryOption8)">
+                                                {{ categoryOption8.optionValue}}{{categoryOption8.optionValue.length > 45 ? '...' : ''}}
+                                            </span>
+                                          <ng-container *ngIf="categoryOption8.isSelected && displayLevel[9]">
+                                            <div *ngFor="let categoryOption9 of categoryLevels[9]">
+                                              <span>{{categoryOption9.indent}}</span>
+                                              <span class="dmlesCategoryValue"
+                                                    [ngClass]="{bold: categoryOption9.isSelected}"
+                                                    title="{{categoryOption9.optionValue}}"
+                                                    tabindex="0"
+                                                    (click)="setSelectedCategoryOptionForGivenLevel(categoryOption9)"
+                                                    (keyup.enter)="setSelectedCategoryOptionForGivenLevel(categoryOption9)">
+                                                    {{ categoryOption9.optionValue}}{{categoryOption9.optionValue.length > 45 ? '...' : ''}}
+                                                </span>
+                                            </div>
+                                          </ng-container>
+                                        </div>
+                                      </ng-container>
+                                    </div>
+                                  </ng-container>
+                                </div>
+                              </ng-container>
+                            </div>
+                          </ng-container>
+                        </div>
+                      </ng-container>
+                    </div>
+                  </ng-container>
+                </div>
+              </ng-container>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

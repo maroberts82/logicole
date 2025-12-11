@@ -1,0 +1,216 @@
+<div class="help-center-package-upload">
+
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h4" tabindex="0">Upload Help Content Package</span>
+      <div class="float-right">
+        <lc-button buttonId="refreshButton"
+                   type="other"
+                   [isDisabled]="pkgUploadInprogress"
+                   icon="fas fa-sync-alt"
+                   ariaLabel="Refresh"
+                   title="Refresh Help Package Upload"
+                   (buttonClicked)="onRefreshClicked()"></lc-button>
+      </div>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card-body">
+
+      <!--  Upload Content Card  -->
+      <div class="card mt-2" id="uploadContentCard">
+        <div class="card-header" id="uploadContentHeader">
+          <div class="row">
+            <div class="col-lg-6">
+              <a class="h5 text-dark pt-1 mb-0 mr-2 float-left"
+                 tabindex="0"
+                 (click)="uploadContentCollapsed = !uploadContentCollapsed"
+                 (keyup.enter)="uploadContentCollapsed = !uploadContentCollapsed"
+                 [attr.aria-expanded]="uploadContentCollapsed">
+                <i class="fas" [ngClass]="(uploadContentCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+                Upload Content Package
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body"
+             id="uploadContentBody"
+             [collapse]="uploadContentCollapsed"
+             aria-labelledby="uploadContentHeader"
+             [attr.aria-hidden]="uploadContentCollapsed">
+
+          <div class="row">
+            <div class="col-4">
+              <lc-text-input inputId="pkgTicketInput"
+                             label="Jira Ticket"
+                             [(ngModel)]="pkgTicket"
+                             [isRequired]="false"
+                             (keyup)="onKeyUp($event)"></lc-text-input>
+            </div>
+            <div class="col-8">
+              <lc-dropdown inputId="appAreaInput"
+                           name="appArea"
+                           label="Application Area"
+                           title="Select Application Area"
+                           bindLabel="displayText"
+                           ngDefaultControl
+                           [isReadOnly]="false"
+                           [options]="appAreas"
+                           [(ngModel)]="appArea"
+                           [virtualScroll]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           (valueChange)="onAppAreaChange($event)"
+                           [searchUntilTermFound]="true">
+              </lc-dropdown>
+
+            </div>
+          </div>
+
+
+
+          <lc-file-upload *ngIf="!pkgUploadInprogress"
+                          [uniqueElementIndex]="'0'"
+                          [label]="'Content Package .zip file'"
+                          [maxFileSize]="maxFileSize"
+                          [maxUploads]="1"
+                          (uploadComplete)="onPkgUploadComplete($event)"
+                          [uploadUrl]="pkgUploadURL">
+          </lc-file-upload>
+
+          <pre *ngIf="pkgUploadInprogress">
+              {{progressStr}}
+          </pre>
+
+        </div>
+
+      </div>
+
+      <!--  Upload Context Maps Card  -->
+      <div class="card mt-2" id="uploadContextMapsCard">
+        <div class="card-header" id="uploadContextMapsHeader">
+          <div class="row">
+            <div class="col-lg-6">
+              <a class="h5 text-dark pt-1 mb-0 mr-2 float-left"
+                 tabindex="0"
+                 (click)="uploadContextMapsCollapsed = !uploadContextMapsCollapsed"
+                 (keyup.enter)="uploadContextMapsCollapsed = !uploadContextMapsCollapsed"
+                 [attr.aria-expanded]="uploadContextMapsCollapsed">
+                <i class="fas" [ngClass]="(uploadContextMapsCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+                Upload Context Maps
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body"
+             id="uploadContextMapsBody"
+             [collapse]="uploadContextMapsCollapsed"
+             aria-labelledby="uploadContextMapsHeader"
+             [attr.aria-hidden]="uploadContextMapsCollapsed">
+
+          <div class="row">
+            <div class="col-4">
+              <lc-text-input inputId="mapTicketInput"
+                             label="Jira Ticket"
+                             [(ngModel)]="mapTicket"
+                             [isRequired]="false"
+                             (keyup)="onKeyUp($event)"></lc-text-input>
+            </div>
+            <div class="col-8">
+            </div>
+          </div>
+
+
+
+          <lc-file-upload *ngIf="!mapUploadInprogress"
+                          [uniqueElementIndex]="'1'"
+                          [label]="'Context Map .json file'"
+                          [maxFileSize]="maxFileSize"
+                          [maxUploads]="1"
+                          (uploadComplete)="onMapUploadComplete($event)"
+                          [uploadUrl]="mapUploadURL">
+          </lc-file-upload>
+
+          <pre *ngIf="mapUploadInprogress">
+              {{progressStr}}
+          </pre>
+
+        </div>
+
+      </div>
+
+      <!--  Clear content Card  -->
+      <div class="card mt-2" id="clearContentCard">
+        <div class="card-header" id="clearContentHeader">
+          <div class="row">
+            <div class="col-lg-6">
+              <a class="h5 text-dark pt-1 mb-0 mr-2 float-left"
+                 tabindex="0"
+                 (click)="clearContentCollapsed = !clearContentCollapsed"
+                 (keyup.enter)="clearContentCollapsed = !clearContentCollapsed"
+                 [attr.aria-expanded]="clearContentCollapsed">
+                <i class="fas" [ngClass]="(clearContentCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+                Clear Content
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body"
+             id="clearContentBody"
+             [collapse]="clearContentCollapsed"
+             aria-labelledby="clearContentHeader"
+             [attr.aria-hidden]="clearContentCollapsed">
+
+          <lc-button buttonId="clearBtn"
+                     type="other"
+                     text="Clear All Content"
+                     ariaLabel="Clear Help Center Content"
+                     (click)="onClearHelpCenterContentClick()">
+          </lc-button>
+
+          <lc-button buttonId="clearHistoryBtn"
+                     type="other"
+                     text="Clear Upload History"
+                     ariaLabel="Clear Upload History"
+                     (click)="onClearUploadHistoryClick()">
+          </lc-button>
+
+        </div>
+
+      </div>
+
+      <!-- Content Package Upload History -->
+      <div class="card mt-2" id="uploadHistoryCard">
+        <div class="card-header" id="uploadHistoryHeader">
+          <div class="row">
+            <div class="col-lg-6">
+              <a class="h5 text-dark pt-1 mb-0 mr-2 float-left"
+                 tabindex="0"
+                 (click)="uploadHistoryCollapsed = !uploadHistoryCollapsed"
+                 (keyup.enter)="uploadHistoryCollapsed = !uploadHistoryCollapsed"
+                 [attr.aria-expanded]="uploadHistoryCollapsed">
+                <i class="fas" [ngClass]="(uploadHistoryCollapsed) ? 'fa-caret-right':'fa-caret-down'"></i>
+                Upload History
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body"
+             id="uploadHistoryBody"
+             [collapse]="uploadHistoryCollapsed"
+             aria-labelledby="uploadHistoryHeader"
+             [attr.aria-hidden]="uploadHistoryCollapsed">
+
+            <pre>
+              {{historyStr}}
+            </pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

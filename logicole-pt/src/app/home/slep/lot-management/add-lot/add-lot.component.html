@@ -1,0 +1,213 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Add Lot page loaded</span>
+  <div class="row">
+    <div id="addSlepLotDetails" class="col-lg-12">
+      <div class="card">
+        <div class="card-header bg-gradient-secondary text-white" id="addSlepLotDetailsHeading">
+          <span class="float-left title"><i class="fas fa-grip-horizontal"></i> Lot Information</span>
+        </div>
+        <div class="card-body">
+          <form #addLotNumberForm="ngForm" id="addLotNumberForm" name="addLotNumberForm">
+            <div *ngIf="isSlepAccessGranted">
+
+              <div class="row">
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-dropdown
+                      inputId="nsnNomenclature"
+                      bindLabel='optionValue'
+                      label="NSN - Nomenclature"
+                      name="nsnNomenclature"
+                      placeHolder='Choose a NSN - Nomenclature'
+                      [hideLabel]="false"
+                      [closeOnSelect]="true"
+                      [isRequired]="true"
+                      [isReadOnly]="false"
+                      [disabled]="false"
+                      [multiple]="false"
+                      [addTag]="false"
+                      [searchUntilTermFound]="true"
+                      [virtualScroll]="true"
+                      [options]="nsnNomenclatureList"
+                      (valueChange)="setNsnAndNomenclature(nsnNomenclature.value)"
+                      [(ngModel)]="selectedNsnNomenclature"
+                      #nsnNomenclature="ngModel">
+                    </lc-dropdown>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-text-input
+                            classes="text-uppercase"
+                            inputId="lotNum"
+                            label="Lot Number"
+                            name="lotNum"
+                            title="Enter lot number for the product. This is a required field."
+                            [charLimit]="25"
+                            [isRequired]="true"
+                            (change)="this.slepLot.lotNum = this.slepLot.lotNum.toUpperCase();"
+                            [(ngModel)]="slepLot.lotNum"
+                            #lotNum="ngModel">
+                    </lc-text-input>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-dropdown
+                      inputId="addedDodaacId"
+                      bindLabel='optionValue'
+                      label="DoDAAC"
+                      name="addedDodaacId"
+                      placeHolder='Choose a DoDAAC'
+                      [hideLabel]="false"
+                      [closeOnSelect]="true"
+                      [isRequired]="false"
+                      [isReadOnly]="false"
+                      [disabled]="false"
+                      [multiple]="false"
+                      [addTag]="false"
+                      [searchUntilTermFound]="true"
+                      [virtualScroll]="true"
+                      [options]="dodaacList"
+                      (valueChange)="setDodaac(addedDodaacId.value)"
+                      [(ngModel)]="selectedDodaac"
+                      #addedDodaacId="ngModel">
+                    </lc-dropdown>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-dropdown
+                      inputId="manufacturer"
+                      label="Manufacturer"
+                      name="manufacturer"
+                      placeHolder='Choose a Manufacturer'
+                      [hideLabel]="false"
+                      [closeOnSelect]="true"
+                      [isRequired]="true"
+                      [isReadOnly]="false"
+                      [disabled]="false"
+                      [multiple]="false"
+                      [addTag]="hasAddManufacturerPermission"
+                      [searchUntilTermFound]="true"
+                      [virtualScroll]="true"
+                      [options]="manufacturerList"
+                      [(ngModel)]="selectedManufacturer"
+                      (valueChange)="setManufacturer($event)"
+                      (change)="convertManufModelToUppercase($event.target.value)"
+                      #manufacturer="ngModel">
+                    </lc-dropdown>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-date-input
+                            inputId="origExpDate"
+                            label="Original Expiration Date"
+                            name="origExpDate"
+                            [isRequired]="!hasBypassRequiredLotFieldsPermission"
+                            title="Enter the original expiration date (yyyy-mm-dd) of the lot."
+                            (ngModelChange)="setOrigExpDate($event)"
+                            [(ngModel)]="selectedOrigExpDate"
+                            #origExpDate="ngModel">
+                    </lc-date-input>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="form-group">
+                    <lc-slep-ndc-input
+                            inputId="ndc"
+                            label="NDC"
+                            name="ndc"
+                            placeholder="XXXXX-XXXX-XX"
+                            title="Enter the National Drug Code(NDC) for the product."
+                            [charLimit]="13"
+                            [isRequired]="!hasBypassRequiredLotFieldsPermission"
+                            [(ngModel)]="slepLot.ndc"
+                            #ndc="ngModel">
+                    </lc-slep-ndc-input>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <lc-text-area-input
+                            inputId="comment"
+                            label="Comments"
+                            name="comment"
+                            title="Enter comments. Text limited to 200 characters. This is an optional field."
+                            [charLimit]="200"
+                            [rows]="2"
+                            [(ngModel)]="slepLot.comment"
+                            #comment="ngModel">
+                    </lc-text-area-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="isSlepAccessGranted === false">
+              <div class="row mb-2">
+                <div class="col">
+                  Your SLEP user profile has not been assigned.
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card-footer">
+          <div *ngIf="isSlepAccessGranted">
+            <lc-button
+                    buttonId="goBackFromEditLotButton"
+                    title="Back, Return to Lot Management"
+                    tooltipPlacement="top"
+                    type="back"
+                    ariaLabel="Back, Return to Lot Management"
+                    [titleAsTooltip]="true"
+                    (click)="goToLotManagement()">
+            </lc-button>
+            <div class="form-inline float-right">
+              <div class="float-right">
+                <div class="alert alert-info readyToBySubmitted bold border-info" role="alert" tabindex="0"
+                     *ngIf="addLotNumberForm.valid">
+                  <span class="sr-only" role="alert" aria-live="assertive">Status: Lot Information can be saved</span>
+                  <span class="text-italic"><i class="fa fa-check-circle"></i> Ready to be submitted</span>
+                </div>
+              </div>
+              <lc-button
+                      buttonId="submitRequest"
+                      classes="btn-success"
+                      icon="fa-paper-plane"
+                      text="Submit"
+                      title="Submit the new lot for approval."
+                      tooltipPlacement="top"
+                      type="other"
+                      [isDisabled]="submitting || addLotNumberForm.invalid"
+                      [titleAsTooltip]="true"
+                      (buttonClicked)="submit()">
+              </lc-button>
+            </div>
+          </div>
+          <div *ngIf="isSlepAccessGranted === false">
+            <lc-button
+                    buttonId="noSlepAccessGrantedBackButton"
+                    title="Go back to previous page."
+                    tooltipPlacement="top"
+                    type="back"
+                    ariaLabel="Go back to previous page."
+                    [titleAsTooltip]="true"
+                    (click)="goToMyDashboard()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,130 @@
+<form #itemInfoForm="ngForm" name="itemDetailsInfoForm" id="itemDetailsInfoForm">
+  <lc-item-details-header
+    *ngIf="(itemService.isItemInfoFormEnabled) ? false : true"
+    [inputId]="'itemDetailsHeader'"
+    [item]="itemService.selectedItem"
+    [isReadOnly]="(itemService.isItemInfoFormEnabled) ? false : true">
+  </lc-item-details-header>
+
+  <lc-tabs
+    (activeTabChanged)="this.onActiveTabChanged($event)">
+    <lc-tab tabId="detailsTab" text="Details">
+
+
+      <div class="row">
+        <div id="itemDetails" class="col-lg-12">
+
+          <lc-basic-product-information
+            [item]="(itemService.newItem) ? itemCopy : itemService.selectedItem"
+            [isReadOnly]="(itemService.isItemInfoFormEnabled) ? false : true">
+          </lc-basic-product-information>
+
+          <lc-packaging #packagingComponent
+                        [item]="(itemService.newItem) ? itemCopy : itemService.selectedItem"
+                        [isReadOnly]="(itemService.isItemInfoFormEnabled) ? false : true">
+          </lc-packaging>
+
+          <lc-descriptive-attributes
+            [item]="(itemService.newItem) ? itemCopy : itemService.selectedItem"
+            [isReadOnly]="(itemService.isItemInfoFormEnabled) ? false : true">
+          </lc-descriptive-attributes>
+
+          <lc-clinical-attributes
+            [item]="(itemService.newItem) ? itemCopy : itemService.selectedItem"
+            [isReadOnly]="(itemService.isItemInfoFormEnabled) ? false : true">
+          </lc-clinical-attributes>
+
+          <lc-equipment-attributes
+            [item]="(itemService.newItem) ? itemCopy : itemService.selectedItem"
+            [isReadOnly]="(itemService.isItemInfoFormEnabled) ? false : true"
+            [pageDisplayMode]="pageDisplayMode">
+          </lc-equipment-attributes>
+
+          <lc-product-documentation
+            inputId="productDocumentation"
+            [itemDropDownListsService]="abiDropDownListsService"
+            [itemManagementService]="abiStagingManagementApiService"
+            (productDocumentationUpdated)="filesUpdated($event)"
+            [isReadOnly]="(itemService.isItemInfoFormEnabled) ? false : true"
+            [item]="(itemService.newItem) ? itemCopy : itemService.selectedItem">
+          </lc-product-documentation>
+
+
+          <!--      <div  class="card" *ngIf="!itemService.isItemInfoFormEnabled">-->
+          <!--        <div class="mb-2" *ngIf="itemService.isItemInfoFormEnabled && itemCopy">-->
+          <!--          <div class="row" *ngIf="itemService.isItemInfoFormEnabled && itemCopy">-->
+          <!--            <div class="col-12">-->
+          <!--              <hr/>-->
+          <!--              <div class="row">-->
+          <!--                <div class="col-lg-3 col-md-3">-->
+          <!--                  <lc-loading-icon *ngIf="loadingImages"></lc-loading-icon>-->
+          <!--                  <div *ngIf="!loadingImages" id="carouselItemCopyControls" class="carousel slide" data-ride="carousel">-->
+          <!--                    <div class="carousel-inner" role="listbox">-->
+          <!--                      <div class="carousel-item " role="option"-->
+          <!--                           *ngFor="let image of images; index as j; let firstItem = first;"-->
+          <!--                           [ngClass]="{ active: firstItem }">-->
+          <!--                        <img class="d-block img-fluid"-->
+          <!--                             style="vertical-align: middle;box-sizing: content-box;max-height: 350px;height: auto;max-width: 250px;width: auto;"-->
+          <!--                             [src]="images[j]"-->
+          <!--                             alt="Product {{itemService.selectedItem.longItemDescription}} Thumbnail {{j + 1}}"-->
+          <!--                             title="Product {{itemService.selectedItem.longItemDescription}} Thumbnail {{j + 1}}">-->
+          <!--                      </div>-->
+          <!--                    </div>-->
+          <!--                    <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev"-->
+          <!--                       *ngIf="images.length > 1">-->
+          <!--                      <span class="carousel-control-prev-icon" aria-hidden="true"></span>-->
+          <!--                      <span class="sr-only">Previous</span>-->
+          <!--                    </a>-->
+          <!--                    <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next"-->
+          <!--                       *ngIf="images.length > 1">-->
+          <!--                      <span class="carousel-control-next-icon" aria-hidden="true"></span>-->
+          <!--                      <span class="sr-only">Next</span>-->
+          <!--                    </a>-->
+          <!--                  </div>-->
+          <!--                </div>-->
+          <!--              </div>-->
+          <!--            </div>-->
+          <!--          </div>-->
+          <!--        </div>-->
+          <!--        <lc-enterprise-sourcing-management-for-item-pane *ngIf="!itemService.newItem"></lc-enterprise-sourcing-management-for-item-pane>-->
+          <!--      </div>-->
+          <div class="card">
+            <div class="card-footer">
+              <lc-button
+                buttonId="goBackFromProductsRelatedSiteRecordsButton"
+                type="back"
+                (buttonClicked)="goToPreviousState()"
+                classes="float-left">
+              </lc-button>
+              <lc-button
+                type="save"
+                (buttonClicked)="saveNewItem()"
+                buttonId="saveButtonBottom"
+                title="Save Item"
+                classes="float-right"
+                *ngIf="(itemService.isItemInfoFormEnabled) ? true : false">
+              </lc-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </lc-tab>
+    <lc-tab tabId="catalogNotesTab" text="Notes"
+            *ngIf="(itemService.newItem) ? false : true">
+
+      <lc-catalog-notes
+        [associatedRecordId]="this.itemService.selectedItem.id"
+        [pageDisplayMode]="pageDisplayMode"
+        [currentlyActive]="activeTabName === 'catalogNotesTab'">
+      </lc-catalog-notes>
+
+    </lc-tab>
+    <lc-tab tabId="changeHistoryTab" text="Change History" *ngIf="(itemService.newItem) ? false : true">
+      <lc-change-history
+        [changedRecordId]="this.itemService.selectedItem.id"
+        [pageDisplayMode]="pageDisplayMode"
+        [currentlyActive]="activeTabName === 'changeHistoryTab'">
+      </lc-change-history>
+    </lc-tab>
+  </lc-tabs>
+</form>

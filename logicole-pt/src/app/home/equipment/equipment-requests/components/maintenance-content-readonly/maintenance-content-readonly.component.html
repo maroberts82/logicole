@@ -1,0 +1,220 @@
+<div class="card">
+  <div class="card-header">
+    <lc-review-status-result-label [reviewName]="reviewName"></lc-review-status-result-label>
+    <div class="float-right" *ngIf="!isPrintView">
+      <lc-notes-attachments-buttons [name]="maintenanceSectionName" [hasPermission]="requestService.hasMaintenancePermission"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <lc-review-comments [review]="requestService.reviewSelected"
+                      reviewId="maintReviewComments"
+                      *ngIf="requestService.performingReview(reviewName)"></lc-review-comments>
+  <div class="row">
+    <div class="col-sm-2">
+      <label>Acceptance Inspection Required:</label>
+    </div>
+    <div class="col-sm-8">
+      <p id="acceptanceInspection">
+        {{requestService.request.maintenanceInformation.acceptanceInspection | dmlesTrueFalse}}
+      </p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-sm-4">
+      <div class="row">
+        <div class="col-sm-5">
+          <label for="maintenanceBy">Provided by: </label>
+        </div>
+        <p class="col-sm-7" id="maintenanceBy">
+        <span
+          *ngIf="requestService.request.maintenanceInformation.maintProvidedByOrganization">Organization</span><br/>
+          <span
+            *ngIf="requestService.request.maintenanceInformation.maintProvidedByContract">Service Contract</span><br/>
+          <span
+            *ngIf="requestService.request.maintenanceInformation.maintProvidedByGovtAgency">Other Government Agency</span>
+        </p>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="row">
+        <div class="col-sm-5">
+          <label for="annualServiceCost">Estimated Annual Service Cost: </label>
+        </div>
+        <p class="col-sm-7" id="annualServiceCost">
+          {{requestService.request.maintenanceInformation.estimatedAnnualServiceCost | currency}}
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-sm-7 alert alert-warning margin-10-ew"
+         *ngIf="requestService.request.maintenanceInformation.maintenanceExplanation">
+      <p id="maintenanceExplanation">
+        <i class="fa fa-warning"></i>
+        <label for="maintenanceExplanation">Potential Problems Providing Maintenance: </label>
+        {{requestService.request.maintenanceInformation.maintenanceExplanation}}
+      </p>
+    </div>
+    <div class="col-sm-4">
+      <div class="row" *ngIf="requestService.request.maintenanceInformation.maintenanceExplanation == ''">
+        <div class="col-sm-6">
+          <label for="maintenanceExplanationNone">Problems Providing Maintenance: </label>
+        </div>
+        <p class="col-sm-6" id="maintenanceExplanationNone">
+          None
+        </p>
+      </div>
+    </div>
+  </div>
+  <hr>
+  <div class="row">
+    <div class="col-sm-2">
+      <label>TMDE Required:</label>
+    </div>
+    <div class="col-sm-8" *ngIf="requestService.request.maintenanceInformation.tmdeRequired">
+      <p id="tmdeRequired">
+        {{requestService.request.maintenanceInformation.tmdeRequired}}
+      </p>
+    </div>
+    <div class="col-sm-8" *ngIf="requestService.request.maintenanceInformation.tmdeRequired == ''">
+      <p id="tmdeRequiredNone">
+        None
+      </p>
+    </div>
+  </div>
+  <hr>
+  <div class="row">
+    <div class="col-sm-2">
+      <label>Installation:</label>
+    </div>
+    <div class="col-sm-8" *ngIf="requestService.request.maintenanceInformation.installationRequired">
+      <p id="installationRequired">
+        {{requestService.request.maintenanceInformation.installationRequired}}
+      </p>
+    </div>
+    <div class="col-sm-8" *ngIf="requestService.request.maintenanceInformation.installationRequired == ''">
+      <p id="installationRequiredNone">
+        None
+      </p>
+    </div>
+  </div>
+  <h4>Installation Requirements</h4>
+  <div class="table-responsive" tabindex="0"
+       *ngIf="requestService.request.maintenanceInformation.installationRequirements.length>0">
+    <table class="table table-striped" id="installationRequirements">
+      <thead>
+      <tr>
+        <th scope="col">Description</th>
+        <th scope="col">Cost</th>
+        <th scope="col" title="Include the cost in the request">Included</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr id="installationRequirement{{index}}"
+          *ngFor="let req of requestService.request.maintenanceInformation.installationRequirements; let index=index">
+        <td>{{req.description}}</td>
+        <td>{{req.cost | currency}}</td>
+        <td>
+          <i class="fas fa-check" *ngIf="req.includedCost"></i>
+          <div class="sr-only" *ngIf="req.includedCost">Include the cost in the request</div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <hr *ngIf="requestService.request.maintenanceInformation.literature.length>0">
+  <div *ngIf="requestService.request.maintenanceInformation.literature.length>0">
+    <h4>Literature</h4>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped" id="maintenanceLiteratureTable"
+             *ngIf="requestService.request.maintenanceInformation.literature.length>0">
+        <thead>
+        <tr>
+          <th scope="col">Type</th>
+          <th scope="col" style="width:20%">Cost</th>
+          <th scope="col" style="width:20%">Quantity</th>
+          <th scope="col" style="width:20%">Total Cost</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr id="maintenanceLiterature{{index}}"
+            *ngFor="let lit of requestService.request.maintenanceInformation.literature; let index=index">
+          <td>{{lit.type}}</td>
+          <td>{{lit.cost | currency}}</td>
+          <td>{{lit.quantity}}</td>
+          <td>{{lit.cost * lit.quantity | currency}}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <hr *ngIf="getSupportTechs().length>0">
+  <div *ngIf="getSupportTechs().length>0">
+    <h4>Training</h4>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped" id="maintenanceTrainingTable"
+             *ngIf="getSupportTechs().length>0">
+        <thead>
+        <tr>
+          <th scope="col">Trainees</th>
+          <th scope="col">People</th>
+          <th scope="col">Location</th>
+          <th scope="col">Registration Cost</th>
+          <th scope="col">Travel Cost</th>
+          <th scope="col">Per Diem</th>
+          <th scope="col">Days</th>
+          <th scope="col">Total</th>
+          <th scope="col">Comments</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr id="maintenanceTraining{{index}}"
+            *ngFor="let train of getSupportTechs(); let index=index">
+          <td>{{train.trainees}}</td>
+          <td>{{train.people}}</td>
+          <td>{{train.location}}</td>
+          <td>{{train.registrationCost | currency}}</td>
+          <td>{{train.travelCost | currency}}</td>
+          <td>{{train.perDiem | currency}}</td>
+          <td>{{train.days}}</td>
+          <td>{{(train.registrationCost + train.perDiem + train.travelCost) * train.people * train.days | currency}}</td>
+          <td>{{train.comments}}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <hr *ngIf="getRepairParts().length>0">
+  <div *ngIf="getRepairParts().length>0">
+    <h4>Repair Parts</h4>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped" id="repairPartsTable"
+             *ngIf="getRepairParts().length>0">
+        <thead>
+        <tr>
+          <th scope="col">Type</th>
+          <th scope="col">Description</th>
+          <th scope="col">Catalog Number</th>
+          <th scope="col">Quantity</th>
+          <th scope="col">Unit</th>
+          <th scope="col" style="width:15%">Unit Cost</th>
+          <th scope="col">Total</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr id="repairPart{{index}}"
+            *ngFor="let item of getRepairParts(); let index=index">
+          <td>{{item.type}}</td>
+          <td>{{item.itemDescription}}</td>
+          <td>{{item.catalogNumber}}</td>
+          <td>{{item.quantity}}</td>
+          <td>{{item.unitOfPurchase}}</td>
+          <td>{{item.unitCost | currency}}</td>
+          <td>{{item.unitCost * item.quantity | currency}}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,239 @@
+<div class="card" *ngIf="showButtonBar()">
+  <div class="card-header">
+    <lc-button buttonId="saveNewRequest" type="save" *ngIf="showSaveButton()" [isDisabled]="submitting || saving"
+               [titleAsTooltip]="true" tooltipPlacement="top"
+               title="Save the Request" (buttonClicked)="save()">
+    </lc-button>
+    <lc-button buttonId="submitRequest" type="save" *ngIf="showSubmitButton()" [isDisabled]="saving || submitting"
+               title="Submit the Request for Approval" text="Submit for Approval"
+               [titleAsTooltip]="true" tooltipPlacement="top"
+               (buttonClicked)="submitting = true; submit()">
+    </lc-button>
+    <lc-button buttonId="reSubmitRequest" type="save" classes="btn-success" *ngIf="showReSubmitButton()"
+               [isDisabled]="!showEditable() || saving || submitting" title="Re-Submit the Request for Approval"
+               text="Re-Submit for Approval"
+               [titleAsTooltip]="true" tooltipPlacement="top"
+               (buttonClicked)="submitting = true; resubmit()">
+    </lc-button>
+    <lc-button buttonId="deleteButton" type="delete" *ngIf="showDeleteButton()" [isDisabled]="saving || submitting"
+               [titleAsTooltip]="true" tooltipPlacement="top"
+               title="Delete the Request" (buttonClicked)="openDelete()">
+    </lc-button>
+    <lc-button buttonId="cancelButton" type="cancel" *ngIf="showCancelButton()" [isDisabled]="saving || submitting"
+               [titleAsTooltip]="true" tooltipPlacement="top"
+               title="Cancel the Request" (buttonClicked)="openCancel()">
+    </lc-button>
+    <lc-button buttonId="refreshButton" type="refresh"
+               *ngIf="requestService.workflowProcessing && !requestService.workflowProcessing.isCompleted"
+               [titleAsTooltip]="true" tooltipPlacement="top"
+               [isDisabled]="saving || submitting || requestService.refreshing" title="Refresh the Request"
+               (buttonClicked)="requestService.refreshNer()">
+    </lc-button>
+    <div class="float-right">
+      <div class="alert alert-success readyToBySubmitted" role="alert" *ngIf="showReady()">
+        <span class="text-italic"><i class="fa fa-check-circle"></i> Ready to be submitted</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row mt-3">
+  <div class="col">
+    <dl>
+      <dt>Submitter</dt>
+      <dd>
+        {{requestService.request.requestInformation.submitter.firstName}}
+        {{requestService.request.requestInformation.submitter.lastName}}
+      </dd>
+    </dl>
+  </div>
+  <div class="col">
+    <dl>
+      <dt>Phone</dt>
+      <dd>
+        {{requestService.request.requestInformation.submitter.phoneNumber}}
+      </dd>
+    </dl>
+  </div>
+  <div class="col">
+    <dl>
+      <dt>Email</dt>
+      <dd>
+        {{requestService.request.requestInformation.submitter.email}}
+      </dd>
+    </dl>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header bg-gradient-secondary text-white lc-card-header">
+    <span class="h5 lc-card-header-text">Request Information</span>
+    <div class="ml-2 float-left">
+      <lc-button type="edit" (buttonClicked)="requestInfoDisabled=false; edit()"
+                 *ngIf="isRequestInfoFormDisabled() && showEditable()" buttonId="requestEditButton">
+      </lc-button>
+      <lc-button type="save" (buttonClicked)="saveRequestInfo()"
+                 *ngIf="isRequestInfoFormBeingEdited()" buttonId="requestSaveButton">
+      </lc-button>
+      <lc-button type="cancel" (buttonClicked)="cancelEdit()"
+                 title="Cancel editing this section"
+                 *ngIf="isRequestInfoFormBeingEdited()" buttonId="requestCancelButton">
+      </lc-button>
+    </div>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="requestInformationName"
+                                    [hasPermission]="true"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+  <div class="card-body">
+    <lc-request-info #requestInfoComponent (additionalRequestFieldsNeeded)="additionalRequestFieldsNeeded=$event"
+                     *ngIf="!requestService.showReadOnly() && !isRequestInfoFormDisabled()"></lc-request-info>
+    <lc-request-info-readonly *ngIf="requestService.showReadOnly() || isRequestInfoFormDisabled()"></lc-request-info-readonly>
+  </div>
+</div>
+<div class="card mt-2">
+  <div class="card-header bg-gradient-secondary text-white lc-card-header">
+    <span class="h5 lc-card-header-text">Customer Information</span>
+    <div class="ml-2 float-left">
+      <lc-button type="edit" (buttonClicked)="customerInfoDisabled=false; edit()"
+                 *ngIf="isCustomerFormDisabled() && showEditable()" buttonId="customerEditButton">
+      </lc-button>
+      <lc-button type="save" (buttonClicked)="saveRequestCustomerInfo()"
+                 *ngIf="isCustomerFormBeingEdited()" buttonId="customerSaveButton">
+      </lc-button>
+      <lc-button type="cancel" (buttonClicked)="cancelEdit()"
+                 title="Cancel editing this section"
+                 *ngIf="isCustomerFormBeingEdited()" buttonId="customerCancelButton">
+      </lc-button>
+    </div>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="customerInformationName"
+                                    [hasPermission]="true"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+  <div class="card-body">
+    <lc-customer-info #customerInfoComponent
+      *ngIf="!requestService.showReadOnly() && !isCustomerFormDisabled()"></lc-customer-info>
+    <lc-customer-info-readonly *ngIf="requestService.showReadOnly() || isCustomerFormDisabled()"></lc-customer-info-readonly>
+  </div>
+</div>
+<div class="card mt-2">
+  <div class="card-header bg-gradient-secondary text-white lc-card-header">
+    <span class="h5 lc-card-header-text">Equipment Information</span>
+    <div class="ml-2 float-left">
+      <lc-button type="edit" (buttonClicked)="equipmentInfoDisabled=false; edit()"
+                 *ngIf="isEquipmentInfoFormDisabled() && showEditable()" buttonId="equipmentEditButton">
+      </lc-button>
+      <lc-button type="save" (buttonClicked)="saveRequestEquipmentInfo()"
+                 *ngIf="isEquipmentInfoFormBeingEdited()" buttonId="equipmentSaveButton">
+      </lc-button>
+      <lc-button type="cancel" (buttonClicked)="cancelEdit()"
+                 title="Cancel editing this section"
+                 *ngIf="isEquipmentInfoFormBeingEdited()" buttonId="equipmentCancelButton">
+      </lc-button>
+    </div>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="equipmentInformationName"
+                                    [isAttachmentSectionAccumulative]="true"
+                                    [hasPermission]="true"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+  <div class="card-body">
+    <lc-equipment-info #equipmentInfoComponent
+                       [additionalRequestFieldsNeeded]="additionalRequestFieldsNeeded"
+                       *ngIf="!requestService.showReadOnly() && !isEquipmentInfoFormDisabled()"></lc-equipment-info>
+    <lc-equipment-info-readonly *ngIf="requestService.showReadOnly() || isEquipmentInfoFormDisabled()"></lc-equipment-info-readonly>
+  </div>
+</div>
+<div class="card mt-2">
+  <div class="card-header bg-gradient-secondary text-white lc-card-header">
+    <span class="h5 lc-card-header-text">Suggested Sources</span>
+    <div class="ml-2 float-left">
+      <lc-button type="edit" (buttonClicked)="suggestedSourceDisabled=false; edit()"
+                 *ngIf="isSuggestedSourceFormDisabled() && showEditable()" buttonId="editSOSButton">
+      </lc-button>
+      <lc-button type="new" title="Add an item to the list"
+                 (buttonClicked)="requestService.addSuggestedSource()" buttonId="addSOSButton" text="Add"
+                 *ngIf="!requestService.showReadOnly() && !isSuggestedSourceFormDisabled()">
+      </lc-button>
+      <lc-button type="save" (buttonClicked)="saveSourceOfSupplySection()"
+                 *ngIf="isSuggestedSourceFormBeingEdited()" buttonId="saveSOSButton">
+      </lc-button>
+      <lc-button type="cancel" (buttonClicked)="cancelEdit()"
+                 title="Cancel editing this section"
+                 *ngIf="isSuggestedSourceFormBeingEdited()" buttonId="sosCancelButton">
+      </lc-button>
+    </div>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="suggestedSourcesName" [hasPermission]="true"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+  <div class="card-body">
+    <span class="h5 ml-2"
+          *ngIf="requestService.request.requestInformation.suggestedSources.length==0">Please add a suggested
+      source</span>
+    <lc-suggested-source #suggestedSourceComponent *ngIf="!requestService.showReadOnly() && !isSuggestedSourceFormDisabled()"></lc-suggested-source>
+    <lc-suggested-source-readonly
+      *ngIf="requestService.showReadOnly() || isSuggestedSourceFormDisabled()"></lc-suggested-source-readonly>
+  </div>
+</div>
+<div class="card mt-2">
+  <div class="card-header bg-gradient-secondary text-white lc-card-header">
+    <span class="h5 lc-card-header-text">Supplementary Items</span>
+    <div class="ml-2 float-left">
+      <lc-button type="edit" (buttonClicked)="compAccSupInfoDisabled=false; edit()"
+                 *ngIf="isCompAccSupFormDisabled() && showEditable()" buttonId="editCompAccSuppButton">
+      </lc-button>
+      <lc-button type="new" title="Add an item to the list"
+                 (buttonClicked)="requestService.addExtraItem()" buttonId="addCompAccSuppButton" text="Add"
+                 *ngIf="!requestService.showReadOnly() && !isCompAccSupFormDisabled()">
+      </lc-button>
+      <lc-button type="save" (buttonClicked)="saveRequestExtraItems()"
+                 *ngIf="isCompAccSupFormBeingEdited()" buttonId="saveCompAccSuppButton">
+      </lc-button>
+      <lc-button type="cancel" (buttonClicked)="cancelEdit()"
+                 title="Cancel editing this section"
+                 *ngIf="isCompAccSupFormBeingEdited()" buttonId="compAccSuppmentCancelButton">
+      </lc-button>
+    </div>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="compAccSupInfoName" [hasPermission]="true"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <lc-comp-acc-sup #compAccSupComponent *ngIf="!requestService.showReadOnly() && !isCompAccSupFormDisabled()"></lc-comp-acc-sup>
+    <lc-comp-acc-sup-readonly *ngIf="requestService.showReadOnly() || isCompAccSupFormDisabled()"></lc-comp-acc-sup-readonly>
+  </div>
+</div>
+<div class="card mt-2">
+  <div class="card-header bg-gradient-secondary text-white lc-card-header">
+    <span class="h5 lc-card-header-text">Training</span>
+    <div class="ml-2 float-left">
+      <lc-button type="edit" (buttonClicked)="trainingDisabled=false; edit()"
+                 *ngIf="isTrainingFormDisabled() && showEditable()" buttonId="editTrainingButton">
+      </lc-button>
+      <lc-button type="new" title="Add an item to the list"
+                 (buttonClicked)="requestService.addTraining()" buttonId="addTrainingButton" text="Add"
+                 *ngIf="!requestService.showReadOnly() && !isTrainingFormDisabled()">
+      </lc-button>
+      <lc-button type="save" (buttonClicked)="saveRequestTraining()"
+                 *ngIf="isTrainingFormBeingEdited()" buttonId="saveTrainingButton">
+      </lc-button>
+      <lc-button type="cancel" (buttonClicked)="cancelEdit()"
+                 title="Cancel editing this section"
+                 *ngIf="isTrainingFormBeingEdited()" buttonId="trainingCancelButton">
+      </lc-button>
+    </div>
+    <div class="float-right">
+      <lc-notes-attachments-buttons [name]="trainingInfoName" [hasPermission]="true"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <lc-training #trainingComponent
+      *ngIf="!requestService.showReadOnly() && !isTrainingFormDisabled()"></lc-training>
+    <lc-training-readonly *ngIf="requestService.showReadOnly() || isTrainingFormDisabled()"></lc-training-readonly>
+  </div>
+</div>
+<lc-message-box messageBoxId="confirmDeleteBox" #confirmDeleteBox
+                message="Are you sure you want to delete this request? This action cannot be undone."
+                title="Confirmation"
+                [configuration]="deleteConfirmationBoxConfig"
+                (buttonClicked)="confirmDeleteButtonClicked($event)"></lc-message-box>

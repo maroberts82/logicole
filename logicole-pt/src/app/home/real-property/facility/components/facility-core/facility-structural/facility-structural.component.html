@@ -1,0 +1,239 @@
+<lc-expand-collapse
+  [id]="'facilityStructural'"
+  [collapsed]="collapsed"
+  headerTitle='Structural'>
+  <div header="facilityStructuralHeader" *ngIf="canEdit">
+    <lc-button type="edit" classes="btn-sm float-right"
+               buttonId="editStructuralInfo"
+               title="Edit Structural Information"
+               ariaLabel="Edit"
+               [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+               (buttonClicked)="editFacilityStructuralInfo()"
+               *ngIf="!newFacility && !editingStructural"></lc-button>
+    <lc-button type="cancel" classes="btn-sm float-right ml-2"
+               buttonId="cancelStructuralUpdate"
+               title="Cancel Edit Structural Information"
+               ariaLabel="Cancel"
+               (buttonClicked)="cancelEditFacilityStructuralInfo()"
+               *ngIf="!newFacility && editingStructural"></lc-button>
+    <lc-button type="save" classes="btn-sm float-right"
+               [isDisabled]="loadingConstructionMaterialRefs || loadingConstructionTypeRefs || loadingHistoricStatusRefs || loadingAdaComplianceRefs"
+               buttonId="saveStructuralInfo"
+               title="Save Structural Information"
+               ariaLabel="Save"
+               (buttonClicked)="saveFacilityStructuralInfo()"
+               *ngIf="!newFacility && editingStructural"></lc-button>
+  </div>
+  <div section class="card-body" id="facilityStructuralSection" tabindex="0">
+    <div *ngIf="!newFacility && !editingStructural">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Floors Above Ground'"
+                                   [value]="facilityService.selectedFacility.floorsAboveGroundQty">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Floors Below Ground'"
+                                   [value]="facilityService.selectedFacility.floorsBelowGroundQty">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Construction Material'"
+                                   [value]="utilService.formatValueDashValue(facilityService.selectedFacility.rpaConstructMaterialRef.code,
+                                    facilityService.selectedFacility.rpaConstructMaterialRef.title)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Construction Type'"
+                                   [value]="(facilityService.selectedFacility.constructionTypeRef) ? facilityService.selectedFacility.constructionTypeRef.name : ''">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-1"
+             *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+          <em class="float-right cursor-pointer">
+            <span popoverTitle="Authoritative Data"
+                  placement="left"
+                  aria-label="Authoritative Data"
+                  container="body"
+                  [popover]="popTemplateRpimStructural"
+                  tabindex="0"
+                  triggers="hover focus">
+              Authoritative Data <span class="fas fa-info-circle"
+                                    [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></span>
+            </span>
+          </em>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Historic Status Date'"
+                                   [value]="facilityService.selectedFacility.rpaHistoricStatusDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Historic Status'"
+                                   [value]="utilService.formatValueDashValue(facilityService.selectedFacility.rpaHistoricStatusRef.code,
+                                   facilityService.selectedFacility.rpaHistoricStatusRef.title)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Americans with Disabilities Act Compliance'"
+                                   [value]="utilService.formatValueDashValue(facilityService.selectedFacility.adaComplianceRef.code,
+                                   facilityService.selectedFacility.adaComplianceRef.description)">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value [label]="'Handicapped Accessible'"
+                                   [value]="facilityService.selectedFacility.isHandicappedAccessible | dmlesTrueFalse">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <form #editFacilityStructuralForm="ngForm" id="editFacilityStructuralForm" name="editFacilityStructuralForm">
+      <div *ngIf="newFacility || editingStructural" id="facilityStructuralSectionEdit">
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-number-input
+              inputId="floorsAboveGroundQty"
+              label="Floors Above Ground"
+              title="Floors Above Ground"
+              [placeholder]="0"
+              [minimumValue]="0"
+              [maximumValue]="10000000"
+              [isRequired]="true"
+              [(ngModel)]="facilityStructuralEdit.floorsAboveGroundQty"
+              [ngModelOptions]="{standalone: true}">
+            </lc-number-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-number-input
+              inputId="floorsBelowGroundQty"
+              label="Floors Below Ground"
+              title="Floors Below Ground"
+              [placeholder]="0"
+              [minimumValue]="0"
+              [maximumValue]="10000000"
+              [isRequired]="false"
+              [(ngModel)]="facilityStructuralEdit.floorsBelowGroundQty"
+              [ngModelOptions]="{standalone: true}">
+            </lc-number-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-dropdown inputId="editConstructionMaterial"
+                         name="editConstructionMaterial"
+                         label="Construction Material"
+                         bindLabel="displayText"
+                         loadingText="Loading..."
+                         [loading]="loadingConstructionMaterialRefs"
+                         [options]="constructionMaterialRefs"
+                         [(ngModel)]="facilityStructuralEdit.rpaConstructMaterialRef"
+                         (valueChange)="constructionMaterialChanged()">
+            </lc-dropdown>
+          </div>
+          <div class="col-2 form-group">
+            <lc-dropdown inputId="editConstructionType"
+                         name="editConstructionType"
+                         label="Construction Type"
+                         bindLabel="name"
+                         loadingText="Loading..."
+                         [loading]="loadingConstructionTypeRefs"
+                         [options]="constructionTypeRefs"
+                         [(ngModel)]="facilityStructuralEdit.constructionTypeRef"
+                         (valueChange)="constructionTypeChanged()">
+            </lc-dropdown>
+          </div>
+          <div class="col-1"
+               *ngIf="facilityService.selectedFacility.facilityRpuid && facilityService.rpimAsset?.realPropertyUniqueIdentifier">
+            <em class="float-right cursor-pointer">
+              <span popoverTitle="Authoritative Data"
+                    placement="left"
+                    aria-label="Authoritative Data"
+                    container="body"
+                    [popover]="popTemplateRpimStructural"
+                    tabindex="0"
+                    triggers="hover focus">
+                Authoritative Data <span class="fas fa-info-circle"
+                                      [ngClass]="isDifferencesWithRpim(facilityService.selectedFacility)?'text-warning':'text-secondary'"></span>
+              </span>
+            </em>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-rpim-data-copy
+              [popoverText]="facilityService.rpimAsset?.rpaHistoricStatusDate | dmlesDate"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingStructural && isDifferenceWithRpimHistoricStatusDate(facilityStructuralEdit.rpaHistoricStatusDate) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaHistoricStatusDate)"
+              (click)="setFacilityHistoricStatusDateToRpir()"
+            >
+            </lc-rpim-data-copy>
+            <lc-date-input
+              inputId="rpaHistoricStatusDate"
+              label="Historic Status Date"
+              name="rpaHistoricStatusDate"
+              title="Enter the Historic Status date (yyyy-mm-dd). This is a required field."
+              [isRequired]="false"
+              (ngModelChange)="setHistoricStatusDate($event)"
+              [(ngModel)]="facilityStructuralEdit.rpaHistoricStatusDate"
+              #rpaHistoricStatusDate="ngModel">
+            </lc-date-input>
+          </div>
+          <div class="col-3 form-group">
+            <lc-loading-icon *ngIf="loadingHistoricStatusRefs"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingHistoricStatusRefs">
+              <lc-rpim-data-copy
+                [popoverText]="facilityService.rpimAsset?.rpaHistoricStatusCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editingStructural && isDifferenceWithRpimHistoricStatusCode(facilityStructuralEdit.rpaHistoricStatusRef.code) && !facilityService.doesRpirDataContainError(facilityService.rpimAsset?.rpaHistoricStatusCode)"
+                (click)="setHistoricStatusByCode(facilityService.rpimAsset?.rpaHistoricStatusCode)"
+              >
+              </lc-rpim-data-copy>
+              <lc-dropdown inputId="editHistoricStatus"
+                           name="editHistoricStatus"
+                           label="Historic Status"
+                           bindLabel="displayText"
+                           [options]="historicStatusRefs"
+                           (valueChange)="historicStatusChanged()"
+                           [(ngModel)]="facilityStructuralEdit.rpaHistoricStatusRef">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col-3 form-group">
+            <lc-dropdown inputId="editAdaComplianceCode"
+                         name="editAdaComplianceCode"
+                         label="Americans with Disabilities Act Compliance"
+                         bindLabel="displayText"
+                         loadingText="Loading..."
+                         [loading]="loadingAdaComplianceRefs"
+                         [options]="adaComplianceRefs"
+                         [(ngModel)]="facilityStructuralEdit.adaComplianceRef"
+                         (valueChange)="adaComplianceCodeChanged()">
+            </lc-dropdown>
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <lc-switch switchId="facilityHandicappedAccessible"
+                         name="facilityHandicappedAccessible"
+                         [(ngModel)]="facilityStructuralEdit.isHandicappedAccessible" ngDefaultControl
+                         [isDisabled]="false" [label]="'Handicapped Accessible'">
+              </lc-switch>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>
+
+<ng-template #popTemplateRpimStructural let-message="message">
+  <div *ngIf="facilityService.rpimAsset?.realPropertyUniqueIdentifier" aria-live="polite">
+    <em>data was last imported: {{facilityService.rpimAsset?._metadata?.modifiedDate | dmlesDate}}</em>
+    <hr class="mt-sm-1 mb-sm-1">
+    <strong
+      [ngClass]="{'bg-warning':isDifferenceWithRpimHistoricStatusDate(facilityService.selectedFacility.rpaHistoricStatusDate)}">Historical
+      Status Date:</strong> {{facilityService.rpimAsset?.rpaHistoricStatusDate | dmlesDate}}<br>
+    <strong
+      [ngClass]="{'bg-warning':isDifferenceWithRpimHistoricStatusCode(facilityService.selectedFacility.rpaHistoricStatusRef?.code)}">Historical
+      Status Code:</strong> {{facilityService.rpimAsset?.rpaHistoricStatusCode}}<br>
+  </div>
+</ng-template>

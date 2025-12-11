@@ -1,0 +1,142 @@
+<!--<lc-add-new-list-message-box #messageBox (saveList)="catalogSearchService.addToNewWishList($event)"></lc-add-new-list-message-box>-->
+<div class="card animated fadeIn">
+    <div class="card-header lc-card-header text-white bg-gradient-secondary">
+      <h4 class="lc-card-header-text">Catalog Item Details</h4>
+    </div>
+    <div class="card-body">
+      <div class="row padding-ew-20">
+        <div class="col-6">
+          <h4 class="">
+            {{itemDetail.longItemDescription}}
+            <ng-container>
+              <span class="fa-stack" *ngIf="itemDetail.preferredProductIndicator == 'Y'">
+                <i class="fas fa-circle fa-stack-2x"></i>
+                <i class="fas fa-star fa-stack-1x fa-inverse"></i>
+              </span>
+            </ng-container>
+            <span class="small"> by <i>{{itemDetail.manufacturer}}</i></span>
+          </h4>
+          <h5>Enterprise Product Identifier: {{itemDetail.enterpriseProductIdentifier}}</h5>
+        </div>
+        <div class="col-4">
+          <div class="navbar-text mr-3 no-cursor-pointer" *ngIf="catalogSearchService.sourcingOptions.length>1 || (catalogSearchService.sourcingOptions.length==1 && catalogSearchService.selectedSourcing.catalog.sellerRef)">
+            <b>Supplier <span *ngIf="catalogSearchService.sourcingOptions.length>1">Options</span>:</b>
+          </div>
+          <div class="dropdown mr-3">
+            <a class="hover-orange" id="changeSupplier" role="menuitem" data-toggle="dropdown"
+               aria-haspopup="true" aria-expanded="false" title="Select Supplier" tabindex="0"
+               style="text-decoration: none" *ngIf="catalogSearchService.sourcingOptions.length>1"
+               [attr.aria-label]="'Your selections is ' + catalogSearchService.selectedSourcing.text">
+              {{catalogSearchService.selectedSourcing.text}}
+              <span class="badge badge-primary ml-1" *ngIf="catalogSearchService.selectedSourcing.catalog.isPreferredSource"
+                    tooltip="This is preferred" placement="bottom" aria-label="This is preferred">
+                                    PREFERRED
+                                  </span>
+              <i class="fas fa-caret-down"></i>
+            </a>
+            <span class="no-cursor-pointer" *ngIf="catalogSearchService.sourcingOptions.length==1">
+                              {{catalogSearchService.selectedSourcing.text}}
+                            </span>
+            <ul class="dropdown-menu" aria-labelledby="changeUserProfile">
+              <li
+                *ngFor="let cis of catalogSearchService.sourcingOptions">
+                <a class="dropdown-item" (click)="pickCatalogRecord(cis)" (keyup.enter)="pickCatalogRecord(cis)"
+                   title="{{cis.text}}" tabindex="0" role="menuitem"
+                   [attr.aria-label]="'click on the menu item to select ' + cis.text">
+                  {{cis.catalog.price | currency}} - {{cis.catalog.itemPackaging.packageUnitDescription}}, <b>{{cis.catalog.sellerRef?.sellerName}}</b>
+                  <span class="badge badge-primary ml-1" *ngIf="cis.catalog.isPreferredSource"
+                        tooltip="This is preferred" placement="bottom" aria-label="This is preferred">
+                                    PREFERRED
+                                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-2" *ngIf="!this.display">
+          <div class="row">
+            <div class="col-6">
+              <div class="clearfix margin-2-n d-flex justify-content-center mt-1" *ngIf="catalogSearchService.selectedSourcing.catalog.sellerRef && catalogSearchService.selectedSourcing.catalog.buyerRef && catalogSearchService.canAddToCart">
+                <lc-number-input
+                  inputId="itemOrderQuantity"
+                  name="itemOrderQuantity"
+                  label="Order Quantity:"
+                  title="Order Quantity"
+                  [minimumValue]="minOrderQuantity"
+                  [maximumValue]="maxOrderQuantity"
+                  [(ngModel)]="catalogSearchService.selectedSourcing.orderQuantity"
+                >
+                </lc-number-input>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="row">
+                <div class="col-12">
+                  <div class="clearfix margin-2-n d-flex justify-content-center">
+                    <div class="col-12">
+                      <div class="clearfix d-flex justify-content-center"
+                           *ngIf="catalogSearchService.selectedSourcing.catalog.sellerRef && catalogSearchService.selectedSourcing.catalog.buyerRef && catalogSearchService.canAddToCart">
+                        <lc-button type="other"
+                                   (buttonClicked)="addToCart()"
+                                   icon="fa-cart-plus"
+                                   classes="btn-sm btn-primary"
+                                   buttonId="addToCartFormButton"
+                                   text="Add To Cart"
+                                   [isDisabled]="addingItemToCart || catalogSearchService.selectedSourcing.orderQuantity === null || catalogSearchService.selectedSourcing.orderQuantity < minOrderQuantity || catalogSearchService.selectedSourcing.orderQuantity > maxOrderQuantity"
+                        >
+                        </lc-button>
+                      </div>
+                      <div class="d-flex justify-content-center float-right mt-1"
+                           *ngIf="(!catalogSearchService.selectedSourcing.catalog.sellerRef || !catalogSearchService.selectedSourcing.catalog.buyerRef) && catalogSearchService.canAddToCatalog">
+                        <lc-button [classes]="'btn-sm btn-primary'"
+                               type="add"
+                               ariaLabel="Add to My Catalog"
+                               text="Add to My Catalog"
+                               [buttonId]="'addItemToCatalogButton'"
+                               (buttonClicked)="addItemToCustomerCatalog()"
+                               [titleAsTooltip]="false"
+                               [title]="''">
+                        </lc-button>
+                  </div>
+                </div>
+              </div>
+              <!--<div class="row">
+                <div class="col-12">
+                  <div class="btn-group btn-group-sm dropdown d-flex justify-content-center float-right">
+                    <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="addToListButton"
+                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                      Add to List
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="addToListButton">
+                      <a class="dropdown-item" tabindex="" *ngFor="let list of listService.wishLists;index as i"
+                         id="listSelection-{{i}}" (click)="catalogSearchService.addToWishList(list, catalogSearchService.selectedSourcing)">{{list.name}}</a>
+                      <div class="dropdown-divider" *ngIf="listService.wishLists.length > 0"></div>
+                      <a class="dropdown-item" tabindex="" id='createNewListAction'
+                         (click)="createList()" >
+                        <i class="fas fa-plus"></i> Create New List
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>-->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <lc-product [product]="itemDetail" [isShowingLinks]="false" (productLinkClicked)="productLinkOptionsClicked($event)"></lc-product>
+      </div>
+    </div>
+    </div>
+    <div class="card-footer clearfix">
+      <div class="col-md-12">
+        <lc-button
+          type="back" (buttonClicked)="goBack()"
+          id="backCardButtonBottom">
+        </lc-button>
+      </div>
+    </div>
+  </div>

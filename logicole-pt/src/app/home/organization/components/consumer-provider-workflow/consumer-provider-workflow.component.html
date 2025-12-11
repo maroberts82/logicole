@@ -1,0 +1,194 @@
+<form #providerForm="ngForm" id="providerFormId" name="providerForm">
+    <div class="card">
+        <div [ngClass]="headerDivClass" role="heading" aria-level="2">
+            {{title}}
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-lg-6">
+              <lc-dropdown
+                inputId="selectOrganizationDropdown"
+                name="selectOrganizationDropdown"
+                placeHolder='Select Organization'
+                title="Organization to use the Support Activity"
+                label="Organization"
+                bindValue=""
+                [closeOnSelect]="true"
+                [hideLabel]="false"
+                [multiple]="false"
+                [isRequired]="true"
+                [virtualScroll]="true"
+                bindLabel="name"
+                [(ngModel)]="selectedOrganization"
+                [options]="organizationRefs">
+              </lc-dropdown>
+            </div>
+            <div class="col-lg-6">
+              <lc-dropdown *ngIf="selectedOrganization !== null"
+                           inputId="selectProviderPathDropdown"
+                           name="selectProviderPathDropdown"
+                           placeHolder='Use an existing Support Activity or create a new one'
+                           title="New or Existing"
+                           label="New or Existing"
+                           [bindLabel]="'pathSelections'"
+                           [closeOnSelect]="true"
+                           [hideLabel]="false"
+                           [multiple]="false"
+                           [isRequired]="true"
+                           [(ngModel)]="pathSelected"
+                           [options]="pathSelections"
+                           (valueChange)="isNewServiceSelected($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+
+          <ng-container *ngIf="pathSelected === 'Existing' else newProviderTypeSelection">
+            <div class="row pt-2">
+              <div class="col-lg-6">
+
+              <lc-dropdown
+                [options]="providerTypes"
+                inputId="providerTypeList"
+                label="Type"
+                placeHolder="Choose a type"
+                name="providerTypeSelector"
+                [bindLabel]="'displayText'"
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [searchUntilTermFound]="false"
+                [virtualScroll]="false"
+                (valueChange)="setProviders(providerType)"
+                [(ngModel)]="providerType"></lc-dropdown>
+
+              </div>
+              <div class="col-lg-6">
+                <lc-dropdown *ngIf="providerRefs.length > 0"
+                             [options]="providerRefs"
+                             inputId="providerList"
+                             label="Support Activities"
+                             placeHolder="Choose a Support Activity"
+                             name="providerSelector"
+                             [bindLabel]="'name'"
+                             [closeOnSelect]="true"
+                             [isRequired]="true"
+                             [multiple]="false"
+                             [searchUntilTermFound]="false"
+                             [virtualScroll]="false"
+                             [(ngModel)]="consumer.providerRef"></lc-dropdown>
+              </div>
+            </div>
+            <div class="row pt-2">
+              <div class="col-lg-6">
+                    <lc-dropdown
+                      [options]="scopes"
+                      inputId="consumerScopesList"
+                      label="Scope"
+                      title="At Organization includes the support activity for the selected organization, Below Organization provides the support activity to child organizations"
+                      placeHolder="Choose Scope"
+                      name="scopeSelector"
+                      [bindLabel]="'scope'"
+                      [closeOnSelect]="true"
+                      [isRequired]="true"
+                      [multiple]="false"
+                      [searchUntilTermFound]="false"
+                      [virtualScroll]="false"
+                      (valueChange)="setScope($event)"></lc-dropdown>
+                  </div>
+              <div class="col-lg-6">
+                    <lc-dropdown
+                      inputId="selectPointedOrganizationDropdown"
+                      name="selectPointedOrganizationDropdown"
+                      placeHolder='Select Indirect Organization'
+                      title="Select Indirect Organization (a non-parent organization where the service will be provided)"
+                      label="Indirect Organization (Optional)"
+                      bindValue=""
+                      [closeOnSelect]="true"
+                      [hideLabel]="false"
+                      [multiple]="false"
+                      [isRequired]="false"
+                      [virtualScroll]="true"
+                      bindLabel="name"
+                      [(ngModel)]="consumer.pointerNodeRef"
+                      [options]="organizationRefs">
+                    </lc-dropdown>
+                  </div>
+            </div>
+          </ng-container>
+          <ng-template #newProviderTypeSelection>
+            <ng-container *ngIf="pathSelected === 'New'">
+              <div class="row pt-2">
+                <div class="col-lg-6">
+                  <lc-dropdown
+                    [options]="providerTypes"
+                    inputId="providerTypeList2"
+                    label="Type"
+                    placeHolder="Choose a type"
+                    name="providerTypeSelector2"
+                    [bindLabel]="'displayText'"
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [multiple]="false"
+                    [searchUntilTermFound]="false"
+                    [virtualScroll]="false"
+                    (valueChange)="setProviderTypeData($event)"></lc-dropdown>
+                </div>
+                <div class="col-lg-6">
+                  <lc-text-input inputId="providerName"
+                                 name="provider-name-text-input"
+                                 label="Name"
+                                 title="Name"
+                                 [isRequired]="true"
+                                 [(ngModel)]="provider.name"
+                  ></lc-text-input>
+                </div>
+              </div>
+              <div class="row pt-2">
+                <div class="col">
+                  <lc-dropdown *ngIf="newServiceSet"
+                               [options]="scopes"
+                               inputId="consumerScopesList2"
+                               label="Scope"
+                               title="At Organization includes the support activity for the selected organization, Below Organization provides the support activity to child organizations"
+                               placeHolder="Choose Scope"
+                               name="scopeSelector"
+                               [bindLabel]="'scope'"
+                               [closeOnSelect]="true"
+                               [isRequired]="true"
+                               [multiple]="false"
+                               [searchUntilTermFound]="false"
+                               [virtualScroll]="false"
+                               (valueChange)="setScope($event)"
+                               ></lc-dropdown>
+                </div>
+                <div class="col">
+                  <lc-dropdown
+                    inputId="selectPointedOrganizationDropdown2"
+                    name="selectPointedOrganizationDropdown2"
+                    placeHolder='Select Indirect Organization'
+                    title="Select Indirect Organization (a non-parent organization where the Support Activity will be provided)"
+                    label="Indirect Organization (Optional)"
+                    bindValue=""
+                    [closeOnSelect]="true"
+                    [hideLabel]="false"
+                    [multiple]="false"
+                    [isRequired]="false"
+                    [virtualScroll]="true"
+                    bindLabel="name"
+                    [(ngModel)]="consumer.pointerNodeRef"
+                    [options]="organizationRefs">
+                  </lc-dropdown>
+                </div>
+
+              </div>
+            </ng-container>
+          </ng-template>
+        </div>
+        <div class="card-footer">
+          <lc-button type="save" classes="float-right"
+                     buttonId="updateId" text="Save" ariaLabel="Save"
+                     (buttonClicked)="saveProviderPointer()">
+          </lc-button>
+        </div>
+      </div>
+</form>

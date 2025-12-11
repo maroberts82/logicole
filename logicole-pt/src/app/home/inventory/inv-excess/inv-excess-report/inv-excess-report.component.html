@@ -1,0 +1,445 @@
+<ui-view>
+  <div class="card animated fadeIn">
+    <div class="card-header">
+      <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-orientation="horizontal" tabindex="0"
+          aria-label="Inventory Excess Report tabs.  Tabs include Potential Excess and Reported Excess for My Organization">
+        <li class="nav-item" role="presentation">
+          <a id="tabPotentialExcess" class="nav-link active" data-toggle="tab" href="#panePotentialExcess"
+             aria-controls="panePotentialExcess" aria-expanded="true" role="tab"
+             (click)="goToPotentialExcess()" title="Potential Excess">Potential Excess
+          </a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a id="tabMyOrgsExcessReports" data-toggle="tab"
+             href="#paneMyOrgsExcessReports"
+             aria-controls="paneMyOrgsExcessReports" aria-expanded="true" role="tab"
+             (click)="goToMyOrgsExcessReports()" title="My Organization's Reported Excess">My Organization's Reported
+            Excess
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body tab-content p-0">
+      <div id="panePotentialExcess" class="tab-pane show active" aria-labelledby="tabPotentialExcess">
+        <div class="form-row bottom-margin-5 animated slideInDown">
+          <div class="col-6 form-inline ">
+          </div>
+          <div class="col-3 form-inline justify-content-end">
+            <label id="sort-by-text" class="margin-10-e" for="sortOrderPotentialExcess">Sort by: </label>
+            <select class="form-control margin-left-5px float-right" style="vertical-align: baseline;"
+                    id="sortOrderPotentialExcess"
+                    [(ngModel)]="sortOrderPotentialExcess" aria-labelledby="sort-by-text">
+              <option value="itemDescription"> Description A-Z</option>
+              <option value="-itemDescription"> Description Z-A</option>
+              <option value="itemId"> Item ID Ascending</option>
+              <option value="-itemId"> Item ID Descending</option>
+            </select>
+          </div>
+          <div class="col-3 form-inline">
+            <div class="input-group width-100">
+              <div class="input-group-prepend">
+                <select class="form-control bg-light" id="searchFieldsSelectPotentialExcess"
+                        aria-label="select search field"
+                        [(ngModel)]="fieldToSearchPotentialExcess"
+                        style="border-bottom-right-radius: 0;border-top-right-radius: 0">
+                  <option *ngFor="let searchField of searchFieldsPotentialExcess" value="{{searchField.field}}">
+                    {{searchField.label}}
+                  </option>
+                </select>
+              </div>
+              <input type="text" class="form-control" [(ngModel)]="searchTextPotentialExcess" id="searchText"
+                     title="Filter Potential Excess" aria-label="Filter Potential Excess" placeholder="Filter ...">
+            </div>
+          </div>
+        </div>
+        <div *ngIf="potentialExcessCardShowHeader" class="app-table-header card-header bg-secondary text-white">
+          <div class="d-flex align-items-center justify-content-end">
+            <div class="mr-auto"><i *ngIf="potentialExcessCardTitleIcon" [ngClass]="potentialExcessCardTitleIcon"
+                                    class="pr-1"></i>{{potentialExcessCardTitle}}
+            </div>
+            <form class="form-inline">
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <input #search type="text" *ngIf="potentialExcessCardShowGlobalSearch"
+                           class="app-table-search form-control mr-1"
+                           placeholder="Search ..." (keyup)="onSearch(search.value)" aria-label="Search table results">
+                    <button type="button" *ngIf="potentialExcessCardShowDownload" class="btn btn-primary mr-1"
+                            (click)="exportClick()"
+                            title="Download to file"><i class="fas fa-download"></i></button>
+                    <button type="button" *ngIf="potentialExcessCardShowRefresh" class="btn btn-primary"
+                            (click)="refreshClick()"
+                            title="Refresh {{potentialExcessCardTitle}}"><i class="fas fa-sync"></i></button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="padding-ew-10"
+               *ngIf="!gettingPotentialExcess && invExcessService.potentialExcess && invExcessService.potentialExcess.length == 0">
+            No Items to Display
+          </div>
+          <lc-loading-icon *ngIf="gettingPotentialExcess"></lc-loading-icon>
+          <div
+            *ngFor="let potentialExcessItem of invExcessService.potentialExcess | invPotentialExcessFilterPipe:searchTextPotentialExcess | filterOn:fieldToSearchPotentialExcess:searchTextPotentialExcess | orderBy:sortOrderPotentialExcess | limitTo: listStartIndexPotentialExcess: listEndIndexPotentialExcess;index as i">
+            <div class="card" id="inventoryRecord">
+              <div class="card-header" id="inventoryRecordList">
+                <div class="row">
+                  <a class='col-2 text-dark' data-toggle="collapse" tabindex=""
+                     [attr.aria-expanded]="!collapsedPotentialExcessFlags[i]" (click)="iconChangePotentialExcess(i)"
+                     [attr.data-target]="'#collapsePotentialExcess'+i"
+                     [attr.aria-controls]="'collapsePotentialExcess'+i">
+                    <i class="fas float-left margin-5-n mr-1"
+                       [ngClass]="(collapsedPotentialExcessFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>{{potentialExcessItem.itemDescription}}</b></li>
+                    </ul>
+                  </a>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Item ID</b></li>
+                      <li>{{potentialExcessItem.itemId}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Product Identifier</b></li>
+                      <li>{{potentialExcessItem.enterpriseProductIdentifier}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-2">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Cost</b></li>
+                      <li>{{potentialExcessItem.unitOfInventoryPrice | currency}} for
+                        {{potentialExcessItem.unitOfInventoryQty}}
+                        {{potentialExcessItem.unitOfInventory}}
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-2">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Hazardous Material?</b></li>
+                      <li><input type='checkbox' id="{{'isHazardousMaterial'+i}}"
+                                 [(ngModel)]="potentialExcessItem.isHazardousMaterial"
+                                 name="{{'checkboxIsHazardousMaterial'+i}}"
+                                 [disabled]="true"></li>
+                    </ul>
+                  </div>
+                  <div class="col-2">
+                    <ul class="list-unstyled no-bottom-margin text-right">
+                      <li><a tabindex="" (click)="goToExcessDetails(potentialExcessItem)">View Customer Details</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div id="{{'collapsePotentialExcess'+i}}" class="show">
+                <div class="card-body"
+                     *ngFor="let potentialExcessItemLocation of potentialExcessItem.itemLocations;index as j">
+                  <div class="row">
+                    <div class="col-2">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Storage Location</b></li>
+                        <li>{{potentialExcessItemLocation.locationRef.storageAreaRef.name}} -
+                          {{potentialExcessItemLocation.locationRef.name}}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                  <br/>
+                  <div class="row"
+                       *ngFor="let potentialExcessItemStorage of potentialExcessItemLocation.itemStorage;index as k">
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Lot Number</b></li>
+                        <li>{{potentialExcessItemStorage.lotNumber}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Expiration Date</b></li>
+                        <li>{{potentialExcessItemStorage.expirationDate | dmlesDate}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Manufacturer Date</b></li>
+                        <li>{{potentialExcessItemStorage.manufacturedDate | dmlesDate}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>On-Hand Quantity</b></li>
+                        <li>{{potentialExcessItemStorage.onHandQty}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Potential Excess Quantity</b></li>
+                        <li>{{potentialExcessItemStorage.potentialExcessQty}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-1">
+                      <ul class="list-unstyled">
+                        <li><strong>Potential Excess Value</strong></li>
+                        <li>
+                          <ul class="list-unstyled">
+                            <li class="list-inline-item">
+                              {{ potentialExcessItemStorage.potentialExcessQty *
+                              potentialExcessItem.unitOfInventoryPrice |
+                              currency}}
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </div>
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Reported Excess Quantity</b></li>
+                        <li>{{potentialExcessItemStorage.reportedExcessQty}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-3">
+                      <div class="row margin-5-n">
+                        <div class="col-5">
+                          <ul class="list-unstyled">
+                            <li><strong>Excess Quantity to Report</strong></li>
+                            <li>
+                              <ul class="list-unstyled">
+                                <li class="list-inline-item">
+                                  <lc-quantity-ticker
+                                    [index]="0"
+                                    [customMin]="-potentialExcessItemStorage.reportedExcessQty"
+                                    [customMax]="potentialExcessItemStorage.potentialExcessQty"
+                                    [quantity]="potentialExcessItemStorage.adjustmentToReportedExcessQty"
+                                    (quantityChange)="potentialExcessItemStorage.adjustmentToReportedExcessQty = $event">
+                                  </lc-quantity-ticker>
+                                </li>
+                              </ul>
+                            </li>
+                          </ul>
+                        </div>
+                        <div class="col-7">
+                          <ul class="list-unstyled no-bottom-margin">
+                            <button type="button" class="btn btn-sm btn-primary" id="reportExcessButton"
+                                    [disabled]="potentialExcessItemStorage.adjustmentToReportedExcessQty === 0"
+                                    (click)="reportExcess(potentialExcessItem, potentialExcessItemLocation, potentialExcessItemStorage)">
+                              <i class="fa fa-check-circle"></i> Report Excess
+                            </button>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!--
+                  <div class="row" style="padding-top: 10px">
+                    <div class="col-2">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Organization</b></li>
+                        <li>{{potentialExcessItem.inventoryOwnerRef.name}}</li>
+                      </ul>
+                    </div>
+                  </div>
+                  -->
+
+                </div>
+              </div>
+            </div>
+          </div>
+          <lc-pagination
+            [align]="'right'"
+            [setPageSize]="PAGE_SIZE_POTENTIAL_EXCESS"
+            [setListSize]="(invExcessService.getPotentialExcess() | invPotentialExcessFilterPipe:searchTextPotentialExcess | filterOn:fieldToSearchPotentialExcess:searchTextPotentialExcess).length"
+            (listLimitEnd)="listEndIndexPotentialExcess = $event"
+            (listLimitStart)="listStartIndexPotentialExcess = $event"
+            class="float-right"
+          >
+          </lc-pagination>
+        </div>
+      </div>
+
+      <div id="paneMyOrgsExcessReports" class="tab-pane" aria-labelledby="tabMyOrgsExcessReports">
+        <div class="form-row bottom-margin-5 animated slideInDown">
+          <div class="col-6 form-inline ">
+          </div>
+          <div class="col-3 form-inline justify-content-end">
+            <label id="sort-by-text-2" class="margin-10-e" for="sortOrderMyOrgsExcessReports">Sort by: </label>
+            <select class="form-control margin-left-5px float-right" style="vertical-align: baseline;"
+                    id="sortOrderMyOrgsExcessReports"
+                    [(ngModel)]="sortOrderMyOrgsExcessReports" aria-labelledby="sort-by-text">
+              <option value="itemDescription"> Description A-Z</option>
+              <option value="-itemDescription"> Description Z-A</option>
+              <option value="itemId"> Item ID Ascending</option>
+              <option value="-itemId"> Item ID Descending</option>
+            </select>
+          </div>
+          <div class="col-3 form-inline">
+            <div class="input-group width-100">
+              <div class="input-group-prepend">
+                <select class="form-control bg-light" id="searchFieldsSelectMyOrgsExcessReports"
+                        aria-label="select search field"
+                        [(ngModel)]="fieldToSearchMyOrgsExcessReports"
+                        style="border-bottom-right-radius: 0;border-top-right-radius: 0">
+                  <option *ngFor="let searchField of searchFieldsMyOrgsExcessReports" value="{{searchField.field}}">
+                    {{searchField.label}}
+                  </option>
+                </select>
+              </div>
+              <input type="text" class="form-control" [(ngModel)]="searchTextMyOrgsExcessReports"
+                     id="searchTextMyOrgsExcessReports"
+                     title="Filter Potential Excess" aria-label="Filter Potential Excess" placeholder="Filter ...">
+            </div>
+          </div>
+        </div>
+        <div *ngIf="myOrgsExcessReportsCardShowHeader" class="app-table-header card-header bg-secondary text-white">
+          <div class="d-flex align-items-center justify-content-end">
+            <div class="mr-auto"><i *ngIf="myOrgsExcessReportsCardTitleIcon"
+                                    [ngClass]="myOrgsExcessReportsCardTitleIcon"
+                                    class="pr-1"></i>{{myOrgsExcessReportsCardTitle}}
+            </div>
+            <form class="form-inline">
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <input #search type="text" *ngIf="myOrgsExcessReportsCardShowGlobalSearch"
+                           class="app-table-search form-control mr-1"
+                           placeholder="Search ..." (keyup)="onSearch(search.value)"
+                           aria-label="Search table results">
+                    <button type="button" *ngIf="myOrgsExcessReportsCardShowDownload" class="btn btn-primary mr-1"
+                            (click)="exportClick()"
+                            title="Download to file"><i class="fas fa-download"></i></button>
+                    <button type="button" *ngIf="myOrgsExcessReportsCardShowRefresh" class="btn btn-primary"
+                            (click)="refreshClick()"
+                            title="Refresh {{myOrgsExcessReportsCardTitle}}"><i class="fas fa-sync"></i></button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="padding-ew-10"
+               *ngIf="!gettingMyOrgsExcessReports && invExcessService.myOrgsExcessReports && invExcessService.myOrgsExcessReports.length == 0">
+            No Excess Items, reported to Enterprise Excess Management by your organization, were found
+          </div>
+          <lc-loading-icon *ngIf="gettingMyOrgsExcessReports"></lc-loading-icon>
+          <div
+            *ngFor="let excessItem of invExcessService.myOrgsExcessReports | invPotentialExcessFilterPipe:searchTextMyOrgsExcessReports | filterOn:fieldToSearchMyOrgsExcessReports:searchTextMyOrgsExcessReports | orderBy:sortOrderMyOrgsExcessReports | limitTo: listStartIndexMyOrgsExcessReports: listEndIndexMyOrgsExcessReports;index as i">
+            <div class="card" id="myOrgsExcessReports">
+              <div class="card-header" id="myOrgsExcessReportsList">
+                <div class="row">
+                  <a class='col-2 text-dark' data-toggle="collapse" tabindex=""
+                     [attr.aria-expanded]="!collapsedMyOrgsExcessReportsFlags[i]"
+                     (click)="iconChangeMyOrgsExcessReports(i)"
+                     [attr.data-target]="'#collapseMyOrgsExcessReports'+i"
+                     [attr.aria-controls]="'collapseMyOrgsExcessReports'+i">
+                    <i class="fas float-left margin-5-n mr-1"
+                       [ngClass]="(collapsedMyOrgsExcessReportsFlags[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>{{excessItem.itemDescription}}</b></li>
+                    </ul>
+                  </a>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Item ID</b></li>
+                      <li>{{excessItem.itemId}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Product Identifier</b></li>
+                      <li>{{excessItem.enterpriseProductIdentifier}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Reporting Service</b></li>
+                      <li>{{excessItem.reportingService}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-2">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Reporting Organization</b></li>
+                      <li>{{excessItem.reportingOrgRef.name}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Reported Quantity</b></li>
+                      <li>{{excessItem.reportedQty}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Reported Date</b></li>
+                      <li>{{excessItem.reportedDate | dmlesDate}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Available Quantity</b></li>
+                      <li>{{excessItem.availableQty}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>Price</b></li>
+                      <li>{{excessItem.unitOfSalePriceQty | currency}} {{excessItem.unitOfSale}}</li>
+                    </ul>
+                  </div>
+                  <div class="col-1">
+                    <ul class="list-unstyled no-bottom-margin text-right">
+                      <li><a tabindex="" (click)="goToMyExcessReportDetails(excessItem)">View Details</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div id="{{'collapseMyOrgsExcessReports'+i}}" class="collapse">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Point of Contact</b></li>
+                        <li>{{excessItem.reportingOrgContact.firstName}}
+                          {{excessItem.reportingOrgContact.lastName}}
+                        </li>
+                      </ul>
+                    </div>
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Point of Contact Phone Number</b></li>
+                        <li>{{excessItem.reportingOrgContact.workPhone}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Disposition Date</b></li>
+                        <li>{{excessItem.dispositionDate | dmlesDate}}</li>
+                      </ul>
+                    </div>
+                    <div class="col-1">
+                      <ul class="list-unstyled no-bottom-margin">
+                        <li><b>Shipping Status</b></li>
+                        <li>{{excessItem.shippingStatus}}</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <lc-pagination
+            [align]="'right'"
+            [setPageSize]="PAGE_SIZE_MY_ORGS_EXCESS_REPORTS"
+            [setListSize]="(invExcessService.myOrgsExcessReports | invPotentialExcessFilterPipe:searchTextMyOrgsExcessReports | filterOn:fieldToSearchMyOrgsExcessReports:searchTextMyOrgsExcessReports).length"
+            (listLimitEnd)="listEndIndexMyOrgsExcessReports = $event"
+            (listLimitStart)="listStartIndexMyOrgsExcessReports = $event"
+            class="float-right"
+          >
+          </lc-pagination>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

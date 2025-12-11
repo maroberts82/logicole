@@ -1,0 +1,73 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Staged Items tab loaded</span>
+  <div class="row">
+    <div class="col-12">
+      <lc-data-wrapper
+        #stagedItemsComponentWrapper
+        [settings]="stagedItemsWrapperSettings"
+        [pagingSelections]="stagedItemsPagingSelections"
+        (dataDisplayUpdated)="stagedItemsDataDisplayUpdated($event)"
+        (refreshButtonClicked)="loadInventoryOwners()"
+        (headerButtonClicked)="headerButtonClicked($event)"
+      >
+        <div class="table-responsive" tabindex="0" *ngIf="!loadingItems && !searchingForOwners">
+          <label id="orgList" class="sr-only">Staged Items</label>
+          <table role="table" class="table table-hover table-striped table-sm m-0 table-clickable" tabindex="0"
+                 [attr.aria-label]="stagedItemsWrapperSettings.title"
+                 [attr.aria-rowcount]="(stagedItemsWrapperComponent.recordCount ? stagedItemsWrapperComponent.recordCount + 1 : 0)">
+            <thead>
+            <tr role="row" *ngIf="stagedItemsView && stagedItemsView.length > 0">
+              <th role="columnheader" tabindex="0" scope="col">
+                  <lc-checkbox checkBoxId="allCheckbox"
+                               name="allCheckbox"
+                               ariaLabel="Select or Unselect all records"
+                               [(ngModel)]="isAllChecked"
+                               (change)="toggleAll()">
+                  </lc-checkbox>
+              </th>
+              <th role="columnheader" tabindex="0" scope="col" aria-label="Item Description Column">Item</th>
+              <th role="columnheader" tabindex="0" scope="col" aria-label="Item ID Column">Item ID</th>
+              <th role="columnheader" tabindex="0" scope="col" aria-label="Column Column">Customer</th>
+              <th role="columnheader" tabindex="0" scope="col" aria-label="Quantity and Package Description Column">Quantity and Description</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr role="row" *ngFor="let item of stagedItemsView; index as i">
+              <td role="cell" tabindex="0">
+                <span class="text-center">
+                    <lc-checkbox name="checkboxForStagedItems{{i}}"
+                                 ariaLabel="Select to generate a picklist from this record"
+                                 checkBoxId="checkboxForStagedItems{{i}}"
+                                 [(ngModel)]="item.selected"
+                                 (change)="selectionChanged(item)">
+                    </lc-checkbox>
+
+                </span>
+              </td>
+              <td role="cell" tabindex="0" aria-label="Item Description"><div class="sr-only">Item Description</div><b>{{item.itemDescription}}</b></td>
+              <td role="cell" aria-label="Item ID"><div class="sr-only">Item ID</div>{{item.enterpriseProductIdentifier}}</td>
+              <td role="cell" tabindex="0" aria-label="Customer"><div class="sr-only">Customer</div>{{item.buyerRef.name}}</td>
+              <td role="cell" *ngIf="item.packageUnitDescription" tabindex="0" aria-label="Quantity and Package Description"><div class="sr-only">Quantity and Package Description</div>{{item.queuedForPickQty}}
+                ({{item.packageUnitDescription}})
+              </td>
+              <td role="cell" *ngIf="!item.packageUnitDescription" tabindex="0" aria-label="Queued for Pick Quantity"><div class="sr-only">Queued for Pick Quantity</div>{{item.queuedForPickQty}}</td>
+            </tr>
+            </tbody>
+          </table>
+          <tr role="row" *ngIf="stagedItemsView === null || stagedItemsView.length === 0">
+            <td role="cell" colspan="8" class="form-inline">
+              <span class="padding-ew-10 mt-2 mb-2">{{noDataMessage}}</span>
+            </td>
+          </tr>
+          <div *ngIf="loadingItems || searchingForOwners">
+            <lc-loading-icon *ngIf="loadingItems || searchingForOwners"></lc-loading-icon>
+          </div>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+  <lc-message-box messageBoxId="messageBox" #messageBox [title]="'Pick Request Cancel Confirmation'"
+                  [message]="getCancelConfirmationMessage()"
+                  [configuration]="messageConfig"
+                  (buttonClicked)="pickRequestCancelConfirmation($event)"></lc-message-box>
+</ui-view>

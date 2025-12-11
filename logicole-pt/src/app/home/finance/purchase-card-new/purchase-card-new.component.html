@@ -1,0 +1,221 @@
+<ui-view>
+  <form #purchaseCardForm="ngForm"
+        id="purchaseCardFormId"
+        name="purchaseCardForm">
+    <div class="container-fluid">
+      <div class="card animated" id="purchaseCard">
+        <div id="purchaseCardHeaderId" class="card-header text-white bg-gradient-secondary">
+          <h4 class="float-left mt-1 mb-0"><i class="fas fa-id-card"></i>
+            New Card
+          </h4>
+        </div>
+        <div class="card-body">
+          <div class="row p-1">
+            <div class="col-3 form-group">
+              <lc-dropdown name="cardType"
+                           placeHolder='Choose Card Type'
+                           label="Card Type"
+                           inputId="typeId"
+                           name="type"
+                           [loading]="isLoadingPurchaseCardTypes"
+                           [isRequired]="true"
+                           [options]="cardTypeOptions"
+                           [(ngModel)]="purchaseCard.type"
+                           (valueChange)="onCardTypeValueChange($event)">
+              </lc-dropdown>
+            </div>
+            <div class="col-3 form-group">
+              <lc-dropdown name="cardSubType"
+                           placeHolder='Choose Card Sub Type'
+                           label="Card Sub Type"
+                           inputId="subTypeId"
+                           name="subType"
+                           [loading]="isLoadingPurchaseCardSubTypes"
+                           [isRequired]="true"
+                           [options]="cardSubTypeOptions"
+                           [(ngModel)]="purchaseCard.subType"
+                           (valueChange)="onCardSubTypeValueChange($event)">
+              </lc-dropdown>
+            </div>
+            <div class="col-3 form-group">
+              <lc-dropdown name="cardFundingSourceType"
+                           placeHolder='Choose Card Funding Source Type'
+                           label="Card Funding Source Type"
+                           inputId="fundingSourceTypeId"
+                           name="fundingSourceType"
+                           [loading]="isLoadingPurchaseCardFundingSourceTypes"
+                           [isRequired]="true"
+                           [options]="cardFundingSourceTypeOptions"
+                           [(ngModel)]="purchaseCard.fundingSourceType"
+                           (valueChange)="onFundingSourceTypeValueChange($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+          <ng-container *ngIf="!(purchaseCard.type === PurchaseCardType.PURCHASE_REQUEST_CARD)">
+            <div class="row pb-1">
+              <div class="col-12">
+                <lc-funding-sources
+                  [fundingSourceDataList]="fundingSourceDataList"
+                  [isLoadingFundingSources]="isLoadingFundingSources"
+                  [purchaseCard]="purchaseCard"
+                  (fundingSource)="onFundingSource($event)"></lc-funding-sources>
+                <lc-text-input name="fundingSourceRef"
+                               inputId="fundingSourceRefId"
+                               label='Funding Source'
+                               [hidden]="true"
+                               [(ngModel)]="purchaseCard.fundingSourceRef"
+                               [isRequired]="isFundingSourceRequired">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="row pb-2">
+              <div class="col-12">
+                <lc-funding-nodes
+                  [fundingNodeDataList]="fundingNodeDataList"
+                  [isLoadingFundingNodes]="isLoadingFundingNodes"
+                  [purchaseCard]="purchaseCard">
+                </lc-funding-nodes>
+              </div>
+            </div>
+          </ng-container>
+          <lc-expand-collapse
+            [collapsed]="cardHolderInformationCollapsed"
+            [id]="'cardHolderInformationId'"
+            headerTitle='Cardholder Information'>
+            <div section>
+              <div class="row p-1">
+                <div class="col-3 form-group">
+                  <lc-dropdown name="userProfileRef"
+                               placeHolder='Choose User Profile'
+                               label='User Profile'
+                               inputId='userProfileRefId'
+                               bindLabel="fullName"
+                               [loading]="isLoadingUserProfiles"
+                               [isRequired]="true"
+                               [options]="userProfileRefs"
+                               [(ngModel)]="purchaseCard.userProfileRef"
+                               (valueChange)="this.loadApprovingOfficialUserProfiles()">
+                  </lc-dropdown>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-checkbox
+                    name="primary"
+                    checkBoxId="primaryId"
+                    label="Primary"
+                    [(ngModel)]="purchaseCard.isPrimary">
+                  </lc-checkbox>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-dropdown name="approvingOfficialProfileRef"
+                               placeHolder='Choose Approving Official'
+                               label='Approving Official'
+                               inputId='approvingOfficialProfileRefId'
+                               bindLabel="fullName"
+                               [isReadOnly]="purchaseCard.userProfileRef == null"
+                               [loading]="isLoadingApprovingOfficials"
+                               [isRequired]="true"
+                               [options]="approvingOfficialRefs"
+                               [(ngModel)]="purchaseCard.approvingOfficial">
+                  </lc-dropdown>
+                </div>
+              </div>
+              <div class="row p-1">
+                <div class="col-3 form-group">
+                  <lc-text-input name="name"
+                                 inputId="cardNameId"
+                                 label="Card Name"
+                                 [(ngModel)]="purchaseCard.name"
+                                 [isRequired]="true">
+                  </lc-text-input>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-text-input name="bankName"
+                                 inputId="bankNameId"
+                                 label="Bank Name"
+                                 [(ngModel)]="purchaseCard.bankName"
+                                 [isRequired]="true">
+                  </lc-text-input>
+                </div>
+              </div>
+              <div class="row p-1">
+                <div class="col-3 form-group">
+                  <lc-date-input name="expirationDate"
+                                 inputId="expirationDateId"
+                                 label="Expiration Date"
+                                 [minDate]="expirationMinDate"
+                                 [isRequired]="true"
+                                 [(ngModel)]="purchaseCard.expirationDate">
+                  </lc-date-input>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value
+                    label='Establish Date'
+                    value="{{establishedDate}}">
+                  </lc-readonly-label-value>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value
+                    label='Start Day'
+                    value="{{purchaseCard.statementBeginDay}}">
+                  </lc-readonly-label-value>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value
+                    label='End Day'
+                    value="{{purchaseCard.statementEndDay}}">
+                  </lc-readonly-label-value>
+                </div>
+              </div>
+            </div>
+          </lc-expand-collapse>
+          <lc-expand-collapse
+            [collapsed]="ordersCollapsed"
+            [id]="'ordersId'"
+            headerTitle='Order Limits'>
+            <div section>
+              <div class="row p-1" #orderLimits="ngModelGroup" ngModelGroup="orderLimits"
+                   lcCrossFieldValidator
+                   message="Monthly Dollar Limit needs to exceed Per Order Dollar Limit"
+                   [firstField]="monthlyLimit"
+                   [secondField]="orderLimit"
+                   [operator]="Operator.GreaterThan">
+                <div class="col-3 form-group">
+                  <lc-currency-input #monthlyLimit
+                                     name="monthlyLimit"
+                                     inputId="monthlyLimitId"
+                                     label="Dollar Limit Per Month"
+                                     [isRequired]="true"
+                                     [(ngModel)]="purchaseCard.monthlyLimit">
+                  </lc-currency-input>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-currency-input #orderLimit
+                                     name="orderLimit"
+                                     inputId="orderLimitId"
+                                     label="Dollar Limit Per Order"
+                                     [isRequired]="true"
+                                     [(ngModel)]="purchaseCard.orderLimit">
+                  </lc-currency-input>
+                </div>
+                <div class="validation-error col-12" tabindex="0" role="alert"
+                     *ngIf="orderLimits.errors?.errorMsg && (orderLimits.touched || orderLimits.dirty)">
+                  {{orderLimits.errors?.errorMsg}}
+                </div>
+              </div>
+            </div>
+          </lc-expand-collapse>
+        </div>
+        <div class="card-footer">
+            <lc-button
+              buttonId="cancelCreatePurchaseCardId"
+              type="cancel"
+              (buttonClicked)="onCancelCreatePurchaseCard()"></lc-button>
+            <lc-button *ngIf="!purchaseCard.id"
+              buttonId="savePurchaseCardButtonId"
+              type="save" classes="float-right"
+              (buttonClicked)="onSavePurchaseCard()"></lc-button>
+          </div>
+      </div>
+    </div>
+  </form>
+</ui-view>

@@ -1,0 +1,76 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'customerCodesInformationSection'"
+  headerTitle='Default Ordering Codes'>
+  <div header="customerCodesInformationHeader">
+    <div class="d-flex justify-content-end">
+      <lc-button type="edit"
+                 [isDisabled]="buyerService.confirmingDelete || buyerService.associatedBuyerAccountsSectionEditable || buyerService.contactSectionEditable || buyerService.addressSectionEditable || buyerService.informationSectionEditable"
+                 title="Edit Customer Codes Information"
+                 ariaLabel="Edit"
+                 classes="btn-sm float-right"
+                 [titleAsTooltip]="true"
+                 buttonId="customerCodesInfoEditButton"
+                 *ngIf="buyerService.isCustomerCodesFormEnabled && !buyerService.customerCodesInfoSectionEditable"
+                 (buttonClicked)="goToCustomerCodesEditMode()"></lc-button>
+      <lc-button buttonId="customerCodesInfoSaveButton"
+                 title="Save this section"
+                 ariaLabel="Save"
+                 classes="btn-sm float-right"
+                 type="save"
+                 [titleAsTooltip]="true"
+                 [isDisabled]="buyerService.confirmingDelete"
+                 *ngIf="buyerService.customerCodesInfoSectionEditable"
+                 (buttonClicked)="saveCustomerCodesInfoSection()"></lc-button>
+      <lc-button buttonId="customerCodesInfoCancelButton"
+                 title="Cancel editing this section"
+                 ariaLabel="Cancel"
+                 classes="btn-sm float-right"
+                 type="cancel"
+                 [titleAsTooltip]="true"
+                 [isDisabled]="buyerService.confirmingDelete"
+                 *ngIf="buyerService.customerCodesInfoSectionEditable"
+                 (buttonClicked)="cancelCustomerCodesInfoEdit()"></lc-button>
+    </div>
+  </div>
+  <div section>
+    <form #editCustomerCodesForm="ngForm">
+      <div id="customerCodesInfo">
+        <div class="card-body">
+          <div *ngIf="!buyerService.customerCodesInfoSectionEditable">
+            <div class="row">
+              <div class="col-sm-4">
+                <lc-readonly-label-value [label]="'Advice Code'" [value]="buyerService.currentBuyer.adviceCodeRef?.description"></lc-readonly-label-value>
+              </div>
+              <div class="col-sm-4">
+                <lc-readonly-label-value [label]="'Demand Code'" [value]="buyerService.currentBuyer.demandCodeRef?.description"></lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="buyerService.customerCodesInfoSectionEditable">
+            <div class="row">
+              <div class="col-sm-4">
+                <div class="form-group">
+                  <label for="buyerAdviceCode" class="mr-2 bold">Advice Code</label>
+                  <select [compareWith]="compareCode" class="form-control" id="buyerAdviceCode" name="buyerAdviceCode"
+                          [(ngModel)]="buyerService.currentBuyer.adviceCodeRef">
+                    <option *ngFor="let adviceCode of adviceCodes" [ngValue]="adviceCode">{{adviceCode.description}}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="form-group">
+                  <label for="buyerDemandCode" class="mr-2 bold">Demand Code</label>
+                  <select [compareWith]="compareCode" class="form-control" id="buyerDemandCode" name="buyerDemandCode"
+                          [(ngModel)]="buyerService.currentBuyer.demandCodeRef">
+                    <option *ngFor="let demandCode of demandCodes" [ngValue]="demandCode">{{demandCode.description}}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

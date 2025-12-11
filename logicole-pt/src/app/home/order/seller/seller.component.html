@@ -1,0 +1,50 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Suppliers page loaded</span>
+  <div class="row" *ngIf="sellerService.canCreateSeller">
+    <div class="col-3">
+      <lc-button type="new" [classes]="'btn btn-primary ml-1'" [buttonId]="'createNewNonSeller'"
+                 (click)="createSeller()" ariaLabel="Click to create a Supplier"
+                 [titleAsTooltip]="false" tooltipPlacement="right"
+                 title="Click to create Supplier" text="Create Supplier">
+      </lc-button>
+    </div>
+  </div>
+  <div class="card" id="supplierList">
+    <div class="card-body no-padding" id="listSuppliers">
+      <lc-data-wrapper
+              #supplierListComponentWrapper
+              [settings]="supplierListWrapperSettings"
+              [pagingSelections]="sellerListPagingSelections"
+              (dataDisplayUpdated)="sellersDataDisplayUpdated($event)"
+              (refreshButtonClicked)="loadSuppliersForCurrentUser()"
+      >
+        <div class="table-responsive" tabindex="0" *ngIf="!isMySellerAccountsLoading">
+          <table class="table table-striped table-sm m-0" tabindex="0"
+                 [attr.aria-label]="supplierListWrapperSettings.title"
+                 [attr.aria-rowcount]="supplierListWrapperComponent.recordCount + 1">
+            <thead>
+            <tr>
+              <th scope="col" role="columnheader">Name</th>
+              <th scope="col" role="columnheader">Type</th>
+              <th scope="col" role="columnheader" style="width:50%">Attributes</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr role="row" *ngFor="let seller of sellers">
+              <td role="cell"><a title="View supplier details" role="link" (click)="pickSeller(seller)" (keyup.enter)="pickSeller(seller)"
+                                 tabindex="0">{{seller?.sellerName}}</a></td>
+              <td role="cell">{{seller.sellerTypeRef.sellerTypeDescription}}</td>
+              <td role="cell">{{getQualifiers(seller)}}
+              </td>
+            </tr>
+            <tr *ngIf="!isMySellerAccountsLoading && (sellers === null || sellers.length === 0)">
+              <td tabindex="0" colspan="3" align="center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <lc-loading-icon *ngIf="isMySellerAccountsLoading"></lc-loading-icon>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ui-view>

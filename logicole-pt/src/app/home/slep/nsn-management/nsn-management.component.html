@@ -1,0 +1,54 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP NSN Management page loaded</span>
+  <div class="container-fluid">
+    <div>
+      <div class="sr-only">This page will allow you to Add, Review and Edit National Stock Numbers associated with the Shelf Life Extension Program - SLEP</div>
+      <lc-data-wrapper
+        #nsnManagementWrapperComponent
+        [settings]="nsnManagementWrapperSettings"
+        [isLoading]="loadingData"
+        [dataList]="displayData"
+        [pagingSelections]="nsnManagementPagingSelections"
+        (dataDisplayUpdated)="nsnManagementDataDisplayUpdated($event)"
+        (refreshButtonClicked)="getNsnList()"
+        (headerButtonClicked)="goToAddNsn()"
+      >
+        <div class="table-responsive" *ngIf="!loadingData">
+          <table class="table table-striped table-sm m-0" tabindex="0"
+                 [attr.aria-label]="nsnManagementWrapperSettings.title">
+            <thead>
+            <tr>
+              <th scope="row" role="columnheader">NSN</th>
+              <th scope="col" role="columnheader">Nomenclature</th>
+              <th scope="col" role="columnheader">NSN Status</th>
+              <th scope="col" role="columnheader">Unit of Issue Code</th>
+              <th scope="col" role="columnheader">Unit of Issue Quantity</th>
+              <th scope="col" role="columnheader">Unit Price</th>
+              <th scope="col" role="columnheader">Comments</th>
+              <th scope="col" role="columnheader">Updated Date</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr role="row" *ngFor="let slepNsn of displayData;index as i" id="{{'section' + i}}">
+              <td role="cell" *ngIf="hasEditPermission"><div class="sr-only">NSN</div><a title="Edit NSN" role="link" id="editNsn{{i}}" (click)="goToEditNsn(slepNsn)" (keyup.enter)="goToEditNsn(slepNsn)"
+                tabindex="0">{{slepNsn.nsn}}</a></td>
+              <td role="cell" *ngIf="!hasEditPermission"><div class="sr-only">NSN</div>{{slepNsn.nsn}}</td>
+              <td role="cell"><div class="sr-only">Nomenclature</div>{{slepNsn.nomenclature}}</td>
+              <td role="cell"><div class="sr-only">NSN Status</div>{{slepNsn.nsnStatus}}</td>
+              <td role="cell"><div class="sr-only">Unit of Issue Code</div>{{slepNsn.unitOfIssueCode}}</td>
+              <td role="cell"><div class="sr-only">Unit of Issue Quantity</div>{{slepNsn.unitOfIssueQty}}</td>
+              <td role="cell"><div class="sr-only">Unit Price</div>{{slepNsn.unitPrice | currency}}</td>
+              <td role="cell"><div class="sr-only">Comments</div>{{slepNsn.comment}}</td>
+              <td role="cell"><div class="sr-only">Updated Date</div>{{slepNsn.updatedDate}}</td>
+            </tr>
+            <tr *ngIf="!loadingData && (displayData === null || displayData.length === 0)">
+              <td tabindex="0" colspan="8" align="center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <lc-loading-icon *ngIf="loadingData"></lc-loading-icon>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ui-view>

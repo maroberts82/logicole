@@ -1,0 +1,114 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Modality Search page loaded</span>
+  <lc-left-side-panel id="modalityLeftSidePanel" panelWidth="400px">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <h5 class="mb-0">
+          <button class="btn btn-link text-white btn-sm p-0"
+                  data-toggle="collapse"
+                  data-target="#collapseSearchOptions"
+                  aria-expanded="true"
+                  aria-controls="collapseSearchOptions"
+                  aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <i class="fas" [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></i>
+            Search Options
+          </button>
+        </h5>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col">
+              <lc-status-filter
+                filterName="Modality Status"
+                configuredFieldName="active"
+                (statusChange)="executeSearch(modalityService.modalitySearchInput.searchText)">
+              </lc-status-filter>
+              <div class="row mb-2">
+                <div class="col">
+                  <lc-date-range-filter filterId="revisedByDateFilter"
+                                        configuredFieldName="revisedByDate"
+                                        filterName="Revised By Date"
+                                        (statusChange)="onRevisedByDateRangeChange($event)">
+                  </lc-date-range-filter>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <lc-search-input
+        [newButtonElementCheck]="createElement"
+        newButtonTitle="Click to create a new Modality"
+        newButtonId="newModalityButton"
+        newButtonText="New"
+        inputId="modalitySearchInput"
+        inputPlaceholder="Enter a modality item to begin your search"
+        [inputSearchText]="modalityService.modalitySearchInput.searchText"
+        (newCallback)="createNewModality()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <p #recordWarning *ngIf="showMaxRecordInfoMessage()" class="mt-1 mb-0"><i class="fas fa-info-circle"></i>
+        {{maxRecordInfoMessage}}</p>
+      <div [class.mt-2]="!showMaxRecordInfoMessage()" [class.invisible]="!searchButtonClicked || recordsLoading">
+        <lc-data-wrapper #modalitySearchResultsWrapper
+                         [dataList]="modalityService.allModalitySearchRecords"
+                         [isLoading]="isSearchLoading"
+                         [pagingSelections]="modalitySearchResultsPagingSelections"
+                         [settings]="modalitySearchResultsWrapperSettings"
+                         (dataDisplayUpdated)="modalityService.displayedModalitySearchResults=$event"
+                         (refreshButtonClicked)="executeSearch(modalityService.modalitySearchInput.searchText)">
+          <table #modalityTable
+                 id="modalityTable"
+                 class="table table-striped"
+                 role="table"
+                 tabindex="0"
+                 [attr.aria-label]="modalitySearchResultsWrapperSettings.title"
+                 [attr.aria-rowcount]="modalitySearchResultsWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row" tabindex="0" aria-label="Modality search results table header row">
+              <th role="columnheader" scope="col" tabindex="0">Modality</th>
+              <th role="columnheader" scope="col" tabindex="0">Managed By</th>
+              <th role="columnheader" scope="col" tabindex="0">Revised By Date</th>
+              <th role="columnheader" scope="col" tabindex="0">Revised By</th>
+              <th role="columnheader" scope="col" tabindex="0">Active</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" *ngFor="let record of modalityService.displayedModalitySearchResults; trackBy: trackByRecordId index as i" id="{{'modalityRecord' + i}}">
+              <td role="cell">
+                <a href="javascript:void(0);"
+                   title="View Modality details"
+                   (click)="viewRecord(record)">
+                  {{record.name}}
+                </a>
+              </td>
+              <td role="cell" tabindex="0">{{record.managedByNodeRef?.name}}</td>
+              <td role="cell" tabindex="0">{{record.revisedByDate | dmlesDate}}</td>
+              <td role="cell" tabindex="0">{{record.revisedBy}}</td>
+              <td role="cell" [ngClass]="record.isActive?'text-success':'text-danger'">
+                <b>{{record.isActive | lcActiveInactive}}</b>
+              </td>
+            </tr>
+            <tr role="row" *ngIf="modalityService.displayedModalitySearchResults === null || modalityService.displayedModalitySearchResults.length === 0">
+              <td colspan="5"  style='text-align:center;'>No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

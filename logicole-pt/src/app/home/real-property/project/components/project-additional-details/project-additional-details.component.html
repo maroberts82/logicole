@@ -1,0 +1,995 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'projectRequestSection'"
+  headerTitle='Request Information'>
+  <div header="descriptionHeader" *ngIf="hasEditRequestInfoPermission">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editRequestInfo"
+      title="Edit Request Information"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditable"
+      (click)="editProjectRequestInfo()"
+      *ngIf="!editingRequestInfo">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelRequestInfoUpdate"
+      title="Cancel Edit Request Information"
+      ariaLabel="Cancel"
+      (click)="cancelEditProjectRequestInfo()"
+      *ngIf="!newProject && editingRequestInfo">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveRequestInfo"
+      title="Save Request Information"
+      ariaLabel="Save"
+      (click)="saveProjectRequestInfo()"
+      *ngIf="!newProject && editingRequestInfo">
+    </lc-button>
+  </div>
+  <div section>
+    <div *ngIf="!newProject && !editingRequestInfo" tabindex="0">
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value
+            label='Requester'
+            [value]="project.projectRequest.requesterName">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Designation'
+            [value]="project.projectRequest.requesterDesignation">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            label='Phone Number'
+            [value]="project.projectRequest.requesterPhoneNumber">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Email'
+            [value]="project.projectRequest.requesterEmail">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            label='Request Date'
+            [value]="project.projectRequest.requestDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="editingRequestInfo">
+      <form #projectRequestInfoForm="ngForm" id="projectRequestInfoForm"
+            name="projectRequestInfoForm">
+        <div class="row p-1">
+          <div class="col-2 form-group">
+            <lc-text-input
+              inputId="requesterNameInput"
+              name="requesterNameInput"
+              label="Requester"
+              [isRequired]="true"
+              [(ngModel)]="toEditProject.projectRequest.requesterName">
+            </lc-text-input>
+          </div>
+          <div class="col-2">
+            <lc-text-input
+              inputId="requesterDesignationInput"
+              name="requesterDesignationInput"
+              label="Designation"
+              [(ngModel)]="toEditProject.projectRequest.requesterDesignation">
+            </lc-text-input>
+          </div>
+          <div class="col-2">
+            <lc-text-input
+              inputId="requesterPhoneNumberInput"
+              name="requesterPhoneNumberInput"
+              label="Phone Number"
+              [isRequired]="true"
+              [(ngModel)]="toEditProject.projectRequest.requesterPhoneNumber">
+            </lc-text-input>
+          </div>
+          <div class="col-2">
+            <lc-email-input
+              inputId="requesterEmailInput"
+              name="requesterEmailInput"
+              label="Email (e.g., user@example.gov)"
+              [(ngModel)]="toEditProject.projectRequest.requesterEmail">
+            </lc-email-input>
+          </div>
+          <div class="col-2">
+            <lc-date-input
+              inputId="requesterRequestDateInput"
+              label="Request Date"
+              [isRequired]="true"
+              name="requesterRequestDateInput"
+              [(ngModel)]="toEditProject.projectRequest.requestDate">
+            </lc-date-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'projectDescriptionSection'"
+  headerTitle='Description'>
+  <div header="descriptionHeader" *ngIf="hasEditDescriptionPermission">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editDescription"
+      title="Edit Description"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditable"
+      (click)="editProjectDescription()"
+      *ngIf="!editingDescription">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelDescriptionUpdate"
+      title="Cancel Edit Description"
+      ariaLabel="Cancel"
+      (click)="cancelEditProjectDescription()"
+      *ngIf="!newProject && editingDescription">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveDescription"
+      title="Save Description"
+      ariaLabel="Save"
+      (click)="saveProjectDescription()"
+      *ngIf="!newProject && editingDescription">
+    </lc-button>
+  </div>
+  <div section>
+    <div *ngIf="!newProject && !editingDescription">
+      <div class="row p-1">
+        <div class="col-12">
+          <ng-container *ngIf="project.description"
+                        [ngTemplateOutlet]="messageBox"
+                        [ngTemplateOutletContext]="{buttonId: 'descriptionBoxId', onClickHandler: openProjectDescriptionBox.bind(this)}"></ng-container>
+          <div class="lc-overflow-text-scroll pre-wrap" tabindex="0">
+            {{project.description}}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="editingDescription">
+      <form #projectDescriptionForm="ngForm" id="projectDescriptionForm"
+            name="projectDescriptionForm">
+        <div class="row p-1">
+          <div class="col-12 form-group">
+            <lc-button
+              buttonId="descriptionOpenEditMessageBoxButton"
+              type="other"
+              title="Edit the description in a larger window"
+              titleAsTooltip="Edit the description in a larger window"
+              icon="fa-external-link-alt"
+              classes="float-right"
+              (click)="openProjectDescriptionBox()">
+            </lc-button>
+            <lc-text-area-input
+              inputId="projectDescription"
+              name="projectDescription"
+              label="Editing"
+              title="Edit Description"
+              [isRequired]="true"
+              [(ngModel)]="toEditProject.description"
+              [rows]="8">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'projectJustificationSection'"
+  headerTitle='Justification'>
+  <div header="justificationHeader" *ngIf="hasEditJustificationPermission">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editJustification"
+      title="Edit Justification"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditable"
+      (click)="editProjectJustification()"
+      *ngIf="!editingJustification">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelJustificationUpdate"
+      title="Cancel Edit Justification"
+      ariaLabel="Cancel"
+      (click)="cancelEditProjectJustification()"
+      *ngIf="!newProject && editingJustification">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveJustification"
+      title="Save Justification"
+      ariaLabel="Save"
+      (click)="saveProjectJustification()"
+      *ngIf="!newProject && editingJustification">
+    </lc-button>
+  </div>
+  <div section>
+    <div class="row p-1" *ngIf="!newProject && !editingJustification">
+      <div class="col-12">
+        <ng-container *ngIf="project.justification"
+                      [ngTemplateOutlet]="messageBox"
+                      [ngTemplateOutletContext]="{buttonId: 'justificationBoxId', onClickHandler: openProjectJustificationBox.bind(this)}"></ng-container>
+        <div class="lc-overflow-text-scroll pre-wrap" tabindex="0">
+          {{project.justification}}
+        </div>
+      </div>
+    </div>
+    <div *ngIf="editingJustification">
+      <form #projectJustificationForm="ngForm" id="projectJustificationForm"
+            name="projectJustificationForm">
+        <div class="row p-1">
+          <div class="col-12 form-group">
+            <lc-button
+              buttonId="justificationOpenEditMessageBoxButton"
+              type="other"
+              title="Edit the justification in a larger window"
+              titleAsTooltip="Edit the justification in a larger window"
+              icon="fa-external-link-alt"
+              classes="float-right"
+              (click)="openProjectJustificationBox()">
+            </lc-button>
+            <lc-text-area-input
+              inputId="projectJustification"
+              name="projectJustification"
+              title="Edit Justification"
+              label="Editing"
+              [isRequired]="false"
+              [(ngModel)]="toEditProject.justification"
+              [rows]="8">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+<div class="row m-0">
+  <div class="col-7 pl-0">
+    <lc-expand-collapse
+      [collapsed]="collapsed"
+      [id]="'projectClassificationSection'"
+      headerTitle='Classification'>
+      <div header="classificationHeader" *ngIf="hasEditClassificationPermission">
+        <lc-button
+          type="edit" classes="btn-sm float-right"
+          buttonId="editClassification"
+          title="Edit Classification"
+          ariaLabel="Edit"
+          [isDisabled]="!isEditable"
+          (click)="editProjectClassification()"
+          *ngIf="!editingClassification">
+        </lc-button>
+        <lc-button
+          type="cancel" classes="btn-sm float-right ml-2"
+          buttonId="cancelClassificationUpdate"
+          title="Cancel Edit Classification"
+          ariaLabel="Cancel"
+          (click)="cancelEditProjectClassification()"
+          *ngIf="!newProject && editingClassification">
+        </lc-button>
+        <lc-button
+          type="save" classes="btn-sm float-right"
+          buttonId="saveClassification"
+          title="Save Classification"
+          ariaLabel="Save"
+          (click)="saveProjectClassification()"
+          *ngIf="!newProject && editingClassification">
+        </lc-button>
+      </div>
+      <div section>
+        <ng-container *ngIf="!newProject && !editingClassification">
+          <div class="row p-1" tabindex="0">
+            <div class="col">
+              <lc-readonly-label-value
+                label='Government Agency Project Type'
+                [value]="(project.projectClassification?.rpirTypeRefList?.length || 0) > 0 ? (project.projectClassification.rpirTypeRefList | orderBy: 'type')[0].type : ''">
+              </lc-readonly-label-value>
+            </div>
+
+            <div class="col">
+              <lc-readonly-label-value
+                label='Work Order Number'
+                [value]="project.projectClassification?.workOrderNumber">
+              </lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="row p-1">
+            <div class="col">
+              <dl class="mb-0">
+                <dt>Project Types</dt>
+                <dd></dd>
+              </dl>
+
+              <ul class="list-group" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                <ng-container *ngIf="(project?.projectClassification?.typeRefList?.length || 0) > 0">
+                  <li class="list-group-item"
+                      *ngFor="let typeRef of project.projectClassification.typeRefList | orderBy:'type'">
+                    {{typeRef.type}}
+                  </li>
+                </ng-container>
+                <li class="list-group-item" *ngIf="(project?.projectClassification?.typeRefList || 0) === 0">
+                  No project types found
+                </li>
+              </ul>
+            </div>
+            <div class="col">
+              <dl class="mb-0">
+                <dt>Project Codes</dt>
+                <dd></dd>
+              </dl>
+
+              <ul class="list-group" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                <ng-container *ngIf="(project?.projectClassification?.codeRefList?.length || 0) > 0">
+                  <li class="list-group-item"
+                      *ngFor="let codeRef of project.projectClassification.codeRefList | orderBy:'code'">
+                    {{codeRef.code}} - {{codeRef.description}}
+                  </li>
+                </ng-container>
+                <li class="list-group-item"
+                    *ngIf="(project?.projectClassification?.codeRefList || 0) === 0">
+                  No project codes found
+                </li>
+              </ul>
+            </div>
+          </div>
+        </ng-container>
+        <div *ngIf="editingClassification">
+          <form #projectClassificationForm="ngForm" id="projectClassificationForm"
+                name="projectClassificationForm">
+            <div class="row p-1">
+              <div class="col form-group">
+                <lc-loading-icon *ngIf="loadingProjectTypes"></lc-loading-icon>
+                <div *ngIf="!loadingProjectTypes">
+                  <lc-dropdown bindLabel='text'
+                               label="Government Agency Project Type"
+                               placeHolder='Select Government Agency Project Type'
+                               inputId="rpirProjectTypeSelect"
+                               name="rpirProjectTypeSelect"
+                               loadingText="Loading ..."
+                               [addTag]="true"
+                               [closeOnSelect]="true"
+                               [isRequired]="true"
+                               [multiple]="false"
+                               [searchUntilTermFound]="true"
+                               [virtualScroll]="false"
+                               (valueChange)="onRpirProjectTypeValueChange($event);"
+                               [options]="rpirProjectTypes"
+                               [(ngModel)]="selectedRpirProjectType">
+                  </lc-dropdown>
+                </div>
+              </div>
+              <div class="col form-group">
+                <lc-text-input
+                  inputId="projectWorkOrderNumberInput"
+                  name="projectWorkOrderNumberInput"
+                  label="Work Order Number"
+                  [(ngModel)]="toEditProject.projectClassification.workOrderNumber">
+                </lc-text-input>
+              </div>
+            </div>
+
+            <div class="row p-1">
+              <div class="col form-group">
+                <lc-loading-icon *ngIf="loadingProjectTypes"></lc-loading-icon>
+                <div *ngIf="!loadingProjectTypes">
+                  <lc-dropdown bindLabel='text'
+                               label="Project Types"
+                               placeHolder='Select Project Types'
+                               inputId="projectTypeSelect"
+                               name="projectTypeSelect"
+                               loadingText="Loading ..."
+                               [addTag]="true"
+                               [closeOnSelect]="false"
+                               [isRequired]="false"
+                               [multiple]="true"
+                               [searchUntilTermFound]="true"
+                               [virtualScroll]="false"
+                               (valueChange)="onProjectTypeValueChange($event);"
+                               [options]="projectTypes"
+                               [(ngModel)]="selectedProjectTypes">
+                  </lc-dropdown>
+                </div>
+              </div>
+              <div class="col form-group">
+                <lc-loading-icon *ngIf="loadingProjectCodes"></lc-loading-icon>
+                <div *ngIf="!loadingProjectCodes">
+                  <lc-dropdown bindLabel='text'
+                               label="Project Codes"
+                               placeHolder='Select Project Codes'
+                               inputId="projectCodeSelect"
+                               name="projectCodeSelect"
+                               loadingText="Loading ..."
+                               [addTag]="true"
+                               [closeOnSelect]="false"
+                               [isRequired]="false"
+                               [multiple]="true"
+                               [searchUntilTermFound]="true"
+                               [virtualScroll]="false"
+                               (valueChange)="onProjectCodeValueChange($event);"
+                               [options]="projectCodes"
+                               [(ngModel)]="selectedProjectCodes">
+                  </lc-dropdown>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </lc-expand-collapse>
+  </div>
+  <div class="col-5 pr-0">
+    <lc-expand-collapse
+      [collapsed]="collapsed"
+      [id]="'projectPrioritySection'"
+      headerTitle='Priority'>
+      <div header="priorityHeader" *ngIf="hasEditPriorityPermission">
+        <div *ngIf="editingPriority">
+          <lc-button
+            buttonId="priorityAddButton"
+            type="new"
+            title="Click to Add New Priority"
+            ariaLabel="New"
+            classes="btn-sm float-left"
+            (buttonClicked)="addProjectPriority()">
+          </lc-button>
+        </div>
+        <lc-button
+          type="edit" classes="btn-sm float-right"
+          buttonId="editPriority"
+          title="Edit Priority"
+          ariaLabel="Edit"
+          [isDisabled]="!isEditable"
+          (click)="editProjectPriority()"
+          *ngIf="!editingPriority">
+        </lc-button>
+        <lc-button
+          type="cancel" classes="btn-sm float-right ml-2"
+          buttonId="cancelPriorityUpdate"
+          title="Cancel Edit Priority"
+          ariaLabel="Cancel"
+          (click)="cancelEditProjectPriority()"
+          *ngIf="!newProject && editingPriority">
+        </lc-button>
+        <lc-button
+          type="save" classes="btn-sm float-right"
+          buttonId="savePriority"
+          title="Save Priority"
+          ariaLabel="Save"
+          (click)="saveProjectPriority()"
+          *ngIf="!newProject && editingPriority">
+        </lc-button>
+      </div>
+      <div section>
+        <div class="row p-1" *ngIf="!newProject && !editingPriority" tabindex="0">
+          <div class="col">
+            <table class="table table-striped table-sm m-0" aria-label="Priorities" *ngIf="!loadingProjectPriorities">
+              <thead>
+              <tr *ngIf="project.priorityList.length > 0">
+                <th scope="col">Priority Type</th>
+                <th scope="col">Priority Value</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let prioritylist of project.priorityList">
+                <td>{{prioritylist.projectPriorityType}}</td>
+                <td>{{prioritylist.priorityValue}}</td>
+              </tr>
+              <tr *ngIf="project.priorityList.length === 0">
+                <td class="text-center" colspan="5">No Priorities found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div *ngIf="editingPriority">
+          <form #projectPriorityForm="ngForm" id="projectPriorityForm" name="projectPriorityForm">
+            <table class="table table-striped table-sm m-0" aria-label="Editing Priorities" *ngIf="editingPriority">
+              <thead>
+              <tr>
+                <th scope="col"><span class="text-danger">*</span> Priority Type</th>
+                <th scope="col"><span class="text-danger">*</span> Priority Value</th>
+                <td></td>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let priority of toEditProject.priorityList; index as i">
+                <td class="col-5">
+                  <lc-dropdown
+                    [(ngModel)]="priority.projectPriorityType"
+                    [addTag]="true"
+                    [closeOnSelect]="true"
+                    [isRequired]="true"
+                    [multiple]="false"
+                    [options]="priorityList"
+                    [searchUntilTermFound]="true"
+                    [virtualScroll]="true"
+                    [hideLabel]="true"
+                    inputId="projectPriorityType{{i}}"
+                    label="Priority"
+                    loadingText="Loading ..."
+                    name="projectPriorityType{{i}}"
+                    placeHolder='Choose or Enter a Priority'>
+                  </lc-dropdown>
+                </td>
+                <td class="col-5">
+                  <lc-text-input
+                    [(ngModel)]="priority.priorityValue"
+                    [hideLabel]="true"
+                    [isRequired]="true"
+                    inputId="priorityNumber{{i}}"
+                    label="Priority Value"
+                    name="priorityNumber{{i}}">
+                  </lc-text-input>
+                </td>
+                <td class="text-right pr-2 col">
+                  <lc-delete-button-set
+                    [uniqueIdPrefix]="'projectChecklist'"
+                    [uniqueTextDescription]="'Project Checklist'"
+                    [recordIndex]="i"
+                    [showMarkedForDeleteAndUndoButton]="priority.isMarkedForDelete"
+                    (undoCallback)="priority.isMarkedForDelete = false"
+                    [showDeleteButton]="!priority.isMarkedForDelete && !priority.isNewRecord"
+                    (deleteCallback)="priority.isMarkedForDelete = true"
+                    [showRemoveButton]="!priority.isMarkedForDelete && priority.isNewRecord"
+                    (removeCallback)="removeProjectPriority(i)">
+                  </lc-delete-button-set>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </form>
+        </div>
+      </div>
+    </lc-expand-collapse>
+  </div>
+</div>
+<div class="row m-0">
+  <div class="col-6 pl-0">
+    <lc-expand-collapse
+      [collapsed]="collapsed"
+      [id]="'projectAdditionalSection'"
+      headerTitle='Additional'>
+      <div header="additionalHeader" *ngIf="hasEditAdditionalPermission">
+        <lc-button
+          type="edit" classes="btn-sm float-right"
+          buttonId="editAdditional"
+          title="Edit Additional"
+          ariaLabel="Edit"
+          [isDisabled]="!isEditable"
+          (click)="editProjectAdditional()"
+          *ngIf="!editingAdditional">
+        </lc-button>
+        <lc-button
+          type="cancel" classes="btn-sm float-right ml-2"
+          buttonId="cancelAdditionalUpdate"
+          title="Cancel Edit Additional"
+          ariaLabel="Cancel"
+          (click)="cancelEditProjectAdditional()"
+          *ngIf="!newProject && editingAdditional">
+        </lc-button>
+        <lc-button
+          type="save" classes="btn-sm float-right"
+          buttonId="saveAdditional"
+          title="Save Additional"
+          ariaLabel="Save"
+          (click)="saveProjectAdditional()"
+          *ngIf="!newProject && editingAdditional">
+        </lc-button>
+      </div>
+      <div section>
+        <div class="row p-1" *ngIf="!newProject && !editingAdditional" tabindex="0">
+          <div class="col-12">
+            <div>
+              <dl class="mb-0">
+                <dt>Tags</dt>
+                <dd></dd>
+              </dl>
+              <ul class="list-group">
+                <ng-container *ngIf="(project?.tagRefList?.length || 0) > 0">
+                  <li class="list-group-item"
+                      *ngFor="let tag of project.tagRefList | orderByCaseInsensitive:'name'">
+                    {{tag.name}}
+                  </li>
+                </ng-container>
+                <li class="list-group-item"
+                    *ngIf="project?.tagRefList == null || (project?.tagRefList?.length || 0) == 0">
+                  No tags found
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="editingAdditional">
+          <form #projectAdditionalForm="ngForm" id="projectAdditionalForm" name="projectAdditionalForm">
+            <div class="row p-1">
+              <div class="col-12 form-group">
+                <lc-dropdown
+                  inputId="editTagList"
+                  label="Tags"
+                  placeHolder='Select a Tag'
+                  loadingText="Loading ..."
+                  name="editTagList"
+                  bindLabel='name'
+                  [options]="tagRefList"
+                  [loading]="loadingTagRefList"
+                  [virtualScroll]="true"
+                  [multiple]="true"
+                  [closeOnSelect]="false"
+                  [searchUntilTermFound]="true"
+                  [addTag]="true"
+                  [(ngModel)]="toEditProject.tagRefList">
+                </lc-dropdown>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </lc-expand-collapse>
+  </div>
+  <div class="col-6 pr-0">
+    <lc-custom-field-values
+      #projectCustomFieldValues
+      [customFieldValues]="project?.customFieldValues"
+      [customFieldValuesEdit]="toEditProject?.customFieldValues"
+      [editCustomFieldValuesElement]="editProjectCustomFieldsElement"
+      [isPrimaryHeader]="true"
+      [newRecordMode]="newProject"
+      [editButtonHidden]="newProject"
+      [editButtonDisabled]="!isEditable"
+      [(editingCustomFieldValues)]="editingCustomFields"
+      (editingCustomFieldValuesChange)="setEditing('customFields', $event)"
+      (getAllCustomFieldValuesCallback)="getAllCustomFieldValues()"
+      (saveCustomFieldValuesCallback)="saveCustomFieldValues($event)"
+    ></lc-custom-field-values>
+  </div>
+</div>
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'projectProgramPlansSection'"
+  headerTitle='Program Plans'>
+  <div header="programPlansHeader" *ngIf="hasEditProgramPlansPermission">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editProgramPlans"
+      title="Edit Program Plans"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditable"
+      (click)="editProjectProgramPlans()"
+      *ngIf="!editingProgramPlans">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelProgramPlansUpdate"
+      title="Cancel Edit Program Plans"
+      ariaLabel="Cancel"
+      (click)="cancelEditProjectProgramPlans()"
+      *ngIf="!newProject && editingProgramPlans">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveProgramPlans"
+      title="Save Program Plans"
+      ariaLabel="Save"
+      (click)="saveProjectProgramPlans()"
+      *ngIf="!newProject && editingProgramPlans  ">
+    </lc-button>
+  </div>
+  <div section>
+    <div class="row p-1" *ngIf="!newProject && !editingProgramPlans" tabindex="0">
+      <div class="col">
+        <lc-readonly-label-value
+          label='Design Fiscal Year'
+          [value]="project.projectClassification?.designFiscalYear">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col">
+        <lc-readonly-label-value
+          label='Construction Fiscal Year'
+          [value]="project.projectClassification?.workFiscalYear">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col">
+        <lc-readonly-label-value
+          label='Estimated Start Date'
+          [value]="project.estimatedStartDate | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col">
+        <lc-readonly-label-value
+          label='Estimated End Date'
+          [value]="project.estimatedEndDate | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col">
+        <lc-readonly-label-value
+          label='Actual Completion Date'
+          [value]="project.projectCompleteDate | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col">
+        <lc-readonly-label-value
+          label='Project Cancel Date'
+          [value]="project.projectCancelDate | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+    <div *ngIf="editingProgramPlans">
+      <form #projectProgramPlansForm="ngForm" id="projectProgramPlansForm"
+            name="projectProgramPlansForm">
+        <div class="row p-1">
+          <div class="col-xl-2 col-md-2 col-sm-2 form-group">
+            <lc-text-input inputId="editProgramPlansDesignFiscalYear"
+                           name="editProgramPlansDesignFiscalYear"
+                           [isRequired]="false"
+                           label="Design Fiscal Year"
+                           pattern="[0-9]{4}"
+                           patternMessage="Year must be a 4 character numeric string"
+                           [(ngModel)]="toEditProject.projectClassification.designFiscalYear">
+            </lc-text-input>
+          </div>
+          <div class="col-xl-2 col-md-2 col-sm-2 form-group">
+            <lc-text-input inputId="editProgramPlansWorkFiscalYear"
+                           name="editProgramPlansWorkFiscalYear"
+                           [isRequired]="false"
+                           label="Construction Fiscal Year"
+                           pattern="[0-9]{4}"
+                           patternMessage="Year must be a 4 character numeric string"
+                           [(ngModel)]="toEditProject.projectClassification.workFiscalYear">
+            </lc-text-input>
+          </div>
+          <div class="col-xl-2 col-md-2 col-sm-2 form-group">
+            <lc-date-input inputId="estimatedStartDateInput"
+                           name="estimatedStartDateInput"
+                           label="Estimated Start Date"
+                           [(ngModel)]="toEditProject.estimatedStartDate"
+                           [isRequired]="false">
+            </lc-date-input>
+          </div>
+          <div class="col-xl-2 col-md-2 col-sm-2 form-group">
+            <lc-date-input inputId="estimatedEndDateInput"
+                           name="estimatedEndDateInput"
+                           label="Estimated End Date"
+                           [(ngModel)]="toEditProject.estimatedEndDate"
+                           [isRequired]="false">
+            </lc-date-input>
+          </div>
+          <div class="col-xl-2 col-md-2 col-sm-2 form-group">
+            <lc-date-input inputId="projectCompletedDateInput"
+                           name="projectCompletedDateInput"
+                           label="Actual Completion Date"
+                           [(ngModel)]="toEditProject.projectCompleteDate"
+                           [maxDate]="maxDate"
+                           [isRequired]="false">
+            </lc-date-input>
+          </div>
+          <div class="col-xl-2 col-md-2 col-sm-2 form-group">
+            <lc-date-input inputId="projectCancelDateInput"
+                           name="projectCancelDateInput"
+                           label="Project Cancel Date"
+                           [(ngModel)]="toEditProject.projectCancelDate"
+                           [maxDate]="maxDate"
+                           [isRequired]="false">
+            </lc-date-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+<ng-container *ngIf="showCapitalImprovementPanel">
+  <lc-expand-collapse
+    [collapsed]="collapsed"
+    [id]="'projectCapitalImprovementSection'"
+    headerTitle='Capital Improvement'>
+    <div header="capitalImprovementHeader" *ngIf="hasEditCapitalImprovementPermission">
+      <lc-button
+        type="edit" classes="btn-sm float-right"
+        buttonId="editCapitalImprovement"
+        title="Edit Capital Improvement"
+        ariaLabel="Edit"
+        [isDisabled]="!isEditable"
+        (click)="editProjectCapitalImprovement()"
+        *ngIf="!editingCapitalImprovement">
+      </lc-button>
+      <lc-button
+        type="cancel" classes="btn-sm float-right ml-2"
+        buttonId="cancelCapitalImprovementUpdate"
+        title="Cancel Edit Capital Improvement"
+        ariaLabel="Cancel"
+        (click)="cancelEditProjectCapitalImprovement()"
+        *ngIf="!newProject && editingCapitalImprovement">
+      </lc-button>
+      <lc-button
+        type="save" classes="btn-sm float-right"
+        buttonId="saveDescription"
+        title="Save Description"
+        ariaLabel="Save"
+        (click)="saveProjectCapitalImprovement()"
+        *ngIf="!newProject && editingCapitalImprovement">
+      </lc-button>
+    </div>
+    <div section>
+      <div *ngIf="!newProject && !editingCapitalImprovement" tabindex="0">
+        <div class="row p-1">
+          <div class="col-3">
+            <lc-readonly-label-value
+              label='Reason'
+              [value]="utilService.isNullOrEmpty(project.capitalImprovement.capitalImproveReasonRef?.code)? '' :
+              project.capitalImprovement.capitalImproveReasonRef?.code
+                  + ' - ' + project.capitalImprovement.capitalImproveReasonRef?.description">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value
+              label='Placed In Service Date'
+              [value]="project.capitalImprovement?.placedInServiceDate | dmlesDate">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value
+              label='Recorded Cost'
+              [value]="project.capitalImprovement?.recordedCost | currency">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-3">
+            <lc-readonly-label-value
+              label='Estimated Useful Life Adjustment Qty (Years)'
+              [value]="project.capitalImprovement?.estimatedUsefulQuantity.toString()">
+            </lc-readonly-label-value>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="editingCapitalImprovement">
+        <form #projectCapitalImprovementForm="ngForm" id="projectCapitalImprovementForm"
+              name="projectCapitalImprovementForm">
+          <div class="row p-1">
+            <div class="col-xl-3 col-md-3 col-sm-3 form-group">
+              <lc-loading-icon *ngIf="loadingReasonRefList"></lc-loading-icon>
+              <div class="form-group" *ngIf="!loadingReasonRefList">
+                <label for="capitalImprovementReasonSelect" class="bold no-bottom-margin"><span
+                  class="text-danger">*</span>
+                  Reason</label>
+                <select class="form-control" id="capitalImprovementReasonSelect" name="capitalImprovementReasonSelect"
+                        [required]="true"
+                        [compareWith]="projectService.compareObjectsById"
+                        [(ngModel)]="toEditProject.capitalImprovement.capitalImproveReasonRef">
+                  <option *ngFor="let code of reasonRefList | orderBy: 'code'; index as i" [ngValue]="code">
+                    {{code.code}} - {{code.description}}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <div class="col-xl-3 col-md-2 col-sm-2 form-group">
+              <lc-date-input inputId="editPlacedInServiceDate"
+                             name="editPlacedInServiceDate"
+                             [isRequired]="true"
+                             label="Placed In Service Date"
+                             [(ngModel)]="toEditProject.capitalImprovement.placedInServiceDate">
+              </lc-date-input>
+            </div>
+
+            <div class="col-xl-3 col-md-2 col-sm-2 form-group">
+              <lc-currency-input inputId="editRecordedCost"
+                                 name="editRecordedCost"
+                                 [isRequired]="true"
+                                 label="Recorded Cost"
+                                 [min]=".01"
+                                 [max]="9999999999999.99"
+                                 [(ngModel)]="toEditProject.capitalImprovement.recordedCost">
+              </lc-currency-input>
+            </div>
+            <div class="col-xl-3 col-md-2 col-sm-2 form-group">
+              <lc-text-input inputId="editEstimatedUsefulQuantity"
+                             name="editEstimatedUsefulQuantity"
+                             [isRequired]="true"
+                             label="Estimated Useful Life Adjustment Qty (Years)"
+                             [(ngModel)]="toEditProject.capitalImprovement.estimatedUsefulQuantity">
+              </lc-text-input>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </lc-expand-collapse>
+</ng-container>
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  headerTitle='Audit Data'
+  [id]="'projectAuditDataSection'">
+  <div header="auditDataHeader" *ngIf="hasEditAuditPermission">
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editAudit"
+      title="Edit Audit"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditable"
+      (click)="editProjectAudit()"
+      *ngIf="!editingAudit">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelAuditUpdate"
+      title="Cancel Edit Audit"
+      ariaLabel="Cancel"
+      (click)="cancelEditProjectAudit()"
+      *ngIf="!newProject && editingAudit">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveAudit"
+      title="Save Audit"
+      ariaLabel="Save"
+      (click)="saveProjectAudit()"
+      *ngIf="!newProject && editingAudit">
+    </lc-button>
+  </div>
+  <div section>
+    <div *ngIf="!newProject && !editingAudit" tabindex="0">
+      <div class="row p-1">
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Audit By'
+            [value]="project.projectAudit?.lastAuditBy">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value
+            label='Audit Date'
+            [value]="project.projectAudit?.lastAuditDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="editingAudit">
+      <form #projectAuditForm="ngForm" id="projectAuditForm" name="projectAuditForm">
+        <div class="row p-1">
+          <div class="col-3">
+            <lc-text-input inputId="lastAuditBy" name="lastAuditBy" label="Audit By"
+                           [isRequired]="auditFieldsRequired"
+                           [(ngModel)]="toEditProject.projectAudit.lastAuditBy"
+                           (ngModelChange)="auditField_valueChange($event);">
+            </lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-date-input inputId="lastAuditDate" name="lastAuditDate" label="Audit Date"
+                           title="Enter the date (yyyy-mm-dd) when the Project was last audited."
+                           [isRequired]="auditFieldsRequired"
+                           (ngModelChange)="setLastAuditDate($event); auditField_valueChange($event)"
+                           [maxDate]="maxDate"
+                           [(ngModel)]="toEditProject.projectAudit.lastAuditDate">
+            </lc-date-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+<ng-template #messageBox
+             let-buttonId='buttonId'
+             let-onClickHandler='onClickHandler'>
+  <lc-button buttonId={{buttonId}}
+             type="other"
+             title="View the description in a larger window"
+             titleAsTooltip="View the description in a larger window"
+             icon="fa-external-link-alt"
+             classes="float-right"
+             (click)="onClickHandler()"
+  ></lc-button>
+</ng-template>

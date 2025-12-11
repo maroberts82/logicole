@@ -1,0 +1,264 @@
+<ng-container *ngIf="workOrder as workOrder">
+  <div class="card">
+    <form #workOrderEnvironmentalImpactsEditForm="ngForm" id="workOrderEnvironmentalImpactsEditForm"
+          name="workOrderEnvironmentalImpactsEditForm">
+      <div class="card-header lc-card-header">
+      <span class="h5 cursor-pointer lc-card-header-text"
+            (click)="environmentalImpactSummaryCollapsed=!environmentalImpactSummaryCollapsed"
+            (keyup.enter)="environmentalImpactSummaryCollapsed=!environmentalImpactSummaryCollapsed" tabindex="0">
+        <i class="fas" [ngClass]="environmentalImpactSummaryCollapsed ? 'fa-caret-right':'fa-caret-down'"></i> Environmental Impacts
+      </span>
+        <div class="float-right" *ngIf="hasEnvImpactPermission">
+          <lc-button buttonId="editEnvironmentalImpactsButton"
+                     type="edit"
+                     ariaLabel="Edit Work Order Environmental Impacts Information"
+                     *ngIf="!isEnvironmentalImpactEditMode"
+                     [isDisabled]="!workOrderService.isAllowedToEditWorkOrder || isEditDisabled"
+                     title="Edit Environmental Impacts (when Work Order is 'Open')"
+                     (buttonClicked)="onEnvironmentalImpactsEdit()"></lc-button>
+          <lc-button buttonId="saveEnvironmentalImpactsButton"
+                     type="save"
+                     title="Save Work Order Environmental Impacts Information"
+                     ariaLabel="Save Work Order Environmental Impacts Information"
+                     (buttonClicked)="onUpdateEnvironmentalImpacts()"
+                     *ngIf="isEnvironmentalImpactEditMode"></lc-button>
+          <lc-button buttonId="cancelEnvironmentalImpactsButton"
+                     type="cancel"
+                     title="Cancel Work Order Environmental Impacts Change"
+                     ariaLabel="Cancel Work Order Environmental Impacts Change"
+                     (buttonClicked)="onCancelEnvironmentalImpactsEdit()"
+                     *ngIf="isEnvironmentalImpactEditMode"></lc-button>
+        </div>
+      </div>
+      <div class="card-body" [attr.aria-expanded]="!environmentalImpactSummaryCollapsed"
+           [collapse]="environmentalImpactSummaryCollapsed">
+        <div *ngIf="!isEnvironmentalImpactEditMode">
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Air Installation Compatible / Land Use"
+                                       [value]="workOrder.environmentalImpactSummary.airInstallationCompatibleLandUse"></lc-readonly-label-value>
+            </div>
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Air Quality"
+                                       [value]="workOrder.environmentalImpactSummary.airQuality"></lc-readonly-label-value>
+            </div>
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Biological Resources"
+                                       [value]="workOrder.environmentalImpactSummary.biologicalResources"></lc-readonly-label-value>
+            </div>
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Cultural Resources"
+                                       [value]="workOrder.environmentalImpactSummary.culturalResources"></lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Geology and Soils"
+                                       [value]="workOrder.environmentalImpactSummary.geologyAndSoils"></lc-readonly-label-value>
+            </div>
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Hazardous Material / Waste"
+                                       [value]="workOrder.environmentalImpactSummary.hazardousMaterialWaste"></lc-readonly-label-value>
+            </div>
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Safety and Occupational Health"
+                                       [value]="workOrder.environmentalImpactSummary.safetyOccupationalHealth"></lc-readonly-label-value>
+            </div>
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Socioeconomic"
+                                       [value]="workOrder.environmentalImpactSummary.socioEconomic"></lc-readonly-label-value>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Water Resources"
+                                       [value]="workOrder.environmentalImpactSummary.waterResources"></lc-readonly-label-value>
+            </div>
+            <div class="col-md-3">
+              <lc-readonly-label-value label="Other"
+                                       [value]="workOrder.environmentalImpactSummary.other"></lc-readonly-label-value>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="isEnvironmentalImpactEditMode">
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <lc-dropdown
+                name="editEnvironmentImpactAirInstallLandUse"
+                inputId="editEnvironmentImpactAirInstallLandUse"
+                label="Air Installation Compatible / Land Use"
+                placeHolder="Edit Air Installation Compatible / Land Use"
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="environmentalImpactOptions"
+                [isRequired]="true"
+                [loading]="loadingEnvironmentalImpactOptions"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="workOrder.environmentalImpactSummary.airInstallationCompatibleLandUse"
+              ></lc-dropdown>
+            </div>
+            <div class="col-md-3">
+              <lc-dropdown
+                name="editEnvironmentAirQuality"
+                inputId="editEnvironmentAirQuality"
+                label="Air Quality"
+                placeHolder="Edit Air Quality"
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="environmentalImpactOptions"
+                [isRequired]="true"
+                [loading]="loadingEnvironmentalImpactOptions"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="workOrder.environmentalImpactSummary.airQuality"
+              ></lc-dropdown>
+            </div>
+            <div class="col-md-3">
+              <lc-dropdown
+                name="editEnvironmentImpactBiologicalResources"
+                inputId="editEnvironmentImpactBiologicalResources"
+                label="Biological Resources"
+                placeHolder="Edit Biological Resources"
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="environmentalImpactOptions"
+                [isRequired]="true"
+                [loading]="loadingEnvironmentalImpactOptions"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="workOrder.environmentalImpactSummary.biologicalResources"
+              ></lc-dropdown>
+            </div>
+            <div class="col-md-3">
+              <lc-dropdown
+                name="editEnvironmentImpactCulturalResources"
+                inputId="editEnvironmentImpactCulturalResources"
+                label="Cultural Resources"
+                placeHolder="Edit Cultural Resources"
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="environmentalImpactOptions"
+                [isRequired]="true"
+                [loading]="loadingEnvironmentalImpactOptions"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="workOrder.environmentalImpactSummary.culturalResources"
+              ></lc-dropdown>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <lc-dropdown
+                name="editEnvironmentImpactGeologyAndSoils"
+                inputId="editEnvironmentImpactGeologyAndSoils"
+                label="Geology and Soils"
+                placeHolder="Edit Geology and Soils"
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="environmentalImpactOptions"
+                [isRequired]="true"
+                [loading]="loadingEnvironmentalImpactOptions"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="workOrder.environmentalImpactSummary.geologyAndSoils"
+              ></lc-dropdown>
+            </div>
+            <div class="col-md-3">
+              <lc-dropdown
+                name="editEnvironmentHazardousMaterialAndWaste"
+                inputId="editEnvironmentHazardousMaterialAndWaste"
+                label="Hazardous Material / Waste"
+                placeHolder="Edit Hazardous Material / Waste"
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="environmentalImpactOptions"
+                [isRequired]="true"
+                [loading]="loadingEnvironmentalImpactOptions"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="workOrder.environmentalImpactSummary.hazardousMaterialWaste"
+              ></lc-dropdown>
+            </div>
+            <div class="col-md-3">
+              <lc-dropdown
+                name="editEnvironmentSafetyOccupationalHealth"
+                inputId="editEnvironmentSafetyOccupationalHealth"
+                label="Safety and Occupational Health"
+                placeHolder="Edit Safety and Occupational Health"
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="environmentalImpactOptions"
+                [isRequired]="true"
+                [loading]="loadingEnvironmentalImpactOptions"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="workOrder.environmentalImpactSummary.safetyOccupationalHealth"
+              ></lc-dropdown>
+            </div>
+            <div class="col-md-3">
+              <lc-dropdown
+                name="editEnvironmentSocioeconomic"
+                inputId="editEnvironmentSocioeconomic"
+                label="Socioeconomic"
+                placeHolder="Edit Socioeconomic"
+                loadingText="Loading ..."
+                bindLabel="text"
+                [options]="environmentalImpactOptions"
+                [isRequired]="true"
+                [loading]="loadingEnvironmentalImpactOptions"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="workOrder.environmentalImpactSummary.socioEconomic"
+              ></lc-dropdown>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <lc-dropdown
+                name="editEnvironmentWaterResources"
+                inputId="editEnvironmentWaterResources"
+                label="Water"
+                placeHolder='Edit Water Resources'
+                loadingText="Loading ..."
+                bindLabel='text'
+                [options]="environmentalImpactOptions"
+                [isRequired]="true"
+                [loading]="loadingEnvironmentalImpactOptions"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="workOrder.environmentalImpactSummary.waterResources"
+              ></lc-dropdown>
+            </div>
+            <div class="col-md-3">
+              <lc-dropdown
+                name="editEnvironmentOther"
+                inputId="editEnvironmentOther"
+                label="Other"
+                placeHolder='Edit Other'
+                loadingText="Loading ..."
+                bindLabel='text'
+                [options]="environmentalImpactOptions"
+                [isRequired]="true"
+                [loading]="loadingEnvironmentalImpactOptions"
+                [virtualScroll]="false"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [(ngModel)]="workOrder.environmentalImpactSummary.other"
+              ></lc-dropdown>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</ng-container>

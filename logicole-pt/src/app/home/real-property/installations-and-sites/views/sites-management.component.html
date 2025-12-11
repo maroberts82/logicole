@@ -1,0 +1,110 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Real Property Site Management page loaded</span>
+  <div id="sitePane">
+    <div class="row">
+      <div class="col">
+        <lc-button type="new" (buttonClicked)="goToNewSiteView()" *lcElementChecker="'real-property-site-create'"
+                   buttonId="createNewSiteButton" text="New Site"
+                   title="Click to create a new site"
+                   [titleAsTooltip]="false" tooltipPlacement="top">
+        </lc-button>
+        <div class="float-right">
+          <label for="statusButtons" class="mt-1 mr-1"><strong>Record Status:</strong></label>
+          <div id="statusButtons" class="btn-group">
+            <button id="showActiveButton" class="btn pt-1 pb-1"
+                    title="Click to show active records" aria-label="Click to show active records"
+                    [ngClass]="{'btn-primary bold':installationSiteService.selectedSiteStatus === installationSiteService.ACTIVE,
+                                'btn-outline-dark':installationSiteService.selectedSiteStatus !== installationSiteService.ACTIVE}"
+                    (click)="installationSiteService.setSiteStatusFilter(installationSiteService.ACTIVE)">Active
+            </button>
+            <button id="showInactiveButton" class="btn pt-1 pb-1"
+                    title="Click to show inactive records" aria-label="Click to show inactive records"
+                    [ngClass]="{'btn-primary bold':installationSiteService.selectedSiteStatus === installationSiteService.INACTIVE,
+                                'btn-outline-dark':installationSiteService.selectedSiteStatus !== installationSiteService.INACTIVE}"
+                    (click)="installationSiteService.setSiteStatusFilter(installationSiteService.INACTIVE)">Inactive
+            </button>
+            <button id="showAllButton" class="btn pt-1 pb-1"
+                    title="Click to show all records" aria-label="Click to show all records"
+                    [ngClass]="{'btn-primary bold':installationSiteService.selectedSiteStatus === installationSiteService.ALL,
+                                'btn-outline-dark':installationSiteService.selectedSiteStatus !== installationSiteService.ALL}"
+                    (click)="installationSiteService.setSiteStatusFilter(installationSiteService.ALL)">All
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-2 ml-0">
+      <lc-data-wrapper
+        #sitesWrapper
+        [settings]="sitesWrapperSettings"
+        [pagingSelections]="sitesPagingSelections"
+        [isLoading]="installationSiteService.areSitesLoading"
+        (allDataUpdated)="sitesAllDataUpdated($event)"
+        (dataDisplayUpdated)="sitesDataDisplayUpdated($event)"
+        (headerButtonClicked)="headerButtonClicked($event)"
+        (refreshButtonClicked)="installationSiteService.loadSites()"
+      >
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-striped table-sm m-0" role="table"
+                 [attr.aria-label]="sitesWrapperSettings.title"
+                 [attr.aria-rowcount]="sitesWrapper.recordCount + 1">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th *ngIf="isAdvancedOptionsEnabled" scope="col" class="text-center no-padding switch-column">
+                <lc-checkbox
+                  checkBoxId="selectAllCheckbox"
+                  ariaLabel="Click to select all or un-select all"
+                  title="Click to select all or un-select all"
+                  (change)="toggleAllCheckboxes(isAllSelected)"
+                  [(ngModel)]="isAllSelected">
+                </lc-checkbox>
+              </th>
+              <th role="columnheader" scope="col">Site Name</th>
+              <th role="columnheader" scope="col">Site Identifier (Service)</th>
+              <th role="columnheader" scope="col">Site Unique Identifier</th>
+              <th role="columnheader" scope="col">Creation Date</th>
+              <th role="columnheader" scope="col">Operational Status</th>
+              <th role="columnheader" scope="col">Reporting Component</th>
+              <th role="columnheader" scope="col">Command</th>
+              <th role="columnheader" scope="col">Record Status</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr id="{{'site' + i}}" role="row"
+                *ngFor="let site of installationSiteService.currentSiteList; trackBy: trackActiveSite; index as i">
+              <td *ngIf="isAdvancedOptionsEnabled" role="cell" class="text-center">
+                <lc-checkbox
+                  checkBoxId="siteCheckbox{{i}}"
+                  [(ngModel)]="site.selected">
+                </lc-checkbox>
+              </td>
+              <td role="cell">
+                <a id="{{'siteName' + i}}"
+                   href="javascript:void(0);"
+                   title="View site details"
+                   (click)="activeSiteSelected(site)">
+                  {{site.name}}
+                </a>
+              </td>
+              <td role="cell">{{site.code}}</td>
+              <td role="cell">{{site.rpsuid}}</td>
+              <td role="cell">{{site.createdDateFormatted}}</td>
+              <td role="cell">{{site.operationalStatusFormatted}}</td>
+              <td role="cell">{{site.reportingComponentRef.description}}</td>
+              <td role="cell">{{(site.commandClaimantRef ? site.commandClaimantRef.description : '')}}</td>
+              <td role="cell" [ngClass]="site.isRecordActive?'text-success':'text-danger'">
+                <b>{{site.isRecordActive?'Active':'Inactive'}}</b>
+              </td>
+            </tr>
+            <tr role="row"
+              *ngIf="installationSiteService.currentSiteList === null || installationSiteService.currentSiteList.length === 0">
+              <td *ngIf="!isAdvancedOptionsEnabled" colspan="9" class="text-center">No records found</td>
+              <td *ngIf="isAdvancedOptionsEnabled" colspan="10" class="text-center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,26 @@
+export enum RequirementWorkflowActions {
+  approve = 'Approve',
+  cancel = 'Cancel Requirement',
+  hold = 'Hold',
+  higherApproval = 'Higher Level Approval Needed',
+  deny = 'Deny',
+  retract = 'Retract',
+  rework = 'Rework',
+  resume = 'Resume',
+  submit = 'Submit for Approval',
+  accept = 'Accept',
+  reject = 'Reject',
+
+  WF_SME_REVIEW = 'SME Coordination Review',
+  WF_SRM_REVIEW = 'SRM Program Manager Review',
+  WF_LOCAL_FAC_SUSTAINMENT = 'Local Facility Sustainment Board',
+  WF_FAC_SUSTAINMENT = 'Facility Sustainment Board',
+  WF_WORK_INDUCTION = 'Work Induction Board',
+  WF_DEFERRED = 'Deferred',
+  WF_CONCUR = 'Concur',
+  WF_PROJECT_MGT_PLANNING = 'Project Management Planning',
+  WF_FUNDS_REQUESTED = 'Funds Requested',
+  WF_FUNDS_PROGRAMMED = 'Funds Programmed',
+  WF_CONTRACTING = 'Contracting',
+  WF_AWARDED = 'Awarded'
+}

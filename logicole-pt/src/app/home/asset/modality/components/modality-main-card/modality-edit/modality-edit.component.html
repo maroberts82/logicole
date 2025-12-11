@@ -1,0 +1,184 @@
+<div class="card mt-2">
+  <div id="editModalityCard" class="card-header">
+    <span id="editModalityCardText" class="h5">{{newModality ? 'Main' : 'Edit Main'}}</span>
+    <div class="float-right" *ngIf="!newModality">
+      <lc-button buttonId="saveMain" type="save" classes="btn-sm"
+                 title="Save Information"
+                 ariaLabel="Save Main Information"
+                 [isDisabled]="showDocRequirementCard"
+                 (click)="save()">
+      </lc-button>
+      <lc-button buttonId="cancelEditMain" type="cancel" classes="btn-sm"
+                 title="Cancel Edit Main"
+                 ariaLabel="Cancel Edit Main"
+                 [isDisabled]="showDocRequirementCard"
+                 (click)="cancel()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="card-body">
+    <form #editModalityForm="ngForm" id="editModalityForm" name="editModalityForm">
+      <div class="row">
+        <div class="col-3">
+          <lc-text-input inputId="modalityName"
+                         label="Name"
+                         name="modalityName"
+                         [isRequired]="true"
+                         [(ngModel)]="editModality.name">
+          </lc-text-input>
+        </div>
+        <div class="col-3">
+          <lc-dropdown
+            inputId="consultantsWithoutModality"
+            name="consultantsWithoutModality"
+            label="Associated Consultants"
+            placeHolder='Select Consultants'
+            loadingText="Loading ..."
+            bindLabel="fullName"
+            [virtualScroll]="true"
+            [searchUntilTermFound]="true"
+            [options]="consultantOptions$ | async"
+            [loading]="loadingConsultantOptions"
+            [multiple]="true"
+            [closeOnSelect]="false"
+            [isRequired]="false"
+            [(ngModel)]="consultants">
+          </lc-dropdown>
+        </div>
+        <div class="col-3">
+          <lc-dropdown
+            inputId="nomenclaturesWithoutModality"
+            name="nomenclaturesWithoutModality"
+            label="Associated Nomenclatures"
+            placeHolder='Select Nomenclatures'
+            loadingText="Loading ..."
+            bindLabel="nomenclatureCodeAndText"
+            [virtualScroll]="true"
+            [searchUntilTermFound]="true"
+            [options]="nomenclatureOptions$ | async"
+            [loading]="loadingNomenclatureOptions"
+            [multiple]="true"
+            [closeOnSelect]="false"
+            [isRequired]="false"
+            [(ngModel)]="nomenclatures">
+          </lc-dropdown>
+        </div>
+      </div>
+
+      <div class="mt-3" *ngIf="!showDocRequirementCard">
+        <lc-button type="new"
+                   buttonId="createNewDocRequirementButton"
+                   text="New Requirement"
+                   title="Click to create a new Documentation Requirement"
+                   (buttonClicked)="initiateNewDocRequirement()">
+        </lc-button>
+      </div>
+      <div class="card mt-3 mb-2" *ngIf="showDocRequirementCard">
+        <div class="card-header" tabindex="0">{{title}}</div>
+        <div class="card-body row">
+          <div class="col">
+            <form #docRequirementForm="ngForm" id="docRequirementForm" name="docRequirementForm">
+              <div class="row">
+                <div class="col">
+                  <div class="form-group">
+                    <lc-text-input
+                      inputId="docRequirementName"
+                      name="docRequirementName"
+                      label="Name"
+                      [isRequired]="true"
+                      [(ngModel)]="docRequirementCopy.name">
+                    </lc-text-input>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group">
+                    <lc-text-input
+                      inputId="docRequirementLocation"
+                      name="docRequirementLocation"
+                      label="Location"
+                      title="Enter location of the file. For example, a hyperlink"
+                      [(ngModel)]="docRequirementCopy.location">
+                    </lc-text-input>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            buttonId="cancelDocRequirementBtn"
+            type="cancel"
+            title="Click to cancel Documentation Requirement changes"
+            aria-label="Click to cancel Documentation Requirement changes"
+            (buttonClicked)="cancelDocRequirement()">
+          </lc-button>
+          <div class="float-right">
+            <lc-button
+              buttonId="saveDocRequirementBtn"
+              type="other"
+              icon="fa-arrow-right"
+              text="Apply"
+              title="Click to apply changes to the Documentation Requirements table"
+              aria-label="Click to apply changes to the Documentation Requirements table"
+              (buttonClicked)="saveDocRequirement()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+      <div class="mt-2">
+        <lc-data-wrapper #documentationRequirementsDataWrapper
+                         [settings]="documentationRequirementsDataWrapperSettings"
+                         [isLoading]="loadingDocRequirements"
+                         (dataDisplayUpdated)="docRequirementsDisplayList=$event">
+          <div class="table-responsive" tabindex="0">
+            <table class="table table-striped"
+                   [attr.aria-label]="documentationRequirementsDataWrapperSettings.title"
+                   [attr.aria-rowcount]="documentationRequirementsDataWrapper.recordCount + 1">
+              <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col" title="Location of the file. For example, a hyperlink">Location</th>
+                <th scope="col" aria-hidden="true">&nbsp;</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let docRequirement of docRequirementsDisplayList; trackBy: trackDocRequirements; index as i" id="{{'documentationRequirement' + i}}">
+                <td>
+                  {{docRequirement.name}}
+                </td>
+                <td>
+                  {{docRequirement.location}}
+                </td>
+                <td>
+                  <div class="text-right float-right">
+                    <div class="btn-group center-block" role="group">
+                      <div *ngIf="!showDocRequirementCard">
+                        <a class="vertical-line-right pr-2 cursor-pointer" (click)="onEditDocRequirement(docRequirement)"
+                           id="editDocRequirement{{i}}" tabindex="0"
+                           title="Edit Documentation Requirement">
+                          <em class="fas fa-edit"></em>
+                        </a>
+                        <a class="pl-2 cursor-pointer" (click)="removeDocRequirement(docRequirement)"
+                           id="removeDocRequirement{{i}}" tabindex="0"
+                           title="Remove Documentation Requirement">
+                          <em class="fas fa-trash"></em>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="docRequirementsDisplayList == null || docRequirementsDisplayList.length < 1">
+                <td colspan="3" class="text-center">
+                  No Documentation Requirements
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </form>
+  </div>
+</div>

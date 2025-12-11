@@ -1,0 +1,92 @@
+<form #customerInfoForm="ngForm" id="customerInfoForm" name="customerInfoForm">
+  <div class="row">
+    <div class="col-sm-4">
+      <dl>
+        <dt>Organization</dt>
+        <dd *ngIf="getRequestOrganization()">{{getRequestOrganization().name}}</dd>
+        <dd class="text-danger" *ngIf="!getRequestOrganization()">
+          No organization found. Please contact your administrator to assign you to an organization
+        </dd>
+      </dl>
+    </div>
+    <div class="col-sm-4">
+      <div class="form-group">
+        <lc-dropdown
+          inputId="customerName"
+          name="customerName"
+          label="Customer"
+          placeHolder="Select a Customer Id - Name"
+          loadingText="Loading ..."
+          bindLabel="customerIdAndName"
+          bindValue="customerIdAndName"
+          [options]="siteNerCustomers"
+          [loading]="isLoadingSiteNerCustomers"
+          [multiple]="false"
+          [closeOnSelect]="true"
+          [virtualScroll]="true"
+          [searchUntilTermFound]="true"
+          [isRequired]="true"
+          [ngModel]="customerIdAndName"
+          (ngModelChange)="setCustomer($event); requestService.verifyECNS()">
+        </lc-dropdown>
+      </div>
+    </div>
+    <div class="col-sm-4" *ngIf="requestService.request.requestInformation.customer">
+      <span class="fas fa-address-card fa-2x"
+            *ngIf="requestService.request.requestInformation.customer.custodianFirstName"
+            popover="{{requestService.request.requestInformation.customer.custodianFirstName}} {{requestService.request.requestInformation.customer.custodianLastName}} - {{requestService.request.requestInformation.customer.custodianPhoneNum}}"
+            popoverTitle="Custodian"
+            triggers="mouseenter:mouseleave"
+            style="cursor: pointer; padding-top: 20px">
+      </span>
+      <span class="sr-only">
+        Custodian: {{requestService.request.requestInformation.customer.custodianFirstName}} {{requestService.request.requestInformation.customer.custodianLastName}}
+        - {{requestService.request.requestInformation.customer.custodianPhoneNum}}
+      </span>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-sm-4">
+      <div class="form-group">
+        <lc-text-input [(ngModel)]="getRequestRequester().firstName"
+                       inputId="requesterNameFirst"
+                       name="requesterNameFirst"
+                       label="Requester First Name"
+                       [isRequired]="true"
+                       title="The first name of the requester">
+        </lc-text-input>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="form-group">
+        <lc-text-input [(ngModel)]="getRequestRequester().lastName"
+                       inputId="requesterNameLast"
+                       name="requesterNameLast"
+                       label="Requester Last Name"
+                       [isRequired]="true"
+                       title="The last name of the requester">
+        </lc-text-input>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-sm-4">
+      <div class="form-group">
+        <lc-text-input [(ngModel)]="getRequestRequester().phoneNumber"
+                       inputId="requesterPhone"
+                       name="requesterPhone"
+                       label="Phone"
+                       [isRequired]="true"
+                       title="The phone number of the requester">
+        </lc-text-input>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="form-group">
+        <lc-email-input inputId="requesterEmail" name="requesterEmail" label="Email"
+                        [(ngModel)]="getRequestRequester().email" [isRequired]="true">
+        </lc-email-input>
+      </div>
+    </div>
+  </div>
+</form>

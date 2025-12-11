@@ -1,0 +1,103 @@
+<form #locationForm="ngForm">
+  <div class="card">
+    <div class="card-header" id="locationSection">
+      <div class="row">
+        <div class="col-lg-12">
+          <a class="float-left text-dark" data-toggle="collapse" href="#collapseLocation" aria-expanded="true"
+             aria-controls="collapseLocation" (click)="collapseLocation=!collapseLocation">
+            <i class="fas" [ngClass]="(collapseLocation) ? 'fa-caret-right':'fa-caret-down'">
+            </i> Locations Selected
+          </a>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20" title="Edit this section"
+                  [disabled]="confirmingDelete || !isLocationFormEnabled"
+                  *ngIf="isLocationFormEnabled && !locationSectionEditable && auditType !== 'CREATE'" id="locationEditButton"
+                  (click)="goToLocationEditMode()">
+            <i class="fas fa-pencil-alt"></i> <b>Edit</b>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm left-margin-20"
+                  (click)="save()" [disabled]="confirmingDelete"
+                  *ngIf="locationSectionEditable && auditType !== 'CREATE'" id="locationSaveButton" title="Save this section">
+            <i [ngClass]="!loadingLocations?'fas fa-save':'fas fa-spinner fa-spin'"></i> <b>Save</b>
+          </button>
+          <button type="button" title="Add an item to the list" class="btn btn-primary btn-sm left-margin-20"
+                  onclick="this.blur()" [disabled]="confirmingDelete"
+                  (click)="addLocation()" id="addLocationButton"
+                  *ngIf="locationSectionEditable">
+            <i class="fas fa-plus"></i> <b>Add</b>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm margin-left-5px"
+                  title="Cancel editing this section" (click)="cancelLocationEdit()"
+                  [disabled]="confirmingDelete" *ngIf="locationSectionEditable && auditType !== 'CREATE'" id="locationCancelButton">
+            <i class="fas fa-times"></i> <b>Cancel</b>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="collapseLocation" class="collapse show" aria-labelledby="locationSection" data-parent="#accordion">
+      <div *ngIf="!locationSectionEditable">
+        <div *ngIf="invAuditsService.selectedAudit?.location && invAuditsService.selectedAudit?.location?.length !== 0; else noLocations">
+          <div *ngFor="let location of invAuditsService.selectedAudit?.location;index as i">
+            <div class="card">
+              <div class="card-body animated fadeInDown" id="{{'locationInfo'+i}}">
+                <div class="row">
+                  <div class="col-sm-12">
+                    <ul class="list-unstyled no-bottom-margin">
+                      <li><b>{{location.name}}</b></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ng-template #noLocations>
+          <div class="card">
+            <div class="card-body">
+              <strong>All Locations</strong>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+      <div *ngIf="locationSectionEditable">
+        <div class="padding-ew-10"
+             *ngIf="!invAuditsService.gettingLocationOptions && invAuditsService.selectedLocationOptions?.length === 0">
+          No location options available. Please add a storage area
+        </div>
+        <lc-loading-icon *ngIf="invAuditsService.gettingLocationOptions"></lc-loading-icon>
+        <div *ngIf="invAuditsService.selectedLocationOptions?.length > 0">
+          <div *ngFor="let location of invAuditsService.selectedAudit?.location;index as i">
+            <div class="card-body animated fadeInDown" id="{{'location'+i}}">
+              <div class="row">
+                <div class="col-sm-11">
+                  <div class="form-group">
+                    <lc-select-input
+                      [lcValue]="location.id"
+                      [inputId]="'location'+i"
+                      [label]="'Location Name'"
+                      [isRequired]="locationSectionEditable"
+                      [isDisabled]="!locationSectionEditable"
+                      (valueChange)="selectLocation($event, i)"
+                      [title]="'The name of this location'"
+                      [options]="invAuditsService.selectedLocationOptions"
+                      [optionsAsValueAndText]="true">
+                    </lc-select-input>
+                  </div>
+                </div>
+                <div class="col-sm-1">
+                  <lc-button classes="float-right"
+                             type="delete"
+                             text=""
+                             [isDisabled]="!locationSectionEditable && !confirmingDelete"
+                             (click)="removeLocation(location)"
+                             [buttonId]="'locationRemoveButton'+i"
+                             [title]="'Remove this Location from the list'">
+                  </lc-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

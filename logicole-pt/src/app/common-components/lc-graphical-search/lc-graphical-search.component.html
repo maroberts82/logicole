@@ -1,0 +1,78 @@
+<div class="card">
+  <div class="card-body">
+    <lc-data-wrapper
+      *ngIf="!floor"
+      #graphicalSearchSelectionWrapper
+      [isLoading]="isLoading"
+      [settings]="graphicalSearchSelectionWrapperSettings"
+      (refreshButtonClicked)="loadGraphicalSearchSelections()">
+
+      <div class="table-responsive" tabindex="0">
+        <table role="table" class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="graphicalSearchSelectionWrapperSettings.title"
+               [attr.aria-rowcount]="graphicalSearchSelectionWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Floor Plan Name</th>
+            <th role="columnheader" scope="col">Site Name</th>
+            <th role="columnheader" scope="col">Facility Name</th>
+            <th role="columnheader" scope="col">Facility Number</th>
+            <th role="columnheader" scope="col">Floor Number</th>
+            <th role="columnheader" scope="col">Number of Rooms</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row" id="{{'graphicalSearchRecord' + i}}"
+              *ngFor="let graphicalSearchRecord of graphicalSearchRecords; index as i">
+            <td role="cell" *ngIf="graphicalSearchRecord.floorPlanName">
+              <a id="{{'viewFloorPlan' + i}}"
+                 href="javascript:void(0);"
+                 title="View rooms graphically"
+                 (click)="selectGraphicalSearchRecord(graphicalSearchRecord)">
+                {{graphicalSearchRecord.floorPlanName}}
+              </a>
+            </td>
+            <td role="cell" *ngIf="!graphicalSearchRecord.floorPlanName">No Floor Plan</td>
+            <td role="cell">{{graphicalSearchRecord.siteRef.name}}</td>
+            <td role="cell">{{graphicalSearchRecord.facilityRef.name}}</td>
+            <td role="cell">{{graphicalSearchRecord.facilityRef.facilityNumber}}</td>
+            <td role="cell">{{graphicalSearchRecord.floorRef.identifier}}</td>
+            <td role="cell">{{graphicalSearchRecord.numberOfRooms}}</td>
+          </tr>
+          <tr role="row" *ngIf="graphicalSearchRecords === null || graphicalSearchRecords.length === 0">
+            <td role="cell" colspan="6" class="text-center">No graphical search records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+
+    <lc-floor-plan-viewer
+      *ngIf="floor"
+      [floor]="floor"
+      [roomNumbers]="roomNumbers"
+      [legendApi]="legendApi"
+      [floorPlanLayerApi]="floorPlanLayerApi"
+      [relatedRecordsApi]="relatedRecordsApi"
+      [roomMetadataApi]="roomMetadataApi">
+    </lc-floor-plan-viewer>
+  </div>
+
+  <div class="card-footer">
+    <lc-button
+      buttonId="backButton"
+      type="back"
+      ariaLabel="Back"
+      (click)="goBack()">
+    </lc-button>
+
+    <lc-button
+      *ngIf="floor && graphicalSearchRecords.length > 1"
+      buttonId="floorPlanSelectionButton"
+      text="Select Another Floor Plan"
+      type="select"
+      ariaLabel="Select Another Floor Plan"
+      (click)="selectFloorPlan()">
+    </lc-button>
+  </div>
+</div>

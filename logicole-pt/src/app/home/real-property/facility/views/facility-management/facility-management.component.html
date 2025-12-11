@@ -1,0 +1,172 @@
+<ui-view>
+  <span class="sr-only"
+        role="alert"
+        aria-live="assertive">Buildings and Structures page loaded</span>
+  <div class="row">
+    <div class="col-9">
+      <lc-search-input
+        newButtonTitle="Click to add a New Facility"
+        newButtonId="createNewFacilityButton"
+        newButtonText="New"
+        [newButtonElementCheck]="createFacilityElement"
+        inputId="facilitySearchInput"
+       inputPlaceholder="Enter search text for Facility Name, Facility Number, RPUID, Site Name, Year Built, Facility Type, etc."
+        [inputSearchText]="searchText"
+        (newCallback)="goToNewFacilityView()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()"
+        (keyupCallBack)="setSearchValue($event)"
+      ></lc-search-input>
+    </div>
+    <div class="col-3 pt-1">
+      <div class="float-right">
+        <label for="statusButtons"
+               class="mt-1 mr-1"><strong>Record Status:</strong></label>
+        <div id="statusButtons"
+             class="btn-group">
+          <button id="retrieveActiveButton"
+                  class="btn pt-1 pb-1"
+                  title="Click to retrieve active records"
+                  aria-label="Click to retrieve active records"
+                  [ngClass]="{'btn-primary bold':facilityService.facilitySummariesStatus === facilityService.ACTIVE, 'btn-outline-dark':facilityService.facilitySummariesStatus !== facilityService.ACTIVE}"
+                  (click)="setStatus(facilityService.ACTIVE)">Active
+          </button>
+          <button id="retrieveInactiveButton"
+                  class="btn pt-1 pb-1"
+                  title="Click to retrieve inactive records"
+                  aria-label="Click to retrieve inactive records"
+                  [ngClass]="{'btn-primary bold':facilityService.facilitySummariesStatus === facilityService.INACTIVE, 'btn-outline-dark':facilityService.facilitySummariesStatus !== facilityService.INACTIVE}"
+                  (click)="setStatus(facilityService.INACTIVE)">Inactive
+          </button>
+          <button id="retrieveAllButton"
+                  class="btn pt-1 pb-1"
+                  title="Click to retrieve all records"
+                  aria-label="Click to retrieve all records"
+                  [ngClass]="{'btn-primary bold':facilityService.facilitySummariesStatus === facilityService.ALL, 'btn-outline-dark':facilityService.facilitySummariesStatus !== facilityService.ALL}"
+                  (click)="setStatus(facilityService.ALL)">All
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-2 ml-0" *ngIf="searchButtonClicked">
+    <lc-data-wrapper
+      #facilitiesWrapper
+      [settings]="facilitiesWrapperSettings"
+      [pagingSelections]="facilitiesPagingSelections"
+      [isLoading]="facilityService.areFacilitiesLoading"
+      [dataList]="facilityService.currentFacilitySummaries"
+      (allDataUpdated)="facilitiesAllDataUpdated($event)"
+      (dataDisplayUpdated)="facilitiesDataDisplayUpdated($event)"
+      (headerButtonClicked)="onHeaderButtonClicked($event)"
+      (refreshButtonClicked)="getFacilitySearchResultsAndAggregations(true)"
+    >
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-striped table-sm m-0" role="table"
+               [attr.aria-label]="facilitiesWrapperSettings.title"
+               [attr.aria-rowcount]="facilitiesWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th *ngIf="isAdvancedOptionsEnabled"
+                scope="col"
+                class="text-center no-padding switch-column">
+              <lc-checkbox checkBoxId="selectAllCheckbox"
+                           ariaLabel="Click to select all or un-select all"
+                             title="Click to select all or un-select all"
+                             (change)="toggleAllCheckboxes(isAllSelected)"
+                             [(ngModel)]="isAllSelected">
+                </lc-checkbox>
+              </th>
+              <th role="columnheader"
+                  scope="col">Facility Name</th>
+              <th role="columnheader"
+                  scope="col">Facility Number</th>
+              <th role="columnheader"
+                  scope="col"
+                  title="Real Property Unique Identifier">RPUID</th>
+              <th role="columnheader"
+                  scope="col">Site Name</th>
+              <th role="columnheader"
+                  scope="col">Date Built</th>
+              <th role="columnheader"
+                  scope="col">Facility Type</th>
+              <th role="columnheader"
+                  scope="col">Asset Type</th>
+              <th role="columnheader"
+                  scope="col">Construction Type</th>
+              <th role="columnheader"
+                  scope="col">Command Code</th>
+              <th role="columnheader"
+                  scope="col">Service/Agency</th>
+              <th role="columnheader"
+                  scope="col">Primary Measurement</th>
+              <th role="columnheader"
+                  scope="col">Interest Type</th>
+              <th role="columnheader" scope="col">Responsible Organization</th>
+              <th role="columnheader"
+                  scope="col">Record Status</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr id="{{'facility' + i}}"
+                role="row"
+                *ngFor="let facilitySummary of facilityService.currentFacilitySummaries; trackBy: trackActiveFacility; index as i">
+              <td *ngIf="isAdvancedOptionsEnabled"
+                  role="cell">
+                <lc-checkbox checkBoxId="facilityCheckbox{{i}}"
+                             ariaLabel="{{facilitySummary.siteRef.name + ' ' + facilitySummary.facilityNumber + ' ' + facilitySummary.name}}"
+                             [(ngModel)]="facilitySummary.selected"
+                             #facilityCheckbox="ngModel">
+                </lc-checkbox>
+              </td>
+              <td role="cell">
+                <a id="{{'facilityName' + i}}"
+                   href="javascript:void(0);"
+                   title="View facility details"
+                   (click)="activeFacilitySummarySelected(facilitySummary)">
+                  {{facilitySummary.name}}
+                </a>
+              </td>
+              <td role="cell">{{facilitySummary.facilityNumber}}</td>
+              <td role="cell">{{facilitySummary.facilityRpuid}}</td>
+              <td role="cell">{{facilitySummary.siteRef.name}}</td>
+              <td role="cell">{{facilitySummary.yearBuilt | dmlesDate }}</td>
+              <td role="cell">{{facilitySummary.facilityType}}</td>
+              <td role="cell">{{facilitySummary.assetType}}</td>
+              <td role="cell">{{facilitySummary.constructionType}}</td>
+              <td role="cell">{{facilitySummary.commandClaimantCode}}</td>
+              <td role="cell">{{facilitySummary.serviceAgencyName}}</td>
+              <td role="cell">{{facilitySummary.primaryUnitOfMeasureValue}}
+                {{facilitySummary.primaryUnitOfMeasurEuomCode}}</td>
+              <td role="cell">{{facilitySummary.interestType}}</td>
+              <td role="cell">{{facilitySummary.managedByNodeRef?.name}}</td>
+              <td role="cell"
+                  [ngClass]="facilitySummary.isFacilityActive?'text-success':'text-danger'">
+                <strong>{{facilitySummary.isFacilityActiveFormatted}}</strong>
+              </td>
+            </tr>
+            <tr
+                *ngIf="facilityService.currentFacilitySummaries === null || facilityService.currentFacilitySummaries.length === 0">
+              <td *ngIf="!isAdvancedOptionsEnabled"
+                  colspan="14"
+                  class="text-center">No records found</td>
+              <td *ngIf="isAdvancedOptionsEnabled"
+                  colspan="15"
+                  class="text-center">No records found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+
+  <lc-message-box
+      #exportCOBieMessageBox
+      messageBoxId="exportCOBieMessageBox"
+      message="Would you like to export only the template?"
+      title="Export COBie Template Only"
+      [configuration]="exportCOBieMessageConfig"
+      (buttonClicked)="confirmExportCOBieTemplate($event)">
+  </lc-message-box>
+</ui-view>

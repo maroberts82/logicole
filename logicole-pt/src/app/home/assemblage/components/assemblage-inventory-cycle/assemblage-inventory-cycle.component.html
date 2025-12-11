@@ -1,0 +1,78 @@
+<div class="card mt-2">
+
+  <div class="card-header bg-gradient-secondary " role="heading" aria-level="2">
+    <span class="h5 text-white float-left mt-1 mb-0">Inventory Cycle</span>
+    <div class="float-right">
+      <div *ngIf="!isEditing">
+        <lc-button
+          *ngIf="allowEdit && !assemblageService.isEditingDisabled"
+          buttonId="editInventoryCycle"
+          type="edit"
+          classes="btn-sm"
+          title="Edit Inventory Cycle Information"
+          ariaLabel="Edit Inventory Cycle Information"
+          (click)="onEdit()">
+        </lc-button>
+      </div>
+      <div *ngIf="isEditing">
+        <lc-button
+          buttonId="saveButton"
+          type="save"
+          classes="btn-sm"
+          title="Save Inventory Cycle Information"
+          ariaLabel="Save Inventory Cycle Information"
+          [isDisabled]="this.inventoryCycleForm.invalid"
+          (click)="onSave()">
+        </lc-button>
+        <lc-button
+          buttonId="cancelButton"
+          type="cancel"
+          classes="btn-sm"
+          title="Cancel Inventory Cycle"
+          ariaLabel="Cancel Inventory Cycle"
+          (click)="onCancel()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <form #inventoryCycleForm="ngForm" id="inventoryCycleForm" name="inventoryCycleForm">
+      <div class="row">
+        <div class="form-group col-3">
+          <lc-text-value *ngIf="!isEditing" label="Inventory Cycle" [value]="assemblage.inventory.cycle"></lc-text-value>
+          <lc-select-input *ngIf="isEditing" label="Inventory Cycle"
+            name="inventoryCycle"
+            inputId="inventoryCycleSelect"
+            title="Select the Inventory Cycle"
+            ngDefaultControl
+            [isRequired]="true"
+            [options]="assemblageInventoryCycleService.inventoryCycleOptions"
+            [excludeBlankOptionTag]="true"
+            [(ngModel)]="assemblage.inventory.cycle"
+            (valueChange)="calculateNextInventoryDue()">
+          </lc-select-input>
+        </div>
+        <div class="form-group col-3">
+          <lc-text-value *ngIf="!isEditing" label="Last Inventory Date" [value]="assemblage.inventory.lastDate | dmlesDate"></lc-text-value>
+          <lc-date-input *ngIf="isEditing" label="Last Inventory Date"
+            name="lastInventoryDate"
+            inputId="lastInventoryDate"
+            title="Select the Last Inventory Date"
+            ngDefaultControl
+            [isRequired]="true"
+            [maxDate]="today"
+            [(ngModel)]="assemblage.inventory.lastDate"
+            (ngModelChange)="calculateNextInventoryDue()">
+          </lc-date-input>
+        </div>
+        <div class="form-group col-3">
+          <lc-text-value label="Next Inventory Due" [value]="assemblage.inventory.nextDate | dmlesDate"></lc-text-value>
+        </div>
+        <div class="form-group col-3">
+          <lc-text-value label="Number of Sub-Assemblages" [value]="assemblage.inventory.subAssemblageCount.toString()"></lc-text-value>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,55 @@
+<label [for]="inputId" class="{{(labelBold ? 'bold no-bottom-margin' : 'no-bottom-margin')}}" *ngIf="!hideLabel">
+  <span *ngIf="isRequired && !isReadOnly" class="text-danger">*</span> {{label}}
+</label>
+<div class="input-group" [title]="title">
+  <!-- note: ngModelChange must come before ngModel in the input attributes for lcValue to have the "previous" value. -->
+  <input
+    #datePicker="bsDatepicker"
+    #datePickerValue="ngModel"
+    (blur)="onTouched(); checkDefault();"
+    (ngModelChange)="emitUpdate($event, lcValue)"
+    [(ngModel)]="lcValue"
+    [attr.aria-label]="(dateFormatAsAriaLabel ? label + '. Date format is ' + dateFormat : label) + '.'"
+    [bsConfig]="{ dateInputFormat: dateFormat, containerClass: 'theme-darker-blue', showWeekNumbers: false }"
+    [disabled]="isReadOnly"
+    [id]="inputId"
+    [maxDate]="maxDate"
+    [minDate]="minDate"
+    [name]="inputId"
+    [placeholder]="placeholder"
+    [placement]="placement"
+    [readonly]="isReadOnly"
+    [required]="isRequired && !isReadOnly"
+    bsDatepicker
+    class="form-control"
+    type="text"
+  >
+  <div class="input-group-append">
+    <lc-button
+      (buttonClicked)="datePicker.toggle()"
+      [attr.aria-expanded]="datePicker.isOpen"
+      [isDisabled]="isReadOnly || element.nativeElement.disabled"
+      buttonId="{{inputId}}Button"
+      classes="btn-outline-primary"
+      icon="fa-calendar-alt" title="Open Calendar"
+      type="other">
+    </lc-button>
+  </div>
+  <div class="ml-2">
+    <label>
+      <!-- note: adding hidden label to provide ally compliance. -->
+      <span [hidden]="true">time component{{label ? " of" + label : ""}}</span>
+      <!-- note: ngModelChange must come before ngModel in the input attributes for lcValue to have the "previous" value. -->
+      <timepicker
+        (ngModelChange)="emitUpdate($event, lcValue)"
+        [(ngModel)]="lcValue"
+        [showMeridian]="showMeridian"
+        [showSpinners]="false">
+      </timepicker>
+    </label>
+  </div>
+</div>
+<div class="validation-error" tabindex="0" role="alert"
+     *ngIf="datePickerValue.invalid && (datePickerValue.dirty || datePickerValue.touched) && !isReadOnly">
+  {{errorDisplayMsg}}
+</div>

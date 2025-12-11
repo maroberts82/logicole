@@ -1,0 +1,74 @@
+<div class="card mt-2">
+  <div class="card-header" id="occupantRoomRecordsHeading">
+    <div class="row">
+      <div class="col-12">
+        <div class="float-right">
+          <label for="statusButtons" class="mt-1 mr-1"><strong>Room Status:</strong></label>
+          <div id="statusButtons" class="btn-group">
+            <button id="retrieveActiveButton" class="btn pt-1 pb-1"
+                    title="Click to retrieve active records" aria-label="Click to retrieve active records"
+                    [ngClass]="{'btn-primary bold':spaceService.roomSummariesStatus === spaceService.ACTIVE, 'btn-outline-dark':spaceService.roomSummariesStatus !== spaceService.ACTIVE}"
+                    (click)="setStatus(spaceService.ACTIVE)">Active
+            </button>
+            <button id="retrieveInactiveButton" class="btn pt-1 pb-1"
+                    title="Click to retrieve inactive records" aria-label="Click to retrieve inactive records"
+                    [ngClass]="{'btn-primary bold':spaceService.roomSummariesStatus === spaceService.INACTIVE, 'btn-outline-dark':spaceService.roomSummariesStatus !== spaceService.INACTIVE}"
+                    (click)="setStatus(spaceService.INACTIVE)">Inactive
+            </button>
+            <button id="retrieveAllButton" class="btn pt-1 pb-1"
+                    title="Click to retrieve all records" aria-label="Click to retrieve all records"
+                    [ngClass]="{'btn-primary bold':spaceService.roomSummariesStatus === spaceService.ALL, 'btn-outline-dark':spaceService.roomSummariesStatus !== spaceService.ALL}"
+                    (click)="setStatus(spaceService.ALL)">All
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-2 ml-0">
+      <lc-data-wrapper #occupantsRoomRecordWrapper
+                       [isLoading]="spaceService.areRoomsLoading"
+                       [settings]="occupantsRoomRecordWrapperSettings"
+                       [pagingSelections]="occupantsRoomRecordPagingSelections"
+                       (dataDisplayUpdated)="roomsDataDisplayUpdated($event)"
+                       (refreshButtonClicked)="spaceService.loadOccupantsRoomRecords(spaceService.occupantsStatus)">
+        <div class="table-responsive" tabindex="0">
+          <table class="table table-hover table-striped table-sm m-0 table-clickable"
+                 [attr.aria-label]="occupantsRoomRecordWrapperSettings.title">
+            <thead>
+            <tr>
+              <th tabindex="0" scope="col" style="width:15%">Facility Name</th>
+              <th tabindex="0" scope="col" style="width:5%">Facility Number</th>
+              <th tabindex="0" scope="col" style="width:4%">Floor Number</th>
+              <th tabindex="0" scope="col" style="width:6%">Room Number</th>
+              <th tabindex="0" scope="col" style="width:15%">Room Name</th>
+              <th tabindex="0" scope="col" style="width:10%">Room Type</th>
+                <th tabindex="0" scope="col" style="width:5%">Local Room Number</th>
+                <th tabindex="0" scope="col" style="width:4%">Record Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="{{'room' + i}}"
+                  *ngFor="let room of spaceService.currentOccupantRoomRecords; trackBy: trackActiveRoom; index as i"
+                  (click)="activeRoomSelected(room)"
+                  (keyup.enter)="activeRoomSelected(room)">
+                <th tabindex="0" scope="row" class="font-weight-normal">{{room.facilityRef.name}}</th>
+                <td tabindex="0">{{room.facilityRef.facilityNumber}}</td>
+                <td tabindex="0">{{room.floorRef?.identifier}}</td>
+                <td tabindex="0">{{room.identifier}}</td>
+                <td tabindex="0">{{room.localName}}</td>
+                <td tabindex="0">{{room.currentSpaceTypeRef?.name}}</td>
+                <td tabindex="0">{{room.localNumber}}</td>
+                <td tabindex="0" [ngClass]="room.isRecordActive?'text-success':'text-danger'">
+                  <b>{{room.isRoomActiveFormatted}}</b>
+                </td>
+              </tr>
+              <tr *ngIf="spaceService.currentOccupantRoomRecords === null || spaceService.currentOccupantRoomRecords.length === 0">
+                <td tabindex="0" colspan="12" align="center">No records found</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</div>

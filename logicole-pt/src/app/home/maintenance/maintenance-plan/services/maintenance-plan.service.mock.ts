@@ -1,0 +1,6 @@
+export class MaintenanceProcedureServiceMock {
+
+  constructor() {
+
+  }
+}

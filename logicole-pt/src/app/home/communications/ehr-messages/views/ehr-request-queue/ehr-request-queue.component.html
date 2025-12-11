@@ -1,0 +1,63 @@
+<ui-view>
+  <label class="sr-only">EHR Request Queue</label>
+  <div class="card">
+    <div class="card-body" *lcElementChecker="ehrViewElement">
+      <div class="row">
+        <div class="col-11 form-inline">
+          <label for="startEndDateRange" class="mr-1 bold">Start/End Date:</label>
+          <lc-date-range-input
+            class="mr-2"
+            id="startEndDateRange"
+            name="startEndDateRangeSelector"
+            [hideLabel]="true"
+            [isRequired]="true"
+            placement="right"
+            [(ngModel)]="bsRangeValue"
+            (ngModelChange)="onDateRangeChange($event)">
+          </lc-date-range-input>
+          <lc-button buttonId="getRequestQueueRecords"
+                     title="Get EHR Request Queue Records"
+                     type="search"
+                     [titleAsTooltip]="true"
+                     (buttonClicked)="getRequestQueueRecords()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 animated fadeIn">
+    <lc-data-wrapper
+      #requestQueueWrapper
+      [settings]="requestQueueWrapperSettings"
+      (dataDisplayUpdated)="requestQueueRecordsDisplayUpdated($event)"
+      (refreshButtonClicked)="getRequestQueueRecords()"
+    >
+      <div class="table-responsive" tabindex="0">
+        <lc-loading-icon *ngIf="communicationsEhrService.loadingRequestQueueRecords"></lc-loading-icon>
+        <table class="table table-hover table-striped table-sm m-0 table-clickable"
+               *ngIf="!communicationsEhrService.loadingRequestQueueRecords">
+          <thead>
+          <tr *ngIf="communicationsEhrService.requestQueueRecords.length > 0">
+            <th scope="col">Request Date</th>
+            <th scope="col">Request Type</th>
+            <th scope="col">Status</th>
+            <th scope="col">Notes</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let data of communicationsEhrService.requestQueueRecords; trackBy: trackActiveData; index as i"
+              (click)="activeDataSelected(data)" id="{{'request-queue-record' + i}}">
+            <td>{{data.requestDate}}</td>
+            <td>{{data.requestType}}</td>
+            <td>{{data.status}}</td>
+            <td>{{data.notes}}</td>
+          </tr>
+          <tr *ngIf="communicationsEhrService.requestQueueRecords == null || communicationsEhrService.requestQueueRecords.length === 0">
+            <td colspan="8" align="center">No request queue records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

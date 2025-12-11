@@ -1,0 +1,1684 @@
+  <div class="card" id="readonlyDetailsCard">
+    <div class="card-header" id="siteDetailsHeading">
+      <div class="row">
+        <div class="col-sm-2 col-lg-2 col-xl-1">
+          <a class="text-dark pt-1 mb-0 mr-2 float-left" tabindex="0"
+             (click)="panelDetailsCollapsed = !panelDetailsCollapsed"
+             (keyup.enter)="panelDetailsCollapsed = !panelDetailsCollapsed"
+             data-toggle="collapse" data-target="#siteDetailsSection">
+            <h3 class="h5 m-0 p-0"><span class="fas" [ngClass]="(panelDetailsCollapsed) ? 'fa-caret-right':'fa-caret-down'"></span> General</h3>
+          </a>
+        </div>
+        <div class="col-sm-4 col-lg-4 col-xl-5">
+          <div class="float-left mt-1">
+            <div class="form-group ml-2">
+              <div *ngIf="!editingGeneral && !editingAddress && !editingRegion">
+                <div *lcElementChecker="statusElement">
+                  <lc-switch switchId="siteActiveEdit" name="siteActiveEdit" [classes]="'bold'"
+                           [stateDescription]="siteEdit.isRecordActive?'- Active':'- Inactive'"
+                           [stateClasses]="siteEdit.isRecordActive?'ml-1 text-success bold':'ml-1 text-danger bold'"
+                           [(ngModel)]="siteEdit.isRecordActive" ngDefaultControl
+                           [isDisabled]="!canEditActiveFlag" [label]="'Record Status'"
+                           (click)="checkSiteActiveInactive()">
+                  </lc-switch>
+                </div>
+              </div>
+              <div *ngIf="(editingGeneral || editingAddress || editingRegion) || !permissionService.checkElements(statusElement) && permissionService.checkElements(viewElement)">
+                <label class="no-bottom-margin bold"
+                       title="{{isRecordActive()?'Record Status - Active':'Record Status - Inactive'}}">
+                  Record Status<span [ngClass]="siteEdit.isRecordActive?'ml-1 text-success bold':'ml-1 text-danger bold'">{{siteEdit.isRecordActive?'- Active':'- Inactive'}}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 ">
+          <div class="float-right">
+            <lc-button type="edit" buttonId="editGeneralButton"
+                       *ngIf="permissionService.checkElements(updateElement) && !newSite && !editingGeneral"
+                       title="Edit General Site Information"
+                       classes="btn-sm"
+                       [isDisabled]="installationSiteService.loadingInstallationForSite || editingRegion || editingAddress || !siteEdit.isRecordActive"
+                       (buttonClicked)="editGeneralInformation()"></lc-button>
+            <lc-button buttonId="saveGeneralButton" type="save"
+                       classes="btn-sm" title="Save General Site Information"
+                       [isDisabled]="installationSiteService.loadingInstallationForSite"
+                       (buttonClicked)="saveSite()"
+                       *ngIf="editingGeneral">
+            </lc-button>
+            <lc-button buttonId="cancelGeneralEditButton" type="cancel"
+                       classes="btn-sm"
+                       title="Cancel" [isDisabled]="false"
+                       (buttonClicked)="cancelGeneralInfoEdit()"
+                       *ngIf="editingGeneral">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body" id="siteDetailsSection" [collapse]="panelDetailsCollapsed" tabindex="0">
+      <div *ngIf="!newSite && !editingGeneral">
+        <div class="row p-1">
+          <div class="col-lg-2 col-md-2">
+            <lc-text-value [label]="'Site Name'" [value]="installationSiteService.currentSite.name"></lc-text-value>
+          </div>
+          <div class="col-lg-2 col-md-2">
+            <lc-text-value [label]="'Site Identifier (Service)'"
+                           [value]="installationSiteService.currentSite.code"></lc-text-value>
+          </div>
+          <div class="col-lg-2 col-md-2">
+            <lc-text-value [label]="'Site Unique Identifier'"
+                           [value]="installationSiteService.currentSite.rpsuid"></lc-text-value>
+          </div>
+          <div class="col-3">
+            <lc-loading-icon *ngIf="installationSiteService.loadingInstallationForSite"></lc-loading-icon>
+            <div *ngIf="!installationSiteService.loadingInstallationForSite">
+              <lc-text-value [label]="'Installation'" [value]="selectedInstall"></lc-text-value>
+            </div>
+          </div>
+          <div class="col-sm-3 col-md-3" *ngIf="rpimSite">
+            <span class="float-right cursor-pointer" *lcElementChecker="'real-property-rpim-data-view'">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                [popover]="popTemplateGeneralData"
+                tabindex="0"
+                triggers="hover focus">
+            Authoritative Data <span class="fas fa-info-circle"
+                                  [ngClass]="isDifferencesWithRpim(installationSiteService.currentSite)?'text-warning':'text-secondary'"></span>
+          <label class="sr-only" *ngIf="isDifferencesWithRpim(installationSiteService.currentSite)">Differences between the Authoritative data and LogiCole data</label>
+          </span>
+              <ng-template #popTemplateGeneralData let-message="message">
+                <div aria-live="polite">
+                  <span>data was last imported: {{rpimSite?._metadata?.modifiedDate | dmlesDate}}</span>
+                  <hr class="mt-sm-1 mb-sm-1">
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimName(installationSiteService.currentSite.name)}">
+                    Site Name:</strong>
+                  {{rpimSite?.siteName}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimName(installationSiteService.currentSite.name)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimCode(installationSiteService.currentSite.code)}">
+                    Site Identifier (Service):</strong>
+                  {{rpimSite?.siteCode}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimCode(installationSiteService.currentSite.code)">
+                The data does not match the Authoritative data
+                </span>
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimRpuid(installationSiteService.currentSite.rpsuid)}">
+                    Site Unique Identifier:</strong>
+                  {{rpimSite?.realPropertySiteUniqueIdentifier}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimRpuid(installationSiteService.currentSite.rpsuid)">
+                The data does not match the Authoritative data
+                </span>
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimInstallationName(saveSelectedInstallation.name)}">
+                    Installation:</strong>
+                  {{rpimSite?.installationName}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimInstallationName(saveSelectedInstallation.name)">
+                The data does not match the Authoritative data
+                </span>
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimInstallationCode(saveSelectedInstallation.label)}">
+                    Installation Code:</strong>
+                  {{rpimSite?.installationCode}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimInstallationCode(saveSelectedInstallation.label)">
+                The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCreatedDate(installationSiteService.currentSite.createdDate)}">
+                    Creation Date:</strong>
+                  {{doesRpirDataContainError(rpimSite?.siteCreationDate) ? rpimSite?.siteCreationDate :
+                  rpimSite?.siteCreationDate | dmlesDate}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCreatedDate(installationSiteService.currentSite.createdDate)">
+                 The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimReleaseDate(installationSiteService.currentSite.releaseDate)}">
+                    Release (Transfer) Date:</strong>
+                  {{doesRpirDataContainError(rpimSite?.siteReleaseDate) ? rpimSite?.siteReleaseDate :
+                  rpimSite?.siteReleaseDate | dmlesDate}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimReleaseDate(installationSiteService.currentSite.releaseDate)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimClosedDate(installationSiteService.currentSite.closedDate)}">
+                    Close Date:</strong>
+                  {{doesRpirDataContainError(rpimSite?.siteCloseDate) ? rpimSite?.siteCloseDate :
+                  rpimSite?.siteCloseDate
+                  | dmlesDate}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimClosedDate(installationSiteService.currentSite.closedDate)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimPrimarySite(installationSiteService.currentSite.isPrimary)}">
+                    Primary Site:</strong>
+                  {{rpimSite?.sitePrimaryIndicator}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimPrimarySite(installationSiteService.currentSite.isPrimary)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimLeasedSite(installationSiteService.currentSite.isLeased)}">
+                    Leased Site:</strong>
+                  {{rpimSite?.leasedSiteIndicator}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimLeasedSite(installationSiteService.currentSite.isLeased)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimOperationalStatus(installationSiteService.currentSite.operationalStatusRef?.code)}">
+                    Operational Status:</strong>
+                  {{rpimSite?.siteOperationalStatusCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimOperationalStatus(installationSiteService.currentSite.operationalStatusRef?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimReportingComponent(installationSiteService.currentSite.reportingComponentRef?.code)}">
+                    Reporting:</strong>
+                  {{rpimSite?.siteReportingComponentCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimReportingComponent(installationSiteService.currentSite.reportingComponentRef?.code)">
+                The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCommandClaimant(installationSiteService.currentSite.commandClaimantRef?.code)}">
+                    Command Claimant:</strong>
+                  {{rpimSite?.siteCommandClaimantCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCommandClaimant(installationSiteService.currentSite.commandClaimantRef?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                </div>
+              </ng-template>
+            </span>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-2">
+            <lc-text-value [label]="'Creation Date'"
+                           [value]="installationSiteService.currentSite.createdDate | dmlesDate"></lc-text-value>
+          </div>
+          <div class="col-2">
+            <lc-text-value [label]="'Release (Transfer) Date'"
+                           [value]="installationSiteService.currentSite.releaseDate | dmlesDate"></lc-text-value>
+          </div>
+          <div class="col-2">
+          </div>
+          <div class="col-lg-1 col-md-1">
+            <lc-switch switchId="isPrimary" [(ngModel)]="installationSiteService.currentSite.isPrimary" ngDefaultControl
+                       [isDisabled]="true" [label]="'Primary Site'">
+            </lc-switch>
+          </div>
+          <div class="col-lg-2 col-md-2">
+            <lc-switch switchId="siteLeased" [(ngModel)]="installationSiteService.currentSite.isLeased" ngDefaultControl
+                       [isDisabled]="true" [label]="'Leased Site'">
+            </lc-switch>
+          </div>
+          <div class="col-xl-3 col-lg-3">
+            <div class="form-group">
+              <dl>
+                <dt>{{(installationSiteService.currentSite.managedByNodeRef !== null && installationSiteService.currentSite.managedByNodeRef.length > 2 ? 'Responsible Organizations' : 'Responsible Organization')}}</dt>
+                <dd *ngIf="installationSiteService.currentSite.managedByNodeRef === null || installationSiteService.currentSite.managedByNodeRef.length < 1"></dd>
+                <dd *ngFor="let nodeRef of installationSiteService.currentSite.managedByNodeRef" class="mb-0">{{nodeRef.name}}</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-lg-4 col-md-4">
+            <lc-text-value [label]="'Operational Status'"
+                           [value]="installationSiteApiService.getSiteOperationalStatusCode(installationSiteService.currentSite.operationalStatusRef.code) + ' - ' + installationSiteService.currentSite.operationalStatusRef.definition"></lc-text-value>
+          </div>
+          <div class="col-2">
+            <div *ngIf="showCloseDate()">
+              <lc-text-value [label]="'Close Date'"
+                             [value]="installationSiteService.currentSite.closedDate | dmlesDate"></lc-text-value>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Reporting Component'"
+                           [value]="installationSiteService.currentSite.reportingComponentRef.description"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Command'"
+                           [value]="(installationSiteService.currentSite.commandClaimantRef ? installationSiteService.currentSite.commandClaimantRef.description : '')"></lc-text-value>
+          </div>
+        </div>
+      </div>
+      <form #editDetailsForm="ngForm" id="editDetailsForm" name="editDetailsForm" *ngIf="newSite || editingGeneral">
+        <div class="form-row p-1">
+          <div class="col-sm-2 col-md-2">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.siteName"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingGeneral && isDifferenceWithRpimName(siteEdit.name) && !doesRpirDataContainError(rpimSite.siteName)"
+              (click)="setRpirSiteName()"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editSiteName" name="editSiteName" [isRequired]="true" label="Site Name"
+                           [charLimit]="100"
+                           [lcValue]="siteEdit.name" [(ngModel)]="siteEdit.name" #editSiteName="ngModel"
+                           (callback)="siteEdit.name=$event"></lc-text-input>
+          </div>
+          <div class="col-sm-2 col-md-2">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.siteCode"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingGeneral && isDifferenceWithRpimCode(siteEdit.code) && !doesRpirDataContainError(rpimSite.siteCode)"
+              (click)="siteEdit.code = rpimSite.siteCode; checkSiteCode()"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input-button-interactive inputId="editSiteCode" name="editSiteCode" [isRequired]="true"
+                                              label="Site Identifier (Service)"
+                                              [placeholder]="'Site Identifier (Service)'"
+                                              [lcValue]="siteEdit.code" [(ngModel)]="siteEdit.code"
+                                              #editSiteCode="ngModel" [buttonIcon]="'fas fa-lg fa-search'"
+                                              [charLimit]="15"
+                                              [buttonTooltip]="'Click to check if the Identifier is in use at another Site'"
+                                              [buttonPosition]="'right'"
+                                              [buttonStyleClasses]="'btn btn-primary btn-outline-primary'"
+                                              (buttonClick)="checkSiteCode()" [buttonLoading]="checkingSiteCode"
+                                              [buttonText]=""
+                                              [buttonActionSuccess]="codeCheckSuccess"
+                                              [buttonActionFailed]="codeCheckFailure" [buttonLoadingMsg]="'Checking...'"
+                                              (callback)="siteEdit.code=$event"></lc-text-input-button-interactive>
+          </div>
+          <div class="col-sm-2 col-md-2">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.realPropertySiteUniqueIdentifier"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingGeneral && isDifferenceWithRpimRpuid(siteEdit.rpsuid) && !doesRpirDataContainError(rpimSite.realPropertySiteUniqueIdentifier)"
+              (click)="siteEdit.rpsuid = rpimSite.realPropertySiteUniqueIdentifier; checkSiteId()"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input-button-interactive inputId="editSiteUID" name="editSiteUID" [isRequired]="true"
+                                              label="Site Unique Identifier" [placeholder]="'Site Unique Identifier'"
+                                              [lcValue]="siteEdit.rpsuid" [(ngModel)]="siteEdit.rpsuid"
+                                              #editSiteUID="ngModel" [buttonIcon]="'fas fa-lg fa-search'"
+                                              [charLimit]="6"
+                                              [buttonTooltip]="'Click to check if the Unique Identifier is in use at another Site'"
+                                              [buttonPosition]="'right'"
+                                              [buttonStyleClasses]="'btn btn-primary btn-outline-primary'"
+                                              (buttonClick)="checkSiteId()" [buttonLoading]="checkingSiteId"
+                                              [buttonText]=""
+                                              [buttonActionSuccess]="idCheckSuccess"
+                                              [buttonActionFailed]="idCheckFailure" [buttonLoadingMsg]="'Checking...'"
+                                              (callback)="siteEdit.rpsuid=$event"></lc-text-input-button-interactive>
+          </div>
+          <div class="col-sm-3 col-md-3">
+            <lc-loading-icon
+              *ngIf="loadingInstallations || installationSiteService.loadingInstallationForSite"></lc-loading-icon>
+            <div class="form-group"
+                 *ngIf="!loadingInstallations && ! installationSiteService.loadingInstallationForSite">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.installationName + ' - ' + rpimSite.installationCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editingGeneral && isDifferenceWithRpimInstallationCode(selectedInstallation.label) || isDifferenceWithRpimInstallationName(selectedInstallation.name)"
+                (click)="setRpirSiteInstallation()"
+              >
+              </lc-rpim-data-copy>
+              <lc-dropdown
+                (ngModelChange)="installationChanged($event)"
+                [(ngModel)]="selectedInstall"
+                [isRequired]="true"
+                [options]="siteInstallationList"
+                bindLabel="optionValue"
+                bindValue="optionValue"
+                inputId="editSiteInstallation"
+                label="Installation"
+                name="editSiteInstallation"
+                title="Enter the Installation associated with this Site">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col-sm-3 col-md-3" *ngIf="rpimSite">
+            <span class="float-right cursor-pointer" *lcElementChecker="'real-property-rpim-data-view'">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                [popover]="popTemplateGeneralData"
+                tabindex="0"
+                triggers="hover focus">
+            Authoritative Data <span class="fas fa-info-circle"
+                                  [ngClass]="isDifferencesWithRpim(installationSiteService.currentSite)?'text-warning':'text-secondary'"></span>
+          <label class="sr-only" *ngIf="isDifferencesWithRpim(installationSiteService.currentSite)">Differences between the Authoritative data and LogiCole data</label>
+          </span>
+              <ng-template #popTemplateGeneralData let-message="message">
+                <div aria-live="polite">
+                  <span>data was last imported: {{rpimSite?._metadata?.modifiedDate | dmlesDate}}</span>
+                  <hr class="mt-sm-1 mb-sm-1">
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimName(installationSiteService.currentSite.name)}">
+                    Site Name:</strong>
+                  {{rpimSite?.siteName}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimName(installationSiteService.currentSite.name)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimCode(installationSiteService.currentSite.code)}">
+                    Site Identifier (Service):</strong>
+                  {{rpimSite?.siteCode}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimCode(installationSiteService.currentSite.code)">
+                The data does not match the Authoritative data
+                </span>
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimRpuid(installationSiteService.currentSite.rpsuid)}">
+                    Site Unique Identifier:</strong>
+                  {{rpimSite?.realPropertySiteUniqueIdentifier}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimRpuid(installationSiteService.currentSite.rpsuid)">
+                The data does not match the Authoritative data
+                </span>
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimInstallationName(saveSelectedInstallation.name)}">
+                    Installation:</strong>
+                  {{rpimSite?.installationName}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimInstallationName(saveSelectedInstallation.name)">
+                The data does not match the Authoritative data
+                </span>
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimInstallationCode(saveSelectedInstallation.label)}">
+                    Installation Code:</strong>
+                  {{rpimSite?.installationCode}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimInstallationCode(saveSelectedInstallation.label)">
+                The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCreatedDate(installationSiteService.currentSite.createdDate)}">
+                    Creation Date:</strong>
+                  {{doesRpirDataContainError(rpimSite?.siteCreationDate) ? rpimSite?.siteCreationDate :
+                  rpimSite?.siteCreationDate | dmlesDate}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCreatedDate(installationSiteService.currentSite.createdDate)">
+                 The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimReleaseDate(installationSiteService.currentSite.releaseDate)}">
+                    Release (Transfer) Date:</strong>
+                  {{doesRpirDataContainError(rpimSite?.siteReleaseDate) ? rpimSite?.siteReleaseDate :
+                  rpimSite?.siteReleaseDate | dmlesDate}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimReleaseDate(installationSiteService.currentSite.releaseDate)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimClosedDate(installationSiteService.currentSite.closedDate)}">
+                    Close Date:</strong>
+                  {{doesRpirDataContainError(rpimSite?.siteCloseDate) ? rpimSite?.siteCloseDate :
+                  rpimSite?.siteCloseDate
+                  | dmlesDate}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimClosedDate(installationSiteService.currentSite.closedDate)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimPrimarySite(installationSiteService.currentSite.isPrimary)}">
+                    Primary Site:</strong>
+                  {{rpimSite?.sitePrimaryIndicator}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimPrimarySite(installationSiteService.currentSite.isPrimary)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimLeasedSite(installationSiteService.currentSite.isLeased)}">
+                    Leased Site:</strong>
+                  {{rpimSite?.leasedSiteIndicator}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimLeasedSite(installationSiteService.currentSite.isLeased)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimOperationalStatus(installationSiteService.currentSite.operationalStatusRef?.code)}">
+                    Operational Status:</strong>
+                  {{rpimSite?.siteOperationalStatusCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimOperationalStatus(installationSiteService.currentSite.operationalStatusRef?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimReportingComponent(installationSiteService.currentSite.reportingComponentRef?.code)}">
+                    Reporting:</strong>
+                  {{rpimSite?.siteReportingComponentCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimReportingComponent(installationSiteService.currentSite.reportingComponentRef?.code)">
+                The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCommandClaimant(installationSiteService.currentSite.commandClaimantRef?.code)}">
+                    Command Claimant:</strong>
+                  {{rpimSite?.siteCommandClaimantCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCommandClaimant(installationSiteService.currentSite.commandClaimantRef?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                </div>
+              </ng-template>
+            </span>
+          </div>
+        </div>
+        <div class="form-row p-1">
+          <div class="col-sm-2 col-md-2 form-group">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.siteCreationDate | dmlesDate"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingGeneral && isDifferenceWithRpimCreatedDate(siteEdit.createdDate) && !doesRpirDataContainError(rpimSite.siteCreationDate)"
+              (click)="setSiteCreatedDateToRpir()"
+            >
+            </lc-rpim-data-copy>
+            <lc-date-input
+              inputId="siteCreatedDate"
+              label="Creation Date"
+              name="siteCreatedDate"
+              title="Enter the date (yyyy-mm-dd) when the Site was created. This is a required field."
+              [isRequired]="true"
+              (ngModelChange)="setSiteCreatedDate($event)"
+              [(ngModel)]="siteEdit.createdDate"
+              #siteCreatedDate="ngModel">
+            </lc-date-input>
+          </div>
+          <div class="col-sm-2 col-md-2 form-group">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.siteReleaseDate | dmlesDate"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingGeneral && isDifferenceWithRpimReleaseDate(siteEdit.releaseDate) && !doesRpirDataContainError(rpimSite.siteReleaseDate)"
+              (click)="setSiteReleaseDateToRpir()"
+            >
+            </lc-rpim-data-copy>
+            <lc-date-input
+              inputId="siteReleaseDate"
+              label="Release (Transfer) Date"
+              name="siteReleaseDate"
+              title="Enter the date (yyyy-mm-dd) when the Site was released or transferred."
+              [isRequired]="false"
+              (ngModelChange)="setSiteReleaseDate($event)"
+              [(ngModel)]="siteEdit.releaseDate"
+              #siteReleaseDate="ngModel">
+            </lc-date-input>
+          </div>
+          <div class="col-sm-2 col-md-2 form-group">
+          </div>
+          <div class="col-sm-1 col-md-1">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.sitePrimaryIndicator"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingGeneral && isDifferenceWithRpimPrimarySite(siteEdit.isPrimary) && !doesRpirDataContainError(rpimSite.sitePrimaryIndicator)"
+              (click)="setSitePrimaryToRpir()"
+            >
+            </lc-rpim-data-copy>
+            <div class="form-group mt-2">
+              <lc-switch switchId="sitePrimaryEdit" name="sitePrimaryEdit" [(ngModel)]="siteEdit.isPrimary"
+                         ngDefaultControl [label]="'Primary Site'">
+              </lc-switch>
+            </div>
+          </div>
+          <div class="col-sm-1 col-md-1">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.leasedSiteIndicator"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingGeneral && isDifferenceWithRpimLeasedSite(siteEdit.isLeased) && !doesRpirDataContainError(rpimSite.leasedSiteIndicator)"
+              (click)="setSiteLeasedToRpir()"
+            >
+            </lc-rpim-data-copy>
+            <div class="form-group mt-2">
+              <lc-switch switchId="siteLeasedEdit" name="siteLeasedEdit" [(ngModel)]="siteEdit.isLeased"
+                         ngDefaultControl [label]="'Leased Site'">
+              </lc-switch>
+            </div>
+          </div>
+        </div>
+        <div class="form-row p-1">
+          <div class="{{showCloseDate() ? 'col-sm-4 col-md-4' : 'col-sm-6 col-md-6'}}">
+            <lc-loading-icon *ngIf="loadingStatusCodes"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingStatusCodes">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.siteOperationalStatusCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editingGeneral && isDifferenceWithRpimOperationalStatus(selectedStatus) && !doesRpirDataContainError(rpimSite.siteOperationalStatusCode)"
+                (click)="selectedStatus = rpimSite.siteOperationalStatusCode; operationalStatusChanged()"
+              >
+              </lc-rpim-data-copy>
+              <label for="operationalStatus" class="bold no-bottom-margin"><span class="text-danger">*</span>
+                Operational Status</label><span *ngIf="showCloseDate()" class="font-weight-normal"> - You must enter a
+              Close Date</span>
+              <select class="form-control" id="operationalStatus"
+                      name="operationalStatus" required
+                      (change)="operationalStatusChanged()"
+                      [(ngModel)]="selectedStatus">
+                <option *ngFor="let status of operationalStatuses | orderBy:'code'"
+                        label="{{installationSiteApiService.getSiteOperationalStatusCode(status.code) + ' - ' + status.definition}}"
+                        value="{{status.code}}"></option>
+              </select>
+            </div>
+          </div>
+          <div *ngIf="showCloseDate()" class="col-sm-2 col-md-2 form-group">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.siteCloseDate | dmlesDate"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingGeneral && isDifferenceWithRpimClosedDate(siteEdit.closedDate) && !doesRpirDataContainError(rpimSite.siteCloseDate)"
+              (click)="setSiteClosedDateToRpir()"
+            >
+            </lc-rpim-data-copy>
+            <lc-date-input
+              inputId="siteClosedDate"
+              label="Close Date"
+              name="siteClosedDate"
+              title="Enter the date (yyyy-mm-dd) when the Site was closed. This is a required field."
+              [isRequired]="showCloseDate()"
+              (ngModelChange)="setSiteClosedDate($event)"
+              [(ngModel)]="siteEdit.closedDate"
+              [placeholder]="'yyyy-mm-dd'"
+              [dateFormat]="'YYYY-MM-DD'"
+              #siteClosedDate="ngModel">
+            </lc-date-input>
+          </div>
+          <div class="col-sm-3 col-md-3">
+            <lc-loading-icon *ngIf="loadingReportingComponents"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingReportingComponents">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.siteReportingComponentCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editingGeneral && isDifferenceWithRpimReportingComponent(selectedComponent) && !doesRpirDataContainError(rpimSite.siteReportingComponentCode)"
+                (click)="selectedComponent = rpimSite.siteReportingComponentCode;"
+              >
+              </lc-rpim-data-copy>
+              <label for="reportingComponent" class="bold no-bottom-margin"><span class="text-danger">*</span> Reporting
+                Component</label>
+              <select class="form-control" id="reportingComponent"
+                      name="reportingComponent" required
+                      [(ngModel)]="selectedComponent">
+                <option *ngFor="let component of reportingComponents | orderBy:'code'" label="{{component.description}}"
+                        value="{{component.code}}"></option>
+              </select>
+            </div>
+          </div>
+          <div class="col-sm-3 col-md-3">
+            <lc-loading-icon *ngIf="loadingCommandClaimants"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingCommandClaimants">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.siteCommandClaimantCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editingGeneral && isDifferenceWithRpimCommandClaimant(selectedCommandClaimant.code) && !doesRpirDataContainError(rpimSite.siteCommandClaimantCode)"
+                (click)="setRpirSiteCommandClaimant()"
+              >
+              </lc-rpim-data-copy>
+              <lc-dropdown
+                (ngModelChange)="commandClaimantChanged($event)"
+                [(ngModel)]="selectedClaimant"
+                [isRequired]="true"
+                [options]="siteCommandClaimantList"
+                bindLabel="optionValue"
+                bindValue="optionValue"
+                inputId="commandClaimant"
+                label="Command"
+                name="commandClaimant"
+                title="Enter the site's Command">
+              </lc-dropdown>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="card mt-2" id="readonlyRegionsCard">
+    <div class="card-header" id="siteRegionsHeading">
+      <div class="row">
+        <div class="col-lg-6">
+          <a class="h5 text-dark pt-1 mb-0 mr-2 float-left" tabindex="0"
+             (click)="panelRegionsCollapsed = !panelRegionsCollapsed"
+             (keyup.enter)="panelRegionsCollapsed = !panelRegionsCollapsed">
+            <h3 class="h5 m-0 p-0"><span class="fas" [ngClass]="(panelRegionsCollapsed) ? 'fa-caret-right':'fa-caret-down'"></span> Regions/Location/Land</h3>
+          </a>
+        </div>
+        <div class="col-lg-6">
+          <div class="float-right">
+            <lc-button type="edit" classes="btn-sm" buttonId="editRegionButton"
+                       *ngIf="permissionService.checkElements(updateElement) && !newSite && !editingRegion"
+                       title="Edit Regions/Location/Land"
+                       [isDisabled]="installationSiteService.loadingInstallationForSite || editingGeneral || editingAddress || !siteEdit.isRecordActive"
+                       (buttonClicked)="editRegionInformation()"></lc-button>
+            <lc-button buttonId="saveRegionButton"
+                       classes="btn-sm"
+                       type="save"
+                       title="Save Regions/Location/Land Information"
+                       [isDisabled]="installationSiteService.loadingInstallationForSite"
+                       *ngIf="editingRegion"
+                       (buttonClicked)="saveSite()"></lc-button>
+            <lc-button buttonId="cancelRegionEditButton"
+                       classes="btn-sm"
+                       type="cancel" title="Cancel"
+                       [isDisabled]="false"
+                       (buttonClicked)="cancelRegionInfoEdit()"
+                       *ngIf="editingRegion"></lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body" id="siteRegionsSection" [collapse]="panelRegionsCollapsed" tabindex="0">
+      <div *ngIf="!newSite && !editingRegion">
+        <div class="row p-1">
+          <div class="col-lg-5 col-md-5">
+            <lc-text-value [label]="'Environmental Protection Agency (EPA) Region'"
+                           [value]="installationSiteService.currentSite.epaRegionRef?.description"></lc-text-value>
+          </div>
+          <div class="col-lg-5 col-md-5">
+            <lc-text-value [label]="'General Services Administration (GSA) Region'"
+                           [value]="installationSiteService.currentSite.gsaRegionRef?.description"></lc-text-value>
+          </div>
+          <div class="col-sm-2 col-md-2" *ngIf="rpimSite">
+            <span class="float-right cursor-pointer" *lcElementChecker="'real-property-rpim-data-view'">
+              <span popoverTitle="Authoritative Data"
+                    placement="left"
+                    [popover]="popTemplateRegion"
+                    tabindex="0"
+                    triggers="hover focus">
+                Authoritative Data <span class="fas fa-info-circle"
+                                      [ngClass]="isDifferencesWithRpimRegion(installationSiteService.currentSite)?'text-warning':'text-secondary'"></span>
+                <label class="sr-only" *ngIf="isDifferencesWithRpimRegion(installationSiteService.currentSite)">Differences between the Authoritative data and LogiCole data</label>
+              </span>
+              <ng-template #popTemplateRegion let-message="message">
+                <div aria-live="polite">
+                  <span>data was last imported: {{rpimSite?._metadata?.modifiedDate | dmlesDate}}</span>
+                  <hr class="mt-sm-1 mb-sm-1">
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimEPA(installationSiteService.currentSite.epaRegionRef?.code)}">
+                    Environmental Protection Agency (EPA) Region:</strong>{{rpimSite?.epaRegionCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimEPA(installationSiteService.currentSite.epaRegionRef?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimGSA(installationSiteService.currentSite.gsaRegionRef?.code)}">
+                    General Services Administration (GSA) Region:</strong> {{rpimSite?.gsaRegionCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimGSA(installationSiteService.currentSite.gsaRegionRef?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimMetroStat(installationSiteService.currentSite.metroStatisticalAreaRef?.code)}">
+                    Metro Statistical Area:</strong> {{rpimSite?.metroStatisticalAreaCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimMetroStat(installationSiteService.currentSite.metroStatisticalAreaRef?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimDistrictCode(installationSiteService.currentSite.congressionalDistrictCode)}">
+                    Congressional District:</strong> {{rpimSite?.congressionalDistrictCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimDistrictCode(installationSiteService.currentSite.congressionalDistrictCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimUrbanCode(installationSiteService.currentSite.ruralUrbanCode)}">
+                    Location Designation:</strong> {{rpimSite?.siteRuralUrbanCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimUrbanCode(installationSiteService.currentSite.ruralUrbanCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimLandArea(installationSiteService.currentSite.landArea?.value) ||
+                isDifferenceWithRpimLandAreaUnitofMeasure(installationSiteService.currentSite.landArea.uomCode)}">
+                    Land Area:</strong> {{rpimSite?.siteLandTotalAreaQuantity}}
+                  {{rpimSite?.siteLandTotalAreaUnitOfMeasureCode}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimLandArea(installationSiteService.currentSite.landArea?.value) ||
+                isDifferenceWithRpimLandAreaUnitofMeasure(installationSiteService.currentSite.landArea.uomCode)">
+                  The data does not match the Authoritative data
+                </span>
+                </div>
+              </ng-template>
+            </span>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-lg-5 col-md-5">
+            <lc-text-value [label]="'Metro Statistical Area'" [value]="selectedMetroStatisticalArea"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Congressional District'"
+                           [value]="installationSiteService.currentSite.congressionalDistrictCode"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Location Designation'"
+                           [value]="getRuralUrbanDescription(installationSiteService.currentSite.ruralUrbanCode)"></lc-text-value>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Land Area'"
+                           [value]="installationSiteService.currentSite.landArea.value + ' ' + getLandUnitOfMeasure(installationSiteService.currentSite.landArea.uomCode)"></lc-text-value>
+          </div>
+        </div>
+      </div>
+      <form #editRegionsForm="ngForm" id="editRegionsForm" name="editRegionsForm" *ngIf="newSite || editingRegion">
+        <div class="form-row">
+          <div class="col-sm-5 col-md-5">
+            <lc-loading-icon *ngIf="loadingEpaRegions"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingEpaRegions">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.epaRegionCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editRegionsForm && isDifferenceWithRpimEPA(selectedEpaRegion) && !doesRpirDataContainError(rpimSite.epaRegionCode)"
+                (click)="selectedEpaRegion = rpimSite.epaRegionCode;"
+              >
+              </lc-rpim-data-copy>
+              <label for="epaRegion" class="bold no-bottom-margin">Environmental Protection Agency (EPA) Region</label>
+              <select class="form-control" id="epaRegion"
+                      name="epaRegion"
+                      [(ngModel)]="selectedEpaRegion">
+                <option *ngFor="let epaRegion of epaRegions | orderBy:'description'" label="{{epaRegion.description}}"
+                        value="{{epaRegion.code}}"></option>
+              </select>
+            </div>
+          </div>
+          <div class="col-sm-5 col-md-5">
+            <lc-loading-icon *ngIf="loadingGsaRegions"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingGsaRegions">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.gsaRegionCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editRegionsForm && isDifferenceWithRpimGSA(selectedGsaRegion) && !doesRpirDataContainError(rpimSite.gsaRegionCode)"
+                (click)="selectedGsaRegion = rpimSite.gsaRegionCode;"
+              >
+              </lc-rpim-data-copy>
+              <label for="gsaRegion" class="bold no-bottom-margin">General Services Administration (GSA) Region</label>
+              <select class="form-control" id="gsaRegion"
+                      name="gsaRegion"
+                      [(ngModel)]="selectedGsaRegion">
+                <option *ngFor="let gsaRegion of gsaRegions | orderBy:'description'" label="{{gsaRegion.description}}"
+                        value="{{gsaRegion.code}}"></option>
+              </select>
+            </div>
+          </div>
+          <div class="col-sm-2 col-md-2" *ngIf="rpimSite">
+            <span class="float-right cursor-pointer" *lcElementChecker="'real-property-rpim-data-view'">
+              <span popoverTitle="Authoritative Data"
+                    placement="left"
+                    [popover]="popTemplateRegion"
+                    tabindex="0"
+                    triggers="hover focus">
+                Authoritative Data <span class="fas fa-info-circle"
+                                      [ngClass]="isDifferencesWithRpimRegion(installationSiteService.currentSite)?'text-warning':'text-secondary'"></span>
+                <label class="sr-only" *ngIf="isDifferencesWithRpimRegion(installationSiteService.currentSite)">Differences between the Authoritative data and LogiCole data</label>
+              </span>
+              <ng-template #popTemplateRegion let-message="message">
+                <div aria-live="polite">
+                  <span>data was last imported: {{rpimSite?._metadata?.modifiedDate | dmlesDate}}</span>
+                  <hr class="mt-sm-1 mb-sm-1">
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimEPA(installationSiteService.currentSite.epaRegionRef?.code)}">
+                    Environmental Protection Agency (EPA) Region:</strong>{{rpimSite?.epaRegionCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimEPA(installationSiteService.currentSite.epaRegionRef?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimGSA(installationSiteService.currentSite.gsaRegionRef?.code)}">
+                    General Services Administration (GSA) Region:</strong> {{rpimSite?.gsaRegionCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimGSA(installationSiteService.currentSite.gsaRegionRef?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimMetroStat(installationSiteService.currentSite.metroStatisticalAreaRef?.code)}">
+                    Metro Statistical Area:</strong> {{rpimSite?.metroStatisticalAreaCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimMetroStat(installationSiteService.currentSite.metroStatisticalAreaRef?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimDistrictCode(installationSiteService.currentSite.congressionalDistrictCode)}">
+                    Congressional District:</strong> {{rpimSite?.congressionalDistrictCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimDistrictCode(installationSiteService.currentSite.congressionalDistrictCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimUrbanCode(installationSiteService.currentSite.ruralUrbanCode)}">
+                    Location Designation:</strong> {{rpimSite?.siteRuralUrbanCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimUrbanCode(installationSiteService.currentSite.ruralUrbanCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong [ngClass]="{'bg-warning':isDifferenceWithRpimLandArea(installationSiteService.currentSite.landArea?.value) ||
+                isDifferenceWithRpimLandAreaUnitofMeasure(installationSiteService.currentSite.landArea?.uomCode)}">
+                    Land Area:</strong> {{rpimSite?.siteLandTotalAreaQuantity}}
+                  {{rpimSite?.siteLandTotalAreaUnitOfMeasureCode}}<br>
+                  <span class="sr-only" *ngIf="isDifferenceWithRpimLandArea(installationSiteService.currentSite.landArea?.value) ||
+                isDifferenceWithRpimLandAreaUnitofMeasure(installationSiteService.currentSite.landArea?.uomCode)">
+                  The data does not match the Authoritative data
+                </span>
+                </div>
+              </ng-template>
+            </span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-lg-6 col-md-6">
+            <lc-loading-icon *ngIf="loadingMetroStatisticalAreas"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingMetroStatisticalAreas">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.metroStatisticalAreaCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editRegionsForm && isDifferenceWithRpimMetroStat(selectedMetroArea.code) && !doesRpirDataContainError(rpimSite.metroStatisticalAreaCode)"
+                (click)="setRpirSiteMetroArea()"
+              >
+              </lc-rpim-data-copy>
+              <lc-dropdown
+                (ngModelChange)="metroAreaChanged($event)"
+                [(ngModel)]="selectedMetroStatisticalArea"
+                [isRequired]="false"
+                [options]="siteMetroAreaList"
+                bindLabel="optionValue"
+                bindValue="optionValue"
+                inputId="metroArea"
+                label="Metro Statistical Area"
+                name="metroArea"
+                title="Enter the site's Metro Statistical Area">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.congressionalDistrictCode"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editRegionsForm && isDifferenceWithRpimDistrictCode(siteEdit.congressionalDistrictCode) && !doesRpirDataContainError(rpimSite.congressionalDistrictCode)"
+              (click)="siteEdit.congressionalDistrictCode = rpimSite.congressionalDistrictCode;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editCongressionalDistrict" name="editCongressionalDistrict" [isRequired]="false"
+                           label="Congressional District"
+                           [lcValue]="siteEdit.congressionalDistrictCode"
+                           [(ngModel)]="siteEdit.congressionalDistrictCode" #editCongressionalDistrict="ngModel"
+                           (callback)="siteEdit.congressionalDistrictCode=$event"></lc-text-input>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <div class="form-group">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.siteRuralUrbanCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editRegionsForm && isDifferenceWithRpimUrbanCode(siteEdit.ruralUrbanCode) && !doesRpirDataContainError(rpimSite.siteRuralUrbanCode)"
+                (click)="siteEdit.ruralUrbanCode = rpimSite.siteRuralUrbanCode;"
+              >
+              </lc-rpim-data-copy>
+              <label for="ruralUrbanCode" class="bold no-bottom-margin"> Location Designation</label>
+              <select class="form-control" id="ruralUrbanCode"
+                      name="ruralUrbanCode"
+                      [(ngModel)]="siteEdit.ruralUrbanCode">
+                <option *ngFor="let ruralUrbanCode of siteRuralUrbanCodeList | orderBy:'description'"
+                        label="{{ruralUrbanCode.description}}" value="{{ruralUrbanCode.code}}"></option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.siteLandTotalAreaQuantity"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editRegionsForm && isDifferenceWithRpimLandArea(siteEdit.landArea.value) && !doesRpirDataContainError(rpimSite.siteLandTotalAreaQuantity) && !doesRpirDataContainError(rpimSite.siteLandTotalAreaUnitOfMeasureCode)"
+              (click)="updateLandAreaValue()"
+            >
+            </lc-rpim-data-copy>
+            <lc-number-input inputId="editLandArea" name="editLandArea" [isRequired]="false" label="Land Area"
+                             [minimumValue]="0" [maximumValue]="10000000" [step]=".01" [title]="'Land Area Value'"
+                             [placeholder]="'0'"
+                             [lcValue]="siteEdit.landArea.value" [(ngModel)]="siteEdit.landArea.value"
+                             #editLandArea="ngModel" (callback)="siteEdit.landArea.value=$event"></lc-number-input>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-loading-icon *ngIf="loadingMeasurementUnits"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingMeasurementUnits">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.siteLandTotalAreaUnitOfMeasureCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editRegionsForm && isDifferenceWithRpimLandAreaUnitofMeasure(siteEdit.landArea.uomCode) && !doesRpirDataContainError(rpimSite.siteLandTotalAreaUnitOfMeasureCode)"
+                (click)="siteEdit.landArea.uomCode = rpimSite.siteLandTotalAreaUnitOfMeasureCode;"
+              >
+              </lc-rpim-data-copy>
+              <label for="editLandUom" class="bold no-bottom-margin"> Land Unit of Measure</label>
+              <select class="form-control" id="editLandUom"
+                      name="editLandUom"
+                      [(ngModel)]="siteEdit.landArea.uomCode">
+                <option *ngFor="let measurementUnit of measurementUnits | orderBy:'name'"
+                        label="{{measurementUnit.name}}" value="{{measurementUnit.code}}"></option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="card mt-2" id="siteAddressCard">
+    <div class="card-header" id="siteAddressHeading">
+      <div class="row">
+        <div class="col-lg-6">
+          <a class="h5 text-dark pt-1 mb-0 mr-2 float-left" tabindex="0"
+             (click)="panelAddressCollapsed = !panelAddressCollapsed"
+             (keyup.enter)="panelAddressCollapsed = !panelAddressCollapsed">
+            <h3 class="h5 m-0 p-0"><span class="fas" [ngClass]="(panelAddressCollapsed) ? 'fa-caret-right':'fa-caret-down'"></span> Address</h3>
+          </a>
+        </div>
+        <div class="col-lg-6">
+          <div class="float-right">
+            <lc-button type="edit" classes="btn-sm" buttonId="editAddressButton"
+                       *ngIf="permissionService.checkElements(updateElement) && !newSite && !editingAddress"
+                       title="Edit Address"
+                       [isDisabled]="installationSiteService.loadingInstallationForSite || editingGeneral || editingRegion || !siteEdit.isRecordActive"
+                       (buttonClicked)="editAddressInformation()"></lc-button>
+            <lc-button buttonId="saveAddressButton"
+                       type="save" classes="btn-sm" title="Save Address Information"
+                       [isDisabled]="installationSiteService.loadingInstallationForSite" (buttonClicked)="saveSite()"
+                       *ngIf="editingAddress"></lc-button>
+            <lc-button buttonId="cancelAddressEditButton"
+                       classes="btn-sm"
+                       type="cancel" title="Cancel" [isDisabled]="false"
+                       (buttonClicked)="cancelAddressInfoEdit()"
+                       *ngIf="editingAddress"></lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body" id="siteAddressSection" [collapse]="panelAddressCollapsed" tabindex="0">
+      <div *ngIf="!newSite && !editingAddress">
+        <div class="row">
+          <div class="col-lg-3 col-md-3">
+
+            <lc-text-value [label]="'Addressee Title Name'"
+                           [value]="installationSiteService.currentSite.address.addresseeTitleName"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Street Number'"
+                           [value]="installationSiteService.currentSite.address.streetNumber"></lc-text-value>
+          </div>
+          <div class="col-lg-2 col-md-2">
+            <lc-text-value [label]="'Street Name'"
+                           [value]="installationSiteService.currentSite.address.streetName"></lc-text-value>
+          </div>
+          <div class="col-lg-2 col-md-2">
+            <lc-text-value [label]="'Street Type'"
+                           [value]="getAddressStreetTypeCode(installationSiteService.currentSite.address.streetTypeCode)"></lc-text-value>
+          </div>
+          <div class="col-lg-2 col-md-2" *ngIf="rpimSite">
+            <span class="float-right cursor-pointer">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                [popover]="popTemplateAddress"
+                tabindex="0"
+                triggers="hover focus">
+            Authoritative Data <span class="fas fa-info-circle"
+                                     [ngClass]="isDifferencesWithRpimAddress(installationSiteService.currentSite)?'text-warning':'text-secondary'"></span>
+            <label class="sr-only" *ngIf="isDifferencesWithRpimAddress(installationSiteService.currentSite)">Differences between the data</label>
+          </span>
+              <ng-template #popTemplateAddress let-message="message">
+                <div aria-live="polite">
+                  <span>data was last imported: {{rpimSite?._metadata?.modifiedDate | dmlesDate}}</span>
+                  <hr class="mt-sm-1 mb-sm-1">
+                  <strong>Addressee Title:</strong> {{rpimSite?.addresseeTitleName}}<br>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimStreetNumber(installationSiteService.currentSite.address?.streetNumber)}">
+                    Street Number:</strong> {{rpimSite?.addressStreetNumber}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimStreetNumber(installationSiteService.currentSite.address?.streetNumber)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimStreetName(installationSiteService.currentSite.address?.streetName)}">
+                    Street Name:</strong> {{rpimSite?.addressStreetName}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimStreetName(installationSiteService.currentSite.address?.streetName)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimStreetType(installationSiteService.currentSite.address?.streetTypeCode)}">
+                    Street Type:</strong> {{rpimSite?.addressStreetTypeCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimStreetType(installationSiteService.currentSite.address?.streetTypeCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimStreetPostDirection(installationSiteService.currentSite.address?.directionCode)}">
+                    Street Direction:</strong> {{rpimSite?.addressStreetPostdirectionCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimStreetPostDirection(installationSiteService.currentSite.address?.directionCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimStreetUnitNumber(installationSiteService.currentSite.address?.unitNumber)}">
+                    Unit Number:</strong> {{rpimSite?.addressUnitNumber}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimStreetUnitNumber(installationSiteService.currentSite.address?.unitNumber)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimSubdivisionCode(installationSiteService.currentSite.address?.primarySubdivisionCode)}">
+                    State or Country Primary Subdivision:</strong> {{rpimSite?.stateOrCountryPrimarySubdivisionCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimSubdivisionCode(installationSiteService.currentSite.address?.primarySubdivisionCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimAddressType(installationSiteService.currentSite.address?.addressTypeCode)}">
+                    Address Type:</strong> {{rpimSite?.addressTypeCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimAddressType(installationSiteService.currentSite.address?.addressTypeCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCityName(installationSiteService.currentSite.address?.city?.name)}">
+                    City:</strong> {{rpimSite?.cityName}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCityName(installationSiteService.currentSite.address?.city?.name)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCityCode(installationSiteService.currentSite.address?.city?.code)}">
+                    City Code:</strong> {{rpimSite?.cityCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCityCode(installationSiteService.currentSite.address?.city?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCountyName(installationSiteService.currentSite.address?.county?.name)}">
+                    County:</strong> {{rpimSite?.countyName}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCountyName(installationSiteService.currentSite.address?.county?.name)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCountyCode(installationSiteService.currentSite.address?.county?.code)}">
+                    County Code:</strong> {{rpimSite?.countyCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCountyCode(installationSiteService.currentSite.address?.county?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimState(installationSiteService.currentSite.address?.state?.name)}">
+                    State:</strong> {{rpimSite?.stateName}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimState(installationSiteService.currentSite.address?.state?.name)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCountry(installationSiteService.currentSite.address?.country?.name)}">
+                    Country:</strong> {{rpimSite?.countryName}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCountry(installationSiteService.currentSite.address?.country?.name)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCountryCode(installationSiteService.currentSite.address?.country?.code)}">
+                    Country Code:</strong> {{rpimSite?.countryCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCountryCode(installationSiteService.currentSite.address?.country?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimPostalCode(installationSiteService.currentSite.address?.postalCode)}">
+                    Postal Code:</strong> {{rpimSite?.postalCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimPostalCode(installationSiteService.currentSite.address?.postalCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimLocationDirections(installationSiteService.currentSite.address?.locationDirections)}">
+                    Location Directions:</strong> {{rpimSite?.locationDirectionsText}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimLocationDirections(installationSiteService.currentSite.address?.locationDirections)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimLatitude(installationSiteService.getLocationCoordinate(0))}">
+                    Latitude Coordinates:</strong> {{rpimSite?.siteLatitudeCoordinate}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimLatitude(installationSiteService.getLocationCoordinate(0))">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimLongitude(installationSiteService.getLocationCoordinate(1))}">
+                    Longitude Coordinates:</strong> {{rpimSite?.siteLongitudeCoordinate}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimLongitude(installationSiteService.getLocationCoordinate(1))">
+                  The data does not match the Authoritative data
+                </span>
+                </div>
+              </ng-template>
+            </span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Street Direction'"
+                           [value]="getAddressStreetDirectionCode(installationSiteService.currentSite.address?.directionCode)"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Unit Number'"
+                           [value]="installationSiteService.currentSite.address?.unitNumber"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'State or Country Primary Subdivision'"
+                           [value]="installationSiteService.currentSite.address?.primarySubdivisionCode"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Address Type'"
+                           [value]="getAddressTypeDescription(installationSiteService.currentSite.address?.addressTypeCode)"></lc-text-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'City'"
+                           [value]="installationSiteService.currentSite.address?.city?.name"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'County'"
+                           [value]="installationSiteService.currentSite.address?.county?.name"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'State'"
+                           [value]="installationSiteService.currentSite.address?.state?.name"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Country'"
+                           [value]="installationSiteService.currentSite.address?.country?.name"></lc-text-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Postal Code'"
+                           [value]="installationSiteService.currentSite.address?.postalCode"></lc-text-value>
+          </div>
+          <div class="col-lg-9 col-md-9">
+            <lc-text-value [label]="'Location Directions'"
+                           [value]="installationSiteService.currentSite.address?.locationDirections"></lc-text-value>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Latitude Coordinate'"
+                           [value]="installationSiteService.getLocationCoordinate(0)"></lc-text-value>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-text-value [label]="'Longitude Coordinate'"
+                           [value]="installationSiteService.getLocationCoordinate(1)"></lc-text-value>
+          </div>
+        </div>
+      </div>
+      <form #editAddressForm="ngForm" id="editAddressForm" name="editAddressForm" *ngIf="newSite || editingAddress">
+        <div class="form-row">
+
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.addresseeTitleName"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimAddresseeTitleName(siteEdit.address?.addresseeTitleName) && !doesRpirDataContainError(rpimSite.addresseeTitleName)"
+              (click)="siteEdit.address.addresseeTitleName = rpimSite.addresseeTitleName;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editAddresseeTitleName" name="editAddresseeTitleName" [isRequired]="false"
+                           label="Addressee Title Name" [charLimit]="100"
+                           [lcValue]="siteEdit.address.addresseeTitleName"
+                           [(ngModel)]="siteEdit.address.addresseeTitleName" #editAddresseeTitleName="ngModel"
+                           (callback)="siteEdit.address.addresseeTitleName=$event"></lc-text-input>
+          </div>
+
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.addressStreetNumber"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimStreetNumber(siteEdit.address?.streetNumber) && !doesRpirDataContainError(rpimSite.addressStreetNumber)"
+              (click)="siteEdit.address.streetNumber = rpimSite.addressStreetNumber;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editStreetNumber" name="editStreetNumber" [isRequired]="false" label="Street Number"
+                           [lcValue]="siteEdit.address.streetNumber" [(ngModel)]="siteEdit.address.streetNumber"
+                           #editStreetNumber="ngModel"
+                           (callback)="siteEdit.address.streetNumber=$event"></lc-text-input>
+          </div>
+          <div class="col-lg-2 col-md-2">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.addressStreetName"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimStreetName(siteEdit.address.streetName) && !doesRpirDataContainError(rpimSite.addressStreetName)"
+              (click)="siteEdit.address.streetName = rpimSite.addressStreetName;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editStreetName" name="editStreetName" [isRequired]="false" label="Street Name"
+                           [lcValue]="siteEdit.address.streetName" [(ngModel)]="siteEdit.address.streetName"
+                           #editStreetName="ngModel" (callback)="siteEdit.address.streetName=$event"></lc-text-input>
+          </div>
+          <div class="col-lg-2 col-md-2">
+            <lc-loading-icon *ngIf="loadingAddressStreetTypeCodes"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingAddressStreetTypeCodes">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.addressStreetTypeCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editingAddress && isDifferenceWithRpimStreetType(siteEdit.address.streetTypeCode) && !doesRpirDataContainError(rpimSite.addressStreetTypeCode)"
+                (click)="siteEdit.address.streetTypeCode = rpimSite.addressStreetTypeCode;"
+              >
+              </lc-rpim-data-copy>
+              <label for="editStreetType" class="bold no-bottom-margin"> Street Type</label>
+              <select class="form-control" id="editStreetType"
+                      name="editStreetType"
+                      [(ngModel)]="siteEdit.address.streetTypeCode">
+                <option *ngFor="let streetTypeCode of addressStreetTypeCodes | orderBy:'title'"
+                        label="{{streetTypeCode.title}}" value="{{streetTypeCode.code}}"></option>
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-2" *ngIf="rpimSite">
+            <span class="float-right cursor-pointer">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                [popover]="popTemplateAddress"
+                tabindex="0"
+                triggers="hover focus">
+            Authoritative Data <span class="fas fa-info-circle"
+                                     [ngClass]="isDifferencesWithRpimAddress(installationSiteService.currentSite)?'text-warning':'text-secondary'"></span>
+            <label class="sr-only" *ngIf="isDifferencesWithRpimAddress(installationSiteService.currentSite)">Differences between the data</label>
+          </span>
+              <ng-template #popTemplateAddress let-message="message">
+                <div aria-live="polite">
+                  <span>data was last imported: {{rpimSite?._metadata?.modifiedDate | dmlesDate}}</span>
+                  <hr class="mt-sm-1 mb-sm-1">
+                  <strong>Addressee Title:</strong> {{rpimSite?.addresseeTitleName}}<br>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimStreetNumber(installationSiteService.currentSite.address?.streetNumber)}">
+                    Street Number:</strong> {{rpimSite?.addressStreetNumber}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimStreetNumber(installationSiteService.currentSite.address?.streetNumber)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimStreetName(installationSiteService.currentSite.address?.streetName)}">
+                    Street Name:</strong> {{rpimSite?.addressStreetName}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimStreetName(installationSiteService.currentSite.address?.streetName)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimStreetType(installationSiteService.currentSite.address?.streetTypeCode)}">
+                    Street Type:</strong> {{rpimSite?.addressStreetTypeCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimStreetType(installationSiteService.currentSite.address?.streetTypeCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimStreetPostDirection(installationSiteService.currentSite.address?.directionCode)}">
+                    Street Direction:</strong> {{rpimSite?.addressStreetPostdirectionCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimStreetPostDirection(installationSiteService.currentSite.address?.directionCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimStreetUnitNumber(installationSiteService.currentSite.address?.unitNumber)}">
+                    Unit Number:</strong> {{rpimSite?.addressUnitNumber}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimStreetUnitNumber(installationSiteService.currentSite.address?.unitNumber)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimSubdivisionCode(installationSiteService.currentSite.address?.primarySubdivisionCode)}">
+                    State or Country Primary Subdivision:</strong> {{rpimSite?.stateOrCountryPrimarySubdivisionCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimSubdivisionCode(installationSiteService.currentSite.address?.primarySubdivisionCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimAddressType(installationSiteService.currentSite.address?.addressTypeCode)}">
+                    Address Type:</strong> {{rpimSite?.addressTypeCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimAddressType(installationSiteService.currentSite.address?.addressTypeCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCityName(installationSiteService.currentSite.address?.city?.name)}">
+                    City:</strong> {{rpimSite?.cityName}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCityName(installationSiteService.currentSite.address?.city?.name)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCityCode(installationSiteService.currentSite.address?.city?.code)}">
+                    City Code:</strong> {{rpimSite?.cityCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCityCode(installationSiteService.currentSite.address?.city?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCountyName(installationSiteService.currentSite.address?.county?.name)}">
+                    County:</strong> {{rpimSite?.countyName}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCountyName(installationSiteService.currentSite.address?.county?.name)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCountyCode(installationSiteService.currentSite.address?.county?.code)}">
+                    County Code:</strong> {{rpimSite?.countyCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCountyCode(installationSiteService.currentSite.address?.county?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimState(installationSiteService.currentSite.address?.state?.name)}">
+                    State:</strong> {{rpimSite?.stateName}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimState(installationSiteService.currentSite.address?.state?.name)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCountry(installationSiteService.currentSite.address?.country?.name)}">
+                    Country:</strong> {{rpimSite?.countryName}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCountry(installationSiteService.currentSite.address?.country?.name)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimCountryCode(installationSiteService.currentSite.address?.country?.code)}">
+                    Country Code:</strong> {{rpimSite?.countryCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimCountryCode(installationSiteService.currentSite.address?.country?.code)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimPostalCode(installationSiteService.currentSite.address?.postalCode)}">
+                    Postal Code:</strong> {{rpimSite?.postalCode}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimPostalCode(installationSiteService.currentSite.address?.postalCode)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimLocationDirections(installationSiteService.currentSite.address?.locationDirections)}">
+                    Location Directions:</strong> {{rpimSite?.locationDirectionsText}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimLocationDirections(installationSiteService.currentSite.address?.locationDirections)">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimLatitude(installationSiteService.getLocationCoordinate(0))}">
+                    Latitude Coordinates:</strong> {{rpimSite?.siteLatitudeCoordinate}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimLatitude(installationSiteService.getLocationCoordinate(0))">
+                  The data does not match the Authoritative data
+                </span>
+                  <strong
+                    [ngClass]="{'bg-warning':isDifferenceWithRpimLongitude(installationSiteService.getLocationCoordinate(1))}">
+                    Longitude Coordinates:</strong> {{rpimSite?.siteLongitudeCoordinate}}<br>
+                  <span class="sr-only"
+                        *ngIf="isDifferenceWithRpimLongitude(installationSiteService.getLocationCoordinate(1))">
+                  The data does not match the Authoritative data
+                </span>
+                </div>
+              </ng-template>
+            </span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-lg-3 col-md-3">
+            <lc-loading-icon *ngIf="loadingAddressStreetPostDirectionCodes"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingAddressStreetPostDirectionCodes">
+              <lc-rpim-data-copy
+                [popoverText]="rpimSite.addressStreetPostdirectionCode"
+                [element]="'real-property-rpim-data-view'"
+                *ngIf="editingAddress && isDifferenceWithRpimStreetPostDirection(siteEdit.address.directionCode) && !doesRpirDataContainError(rpimSite.addressStreetPostdirectionCode)"
+                (click)="siteEdit.address.directionCode = rpimSite.addressStreetPostdirectionCode;"
+              >
+              </lc-rpim-data-copy>
+              <label for="editDirection" class="bold no-bottom-margin"> Street Direction</label>
+              <select class="form-control" id="editDirection"
+                      name="editDirection"
+                      [(ngModel)]="siteEdit.address.directionCode">
+                <option *ngFor="let directionCode of addressStreetPostDirectionCodes | orderBy:'title'"
+                        label="{{directionCode.title}}" value="{{directionCode.code}}"></option>
+              </select>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.addressUnitNumber"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimStreetUnitNumber(siteEdit.address.unitNumber) && !doesRpirDataContainError(rpimSite.addressUnitNumber)"
+              (click)="siteEdit.address.unitNumber = rpimSite.addressUnitNumber;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editUnitNumber" name="editUnitNumber" [isRequired]="false" label="Unit Number"
+                           [lcValue]="siteEdit.address.unitNumber" [(ngModel)]="siteEdit.address.unitNumber"
+                           #editUnitNumber="ngModel" (callback)="siteEdit.address.unitNumber=$event"></lc-text-input>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.stateOrCountryPrimarySubdivisionCode"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimSubdivisionCode(siteEdit.address.primarySubdivisionCode) && !doesRpirDataContainError(rpimSite.stateOrCountryPrimarySubdivisionCode)"
+              (click)="siteEdit.address.primarySubdivisionCode = rpimSite.stateOrCountryPrimarySubdivisionCode;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editSubdivisionCode" name="editSubdivisionCode" [isRequired]="false"
+                           label="State or Country Primary Subdivision"
+                           [lcValue]="siteEdit.address.primarySubdivisionCode"
+                           [(ngModel)]="siteEdit.address.primarySubdivisionCode" #editSubdivisionCode="ngModel"
+                           (callback)="siteEdit.address.primarySubdivisionCode=$event"></lc-text-input>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.addressTypeCode"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimAddressType(siteEdit.address.addressTypeCode) && !doesRpirDataContainError(rpimSite.addressTypeCode)"
+              (click)="siteEdit.address.addressTypeCode = rpimSite.addressTypeCode;"
+            >
+            </lc-rpim-data-copy>
+            <label for="editTypeCode" class="bold no-bottom-margin"> Address Type</label>
+            <select class="form-control" id="editTypeCode" name="editTypeCode"
+                    title="Address Type" [(ngModel)]="siteEdit.address.addressTypeCode">
+              <option label="{{addrType.description}}" [ngValue]="addrType.code"
+                      *ngFor="let addrType of addressTypeCodes | orderBy:'code'">
+                {{addrType.code}}
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.cityName"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimCityName(siteEdit.address.city.name) && !doesRpirDataContainError(rpimSite.cityName)"
+              (click)="siteEdit.address.city.name = rpimSite.cityName;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editCity" name="editCity" [isRequired]="false" label="City"
+                           [lcValue]="siteEdit.address.city.name" [(ngModel)]="siteEdit.address.city.name"
+                           #editCity="ngModel" (callback)="siteEdit.address.city.name=$event"></lc-text-input>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.countyName"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimCountyName(siteEdit.address.county.name) && !doesRpirDataContainError(rpimSite.countyName)"
+              (click)="siteEdit.address.county.name = rpimSite.countyName;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editCounty" name="editCounty" [isRequired]="false" label="County"
+                           [lcValue]="siteEdit.address.county.name" [(ngModel)]="siteEdit.address.county.name"
+                           #editCounty="ngModel" (callback)="siteEdit.address.county.name=$event"></lc-text-input>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.stateName"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimState(siteEdit.address.state.name) && !doesRpirDataContainError(rpimSite.stateName)"
+              (click)="siteEdit.address.state.name = rpimSite.stateName;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editState" name="editState" [isRequired]="false" label="State"
+                           [lcValue]="siteEdit.address.state.name" [(ngModel)]="siteEdit.address.state.name"
+                           #editState="ngModel" (callback)="siteEdit.address.state.name=$event"></lc-text-input>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.countryName"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimCountry(siteEdit.address.country.name) && !doesRpirDataContainError(rpimSite.countryName)"
+              (click)="siteEdit.address.country.name = rpimSite.countryName;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editCountry" name="editCountry" [isRequired]="false" label="Country"
+                           [lcValue]="siteEdit.address.country.name" [(ngModel)]="siteEdit.address.country.name"
+                           #editCountry="ngModel" (callback)="siteEdit.address.country.name=$event"></lc-text-input>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.postalCode"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimPostalCode(siteEdit.address.postalCode) && !doesRpirDataContainError(rpimSite.postalCode)"
+              (click)="siteEdit.address.postalCode = rpimSite.postalCode;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editPostalCode" name="editPostalCode" [isRequired]="false" label="Postal Code"
+                           [lcValue]="siteEdit.address.postalCode" [(ngModel)]="siteEdit.address.postalCode"
+                           #editPostalCode="ngModel"
+                           (callback)="siteEdit.address.postalCode=$event"></lc-text-input>
+          </div>
+          <div class="col-lg-9 col-md-9">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.locationDirectionsText"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimLocationDirections(siteEdit.address.locationDirections) && !doesRpirDataContainError(rpimSite.locationDirectionsText)"
+              (click)="siteEdit.address.locationDirections = rpimSite.locationDirectionsText;"
+            >
+            </lc-rpim-data-copy>
+            <lc-text-input inputId="editLocationDirections" name="editLocationDirections" [isRequired]="false"
+                           label="Location Directions"
+                           [lcValue]="siteEdit.address.locationDirections"
+                           [(ngModel)]="siteEdit.address.locationDirections" #editLocationDirections="ngModel"
+                           (callback)="siteEdit.address.locationDirections=$event"></lc-text-input>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.siteLatitudeCoordinate"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimLatitude(siteEdit.geoLocation.coordinates[0]) && !doesRpirDataContainError(rpimSite.siteLatitudeCoordinate)"
+              (click)="siteEdit.geoLocation.coordinates[0] = rpimSite.siteLatitudeCoordinate;"
+            >
+            </lc-rpim-data-copy>
+            <lc-number-input
+              inputId="editLatitude"
+              name="editLatitude"
+              [isRequired]="false"
+              label="Latitude Coordinate"
+              [minimumValue]="-90"
+              [maximumValue]="90"
+              [step]=".00001"
+              [title]="'Latitude Coordinate (range -90 to 90)'"
+              [lcValue]="siteEdit.geoLocation.coordinates[0]"
+              [(ngModel)]="siteEdit.geoLocation.coordinates[0]"
+              #editLatitude="ngModel"
+              (callback)="siteEdit.geoLocation.coordinates[0]=convertToString($event)"
+              (quantityValid)="setLatitudeValid($event)">
+            </lc-number-input>
+          </div>
+          <div class="col-lg-3 col-md-3">
+            <lc-rpim-data-copy
+              [popoverText]="rpimSite.siteLongitudeCoordinate"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editingAddress && isDifferenceWithRpimLongitude(siteEdit.geoLocation.coordinates[1]) && !doesRpirDataContainError(rpimSite.siteLongitudeCoordinate)"
+              (click)="siteEdit.geoLocation.coordinates[1] = rpimSite.siteLongitudeCoordinate;"
+            >
+            </lc-rpim-data-copy>
+            <lc-number-input
+              inputId="editLongitude"
+              name="editLongitude"
+              [isRequired]="false"
+              label="Longitude Coordinate"
+              [minimumValue]="-180"
+              [maximumValue]="180"
+              [step]=".00001"
+              [title]="'Longitude Coordinate (range -180 to 180)'"
+              [lcValue]="siteEdit.geoLocation.coordinates[1]"
+              [(ngModel)]="siteEdit.geoLocation.coordinates[1]"
+              #editLongitude="ngModel"
+              (callback)="siteEdit.geoLocation.coordinates[1]=convertToString($event)"
+              (quantityValid)="setLongitudeValid($event)">
+            </lc-number-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="mt-2" *ngIf="!newSite">
+    <div class="card">
+      <div class="card-header" id="facilitiesForSiteHeading">
+        <div class="row">
+          <div class="col-lg-6">
+            <a class="h5 text-dark pt-1 mb-0 mr-2 float-left" tabindex="0"
+               (click)="panelFacilitiesForSiteCollapsed = !panelFacilitiesForSiteCollapsed"
+               (keyup.enter)="panelFacilitiesForSiteCollapsed = !panelFacilitiesForSiteCollapsed">
+              <h3 class="h5 m-0 p-0"><span class="fas" [ngClass]="(panelFacilitiesForSiteCollapsed) ? 'fa-caret-right':'fa-caret-down'"></span> Facilities</h3>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="card-body" [collapse]="panelFacilitiesForSiteCollapsed" tabindex="0">
+        <lc-data-wrapper
+          #facilitiesAtSiteWrapper
+          [settings]="facilitiesAtSiteWrapperSettings"
+          *lcElementChecker="'real-property-facility-view'"
+          (dataDisplayUpdated)="facilitiesDataDisplayUpdated($event)"
+          (refreshButtonClicked)="loadFacilitiesAtSite()"
+        >
+          <div class="table-responsive" tabindex="0">
+            <lc-loading-icon *ngIf="areFacilitiesLoading"></lc-loading-icon>
+            <table class="table table-hover table-striped table-sm m-0 table-clickable" *ngIf="!areFacilitiesLoading"
+                   [attr.aria-rowcount]="(facilitiesAtSiteWrapperComponent?.recordCount ? facilitiesAtSiteWrapperComponent.recordCount + 1 : 0)">
+              <thead>
+              <tr>
+                <th scope="col">Facility Name</th>
+                <th scope="col">Facility Number</th>
+                <th scope="col" title="Real Property Unique Identifier">RPUID</th>
+                <th scope="col">Date Built</th>
+                <th scope="col">Facility Type</th>
+                <th scope="col">Asset Type</th>
+                <th scope="col">Construction Type</th>
+                <th scope="col">Command Code</th>
+                <th scope="col">Service/Agency</th>
+                <th scope="col">Primary Measurement</th>
+                <th scope="col">Interest Type</th>
+                <th scope="col">Responsible Organization</th>
+                <th scope="col">Record Status</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr id="{{'facility' + i}}"
+                  *ngFor="let facilitySummary of currentFacilities; trackBy: trackActiveFacility; index as i"
+                  (click)="selectFacility(facilitySummary)"
+                  (keyup.enter)="selectFacility(facilitySummary)">
+                <td role="cell">{{facilitySummary.name}}</td>
+                <td role="cell">{{facilitySummary.facilityNumber}}</td>
+                <td role="cell">{{facilitySummary.facilityRpuid}}</td>
+                <td role="cell">{{facilitySummary.yearBuilt | dmlesDate }}</td>
+                <td role="cell">{{facilitySummary.facilityType}}</td>
+                <td role="cell">{{facilitySummary.assetType}}</td>
+                <td role="cell">{{facilitySummary.constructionType}}</td>
+                <td role="cell">{{facilitySummary.commandClaimantCode}}</td>
+                <td role="cell">{{facilitySummary.serviceAgencyName}}</td>
+                <td role="cell">{{facilitySummary.primaryUnitOfMeasureValue}} {{facilitySummary.primaryUnitOfMeasurEuomCode}}</td>
+                <td role="cell">{{facilitySummary.interestType}}</td>
+                <td role="cell">{{facilitySummary.managedByNodeRef?.name}}</td>
+                <td role="cell" [ngClass]="facilitySummary.isFacilityActive?'text-success':'text-danger'">
+                  {{facilitySummary.isFacilityActiveFormatted}}
+                </td>
+              </tr>
+              <tr *ngIf="currentFacilities === null || currentFacilities.length === 0">
+                <td colspan="13" class="text-center">No records found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+  <lc-message-box messageBoxId="siteHasActiveFacilitiesBox" #siteHasActiveFacilitiesBox
+                  message="This site is referenced in {{numberActiveFacilities}} active Facility record{{numberActiveFacilities > 1 ? 's' : ''}}. This record cannot be set to Inactive until all associated Facility records are set to Inactive. Select Close to continue."
+                  title="Set Inactive Warning"
+                  [configuration]="siteHasActiveFacilitiesBoxConfig"
+                  (buttonClicked)="confirmSiteHasActiveFacilitiesBoxShown($event)"></lc-message-box>
+  <lc-message-box messageBoxId="confirmSiteIsActiveBox" #confirmSiteIsActiveBox
+                  message="This record will be set to {{isRecordActive() ? 'Active' : 'Inactive'}}. Select Yes to continue."
+                  title="Set {{isRecordActive() ? 'Active' : 'Inactive'}} Warning"
+                  [configuration]="confirmSiteIsActiveBoxConfig"
+                  (buttonClicked)="confirmSiteInactive($event)"></lc-message-box>

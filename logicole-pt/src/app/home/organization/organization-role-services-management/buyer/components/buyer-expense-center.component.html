@@ -1,0 +1,123 @@
+<div id="accountExpenseCenterSection">
+  <lc-data-wrapper #expenseCenterListComponentWrapper
+                   [settings]="expenseCenterListWrapperSettings"
+                   [pagingSelections]="expenseCenterListPagingSelections"
+                   (dataDisplayUpdated)="expenseCentersDataDisplayUpdated($event)"
+                   (refreshButtonClicked)="loadExpenseCenters()"
+                   (headerButtonClicked)="onHeaderButtonClick($event)">
+    <div class="table-responsive" *ngIf="!isExpenseCentersLoading">
+      <label id="expenseCentersList" class="sr-only">Expense Centers</label>
+      <table class="table table-striped table-sm m-0" role="table"
+             [attr.aria-label]="expenseCenterListWrapperSettings.title"
+             [attr.aria-rowcount]="(expenseCenterListWrapperComponent.recordCount ? expenseCenterListWrapperComponent.recordCount + 1 : 0)">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Name</th>
+            <th scope="col" role="columnheader">Description</th>
+            <th scope="col" role="columnheader">Target</th>
+            <th scope="col" role="columnheader">Available Balance</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row" id="{{'expenseCenter' + i}}" *ngFor="let item of associatedExpenseCenters; index as i">
+            <td role="cell">{{item.name}}</td>
+            <td role="cell">{{item.description}}</td>
+            <td role="cell">{{item.target | currency}}</td>
+            <td role="cell">{{item.availableBalance | currency}}</td>
+          </tr>
+          <tr role="row" *ngIf="!isExpenseCentersLoading && (associatedExpenseCenters === null || associatedExpenseCenters.length === 0)">
+            <td colspan="4" role="cell">No records found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <lc-loading-icon *ngIf="isExpenseCentersLoading"></lc-loading-icon>
+  </lc-data-wrapper>
+  <div id="accountAddExpenseCenterSection" *ngIf="isAddingExpenseCenter">
+    <lc-data-wrapper #projectCenterListComponentWrapper
+                     [settings]="projectCenterListWrapperSettings"
+                     [pagingSelections]="expenseCenterListPagingSelections"
+                     (headerButtonClicked)="onHeaderButtonClick($event)">
+      <div class="table-responsive" *ngIf="!isExpenseCentersLoading">
+        <table class="table table-striped table-sm m-0" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Project Center Name</th>
+              <th scope="col" role="columnheader">Funding Source</th>
+              <th scope="col" role="columnheader">Expense Center Name
+                <span aria-hidden="true" class="text-danger"> *</span>
+              </th>
+              <th scope="col" role="columnheader">Description</th>
+              <th scope="col" role="columnheader">Fiscal Year</th>
+              <th scope="col" role="columnheader">Target</th>
+              <th scope="col" role="columnheader">Save</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row" *ngFor="let project of associatedProjectCenters; index as j;">
+              <td role="cell" *ngIf="newExpenseCenters[j]">
+                <input type="text" class="form-control bold"
+                       id="projectCenterName{{j}}" name="projectCenterName{{j}}"
+                       [attr.aria-label]="project.name" disabled
+                       value="{{project.name}}">
+              </td>
+              <td role="cell" *ngIf="filteredSourceRefsList">
+                <lc-dropdown *ngIf="filteredSourceRefsList[j]?.length > 1"
+                             inputId="editSourceRef{{j}}" name="editSourceRef{{j}}"
+                             label="Funding Source" placeHolder="Select a Funding Source"
+                             bindLabel='optionValue' loadingText="Loading ..." [loading]="loadingSourceRefs"
+                             [closeOnSelect]="true" [hideLabel]="true" [isRequired]="true" [multiple]="false"
+                             [searchUntilTermFound]="true" [virtualScroll]="true"
+                             [options]="fundingSourceRefLists[j]"
+                             (valueChange)="fundingSourceRefChange($event, j)"
+                             [(ngModel)]="selectedSourceRefs[j]">
+                </lc-dropdown>
+                <div *ngIf="newExpenseCenters[j]">
+                  <lc-sloa-line-display [sloa]="newExpenseCenters[j].fundingSourceRef.sloa"
+                                        [startFiscalYear]="newExpenseCenters[j].fundingSourceRef.startFiscalYear"
+                                        [endFiscalYear]="newExpenseCenters[j].fundingSourceRef.endFiscalYear">
+                  </lc-sloa-line-display>
+                </div>
+              </td>
+              <td role="cell">
+                <input type="text" class="form-control" required
+                       id="name{{j}}" name="name{{j}}" title="Name{{j}}"
+                       [attr.aria-label]="'Name'+j"
+                       [(ngModel)]="newExpenseCenters[j].name"/>
+              </td>
+              <td role="cell">
+                <input type="text" class="form-control"
+                       id="description{{j}}" name="description{{j}}" title="Description{{j}}"
+                       [attr.aria-label]="'Description'+j"
+                       [(ngModel)]="newExpenseCenters[j].description">
+              </td>
+              <td role="cell">
+                <input type="text" class="form-control"
+                       id="fiscalYear{{j}}" name="fiscalYear{{j}}" title="FiscalYear{{j}}"
+                       [attr.aria-label]="'FiscalYear'+j" required
+                       [(ngModel)]="newExpenseCenters[j].fiscalYear">
+              </td>
+              <td role="cell">
+                <lc-currency-input [(ngModel)]="newExpenseCenters[j].target"
+                                   label="Target{{j}}" title="Target{{j}}"
+                                   inputId="target{{j}}" name="target{{j}}"
+                                   [hideLabel]="true">
+                </lc-currency-input>
+              </td>
+              <td role="cell">
+                <button type="button" class="btn btn-success float-right"
+                        id="saveButtonBottom{{j}}" (click)="saveFundingChild(project.id, newExpenseCenters[j])"
+                        title="Add New Expense Center">
+                  <i aria-hidden="true" class="fas fa-save"></i> Save
+                </button>
+              </td>
+            </tr>
+            <tr role="row" *ngIf="associatedProjectCenters === null || associatedProjectCenters.length === 0">
+              <td colspan="7" role="cell">No project centers found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</div>

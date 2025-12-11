@@ -1,0 +1,67 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Equipment Software page loaded</span>
+  <lc-left-side-panel [panelWidth]="'400px'">
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="searchFacetsUpdated()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div class="container-fluid">
+    <div [ngStyle]="sidePanelService.leftOuterStyle">
+      <lc-search-input
+        [newButtonElementCheck]="createElement"
+        newButtonTitle="Click to create a new Equipment Software"
+        newButtonId="newEquipmentSoftware"
+        newButtonText="New"
+        inputId="newEquipmentSoftwareInput"
+        inputPlaceholder="Enter search criteria that describes the equipment software(s) you would like to see"
+        [inputSearchText]="searchInput"
+        (newCallback)="createNewEquipmentSoftware()"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+      <div class="mt-2" *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><i class="fas fa-info-circle"></i> {{maxRecordInfoMessage}}</p>
+        <lc-data-wrapper #equipmentSoftwareSearchResultsWrapper
+                         [settings]="equipmentSoftwareSearchResultsWrapperSettings"
+                         [pagingSelections]="equipmentSoftwarePagingSelections"
+                         [isLoading]="isSearchingSoftwareRecord"
+                         (dataDisplayUpdated)="assetGroupsRecordDataUpdated($event)"
+                         (refreshButtonClicked)="executeSearch()">
+          <table id="assetGroupTable" class="table table-striped table-sm m-0" role="table">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Nomenclature</th>
+              <th role="columnheader" scope="col">Organization</th>
+              <th role="columnheader" scope="col">Company</th>
+              <th role="columnheader" scope="col">Version</th>
+              <th role="columnheader" scope="col">Type</th>
+              <th role="columnheader" scope="col">Operating System</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" *ngFor="let record of medicalEquipmentService.softwareSearchResults; trackBy: trackById; index as i" id="{{'assetGroupRecord' + i}}">
+              <td role="cell">
+                <a href="javascript:void(0);"
+                   title="View Equipment Software details"
+                   (click)="viewSoftwareDetails(record)">
+                  {{record.softwareNomenclatureRef?.name}}
+                </a>
+              </td>
+              <td role="cell">{{record.ownedByNodeRef?.name}}</td>
+              <td role="cell">{{record.softwareCompanyRef?.name}}</td>
+              <td role="cell">{{record.version}}</td>
+              <td role="cell">{{record.softwareType}}</td>
+              <td role="cell">{{record.operatingSystemRef?.name}}</td>
+            </tr>
+            <tr *ngIf="medicalEquipmentService.softwareSearchResults === null || medicalEquipmentService.softwareSearchResults.length === 0">
+              <td colspan="6" align="center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

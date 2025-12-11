@@ -1,0 +1,33 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Real Property Drawings page loaded</span>
+
+  <lc-left-side-panel id="drawingManagementLeftSidePanel" panelWidth="400px">
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="getDrawingSummarySearchResultsAndAggregations()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <lc-search-input
+        inputId="drawingSearchInput"
+        inputPlaceholder="Enter search text for Facility Name, Facility Number, Floor Number, Floor Name, Floor Description, Site Name, or Drawing Name"
+        [inputSearchText]="searchText"
+        (searchCallback)="executeSearch($event)"
+        (clearCallback)="clearSearchInput()">
+      </lc-search-input>
+
+      <div class="mt-2 ml-0" *ngIf="searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage.length > 0" class="mt-1 mb-1"><span class="fas fa-info-circle"></span> {{maxRecordInfoMessage}}</p>
+        <lc-drawing-management-table
+            #drawingManagementTableComponent
+            [isLoading]="isLoading"
+            [allDrawingSummaries]="allDrawingSummaries"
+            (refreshClicked)="executeSearch(searchText)">
+        </lc-drawing-management-table>
+      </div>
+    </div>
+  </div>
+</ui-view>

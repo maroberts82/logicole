@@ -1,0 +1,157 @@
+<ui-view>
+  <form #siteCatalogSearchForm="ngForm">
+    <div class="card">
+      <div class="card-header">
+        <span class="h4">Site Catalog Search</span>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-sm-4">
+            <div class="form-group">
+              <lc-select-input inputId="searchType"
+                               label="Search Type"
+                               [(ngModel)]="searchType"
+                               name="searchType"
+                               [options]="searchTypeOptions"
+                               [optionsAsValueAndText]="true"
+                               (valueChange)="clearSearchFields()"></lc-select-input>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="form-group">
+              <lc-text-input inputId="searchField1"
+                             [isRequired]="true"
+                             [label]="getSearchField1Label()"
+                             [(ngModel)]="searchField1" name="searchField1"></lc-text-input>
+            </div>
+          </div>
+          <div class="col-sm-4" *ngIf="showSearchField2()">
+            <div class="form-group">
+              <lc-text-input inputId="searchField2"
+                             [isRequired]="true"
+                             [label]="getSearchField2Label()"
+                             [(ngModel)]="searchField2" name="searchField2"></lc-text-input>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="float-right">
+          <lc-button buttonId="searchButton"
+                     type="search"
+                     (buttonClicked)="onSearchButtonClicked()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="card mt-2" *ngIf="showLinkResultsPanel()">
+    <div class="card-header">
+      <span class="h4">Results</span>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-sm-12">
+          <h5 class="bold" [ngClass]="getLinkResultTextColor()">{{getLinkResultStatusMessage()}}</h5>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-12">
+          <ul>
+            <li *ngFor="let msg of linkOperationResult.messages; index as i" id="manageSiteRecordLinkageLinkOperationsResult{{i}}"
+                [ngClass]="getLinkResultTextColor()">{{ msg }}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="float-right">
+        <lc-button buttonId="closeResultsButton"
+                   type="other"
+                   text="Close"
+                   title="Close this results panel"
+                   (buttonClicked)="onCloseResultsButtonClicked()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-2" *ngIf="showEditPanel()">
+    <div class="card-header">
+      <span class="h4">{{getEditPanelHeading()}}</span>
+    </div>
+    <div class="card-body">
+      <div class="row" *ngIf="updatedEnterpriseProductIdentifierExists === false">
+        <div class="col-sm-12 bold text-danger">
+          Enterprise Product Identifier '{{ updatedEnterpriseProductIdentifier }}' does not exist in ABi Staging.
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-12">
+          <div class="form-group">
+            <lc-text-input inputId="updatedEnterpriseProductIdentifier"
+                           label="Enterprise Product Identifier"
+                           placeholder="Enter an Enterprise Product Identifier for the selected records"
+                           [(ngModel)]="updatedEnterpriseProductIdentifier"
+                           (callback)="onUpdatedEnterpriseProductIdentifierChanged()"></lc-text-input>
+          </div>
+        </div>
+      </div>
+      <div class="float-right">
+        <lc-button buttonId="updateButton"
+                   type="save"
+                   title="Click to update the Enterprise Product Identifier on the selected records"
+                   [titleAsTooltip]="true"
+                   (buttonClicked)="onUpdateEnterpriseProductIdentifierClicked()">
+        </lc-button>
+        <lc-button buttonId="removeButton"
+                   type="delete"
+                   text="Remove Enterprise Product Identifier"
+                   title="Click to remove the Enterprise Product Identifier from the selected records"
+                   [titleAsTooltip]="true"
+                   (buttonClicked)="onRemoveEnterpriseProductIdentifierClicked()">
+        </lc-button>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2">
+    <lc-data-wrapper #siteCatalogDataWrapper [settings]="siteCatalogDataWrapperSettings"
+                     [isLoading]="showLoadingIcon"
+                     (dataDisplayUpdated)="dataUpdated($event)"
+                     (headerButtonClicked)="headerButtonClicked($event)">
+      <div class="table-responsive" tabindex="0">
+        <table #siteRecordTable class="table table-striped table-hover table-clickable">
+          <thead>
+          <tr>
+            <th scope="col">Enterprise Product Identifier</th>
+            <th scope="col">Short Item Description</th>
+            <th scope="col">Manufacturer Name</th>
+            <th scope="col">Manufacturer Catalog Number</th>
+            <th scope="col">NDC</th>
+            <th scope="col">MMC ID</th>
+            <th scope="col">Enterprise Item ID</th>
+            <th scope="col">Pack Code/Qty</th>
+            <th scope="col">Delete Indicator</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr #row *ngFor="let record of siteCatalogData" id="manageSiteRecordLinkageSiteCatalogData{{record.enterpriseProductIdentifier}}" (click)="clickRow(row, record)"
+              (keyup.enter)="clickRow(row, record)" tabindex="0">
+            <td>{{record.enterpriseProductIdentifier}}</td>
+            <td>{{record.shortItemDesc}}</td>
+            <td>{{record.manufacturerNm}}</td>
+            <td>{{record.manufCatNum}}</td>
+            <td>{{record.ndc}}</td>
+            <td>{{record.productSeqId}}</td>
+            <td>{{record.enterpriseItemIdentifier}}</td>
+            <td>{{getPackageInfo(record.sources)}}</td>
+            <td>{{record.deleteInd}}</td>
+          </tr>
+          <tr *ngIf="siteCatalogData === null || siteCatalogData.length === 0">
+            <td colspan="9" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

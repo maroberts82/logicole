@@ -1,0 +1,75 @@
+<ui-view>
+  <div class="card">
+    <div class="card-header">
+      <h5>{{headerText}}</h5>
+      <lc-readonly-label-value
+        class="font-weight-bold"
+        [label]="'Organization'"
+        [value]="organizationService.selectedOrganization.name"></lc-readonly-label-value>
+    </div>
+    <div class="card-body">
+      <form
+        #consumerAddUpdateForm="ngForm"
+        id="consumerAddUpdateForm"
+        name="consumerAddUpdateForm">
+        <div class="form-group">
+          <div class="row">
+            <div class="col-sm">
+              <lc-dropdown
+                [options]="scopes"
+                inputId="consumerScopesList"
+                label="Scope"
+                placeHolder="Choose Scope"
+                name="scopeSelector"
+                [bindLabel]="'scope'"
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [searchUntilTermFound]="false"
+                [virtualScroll]="false"
+                [(ngModel)]="organizationService.selectedConsumer.scope"></lc-dropdown>
+            </div>
+            <div class="col-sm">
+              <lc-dropdown
+                [options]="providers"
+                inputId="providerList"
+                label="Providers"
+                placeHolder="Choose provider"
+                name="providerSelector"
+                [bindLabel]="'name'"
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [searchUntilTermFound]="false"
+                [virtualScroll]="false"
+                (valueChange)="setProviderRef($event)"
+                [(ngModel)]="this.organizationService.selectedConsumer.providerRef"></lc-dropdown>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-lg">
+              <lc-readonly-label-value class="margin-10-ew" [value]="providerOrganizationDisplayText" [label]="'Provider Organization'">
+              </lc-readonly-label-value>
+              <lc-button *ngIf="hasOrgRefAssigned()" buttonId="deleteOrganizationRef" type="delete" class="float-left"
+                         text="Remove Organization" (buttonClicked)="removeAssignedOrganization()"></lc-button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-lg">
+              <lc-org-finder
+                (orgFoundEmitter)="onOrgFound($event)" [expandFindTxt]="'Expand Find an Organization [-]'"
+                [collapseFindTxt]="'Collapse Find an Organization [-]'"
+                aria-label="Add or update a provider organization"
+              ></lc-org-finder>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="cancelButton" type="cancel" (buttonClicked)="cancelAddConsumer()" title="Cancel"></lc-button>
+      <lc-button buttonId="saveButton" type="save" classes="float-right" (buttonClicked)="saveConsumer()"
+                 title="Save Consumer"></lc-button>
+    </div>
+  </div>
+</ui-view>

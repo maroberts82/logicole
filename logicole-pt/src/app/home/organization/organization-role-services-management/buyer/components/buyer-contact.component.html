@@ -1,0 +1,201 @@
+<lc-expand-collapse
+        [collapsed]="collapsed"
+        [id]="'customerDetailsContactsSection'"
+        headerTitle='Contacts'>
+  <div header="customerDetailsContactsHeader">
+    <div  *ngIf="buyerService.contactSectionEditable">
+      <lc-button type="new"
+                 [isDisabled]="buyerService.confirmingDelete"
+                 title="Add an item to the list"
+                 ariaLabel="Add"
+                 [text]="'Add'"
+                 classes="btn-sm float-left"
+                 [titleAsTooltip]="true"
+                 buttonId="addContactButton"
+                 *ngIf="buyerService.contactSectionEditable"
+                 (buttonClicked)="buyerService.addBuyerContact()"></lc-button>
+    </div>
+    <div class="d-flex justify-content-end">
+      <lc-button type="edit"
+                 [isDisabled]="buyerService.confirmingDelete || buyerService.informationSectionEditable || buyerService.associatedBuyerAccountsSectionEditable || buyerService.addressSectionEditable"
+                 title="Edit this section"
+                 ariaLabel="Edit"
+                 classes="btn-sm float-right"
+                 [titleAsTooltip]="true"
+                 buttonId="contactEditButton"
+                 *ngIf="buyerService.isAccountContactFormEnabled && !buyerService.contactSectionEditable"
+                 (buttonClicked)="goToContactEditMode()"></lc-button>
+      <lc-button buttonId="saveContactButton"
+                 title="Save this section"
+                 ariaLabel="Save"
+                 classes="btn-sm float-right"
+                 type="save"
+                 [titleAsTooltip]="true"
+                 [isDisabled]="buyerService.confirmingDelete"
+                 *ngIf="buyerService.contactSectionEditable"
+                 (buttonClicked)="saveContactSection()"></lc-button>
+      <lc-button buttonId="cancelContactButton"
+                 title="Cancel editing this section"
+                 ariaLabel="Cancel"
+                 classes="btn-sm float-right"
+                 type="cancel"
+                 [titleAsTooltip]="true"
+                 [isDisabled]="buyerService.confirmingDelete"
+                 *ngIf="buyerService.contactSectionEditable"
+                 (buttonClicked)="cancelContactEdit()"></lc-button>
+    </div>
+  </div>
+  <div section>
+    <form #contactForm="ngForm">
+      <div id="customerContact">
+        <div class="card-body" *ngIf="!buyerService.contactSectionEditable">
+          <div class="card">
+            <p class="m-2" *ngIf="buyerService.currentBuyer.Contact.length ==0">No Contacts</p>
+            <div class="card-body border" [ngClass]="{'border-primary':contact.isDefault}" *ngFor="let contact of buyerService.currentBuyer.Contact| orderBy:'-isDefault'; let i = index">
+              <div>
+                {{contact.title}} {{contact.firstName}} {{contact.lastName}} <i *ngIf="contact.dutyTitle">- {{contact.dutyTitle}}</i>
+                <span *ngIf="contact.isDefault" class="float-right text-primary"><i class="fas fa-star"></i> Default Contact
+              <div class="sr-only">Default Contact</div>
+              </span>
+              </div>
+              <div aria-label="Contact email and website">{{contact.email}} <i *ngIf="contact.website">- <a target="_blank" href="{{(contact.website.toLowerCase().indexOf('https') > -1 ? contact.website : 'https://'+contact.website)}}">{{contact.website}}</a></i>
+              </div>
+              <div aria-label="Contact phone numbers">
+                <div *ngIf="buyerService.getWorkPhone(contact)">(Work) {{buyerService.getWorkPhone(contact)}}</div><div *ngIf="buyerService.getMobilePhone(contact)">(Mobile) {{buyerService.getMobilePhone(contact)}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="buyerService.contactSectionEditable">
+          <div *ngFor="let contact of buyerService.currentBuyer.Contact; let i = index">
+            <div class="card-body" id="{{'contact'+i}}">
+              <div class="card">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-sm-2">
+                      <lc-switch
+                              switchId="isDefaultContactSwitch{{i}}" name="isDefaultContactSwitch{{i}}"
+                              [classes]="'bold'"
+                              [(ngModel)]="contact.isDefault" ngDefaultControl
+                              [lcValue]="contact.isDefault"
+                              [label]="'Default Contact'"
+                              [skipTabEmit]="true"
+                              (valueChange)="buyerService.setDefaultContact(contact)"
+                              tooltip="Is this the default contact for this Customer Account?"
+                              [isDisabled]="!buyerService.contactSectionEditable">
+                      </lc-switch>
+                    </div>
+                    <div class="col-sm-10">
+                      <lc-button classes="float-right"
+                                 type="delete"
+                                 text=""
+                                 [isDisabled]="!buyerService.contactSectionEditable && !buyerService.confirmingDelete"
+                                 (click)="buyerService.removeContact(contact)"
+                                 [buttonId]="'contactRemoveButton'+i"
+                                 [title]="'Remove this contact from the list'">
+                      </lc-button>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-sm-3">
+                      <div class='form-group'>
+                        <lc-dropdown
+                                bindLabel='name'
+                                inputId="contactTitle{{i}}"
+                                label="Title"
+                                name="contactTitle{{i}}"
+                                placeHolder='Choose A Title'
+                                [closeOnSelect]="true"
+                                [isRequired]="false"
+                                [multiple]="false"
+                                [addTag]="true"
+                                [options]="titleOptions"
+                                [searchUntilTermFound]="true"
+                                [virtualScroll]="true"
+                                [(ngModel)]="buyerService.currentBuyer.Contact[i].title">
+                        </lc-dropdown>
+                      </div>
+                    </div>
+                    <div class="col-sm-3">
+                      <div class='form-group'>
+                        <lc-text-input inputId="contactFirstName{{i}}"
+                                       name="contactFirstName{{i}}"
+                                       [isRequired]="true"
+                                       label="First Name"
+                                       [title]="'The first name of the contact'"
+                                       [(ngModel)]="buyerService.currentBuyer.Contact[i].firstName">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                    <div class="col-sm-3">
+                      <div class='form-group'>
+                        <lc-text-input inputId="contactLastName{{i}}"
+                                       name="contactLastName{{i}}"
+                                       [isRequired]="true"
+                                       label="Last Name"
+                                       [title]="'The last name of the contact'"
+                                       [(ngModel)]="buyerService.currentBuyer.Contact[i].lastName">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                    <div class="col-sm-3">
+                      <div class='form-group'>
+                        <lc-text-input inputId="contactDutyTitle{{i}}"
+                                       name="contactDutyTitle{{i}}"
+                                       [isRequired]="false"
+                                       label="Duty Title"
+                                       [title]="'Description of the ordering responsibilities of this contact'"
+                                       [placeholder]="'Equipment Custodian or Supply Custodian'"
+                                       [(ngModel)]="buyerService.currentBuyer.Contact[i].dutyTitle">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-sm-3">
+                      <div class='form-group'>
+                        <lc-email-input inputId="contactEmail{{i}}"
+                                        name="contactEmail{{i}}"
+                                        [isRequired]="false"
+                                        label="Email"
+                                        [isReadOnly]="!buyerService.contactSectionEditable"
+                                        [placeholder]="'user@example.gov'"
+                                        [title]="'The email address of the contact'"
+                                        [(ngModel)]="buyerService.currentBuyer.Contact[i].email">
+                        </lc-email-input>
+                      </div>
+                    </div>
+                    <div class="col-sm-3">
+                      <div class='form-group'>
+                        <lc-text-input inputId="contactPhone{{i}}"
+                                       name="contactPhone{{i}}"
+                                       [isRequired]="false"
+                                       label="Work Phone"
+                                       [isReadOnly]="!buyerService.contactSectionEditable"
+                                       [title]="'The work phone number of the contact'"
+                                       [(ngModel)]="buyerService.currentBuyer.Contact[i].selectedWorkPhone">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                    <div class="col-sm-3">
+                      <div class='form-group'>
+                        <lc-text-input inputId="contactMobile{{i}}"
+                                       name="contactMobile{{i}}"
+                                       [isRequired]="false"
+                                       label="Mobile Phone"
+                                       [isReadOnly]="!buyerService.contactSectionEditable"
+                                       [title]="'The mobile phone number of the contact'"
+                                       [(ngModel)]="buyerService.currentBuyer.Contact[i].selectedMobilePhone">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

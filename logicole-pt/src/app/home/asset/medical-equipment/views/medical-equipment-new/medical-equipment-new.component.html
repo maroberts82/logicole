@@ -1,0 +1,375 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Medical Equipment Gain page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="2">
+      <span class="h4" tabindex="0"><i class="fas fa-box-open"></i> Medical Equipment Gain</span>
+    </div>
+    <div class="card-body">
+      <form #newMedicalEquipmentForm="ngForm" id="newMedicalEquipmentForm" name="newMedicalEquipmentForm">
+        <div class="card">
+          <div class="card-header">
+            <span class="h5">Gain Information</span>
+          </div>
+          <div class="card-body">
+            <div class="row mb-2">
+              <div class="col-4 form-group">
+                <lc-dropdown
+                  inputId="eventType"
+                  name="eventType"
+                  label="Transaction Reason"
+                  placeHolder='Select a Reason'
+                  loadingText="Loading ..."
+                  bindLabel="reasonText"
+                  bindValue="id"
+                  [options]="transactionReasons"
+                  [loading]="isLoadingReasons"
+                  [closeOnSelect]="true"
+                  [isRequired]="true"
+                  [(ngModel)]="selectedTransactionReason"
+                  (valueChange)="onTransactionReasonChange($event)">
+                </lc-dropdown>
+              </div>
+              <div class="col-2 form-group" *ngIf="showReturnDate">
+                <lc-date-input
+                  inputId="returnDate"
+                  name="'returnDate"
+                  label="Return Date"
+                  [isRequired]="selectedTransactionReason.reasonCode !== 'CEG' && selectedTransactionReason.reasonCode !== 'LEG'"
+                  [minDate]="minDate"
+                  [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.generalInformation.returnDate"
+                  (callback)="onReturnDateChange($event)">
+                </lc-date-input>
+              </div>
+              <div class="col-3 form-group"  *ngIf="showContractPoNum">
+                <lc-text-input inputId="contractPurchaseOrderNumber"
+                               label="Contract/Purchase Order Number"
+                               name="contractPurchaseOrderNumber"
+                               isRequired="true"
+                               ngDefaultControl
+                               [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.generalInformation.contractPurchaseOrderNumber"
+                               (callback)="onContractPurchaseOrderNumberChange($event)">
+                </lc-text-input>
+              </div>
+            </div>
+            <div class="row">
+              <div class="form-group col">
+                <lc-equipment-item-search
+                  (productSelected)="onItemChange($event)">
+                </lc-equipment-item-search>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-3 form-group">
+                <lc-dropdown
+                  inputId="equipmentType"
+                  name="equipmentType"
+                  label="Equipment Type"
+                  placeHolder='Select an Equipment Type'
+                  loadingText="Loading ..."
+                  bindLabel="text"
+                  bindValue="text"
+                  [options]="meEquipmentTypes"
+                  [loading]="isLoadingMEEquipmentTypes"
+                  [isRequired]="true"
+                  [closeOnSelect]="true"
+                  [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.system.systemType"
+                  (valueChange)="onEquipmentTypeChange($event)">
+                </lc-dropdown>
+              </div>
+              <div class="col-1 form-group">
+                <lc-number-formatted-input
+                  inputId="quantity"
+                  name="quantity"
+                  label="Quantity"
+                  title="The equipment quantity."
+                  [isRequired]="true"
+                  [min]="1"
+                  [max]="750"
+                  [maxDecimalPlaces]="0"
+                  [(ngModel)]="quantity"
+                  onkeydown="if(event.key==='.' || event.key===',' || event.key===' '){event.preventDefault();}"
+                  (ngModelChange)="onQuantityChanged()">
+                </lc-number-formatted-input>
+              </div>
+              <div class="col-3 form-group" *ngIf="showSystemECNList">
+                <lc-dropdown
+                  inputId="systemEquipmentControlNumber"
+                  name="systemEquipmentControlNumber"
+                  label="System ECN"
+                  placeHolder='Select a System ECN'
+                  loadingText="Loading ..."
+                  bindLabel="text"
+                  bindValue="value"
+                  [options]="systemECNOptions"
+                  [loading]="isLoadingSystemECNList"
+                  [closeOnSelect]="true"
+                  [isRequired]="true"
+                  [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.system.systemEquipmentControlNumber"
+                  (valueChange)="onSystemEquipmentControlNumberChange($event)">
+                </lc-dropdown>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-6 form-group">
+                <lc-text-area-input
+                  name="remarks"
+                  inputId="remarks"
+                  label="Remarks"
+                  title="Enter remarks"
+                  [charLimit]="200"
+                  [(ngModel)]="remarks"
+                  [isReadOnly]="false"
+                  [rows]="5">
+                </lc-text-area-input>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card mt-2">
+          <div class="card-header">
+            <span class="h5">Gain Details</span>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-3 form-group">
+                <lc-dropdown
+                  inputId="customer"
+                  name="customer"
+                  label="Customer"
+                  placeHolder='Select a Customer'
+                  loadingText="Loading ..."
+                  bindLabel="orgIdAndName"
+                  [options]="customers"
+                  [loading]="isLoadingCustomer"
+                  [closeOnSelect]="true"
+                  [isRequired]="true"
+                  [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.customerRef"
+                  (valueChange)="onCustomerChange($event)">
+                </lc-dropdown>
+              </div>
+              <div class="col-2 form-group">
+                <lc-date-input
+                  inputId="acquisitionDate"
+                  name="'acquisitionDate"
+                  label="Acquisition Date"
+                  [maxDate]="maxDate"
+                  [(ngModel)]="medicalEquipmentService.selectedEquipment.acquisitionInformation.acquisitionDate"
+                  [ngModelOptions]="{standalone: true}"
+                  (callback)="onAcquisitionDateChange($event)">
+                </lc-date-input>
+              </div>
+              <div class="col-2 form-group">
+                <lc-currency-input
+                  inputId="acquisitionCost"
+                  name="acquisitionCost"
+                  label="Acquisition Cost"
+                  isRequired="true"
+                  [(ngModel)]="medicalEquipmentService.selectedEquipment.acquisitionInformation.acquisitionCost"
+                  (callback)="setIsAccumulatedDepreciationActive($event)">
+                </lc-currency-input>
+              </div>
+              <div *ngIf="isAccumulatedDepreciationActive" class="col-2 form-group">
+                <lc-currency-input
+                  inputId="accumulatedDepreciation"
+                  label="Accumulated Depreciation"
+                  name="accumulatedDepreciation"
+                  title="The accumulated depreciation."
+                  [min]="0"
+                  [max]="medicalEquipmentService.selectedEquipment.acquisitionInformation.acquisitionCost"
+                  [(ngModel)]="medicalEquipmentService.selectedEquipment.acquisitionInformation.accumulatedDepreciation">
+                </lc-currency-input>
+              </div>
+              <div class="col">
+                <pagination *ngIf="quantity > 1"
+                            [boundaryLinks]="true"
+                            [totalItems]="medicalEquipmentService.selectedEquipments.length"
+                            [maxSize]="5"
+                            [rotate]="true"
+                            (pageChanged)="onPageChanged($event.page-1)"
+                            [itemsPerPage]="1"
+                            previousText="&lsaquo;"
+                            nextText="&rsaquo;"
+                            firstText="&laquo;"
+                            lastText="&raquo;"
+                            class="float-right mb-0 mr-5">
+                </pagination>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-3 form-group">
+                <lc-dropdown
+                  inputId="fundCategory"
+                  name="fundCategory"
+                  label="Fund Category"
+                  placeHolder='Select a Fund Category'
+                  loadingText="Loading ..."
+                  bindLabel="commodityClassName"
+                  [options]="fundCategoryList"
+                  [loading]="isLoadingFundCategoryList"
+                  [isRequired]="true"
+                  [closeOnSelect]="true"
+                  [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.generalInformation.commodityCodeRef"
+                  (valueChange)="onFundCategoryChange($event)">
+                </lc-dropdown>
+              </div>
+              <div class="col-3 form-group">
+                <lc-dropdown
+                  inputId="acquisitionFundCode"
+                  name="acquisitionFundCode"
+                  label="Acquisition Fund Code"
+                  placeHolder='Select an Acquisition Fund Code'
+                  loadingText="Loading ..."
+                  bindLabel="codeAndDescription"
+                  [options]="acquisitionFundCodeList"
+                  [loading]="isLoadingAcquisitionFundCodeList"
+                  [isRequired]="true"
+                  [closeOnSelect]="true"
+                  [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.generalInformation.acquisitionFundCodeRef"
+                  (valueChange)="onAcquisitionFundChange($event)">
+                </lc-dropdown>
+              </div>
+              <div class="col-3 form-group">
+                <lc-dropdown
+                  inputId="manufacturer"
+                  name="manufacturer"
+                  label="Manufacturer"
+                  placeHolder='Select a Manufacturer'
+                  loadingText="Loading ..."
+                  bindLabel="manufacturerNameCode"
+                  [options]="manufacturerRefOptions"
+                  [loading]="isLoadingManufacturerRefs"
+                  [isRequired]="true"
+                  [closeOnSelect]="true"
+                  [virtualScroll]="true"
+                  [searchUntilTermFound]="true"
+                  [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.generalInformation.manufacturerRef"
+                  (valueChange)="onManufacturerChange($event)">
+                </lc-dropdown>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-2 form-group">
+                <lc-text-input inputId="nameplateManufacturer"
+                               label="Nameplate Manufacturer"
+                               name="nameplateManufacturer"
+                               isRequired="true"
+                               ngDefaultControl
+                               [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.generalInformation.nameplateManufacturer"
+                               (callback)="onNameplateManufacturerChange($event)">
+                </lc-text-input>
+              </div>
+              <div class="col-2 form-group">
+                <lc-text-input inputId="nameplateModel"
+                               label="Nameplate Model"
+                               name="nameplateModel"
+                               isRequired="true"
+                               ngDefaultControl
+                               [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.generalInformation.nameplateModelNumber"
+                               (callback)="onNameplateModelChange($event)">
+                </lc-text-input>
+              </div>
+              <div class="col-2 form-group">
+                <lc-text-input inputId="manufacturerSerialNumber"
+                               label="Serial Number"
+                               name="manufacturerSerialNumber"
+                               isRequired="true"
+                               ngDefaultControl
+                               [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.generalInformation.manufacturerSerial">
+                </lc-text-input>
+              </div>
+              <div class="col-3 form-group" *ngIf="showReceivedFromDocument">
+                <lc-text-input inputId="receivedFromDocumentNumber"
+                               label="Received From Document Number"
+                               name="receivedFromDocumentNumber"
+                               isRequired="true"
+                               ngDefaultControl
+                               [(ngModel)]="medicalEquipmentService.selectedEquipment.medicalEquipmentAsset.generalInformation.receivedFromDocumentNumber"
+                               (callback)="onReceivedFromDocumentChange($event)">
+                </lc-text-input>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="backButton"
+                 type="back"
+                 ariaLabel="Back"
+                 (click)="onGoBack()">
+      </lc-button>
+      <lc-button buttonId="saveNewMedicalEquipment"
+                 type="save"
+                 ariaLabel="Save"
+                 classes="float-right"
+                 (click)="onSave()">
+      </lc-button>
+    </div>
+  </div>
+  <lc-message-box2 #confirmGainMessageBox
+                   messageBoxId="confirmGainMessageBox"
+                   title="Gain Confirmation"
+                   (buttonClicked)="onConfirmGain($event)"
+                   [configuration]="confirmGainMessageBoxConfiguration"
+                   message="Are you sure you wish to process this gain?"></lc-message-box2>
+  <lc-message-box2 #capitalLeasedGainMessageBox
+                   messageBoxId="capitalLeasedGainMessageBox"
+                   title="Capital Leased Equipment"
+                   (buttonClicked)="capitalLeasedGainMessageBox.hideDialog()"
+                   [configuration]="capitalLeasedGainMessageBoxConfiguration">
+    <span>
+      A lease should be classified as a Capital lease if the acquisition cost equals or exceeds the DoD capitalization threshold,
+      which is currently $250,000.00, and one of the following four criteria is met:
+    </span>
+    <br><br>
+    <span>
+      1. The lease transfers ownership of the property to the lessee by, or at, the end of the lease term.
+    </span>
+    <br>
+    <span>
+      2. The lease contains an option to purchase the leased property for a price which is sufficiently lower than the expected fair value
+      of the property at the date the option becomes exercisable that, at inception of the lease, makes the exercise of the option reasonably assured.
+    </span>
+    <br>
+    <span>
+      3. The lease term (non-cancelable portion plus all periods, if any, representing renewals or extensions that can reasonably be expected
+      to be taken) is equal to or greater than 75 percent of the estimated economic life of the leased property.
+    </span>
+    <br>
+    <span>
+      4. The present value of rental and other minimum lease payments, excluding that portion representing executory costs to be paid by the lessor,
+      equals or exceeds 90 percent of the fair value of the leased property.
+    </span>
+  </lc-message-box2>
+  <lc-message-box2 #operatingLeasedGainMessageBox
+                   messageBoxId="operatingLeasedGainMessageBox"
+                   title="Operating Leased Equipment"
+                   (buttonClicked)="operatingLeasedGainMessageBox.hideDialog()"
+                   [configuration]="operatingLeasedGainMessageBoxConfiguration">
+    <span>
+      A lease should be classified as an Operating lease if the acquisition cost is less than the DoD capitalization threshold, which is currently $250,000.00,
+      or exceeds the capitalization threshold and does not meet any of the following criteria:
+    </span>
+    <br><br>
+    <span>
+      1. The lease transfers ownership of the property to the lessee by, or at, the end of the lease term.
+    </span>
+    <br>
+    <span>
+      2. The lease contains an option to purchase the leased property for a price which is sufficiently lower than the expected fair value
+      of the property at the date the option becomes exercisable that, at inception of the lease, makes the exercise of the option reasonably assured.
+    </span>
+    <br>
+    <span>
+      3. The lease term (non-cancelable portion plus all periods, if any, representing renewals or extensions that can reasonably be expected
+      to be taken) is equal to or greater than 75 percent of the estimated economic life of the leased property.
+    </span>
+    <br>
+    <span>
+      4. The present value of rental and other minimum lease payments, excluding that portion representing executory costs to be paid by the lessor,
+      equals or exceeds 90 percent of the fair value of the leased property.<br><br>
+      Operating leases of equipment are leases in which the entity does not assume the risks of ownership. Multi-year service contracts and
+      multi-year purchase contracts for expendable commodities are not capital leases
+    </span>
+  </lc-message-box2>
+</ui-view>

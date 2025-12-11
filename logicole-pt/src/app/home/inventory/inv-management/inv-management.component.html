@@ -1,0 +1,117 @@
+<ui-view>
+  <div class="row">
+    <div class="col-sm-4">
+
+      <div class="card">
+        <div class="card-header bg-gradient-secondary text-white">
+          <i class="fas fa-sitemap"></i>Location Management
+        </div>
+        <div class="card-body">
+         <!-- <lc-inv-location-finder (inventoryRecordFoundEmitter)="onInventoryRecordsFound($event)"></lc-inv-location-finder>-->
+          <div class="row">
+            <div class="col">
+              <lc-tree #inventoryTreeComponent
+                      id="invTreeManage"
+                      [nodeTitle]="'Inventory'"
+                      [treeData]="simpleTreeService.treeData"
+                      [isLoading]="isTreeLoading"
+                      [preSelectionIds]="preSelectionIds"
+                      [viewOnly]=false
+                      [showCheckbox]=false
+                      [showRefresh]=true
+                      [showCreate]="false"
+                      [showReSync]="false"
+                      [showRefreshCache]="false"
+                      [showRemove]="false"
+                      [treeFilter]="onStorageLocationNodeFound(simpleTreeService.treeFilter)"
+                      (refreshClicked)="onRefresh()"
+                      (createClicked)="goToCreateNewStorageLocation()"
+              >
+              </lc-tree>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Storage Location Details -->
+    <div class="col-sm-8" *ngIf="isStorageLocation && locationService.selectedStorageLocation">
+      <nav class="navbar navOneItem navbar-default">
+        <div class="navbar-form navbar-left mb-1">
+          <lc-button buttonId="createInnerStorageLocationButton"
+                     type="new"
+                     [classes]="'btn btn-primary float-left margin-10-e'"
+                     *ngIf="!locationService.selectedStorageLocation.isLocked && canCreateStorageLocation"
+                     [text]="'Create Location'"
+                     title="Create Storage Location below this level"
+                     tooltipPlacement="bottom"
+                     (buttonClicked)="goToCreateNewStorageLocation()"></lc-button>
+          <!-- <lc-button buttonId="lockStorageLocationButton"
+                     type="other"
+                     icon="fas fa-lock"
+                     [classes]="'btn btn-primary float-left margin-10-e'"
+                     *ngIf="!locationService.selectedStorageLocation.isLocked"
+                     [text]="'Lock Storage Location'"
+                     [title]="'Lock the Storage Location'"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="bottom"
+                     ariaLabel="Lock the Storage Location"
+                     (buttonClicked)="lockStorageLocation(true)"></lc-button> -->
+          <lc-button buttonId="unlockStorageLocationButton"
+                     type="other"
+                     icon="fas fa-unlock"
+                     [classes]="'btn btn-primary float-left margin-10-e'"
+                     *ngIf="locationService.selectedStorageLocation.isLocked && !locationService.selectedStorageLocation.countInProgress"
+                     [text]="'UnLock Storage Location'"
+                     [title]="'UnLock the Storage Location'"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="bottom"
+                     ariaLabel="UnLock the Storage Location"
+                     (buttonClicked)="lockStorageLocation(false)"></lc-button>
+          <lc-button buttonId="editStorageLocationButton"
+                     type="edit"
+                     [classes]="'float-right margin-10-e'"
+                     *ngIf="!locationService.selectedStorageLocation.isLocked && locationService.selectedStorageLocation.parentId !== null
+                             && canEditStorageLocation"
+                     [text]="'Edit Location'"
+                     title="Edit Location"
+                     tooltipPlacement="bottom"
+                     (buttonClicked)="goToEditInventoryStorageLocation()"></lc-button>
+        </div>
+        <div class="navbar-right">
+          <div *ngIf="locationService.selectedStorageLocation.isLocked">
+            <div class="h5">
+              <span class="badge badge-danger">{{locationService.selectedStorageLocation.countInProgress? "Physical Inventory - In Progress;" : ""}} Storage Location Locked</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div class="row">
+        <div id="storageLocationDetails" class="col-lg-12">
+          <div class="card">
+            <div class="card-header bg-gradient-secondary text-white" id="storageLocationDetailsHeading">
+              <span class="float-left title"><i class="fas fa-cubes"></i> {{locationHeader}}</span>
+            </div>
+            <ng-container *ngIf="!isRootLocation else rootLocationDisplay">
+            <div class="card-body" >
+              <div class="row">
+                <div class="col-lg-12">
+                  <lc-inv-storage-location-info></lc-inv-storage-location-info>
+                </div>
+              </div>
+            </div>
+            </ng-container>
+            <ng-template #rootLocationDisplay>
+              <div class="card-body" >
+                <div class="row">
+                  <div class="col-lg-12">
+                    <lc-inventory-system-location-component></lc-inventory-system-location-component>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

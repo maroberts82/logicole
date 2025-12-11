@@ -1,0 +1,224 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'roomOccupanciesHeading'"
+  headerTitle='Occupancy'>
+  <div header="descriptionHeader">
+    <lc-button
+      buttonId="roomOccupantAddButton"
+      type="new"
+      ariaLabel="New"
+      classes="btn-sm float-left"
+      [titleAsTooltip]="true"
+      (click)="addRoomOccupancy()"
+      *ngIf="canUpdate && newRoom || editingOccupancies">
+    </lc-button>
+    <lc-button
+      buttonId="roomOccupancyEditButton"
+      type="edit"
+      ariaLabel="Edit"
+      [titleAsTooltip]="true"
+      [isDisabled]="!spaceService.selectedRoom.isRecordActive || spaceService.editingAnyRoomComponent"
+      classes="btn-sm float-right"
+      (click)="editRoomOccupancies()"
+      *ngIf="canUpdate && !newRoom && !editingOccupancies">
+    </lc-button>
+    <lc-button
+      buttonId="roomOccupancyCancelButton"
+      type="cancel"
+      ariaLabel="Cancel"
+      [titleAsTooltip]="true"
+      classes="btn-sm ml-2 float-right"
+      (click)="cancelRoomOccupancyEdit()"
+      *ngIf="!newRoom && editingOccupancies">
+    </lc-button>
+    <lc-button
+      buttonId="roomOccupancySaveButton"
+      type="save"
+      ariaLabel="Save"
+      [isDisabled]="false"
+      [titleAsTooltip]="true"
+      classes="btn-sm ml-2 float-right"
+      (click)="save()"
+      *ngIf="!newRoom && editingOccupancies">
+    </lc-button>
+  </div>
+  <div section>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped table-sm m-0"
+             *ngIf="!newRoom && !editingOccupancies && spaceService.selectedRoom.retrievedOccupants?.length > 0">
+        <thead>
+        <tr *ngIf="spaceService.selectedRoom.retrievedOccupants?.length > 0">
+          <th scope="col">Department ID - Name</th>
+          <th scope="col">Service ID - Name</th>
+          <th scope="col">Defense Medical Information System ID – Name</th>
+          <th scope="col" style="width:15%">Medical Expense and Performance Reporting System (MEPRS) Code</th>
+          <th scope="col">Office Symbol</th>
+          <th scope="col">% Occupied</th>
+          <th scope="col">Size</th>
+          <th scope="col">Primary Occupant</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let roomOccupant of spaceService.selectedRoom.retrievedOccupants | orderBy:'-isPrimary'">
+          <th scope="row" class="font-weight-normal">{{roomOccupant.departmentId}} - {{roomOccupant.departmentName}}</th>
+          <td>{{roomOccupant.customerId}} - {{roomOccupant.customerName}}</td>
+          <td>{{(spaceService.selectedRoom.dmisIdRef.dmisId && spaceService.selectedRoom.dmisIdRef.facilityName) ?
+            utilService.formatValueDashValue(spaceService.selectedRoom.dmisIdRef.dmisId, spaceService.selectedRoom.dmisIdRef.facilityName) : ''}}
+          </td>
+          <td>{{roomOccupant.meprsCode}}</td>
+          <td>{{roomOccupant.officeSymbol}}</td>
+          <td>{{(roomOccupant.sharedSpace) + '%'}}</td>
+          <td>{{(roomOccupant.sharedRoomSize | number:'':'en') + ' ' + spaceService.selectedRoom.measurement.sizeUnit}}</td>
+          <td>{{roomOccupant.isPrimary ? 'Yes' : 'No'}}</td>
+        </tr>
+        </tbody>
+        <tfoot
+          *ngIf="spaceService.selectedRoom.retrievedOccupants !== null && spaceService.selectedRoom.retrievedOccupants.length > 0">
+        <tr class="card-footer">
+          <td colspan="5"><b>Total:</b></td>
+          <td>
+            <div><b>{{(totalSharedSpace) + '%'}}</b></div>
+            <div class="validation-error"
+                 *ngIf="totalSharedSpace === 100 && spaceService.selectedRoom.showPrimaryOccupantWarning">
+              {{warningMessage}}
+            </div>
+          </td>
+          <td>
+            <b>{{(spaceService.selectedRoom.measurement.size | number:'':'en') + ' ' + spaceService.selectedRoom.measurement.sizeUnit}}</b>
+          </td>
+          <td>&nbsp;</td>
+        </tr>
+        </tfoot>
+        <tbody
+          *ngIf="spaceService.selectedRoom.retrievedOccupants === null || spaceService.selectedRoom.retrievedOccupants.length === 0">
+        <tr>
+          <td colspan="8" align="center">No occupants found</td>
+        </tr>
+        </tbody>
+      </table>
+      <table class="table table-hover table-striped table-sm m-0"
+             *ngIf="newRoom || editingOccupancies">
+        <thead>
+        <tr *ngIf="roomOccupancyEdit.length > 0">
+          <th><span class="sr-only">New Indicator</span></th>
+          <th scope="col"><span class="text-danger">*</span> Department ID - Name</th>
+          <th scope="col"><span class="text-danger">*</span> Service ID - Name</th>
+          <th scope="col" *ngIf="!newRoom || (newRoom && spaceService.addingNewSpaceLikeSelectedSpace)">
+            Defense Medical Information System ID – Name
+          </th>
+          <th scope="col" style="width:15%">Medical Expense and Performance Reporting System (MEPRS) Code</th>
+          <th scope="col">Office Symbol</th>
+          <th scope="col" style="width:12%"><span class="text-danger">*</span> % Occupied</th>
+          <th scope="col" *ngIf="!newRoom || (newRoom && spaceService.addingNewSpaceLikeSelectedSpace)">Size</th>
+          <th scope="col" colspan="2"><span class="text-danger">*</span> Primary Occupant</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let editRoomOccupancy of roomOccupancyEdit | orderBy:'-isPrimary'; index as i">
+          <td>
+            <span class="text-italic text-success" style="font-size: 10px"
+                  *ngIf="editRoomOccupancy.isNewRecord">NEW</span>
+          </td>
+          <th scope="row" class="font-weight-normal">
+            <lc-dropdown
+              bindLabel='optionValue'
+              inputId="department{{i}}"
+              loadingText="Loading ..."
+              name="department{{i}}"
+              placeHolder='Choose A Department'
+              [closeOnSelect]="true"
+              [label]="'Department ID - Name'"
+              [hideLabel]="true"
+              [loading]="loadingDepartments"
+              [isRequired]="true"
+              [multiple]="false"
+              [options]="departmentList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="occupantDepartmentChanged($event,i)"
+              [(ngModel)]="editRoomOccupancy.selectedDepartment">
+            </lc-dropdown>
+          </th>
+          <td>
+            <lc-dropdown
+              bindLabel='optionValue'
+              inputId="customer{{i}}"
+              loadingText="Loading ..."
+              name="customer{{i}}"
+              placeHolder='Choose A Service'
+              [label]="'Service ID - Name'"
+              [hideLabel]="true"
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [multiple]="false"
+              [options]="editRoomOccupancy.customerList"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              (valueChange)="occupantCustomerChanged($event,i)"
+              [(ngModel)]="editRoomOccupancy.selectedCustomer">
+            </lc-dropdown>
+          </td>
+          <td *ngIf="!newRoom || (newRoom && spaceService.addingNewSpaceLikeSelectedSpace)">
+            {{(spaceService.selectedRoom.dmisIdRef.dmisId && spaceService.selectedRoom.dmisIdRef.facilityName) ?
+            utilService.formatValueDashValue(spaceService.selectedRoom.dmisIdRef.dmisId, spaceService.selectedRoom.dmisIdRef.facilityName) : ''}}
+          </td>
+          <td>{{editRoomOccupancy.meprsCode}}</td>
+          <td>{{editRoomOccupancy.officeSymbol}}</td>
+          <td *ngIf="editRoomOccupancy.isPrimary">{{editRoomOccupancy.sharedSpace}}</td>
+          <td *ngIf="!editRoomOccupancy.isPrimary">
+            <lc-number-input
+              inputId="occupantSharedSpace{{i}}" name="occupantSharedSpace{{i}}"
+              title="Value of Shared Space Percentage" [isRequired]="true"
+              label="Shared Space" [hideLabel]="true" [placeholder]="0"
+              [minimumValue]="minValue" [maximumValue]="maxValue" [step]="1"
+              [(ngModel)]="editRoomOccupancy.sharedSpace"
+              [ngModelOptions]="{standalone: true}"
+              #occupantSharedSpace{{i}}="ngModel"
+              (quantityChange)="occupantSharedSpace_QuantityChange();">
+            </lc-number-input>
+          </td>
+          <td *ngIf="!newRoom || (newRoom && spaceService.addingNewSpaceLikeSelectedSpace)">
+            {{(editRoomOccupancy.sharedRoomSize | number:'':'en') + ' ' + spaceService.selectedRoom.measurement.sizeUnit}}</td>
+          <td>{{editRoomOccupancy.isPrimary ? 'Yes' : 'No'}}</td>
+          <td>
+            <lc-delete-button-set
+              [uniqueIdPrefix]="'roomOccupant'"
+              [uniqueTextDescription]="'Room Occupancy'"
+              [recordIndex]="i"
+              [showMarkedForDeleteAndUndoButton]="editRoomOccupancy.isMarkedForDelete"
+              (undoCallback)="editRoomOccupancy.isMarkedForDelete = false"
+              [showDeleteButton]="!editRoomOccupancy.isMarkedForDelete && !editRoomOccupancy.isNewRecord && !editRoomOccupancy.isPrimary"
+              (deleteCallback)="editRoomOccupancy.isMarkedForDelete = true"
+              [showRemoveButton]="!editRoomOccupancy.isMarkedForDelete && editRoomOccupancy.isNewRecord && !editRoomOccupancy.isPrimary"
+              (removeCallback)="removeRoomOccupancy(i)">
+            </lc-delete-button-set>
+          </td>
+        </tr>
+        </tbody>
+        <tfoot *ngIf="roomOccupancyEdit !== null && roomOccupancyEdit.length > 0">
+        <tr class="card-footer">
+          <td colspan="6"><b>Total:</b></td>
+          <td>
+            <div><b>{{(totalSharedSpace) + '%'}}</b></div>
+            <div class="validation-error" *ngIf="totalSharedSpace !== 100">
+              Total Occupied must equal to 100%
+            </div>
+            <div class="validation-error"
+                 *ngIf="totalSharedSpace === 100 && spaceService.selectedRoom.showPrimaryOccupantWarning">
+              {{warningMessage}}
+            </div>
+          </td>
+          <td colspan="3">
+            <b>{{(spaceService.selectedRoom.measurement.size | number:'':'en') + ' ' + spaceService.selectedRoom.measurement.sizeUnit}}</b>
+          </td>
+        </tr>
+        </tfoot>
+        <tbody *ngIf="roomOccupancyEdit === null || roomOccupancyEdit.length === 0">
+        <tr>
+          <td colspan="10" class="text-center">No occupants found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-expand-collapse>

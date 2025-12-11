@@ -1,0 +1,84 @@
+<div class="card">
+  <div class="card-header">
+    <span role="heading" aria-level="2" class="h5 pt-1 mb-0 mr-2 float-left">Tasks</span>
+    <ng-container *ngIf="canEdit">
+      <lc-button (click)="onNewTask()"
+                 *ngIf="maintenanceProcedureService.newMaintenanceProcedure || (!isAnyTaskMarkedForDelete && editMode)"
+                 buttonId="newTaskButton"
+                 title="New Task"
+                 type="new"></lc-button>
+      <ng-container *ngIf="!maintenanceProcedureService.newMaintenanceProcedure && !isAnyTaskMarkedForDelete">
+        <lc-button (click)="onEditTasks()"
+                   *ngIf="!editMode"
+                   [isDisabled]="maintenanceProcedureService.isSectionBeingEdited"
+                   buttonId="editTasksButton"
+                   classes="float-right"
+                   title="Edit Tasks"
+                   type="edit"></lc-button>
+        <div class="float-right" *ngIf="!maintenanceProcedureService.procSaved && editMode">
+          <lc-button (click)="onSaveTasks()"
+                     buttonId="saveTasksButton"
+                     title="Save Tasks"
+                     type="save"></lc-button>
+          <lc-button (click)="onCancelEdits()"
+                     buttonId="cancelEditButton"
+                     title="Cancel Tasks Edit"
+                     type="cancel"></lc-button>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+  <div class="card-body p-0" #taskList="cdkDropList" cdkDropList (cdkDropListDropped)="taskDropped($event)" [cdkDropListData]="tasksToEdit">
+    <div *ngFor="let task of tasksToEdit; index as index; first as first; last as last; trackBy: trackIndex"
+         [cdkDragDisabled]="!editMode && !maintenanceProcedureService.newMaintenanceProcedure"
+         [class.draggable]="canEdit && ((editMode || maintenanceProcedureService.newMaintenanceProcedure) && !isAnyTaskMarkedForDelete)" cdkDrag
+         class="item" id="taskRow{{index}}">
+      <div class="item-number">
+        {{index + 1}}
+      </div>
+      <div class="controls" *ngIf="canEdit && ((editMode || maintenanceProcedureService.newMaintenanceProcedure) && !isAnyTaskMarkedForDelete)">
+          <button #moveDownButton id="{{'moveDownButton' + task.id}}" (click)="moveItemDown(taskList.data, index)" *ngIf="(first || !last) && !(first && last)" [attr.aria-label]="'Move ' + index + ' Down'"
+                  class="btn-link border-0 fas fa-chevron-down p-0 m-0 bold"></button>
+          <span *ngIf="!first && !last">&nbsp;&nbsp;</span>
+          <button #moveUpButton id="{{'moveUpButton' + task.id}}" (click)="moveItemUp(taskList.data, index)" *ngIf="(last || !first)  && !(first && last)" [attr.aria-label]="'Move ' + index + ' Up'"
+                  class="btn-link border-0 fas fa-chevron-up p-0 m-0 bold"></button>
+      </div>
+      <div class="flex-fill">
+        <lc-text-area-input [(ngModel)]="task.description"
+                            [charLimit]="charLimit"
+                            [hideLabel]="true"
+                            [hideResizeHandle]="true"
+                            [isReadOnly]="!(canEdit && ((editMode || maintenanceProcedureService.newMaintenanceProcedure) && !isAnyTaskMarkedForDelete))"
+                            [isRequired]="true"
+                            [lcValue]="task.description"
+                            [rows]="3"
+                            inputId="taskDescription{{index}}"
+                            label="Task Description"></lc-text-area-input>
+      </div>
+
+      <div class="delete-button-set text-right" *ngIf="canEdit && (editMode || maintenanceProcedureService.newMaintenanceProcedure)">
+        <div *ngIf="!task.isMarkedForDelete && !isAnyTaskMarkedForDelete" class="btn-group center-block" role="group" aria-label="taskActions">
+          <lc-button (buttonClicked)="onDelete(task, true)" [buttonId]="'deleteTask' + index"
+                     [otherUseBtnPrimary]="false" classes="btn-link p-0" icon="fa-trash" title="Delete Task"
+                     type="other">
+          </lc-button>
+        </div>
+        <div *ngIf="task.isMarkedForDelete" class="btn-group center-block" role="group" aria-label="taskActions">
+          <lc-button (buttonClicked)="onDelete(task, false)" [buttonId]="'cancelDeleteTask' + index"
+                     [otherUseBtnPrimary]="false" classes="btn-link p-0" icon="fa-times" title="Cancel Delete"
+                     type="other">
+          </lc-button>
+          <span class="vertical-line-right mr-2 ml-2"></span>
+          <lc-button (buttonClicked)="onDeleteConfirmation()" [buttonId]="'deleteTaskConfirmation' + index"
+                     [otherUseBtnPrimary]="false" classes="btn-link p-0" icon="fa-check" title="Confirm Delete"
+                     type="other">
+          </lc-button>
+        </div>
+      </div>
+
+    </div>
+    <div class="text-center p-2" *ngIf="!tasks || tasks.length == 0">
+      No tasks assigned
+    </div>
+  </div>
+</div>

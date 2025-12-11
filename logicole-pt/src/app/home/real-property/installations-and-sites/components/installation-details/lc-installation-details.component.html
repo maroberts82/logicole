@@ -1,0 +1,471 @@
+<div class="card" *ngIf="!newInstallation && !editInstallation">
+  <div class="card-header lc-card-header">
+    <div class="row">
+      <div class="col-1">
+        <span class="h5 lc-card-header-text">Details</span>
+      </div>
+      <div class="col-5">
+        <div class="float-left">
+          <div class="form-group ml-2">
+            <div *lcElementChecker="statusElement">
+              <lc-switch switchId="installActiveEdit" name="installActiveEdit" [classes]="'bold'"
+                         [stateDescription]="isRecordActive()?'- Active':'- Inactive'"
+                         [stateClasses]="isRecordActive()?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                         [(ngModel)]="installationEdit.isRecordActive" ngDefaultControl [label]="'Record Status'"
+                         (click)="showConfirmInstallationIsActiveBox()">
+              </lc-switch>
+            </div>
+            <div *ngIf="!permissionService.checkElements(statusElement) && permissionService.checkElements(viewElement)">
+              <label class="no-bottom-margin bold"
+                     title="{{isRecordActive()?'Record Status - Active':'Record Status - Inactive'}}">
+                Record Status<span [ngClass]="isRecordActive()?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'">{{isRecordActive()?'- Active':'- Inactive'}}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="float-right">
+          <lc-button type="edit" *lcElementChecker="'real-property-installation-update'"
+                     buttonId="installationEditButton"
+                     [isDisabled]="!isRecordActive()"
+                     title="Edit Installation Details"
+                     ariaLabel="Edit"
+                     classes="btn-sm"
+                     [titleAsTooltip]="true"
+                     (buttonClicked)="editInstallationInformation()"></lc-button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-xl-3 col-lg-3">
+        <dl>
+          <dt>Installation Name</dt>
+          <dd>{{ installationSiteService?.currentInstallation?.name }}</dd>
+        </dl>
+      </div>
+      <div class="col-xl-3 col-lg-3">
+        <dl>
+          <dt>Installation Identifier</dt>
+          <dd>{{ installationSiteService?.currentInstallation?.code }}</dd>
+        </dl>
+      </div>
+      <div class="col-xl-2 col-lg-2">
+        <dl>
+          <dt>Installation Creation Date</dt>
+          <dd>{{ installationSiteService?.currentInstallation?.createdDate | dmlesDate }}</dd>
+        </dl>
+      </div>
+      <div class="col-xl-2 col-lg-2"
+           *ngIf="installationSiteService?.currentInstallation?.operationalStatusRef?.code === CLOSED_CODE">
+        <dl>
+          <dt>Installation Close Date</dt>
+          <dd>{{ installationSiteService?.currentInstallation?.closedDate | dmlesDate }}</dd>
+        </dl>
+      </div>
+      <div class="col-2" [ngClass]="(installationSiteService?.currentInstallation?.operationalStatusRef?.code === CLOSED_CODE) ? '':' offset-2'" *ngIf="rpimInstallation">
+        <i class="float-right cursor-pointer" *lcElementChecker="'real-property-rpim-data-view'">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                aria-label="Authoritative Data"
+                container="body"
+                aria-haspopup="true"
+                [popover]="popTemplate"
+                tabindex="0"
+                triggers="hover focus">
+            Authoritative Data <i class="fas fa-exclamation-circle"
+                                  [ngClass]="isDifferencesWithRpim(installationSiteService.currentInstallation)?'text-warning':'text-secondary'"></i>
+            <label class="sr-only" *ngIf="isDifferencesWithRpim(installationSiteService.currentInstallation)">Differences between the data</label>
+          </span>
+          <ng-template #popTemplate let-message="message">
+            <div aria-live="polite">
+              <i>data was last imported: {{rpimInstallation?._metadata?.modifiedDate | dmlesDate}}</i>
+              <hr class="mt-sm-1 mb-sm-1">
+              <b [ngClass]="{'bg-warning':isDifferenceWithRpimName(installationSiteService?.currentInstallation?.name)}">Installation
+                Name:</b> {{rpimInstallation?.installationName}}<br>
+              <b [ngClass]="{'bg-warning':isDifferenceWithRpimCode(installationSiteService?.currentInstallation?.code)}">Installation
+                Identifier:</b> {{rpimInstallation?.installationCode}}<br>
+              <b
+                [ngClass]="{'bg-warning':isDifferenceWithRpimDate(installationSiteService?.currentInstallation?.createdDate)}">Installation
+                Creation Date:</b> {{rpimInstallation?.installationCreationDate | dmlesDate}}<br>
+              <b
+                [ngClass]="{'bg-warning':isDifferenceWithRpimOperationalStatus(installationSiteService?.currentInstallation?.operationalStatusRef?.code)}">Operational
+                Status:</b> {{rpimInstallation?.installationOperationalStatusCode}}<br>
+              <b
+                [ngClass]="{'bg-warning':isDifferenceWithRpimReporting(installationSiteService?.currentInstallation?.reportingComponentRef?.code)}">Reporting
+                Component:</b> {{rpimInstallation?.installationReportingComponentCode}}<br>
+              <b
+                [ngClass]="{'bg-warning':isDifferenceWithRpimVirtualIndicator(installationSiteService?.currentInstallation?.isVirtualInstallation)}">Installation
+                Virtual Indicator:</b> {{(rpimInstallation?.installationVirtualIndicatorFormatted ? 'Yes' : 'No')}}<br>
+            </div>
+          </ng-template>
+        </i>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-xl-3 col-lg-3">
+        <dl>
+          <dt>Operational Status</dt>
+          <dd>{{
+            installationSiteApiService.getInstallationOperationalStatusCode(installationSiteService?.currentInstallation?.operationalStatusRef?.code)
+            + ' - ' +
+            installationSiteService?.currentInstallation?.operationalStatusRef?.definition }}
+          </dd>
+        </dl>
+      </div>
+      <div class="col-xl-3 col-lg-3">
+        <dl>
+          <dt>Reporting Component</dt>
+          <dd>{{ installationSiteService?.currentInstallation?.reportingComponentRef?.description }}</dd>
+        </dl>
+      </div>
+      <div class="col-xl-3 col-lg-3">
+        <div class="form-group">
+          <dl>
+            <dt>{{(installationSiteService?.currentInstallation?.managedByNodeRef !== null && installationSiteService?.currentInstallation?.managedByNodeRef.length > 2 ? 'Responsible Organizations' : 'Responsible Organization')}}</dt>
+            <dd *ngIf="installationSiteService?.currentInstallation?.managedByNodeRef === null || installationSiteService?.currentInstallation?.managedByNodeRef.length < 1"></dd>
+            <dd *ngFor="let nodeRef of installationSiteService?.currentInstallation?.managedByNodeRef" class="mb-0">{{nodeRef.name}}</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="col-xl-2 col-lg-2">
+        <div class="form-group">
+          <lc-switch switchId="installationVirtualEdit" name="installationVirtualEdit" [isDisabled]="true"
+                     [(ngModel)]="installationEdit.isVirtualInstallation" ngDefaultControl
+                     [label]="'Installation Virtual Indicator'">
+          </lc-switch>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<form #editInstallationForm="ngForm" id="editInstallationForm" name="editInstallationForm">
+  <div class="card" *ngIf="newInstallation || editInstallation">
+    <div class="card-header lc-card-header">
+      <div class="row">
+        <div class="col-1">
+          <span class="h5 lc-card-header-text">Details</span>
+        </div>
+        <div class="col-5">
+          <div class="float-left">
+            <div class="form-group ml-2" *ngIf="!installationSiteService.editingAnyInstallationComponent">
+              <lc-switch switchId="installationActiveEdit" name="installationActiveEdit" [classes]="'bold'"
+                         [stateDescription]="installationEdit.isRecordActive?'- Active':'- Inactive'"
+                         [stateClasses]="installationEdit.isRecordActive?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                         [(ngModel)]="installationEdit.isRecordActive" ngDefaultControl [label]="'Record Status'"
+                         (click)="showConfirmInstallationIsActiveBox()">
+              </lc-switch>
+            </div>
+            <div *ngIf="installationSiteService.editingAnyInstallationComponent">
+              <label class="no-bottom-margin bold"
+                     title="{{isRecordActive()?'Record Status - Active':'Record Status - Inactive'}}">
+                Record Status<span [ngClass]="isRecordActive()?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'">{{isRecordActive()?'- Active':'- Inactive'}}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="float-right">
+            <div *ngIf="!newInstallation">
+              <lc-button buttonId="saveInstallationButton"
+                         title="Save changes to this Installation"
+                         ariaLabel="Save"
+                         classes="btn-sm"
+                         type="save"
+                         [titleAsTooltip]="true"
+                         (buttonClicked)="saveInstallation()"></lc-button>
+              <lc-button buttonId="cancelEditInstallationButton"
+                         title="Cancel all changes"
+                         ariaLabel="Cancel"
+                         classes="btn-sm"
+                         type="cancel"
+                         [titleAsTooltip]="true"
+                         (buttonClicked)="cancelEditInstallationInfo()"></lc-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="form-row">
+        <div class="col-xl-3 col-lg-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="rpimInstallation.installationName"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editInstallation && isDifferenceWithRpimName(installationEdit.name) && !doesRpirDataContainError(rpimInstallation.installationName)"
+            (click)="setRpirInstallatinName()"
+          >
+          </lc-rpim-data-copy>
+          <lc-text-input inputId="editInstallationName" name="editInstallationName" [isRequired]="true"
+                         label="Installation Name" [placeholder]="'Installation Name'"
+                         [lcValue]="installationEdit.name" [(ngModel)]="installationEdit.name"
+                         #editInstallationName="ngModel" (callback)="installationEdit.name=$event"></lc-text-input>
+        </div>
+        <div class="col-xl-3 col-lg-3 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="rpimInstallation.installationCode"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editInstallation && isDifferenceWithRpimCode(installationEdit.code) && !doesRpirDataContainError(rpimInstallation.installationCode)"
+            (click)="installationEdit.code = rpimInstallation.installationCode"
+          >
+          </lc-rpim-data-copy>
+          <lc-text-input-button-interactive inputId="editInstallationCode" name="editInstallationCode"
+                                            [isRequired]="true" label="Installation Identifier"
+                                            [placeholder]="'Installation Identifier'"
+                                            [lcValue]="installationEdit.code" [(ngModel)]="installationEdit.code"
+                                            #editInstallationCode="ngModel" [buttonIcon]="'fas fa-lg fa-search'"
+                                            [charLimit]="6"
+                                            [buttonTooltip]="'Click to check if the Identifier is unique'"
+                                            [buttonPosition]="'right'"
+                                            [buttonStyleClasses]="'btn btn-primary btn-outline-primary'"
+                                            (buttonClick)="checkInstallationCode()"
+                                            [buttonLoading]="checkingInstallationCode" [buttonText]=""
+                                            [buttonActionSuccess]="codeCheckSuccess"
+                                            [buttonActionFailed]="codeCheckFailure" [buttonLoadingMsg]="'Checking...'"
+                                            (callback)="installationEdit.code=$event"></lc-text-input-button-interactive>
+        </div>
+        <div class="col-xl-2 col-lg-2 form-group">
+          <lc-rpim-data-copy
+            [popoverText]="rpimInstallation.installationCreationDate | dmlesDate"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editInstallation && isDifferenceWithRpimDate(installationEdit.createdDate) && !doesRpirDataContainError(rpimInstallation.installationCreationDate)"
+            (click)="setInstallationCreatedDateToRpir()"
+          >
+          </lc-rpim-data-copy>
+          <lc-date-input
+            inputId="installationCreatedDate"
+            label="Installation Creation Date"
+            name="installationCreatedDate"
+            title="Enter the date (yyyy-mm-dd) when the Installation was created. This is a required field."
+            [isRequired]="true"
+            (ngModelChange)="setInstallationCreatedDate($event)"
+            [(ngModel)]="installationEdit.createdDate"
+            #installationCreatedDate="ngModel">
+          </lc-date-input>
+        </div>
+        <div class="col-xl-2 col-lg-2 form-group" *ngIf="selectedStatus === CLOSED_CODE">
+          <lc-rpim-data-copy
+            [popoverText]="rpimInstallation.installationCloseDate | dmlesDate"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editInstallation && isDifferenceWithRpimDate(installationEdit.closedDate) && !doesRpirDataContainError(rpimInstallation.installationCloseDate)"
+            (click)="setInstallationCloseDateToRpir()"
+          >
+          </lc-rpim-data-copy>
+          <lc-date-input
+            inputId="installationCloseDate"
+            label="Installation Close Date"
+            name="installationCloseDate"
+            title="Enter the date (yyyy-mm-dd) when the Installation was closed. This is a required field."
+            [isRequired]="true"
+            (ngModelChange)="setInstallationCloseDate($event)"
+            [(ngModel)]="installationEdit.closedDate"
+            #installationCloseDate="ngModel">
+          </lc-date-input>
+        </div>
+        <div class="col-2 offset-2" *ngIf="rpimInstallation">
+          <i class="float-right cursor-pointer" *lcElementChecker="'real-property-rpim-data-view'">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                aria-label="Authoritative Data"
+                container="body"
+                [popover]="popTemplate"
+                tabindex="0"
+                triggers="hover focus">
+            Authoritative Data <i class="fas fa-exclamation-circle"
+                                  [ngClass]="isDifferencesWithRpim(installationSiteService.currentInstallation)?'text-warning':'text-secondary'"></i>
+            <label class="sr-only" *ngIf="isDifferencesWithRpim(installationSiteService.currentInstallation)">Differences between the data</label>
+          </span>
+            <ng-template #popTemplate let-message="message">
+              <div aria-live="polite">
+                <i>data was last imported: {{rpimInstallation?._metadata?.modifiedDate | dmlesDate}}</i>
+                <hr class="mt-sm-1 mb-sm-1">
+                <b
+                  [ngClass]="{'bg-warning':isDifferenceWithRpimName(installationSiteService?.currentInstallation?.name)}">Installation
+                  Name:</b> {{rpimInstallation?.installationName}}<br>
+                <b
+                  [ngClass]="{'bg-warning':isDifferenceWithRpimCode(installationSiteService?.currentInstallation?.code)}">Installation
+                  Identifier:</b> {{rpimInstallation?.installationCode}}<br>
+                <b
+                  [ngClass]="{'bg-warning':isDifferenceWithRpimDate(installationSiteService?.currentInstallation?.createdDate)}">Installation
+                  Creation Date:</b> {{rpimInstallation?.installationCreationDate | dmlesDate}}<br>
+                <b
+                  [ngClass]="{'bg-warning':isDifferenceWithRpimOperationalStatus(installationSiteService?.currentInstallation?.operationalStatusRef.code)}">Operational
+                  Status:</b> {{rpimInstallation?.installationOperationalStatusCode}}<br>
+                <b
+                  [ngClass]="{'bg-warning':isDifferenceWithRpimReporting(installationSiteService?.currentInstallation?.reportingComponentRef.code)}">Reporting
+                  Component:</b> {{rpimInstallation?.installationReportingComponentCode}}<br>
+                <b
+                  [ngClass]="{'bg-warning':isDifferenceWithRpimVirtualIndicator(installationSiteService?.currentInstallation?.isVirtualInstallation)}">Installation
+                  Virtual Indicator:</b> {{(rpimInstallation?.installationVirtualIndicatorFormatted ? 'Yes' :
+                'No')}}<br>
+              </div>
+            </ng-template>
+          </i>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="col-sm-3 col-md-3">
+          <lc-loading-icon *ngIf="loadingStatusCodes"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingStatusCodes">
+            <lc-rpim-data-copy
+              [popoverText]="rpimInstallation.installationOperationalStatusCode"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editInstallation && isDifferenceWithRpimOperationalStatus(selectedStatus) && !doesRpirDataContainError(rpimInstallation.installationOperationalStatusCode)"
+              (click)="selectedStatus = rpimInstallation.installationOperationalStatusCode; operationalStatusChanged()"
+            >
+            </lc-rpim-data-copy>
+            <label for="editOperationalStatus" class="bold no-bottom-margin"><span class="text-danger">*</span>
+              Operational Status</label>
+            <select class="form-control" id="editOperationalStatus"
+                    name="editOperationalStatus" required
+                    (change)="operationalStatusChanged()"
+                    [(ngModel)]="selectedStatus">
+              <option *ngFor="let status of operationalStatuses| orderBy:'code'; index as i" id="{{'status' + i}}"
+                      label="{{installationSiteApiService.getInstallationOperationalStatusCode(status.code) + ' - ' + status.definition}}"
+                      value="{{status.code}}"></option>
+            </select>
+          </div>
+        </div>
+        <div class="col-sm-3 col-md-3">
+          <lc-loading-icon *ngIf="loadingReportingComponents"></lc-loading-icon>
+          <div class="form-group" *ngIf="!loadingReportingComponents">
+            <lc-rpim-data-copy
+              [popoverText]="rpimInstallation.installationReportingComponentCode"
+              [element]="'real-property-rpim-data-view'"
+              *ngIf="editInstallation && isDifferenceWithRpimReporting(selectedComponent) && !doesRpirDataContainError(rpimInstallation.installationReportingComponentCode)"
+              (click)="selectedComponent = rpimInstallation.installationReportingComponentCode; reportingComponentChanged()"
+            >
+            </lc-rpim-data-copy>
+            <label for="editReportingComponent" class="bold no-bottom-margin"><span class="text-danger">*</span>
+              Reporting Component</label>
+            <select class="form-control" id="editReportingComponent"
+                    name="editReportingComponent" required
+                    (change)="reportingComponentChanged()"
+                    [(ngModel)]="selectedComponent">
+              <option *ngFor="let component of reportingComponents| orderBy:'code'; index as i"
+                      label="{{component.description}}"
+                      value="{{component.code}}" id="{{'component' + i}}"></option>
+            </select>
+          </div>
+        </div>
+        <div class="col-sm-2 col-md-2">
+          <lc-rpim-data-copy
+            [popoverText]="(rpimInstallation.installationVirtualIndicatorFormatted ? 'Yes' : 'No')"
+            [element]="'real-property-rpim-data-view'"
+            *ngIf="editInstallation && isDifferenceWithRpimVirtualIndicator(installationEdit.isVirtualInstallation) && !doesRpirDataContainError(rpimInstallation.installationVirtualIndicatorFormatted)"
+            (click)="installationEdit.isVirtualInstallation = rpimInstallation.installationVirtualIndicatorFormatted"
+          >
+          </lc-rpim-data-copy>
+          <div class="form-group mt-2">
+            <lc-switch switchId="installationVirtualEdit" name="installationVirtualEdit" [classes]="'bold'"
+                       [(ngModel)]="installationEdit.isVirtualInstallation" ngDefaultControl
+                       [label]="'Installation Virtual Indicator'">
+            </lc-switch>
+          </div>
+        </div>
+      </div>
+      <div class="form-row mt-1">
+        <div class="col-3" *ngIf="newInstallation">
+          <div class="row">
+            <div class="col-lg">
+              <lc-org-finder [expandFindTxt]="'Expand Find an Organization [-]'"
+                             [collapseFindTxt]="'Collapse Find an Organization [-]'"
+                             [popoverPlacement]="'auto'" (orgFoundEmitter)="onOrgFound($event)"></lc-org-finder>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md form-group">
+              <lc-dropdown
+                      #respOrgsList
+                      inputId="respOrgsList"
+                      label="Responsible Organization"
+                      placeHolder='Select one or more Responsible Organizations'
+                      loadingText="Loading ..."
+                      name="respOrgsList"
+                      bindLabel='name'
+                      [options]="orgsList"
+                      [loading]="loadingOrgs"
+                      [virtualScroll]="true"
+                      [multiple]="true"
+                      [isRequired]="true"
+                      [closeOnSelect]="false"
+                      [searchUntilTermFound]="true"
+                      [addTag]="true"
+                      [(ngModel)]="installationEdit.managedByNodeRef">
+              </lc-dropdown>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer" *ngIf="newInstallation">
+      <lc-button buttonId="cancelNewInstallationButton" type="back" ariaLabel="Back" [titleAsTooltip]="true"
+                 (buttonClicked)="cancelCreateInstallation()"></lc-button>
+      <lc-button buttonId="saveNewInstallationButton"
+                 title="Create the new Installation"
+                 ariaLabel="Save"
+                 text="Save"
+                 classes="float-right"
+                 type="save"
+                 [titleAsTooltip]="true"
+                 (buttonClicked)="createInstallation()"></lc-button>
+    </div>
+  </div>
+  <lc-message-box messageBoxId="confirmInstallationIsActiveBox" #confirmInstallationIsActiveBox
+                  message="This Installation will be set to {{isRecordActive() ? 'Inactive' : 'Active'}}. Select Yes to continue."
+                  title="Set {{isRecordActive() ? 'Inactive' : 'Active'}} Warning"
+                  [configuration]="confirmInstallationIsActiveBoxConfig"
+                  (buttonClicked)="confirmInstallationInactive($event)"></lc-message-box>
+</form>
+<div class="mt-2 animated fadeIn" *ngIf="!newInstallation">
+  <lc-data-wrapper
+    #sitesAtInstallationWrapper
+    [settings]="sitesAtInstallationWrapperSettings"
+    *lcElementChecker="'real-property-site-view'"
+    (dataDisplayUpdated)="sitesAtInstallationDataDisplayUpdated($event)"
+    (refreshButtonClicked)="loadSites()"
+  >
+    <div class="table-responsive" tabindex="0">
+      <lc-loading-icon *ngIf="installationSiteService.loadingSites"></lc-loading-icon>
+      <table class="table table-hover table-striped table-sm m-0 table-clickable"
+             *ngIf="!installationSiteService.loadingSites"
+             [attr.aria-label]="sitesAtInstallationWrapperSettings.title"
+             [attr.aria-rowcount]="(sitesAtInstallationWrapperComponent?.recordCount ? sitesAtInstallationWrapperComponent.recordCount + 1 : 0)">
+        <thead>
+        <tr>
+          <th scope="col">Site Name</th>
+          <th scope="col">Site Identifier (Service)</th>
+          <th scope="col">Site Unique Identifier</th>
+          <th scope="col">Site Creation Date</th>
+          <th scope="col">Operational Status</th>
+          <th scope="col">Reporting Component</th>
+          <th scope="col">Command</th>
+          <th scope="col">Record Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr id="{{'site' + i}}"
+            *ngFor="let site of sitesForInstallation; trackBy: trackActiveSite; index as i"
+            (click)="activeSiteSelected(site)"
+            (keyup.enter)="activeSiteSelected(site)">
+          <td role="cell">{{site.name}}</td>
+          <td role="cell">{{site.code}}</td>
+          <td role="cell">{{site.rpsuid}}</td>
+          <td role="cell">{{site.createdDateFormatted}}</td>
+          <td role="cell">{{site.operationalStatusFormatted}}</td>
+          <td role="cell">{{site.reportingComponentRef.description}}</td>
+          <td role="cell">{{(site.commandClaimantRef ? site.commandClaimantRef.description : '')}}</td>
+          <td role="cell" [ngClass]="site.isRecordActive?'text-success-header':'text-danger-header'">
+            {{site.isRecordActive?'Active':'Inactive'}}
+          </td>
+        </tr>
+        <tr *ngIf="sitesForInstallation== null || sitesForInstallation.length === 0">
+          <td role="cell" colspan="9" align="center">No sites found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>

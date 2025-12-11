@@ -1,0 +1,67 @@
+<div class="container">
+  <lc-loading-icon *ngIf="gettingData"></lc-loading-icon>
+  <div *ngIf="!gettingData">
+    <div class="table w-100">
+      <div class="row text-center"><h5>{{deliveryList.sellerName}}</h5></div>
+      <div class="row">
+        <div class="col-8">
+          <lc-readonly-label-value [label]="'Receiving Customer:'"
+                                   [value]=deliveryList.buyerRef?.name></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Delivery List Id:'" [value]=deliveryList?.name></lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-8">
+          <lc-readonly-label-value [label]="'Delivery Location:'" [value]="shipAddress"></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <ngx-barcode [bc-value]="deliveryList.barcodeValue"
+                       [bc-font-size]="5"
+                       [bc-height]="30"></ngx-barcode>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-8">
+          <lc-readonly-label-value [label]="'Controlled Item:'" [value]="deliveryList.isControlledItem | dmlesTrueFalse"></lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-8">
+          <lc-readonly-label-value [label]="'Hazardous Item:'" [value]="deliveryList.isHazardous | dmlesTrueFalse"></lc-readonly-label-value>
+        </div>
+      </div>
+      <table class="table table-striped container width-100">
+        <thead>
+        <tr>
+          <th scope="col">Item Id</th>
+          <th scope="col">Item Description</th>
+          <th scope="col" class="text-center">Unit of Purchase</th>
+          <th scope="col" class="text-right">Unit of Purchase Price</th>
+          <th scope="col" class="text-right">Quantity Ordered</th>
+          <th scope="col" class="text-right">Quantity Delivered</th>
+          <th scope="col" class="text-right">Quantity Back Ordered</th>
+          <th scope="col" class="text-right">Total Price</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let deliveryListItem of deliveryList.deliveryListItems; trackBy: trackActiveData; index as i"
+            id="{{'deliveryList' + i}}">
+          <td>{{deliveryListItem.itemId}}</td>
+          <td>{{deliveryListItem.itemDescription}}</td>
+          <td class="text-center">{{deliveryListItem.unitOfFulfillment}}</td>
+          <td class="text-right">{{deliveryListItem.fulfillmentPrice | currency}}</td>
+          <td class="text-right">{{deliveryListItem.quantityRequested}}</td>
+          <td class="text-right">{{deliveryListItem.quantityPicked}}</td>
+          <td class="text-right">{{deliveryListItem.backOrderQuantity}}</td>
+          <td class="text-right">{{deliveryListItem.extendedPrice | currency}}</td>
+        </tr>
+        <tr *ngIf="deliveryList.deliveryListItems == null || deliveryList.deliveryListItems.length === 0">
+          <td colspan="10">No items found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

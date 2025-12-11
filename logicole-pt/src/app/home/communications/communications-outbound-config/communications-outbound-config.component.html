@@ -1,0 +1,445 @@
+<ui-view>
+  <div class="card">
+    <div class="card-header text-white bg-gradient-secondary" id="heading1">
+      <h5 class="float-left mt-1 mb-0">Outbound Transmission Configuration</h5>
+      <div *lcElementChecker="outboundConfigViewElement">
+        <lc-button
+          *ngIf="!editConfiguration"
+          buttonId="editEndpointClient" type="edit" title="Edit Client URLs" [titleAsTooltip]="true"
+          (buttonClicked)="goToEditEndpoint()"
+          classes="btn-sm float-right">
+        </lc-button>
+        <lc-button
+          *ngIf="editConfiguration"
+          buttonId="editEndpointClient" type="cancel" title="Cancel" [titleAsTooltip]="true"
+          (buttonClicked)="cancelEdit()"
+          classes="btn-sm float-right ml-2">
+        </lc-button>
+        <lc-button
+          *ngIf="editConfiguration"
+          buttonId="editEndpointClient" type="save" title="Save" [titleAsTooltip]="true"
+          (buttonClicked)="saveConfigurationChanges()"
+          classes="btn-sm float-right">
+        </lc-button>
+      </div>
+    </div>
+
+    <div id="outboundTransmissionConfiguration" class="panel panel-default bottom-margin-10">
+      <div class="card-body">
+        <form #configForm="ngForm" id="configForm" name="configForm">
+
+          <lc-loading-icon *ngIf="isDataLoading"></lc-loading-icon>
+          <div class="row mr-2 ml-2">
+          </div>
+
+          <div class="form-row mr-1 ml-1" *ngIf="!editConfiguration">
+            <div class="col">
+              <div class="form-group">
+                <lc-switch
+                  switchId="externalCommsEnabledFlag"
+                  name="externalCommsEnabledFlag"
+                  [(ngModel)]="outboundConfigInfo.currentSettings.externalCommsInd" ngDefaultControl
+                  [stateDescription]="outboundConfigInfo.currentSettings.externalCommsInd?'- Enabled':'- Disabled'"
+                  [stateClasses]="outboundConfigInfo.currentSettings.externalCommsInd?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                  [isDisabled]="true" [label]="'External HTTP Communications'">
+                </lc-switch>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row mr-1 ml-1" *ngIf="editConfiguration">
+            <div class="col">
+              <div class="form-group">
+                <lc-switch
+                  switchId="externalCommsEnabledFlag"
+                  name="externalCommsEnabledFlag"
+                  [(ngModel)]="outboundConfigInfo.currentSettings.externalCommsInd" ngDefaultControl
+                  [stateDescription]="outboundConfigInfo.currentSettings.externalCommsInd?'- Enabled':'- Disabled'"
+                  [stateClasses]="outboundConfigInfo.currentSettings.externalCommsInd?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                  [isDisabled]="false" [label]="'External HTTP Communications'">
+                </lc-switch>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row mr-1 ml-1" *ngIf="!editConfiguration">
+            <div class="col">
+              <div class="form-group">
+                <lc-switch
+                  switchId="useCachedAuthTokensFlag"
+                  name="useCachedAuthTokensFlag"
+                  [(ngModel)]="outboundConfigInfo.currentSettings.useCachedAuthTokens" ngDefaultControl
+                  [stateDescription]="outboundConfigInfo.currentSettings.useCachedAuthTokens?'- Enabled':'- Disabled'"
+                  [stateClasses]="outboundConfigInfo.currentSettings.useCachedAuthTokens?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                  [isDisabled]="true" [label]="'Use Cached DMLSS Auth Tokens'">
+                </lc-switch>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row mr-1 ml-1" *ngIf="editConfiguration">
+            <div class="col">
+              <div class="form-group">
+                <lc-switch
+                  switchId="useCachedAuthTokensFlag"
+                  name="useCachedAuthTokensFlag"
+                  [(ngModel)]="outboundConfigInfo.currentSettings.useCachedAuthTokens" ngDefaultControl
+                  [stateDescription]="outboundConfigInfo.currentSettings.useCachedAuthTokens?'- Enabled':'- Disabled'"
+                  [stateClasses]="outboundConfigInfo.currentSettings.useCachedAuthTokens?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                  [isDisabled]="false" [label]="'Use Cached DMLSS Auth Tokens'">
+                </lc-switch>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-2">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header text-white bg-gradient-secondary">
+                  <h6 class="float-left mt-1 mb-0">General Settings</h6>
+                </div>
+                <div *ngIf="!editConfiguration" class="card-body">
+                  <div class="form-row ml-1 mr-1">
+                    <div class="col-3">
+                      <lc-readonly-label-value [label]="'HTTPS Retries'"
+                                               [value]="outboundConfigInfo.currentSettings.httpRetries"></lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value [label]="'Connection Timeout (seconds)'"
+                                               [value]="outboundConfigInfo.currentSettings.connectionTimeoutSeconds"></lc-readonly-label-value>
+
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value [label]="'Maximum Time Allowed for Transfer (seconds)'"
+                                               [value]="outboundConfigInfo.currentSettings.callMaximumTimeoutSeconds"></lc-readonly-label-value>
+
+                    </div>
+                  </div>
+                  <div class="form-row ml-1 mr-1">
+                    <div class="col-3">
+                      <lc-readonly-label-value [label]="'Read Timeout (seconds)'"
+                                               [value]="outboundConfigInfo.currentSettings.readTimeoutSeconds"></lc-readonly-label-value>
+
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value [label]="'Write Timeout (seconds)'"
+                                               [value]="outboundConfigInfo.currentSettings.writeTimeoutSeconds"></lc-readonly-label-value>
+
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value [label]="'Dmlss Auth Token Cache Offset (seconds)'"
+                                               [value]="outboundConfigInfo.currentSettings.cachedDmlssAuthTokenExpirationOffset"></lc-readonly-label-value>
+
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="editConfiguration" class="card-body">
+                  <div class="form-row ml-1 mr-1">
+                    <div class="col-3">
+                      <div class="form-group">
+                        <lc-number-input
+                          inputId="httpsRetries"
+                          label="HTTPS Retries"
+                          name="httpsRetries"
+                          title="The number of times LogiCole should retry the connection"
+                          [minimumValue]="outboundConfigInfo.httpRetriesRange.minValue"
+                          [maximumValue]="outboundConfigInfo.httpRetriesRange.maxValue"
+                          [isRequired]="true"
+                          [(ngModel)]="outboundConfigInfo.currentSettings.httpRetries">
+                        </lc-number-input>
+                      </div>
+                    </div>
+                    <div class="col-3">
+                      <div class="form-group">
+                        <lc-number-input [(ngModel)]="outboundConfigInfo.currentSettings.connectionTimeoutSeconds"
+                                         inputId="timeout"
+                                         label="Connection Timeout (seconds)"
+                                         name="timeout"
+                                         [minimumValue]="outboundConfigInfo.timeoutRange.minValue"
+                                         [maximumValue]="outboundConfigInfo.timeoutRange.maxValue"
+                                         [isRequired]="true"
+                                         title="The time period in seconds in which the client should establish a connection with a target host. Zero indicates no timeout.">
+                        </lc-number-input>
+                      </div>
+                    </div>
+                    <div class="col-3">
+                      <div class="form-group">
+                        <lc-number-input [(ngModel)]="outboundConfigInfo.currentSettings.callMaximumTimeoutSeconds"
+                                         inputId="maxTimeAllowed"
+                                         label="Maximum Time Allowed for Transfer (seconds)"
+                                         name="maxTimeAllowed"
+                                         [minimumValue]="outboundConfigInfo.maxTransferTimeRange.minValue"
+                                         [maximumValue]="outboundConfigInfo.maxTransferTimeRange.maxValue"
+                                         [isRequired]="true"
+                                         title="The time limit in seconds for a complete HTTP call with the target host. Zero indicates no timeout.">
+                        </lc-number-input>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-row ml-1 mr-1">
+                    <div class="col-3">
+                      <div class="form-group">
+                        <lc-number-input [(ngModel)]="outboundConfigInfo.currentSettings.readTimeoutSeconds"
+                                         inputId="readTimeout"
+                                         label="Read Timeout (seconds)"
+                                         name="readTimeout"
+                                         [minimumValue]="outboundConfigInfo.readTimeoutTimeRange.minValue"
+                                         [maximumValue]="outboundConfigInfo.readTimeoutTimeRange.maxValue"
+                                         [isRequired]="true"
+                                         title="The maximum number of seconds of inactivity between two data packets when waiting for the target host to respond. Zero indicates no timeout.">
+                        </lc-number-input>
+                      </div>
+                    </div>
+                    <div class="col-3">
+                      <div class="form-group">
+                        <lc-number-input [(ngModel)]="outboundConfigInfo.currentSettings.writeTimeoutSeconds"
+                                         inputId="writeTimeout"
+                                         label="Write Timeout (seconds)"
+                                         name="writeTimeout"
+                                         [minimumValue]="outboundConfigInfo.writeTimeoutTimeRange.minValue"
+                                         [maximumValue]="outboundConfigInfo.writeTimeoutTimeRange.maxValue"
+                                         [isRequired]="true"
+                                         title="The maximum number of seconds of inactivity between two data packets when sending the request to the target host. Zero indicates no timeout.">
+                        </lc-number-input>
+                      </div>
+                    </div>
+                    <div class="col-3">
+                      <div class="form-group">
+                        <lc-number-input
+                          [(ngModel)]="outboundConfigInfo.currentSettings.cachedDmlssAuthTokenExpirationOffset"
+                          inputId="cacheOffset"
+                          label="Dmlss Auth Token Cache Offset (seconds)"
+                          name="cacheOffset"
+                          [minimumValue]="outboundConfigInfo.cachedDmlssAuthTokenExpirationOffsetRange.minValue"
+                          [maximumValue]="outboundConfigInfo.cachedDmlssAuthTokenExpirationOffsetRange.maxValue"
+                          [isRequired]="true"
+                          title="The maximum number of seconds of inactivity between two data packets when sending the request to the target host. Zero indicates no timeout.">
+                        </lc-number-input>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-2">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header text-white bg-gradient-secondary">
+                  <h6 class="float-left mt-1 mb-0">Computerized Maintenance Management System Settings</h6>
+                </div>
+                <div *ngIf="!editConfiguration" class="card-body">
+                  <div class="form-row ml-1 mr-1">
+                    <div class="col-2">
+                      <div class="form-group">
+                        <lc-switch
+                          switchId="maximoEnabledFlag"
+                          name="maximoEnabledFlag"
+                          [(ngModel)]="outboundConfigInfo.currentSettings.maximoEnabled" ngDefaultControl
+                          [stateDescription]="outboundConfigInfo.currentSettings.maximoEnabled?'- Enabled':'- Disabled'"
+                          [stateClasses]="outboundConfigInfo.currentSettings.maximoEnabled?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                          [isDisabled]="true" [label]="'Enable CMMS'">
+                        </lc-switch>
+                      </div>
+                    </div>
+
+                    <div class="col-6">
+                      <lc-readonly-label-value [label]="'CMMS URL'"
+                                               [value]="outboundConfigInfo.currentSettings.maximoUrl"></lc-readonly-label-value>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="editConfiguration" class="card-body">
+                  <div class="form-row ml-1 mr-1">
+                    <div class="col-2">
+                      <div class="form-group">
+                        <lc-switch
+                          switchId="maximoEnabledFlag"
+                          name="maximoEnabledFlag"
+                          [(ngModel)]="outboundConfigInfo.currentSettings.maximoEnabled" ngDefaultControl
+                          [stateDescription]="outboundConfigInfo.currentSettings.maximoEnabled?'- Enabled':'- Disabled'"
+                          [stateClasses]="outboundConfigInfo.currentSettings.maximoEnabled?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                          [isDisabled]="false" [label]="'Enable CMMS'">
+                        </lc-switch>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <lc-text-input [(ngModel)]="outboundConfigInfo.currentSettings.maximoUrl"
+                                     inputId="maximoUrlConfig"
+                                     name="maximoUrlConfig"
+                                     label="CMMS URL"
+                                     pattern="https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)"
+                                     patternMessage="URL pattern is invalid. A typical URL for Computerized Maintenance Management System/Maximo is: https://maximo.navfac.navy.mil/meaweb/esqueue/inCustomer/IntCustomerInboundIface"
+                                     [isRequired]="true"
+                                     title="The complete URL used to send data to Computerized Maintenance Management System/Maximo">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-2">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header text-white bg-gradient-secondary">
+                  <h6 class="float-left mt-1 mb-0">Defense Automatic Addressing System</h6>
+                </div>
+                <div *ngIf="!editConfiguration" class="card-body">
+                  <div class="form-row ml-1 mr-1">
+                    <div class="col-2">
+                      <div class="form-group">
+                        <lc-switch
+                          switchId="daasEnabledFlag"
+                          name="daasEnabledFlag"
+                          [(ngModel)]="outboundConfigInfo.currentSettings.daasProperties.interfaceEnabled" ngDefaultControl
+                          [stateDescription]="outboundConfigInfo.currentSettings.daasProperties.interfaceEnabled?'- Enabled':'- Disabled'"
+                          [stateClasses]="outboundConfigInfo.currentSettings.daasProperties.interfaceEnabled?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                          [isDisabled]="true" [label]="'Enable DAAS'">
+                        </lc-switch>
+                      </div>
+                    </div>
+
+                    <div class="col-2">
+                      <div class="form-group">
+                        <lc-switch
+                          switchId="testEnabledFlag"
+                          name="testEnabledFlag"
+                          [(ngModel)]="outboundConfigInfo.currentSettings.daasProperties.x12TestIndicator" ngDefaultControl
+                          [stateDescription]="outboundConfigInfo.currentSettings.daasProperties.x12TestIndicator?'- Test':'- Production'"
+                          [stateClasses]="outboundConfigInfo.currentSettings.daasProperties.x12TestIndicator?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                          [isDisabled]="true" [label]="'Use Test Indicator'">
+                        </lc-switch>
+                      </div>
+                    </div>
+
+                    <div class="col-2">
+                      <lc-readonly-label-value [label]="'Primary IP Address'"
+                                               [value]="outboundConfigInfo.currentSettings.daasProperties.primaryIp"></lc-readonly-label-value>
+                    </div>
+
+                    <div class="col-2">
+                      <lc-readonly-label-value [label]="'Secondary IP Address'"
+                                               [value]="outboundConfigInfo.currentSettings.daasProperties.secondaryIp"></lc-readonly-label-value>
+                    </div>
+
+                  </div>
+                </div>
+                <div *ngIf="editConfiguration" class="card-body">
+                  <div class="form-row ml-1 mr-1">
+                    <div class="col-2">
+                      <div class="form-group">
+                        <lc-switch
+                          switchId="daasEnabledFlag"
+                          name="daasEnabledFlag"
+                          [(ngModel)]="outboundConfigInfo.currentSettings.daasProperties.interfaceEnabled" ngDefaultControl
+                          [stateDescription]="outboundConfigInfo.currentSettings.daasProperties.interfaceEnabled?'- Enabled':'- Disabled'"
+                          [stateClasses]="outboundConfigInfo.currentSettings.daasProperties.interfaceEnabled?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                          [isDisabled]="false" [label]="'Enable DAAS'">
+                        </lc-switch>
+                      </div>
+                    </div>
+
+                    <div class="col-2">
+                      <div class="form-group">
+                        <lc-switch
+                          switchId="testEnabledFlag"
+                          name="testEnabledFlag"
+                          [(ngModel)]="outboundConfigInfo.currentSettings.daasProperties.x12TestIndicator" ngDefaultControl
+                          [stateDescription]="outboundConfigInfo.currentSettings.daasProperties.x12TestIndicator?'- Test':'- Production'"
+                          [stateClasses]="outboundConfigInfo.currentSettings.daasProperties.x12TestIndicator?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                          [isDisabled]="false" [label]="'Use Test Indicator'">
+                        </lc-switch>
+                      </div>
+                    </div>
+
+                    <div class="col-2">
+                      <lc-text-input [(ngModel)]="outboundConfigInfo.currentSettings.daasProperties.primaryIp"
+                                     inputId="primaryIpConfig"
+                                     name="primaryIpConfig"
+                                     label="Primary IP Address"
+                                     pattern="^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+                                     patternMessage="Primary IP address pattern is invalid. A typical IP address for Defense Automatic Addressing System is: 199.10.70.85"
+                                     [isRequired]="true"
+                                     title="The primary IP address used to transmit data to Defense Automatic Addressing System">
+                      </lc-text-input>
+                    </div>
+
+                    <div class="col-2">
+                      <lc-text-input [(ngModel)]="outboundConfigInfo.currentSettings.daasProperties.secondaryIp"
+                                     inputId="secondaryIpConfig"
+                                     name="secondaryIpConfig"
+                                     label="Secondary IP Address"
+                                     pattern="^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+                                     patternMessage="Secondary IP address pattern is invalid. A typical IP address for Defense Automatic Addressing System is: 199.10.68.85"
+                                     [isRequired]="true"
+                                     title="The secondary IP address used to transmit data to Defense Automatic Addressing System">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-2">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header text-white bg-gradient-secondary">
+                  <h6 class="float-left mt-1 mb-0">DML-ES - SAP (TEWLS LEGACY) Settings</h6>
+                </div>
+                <div *ngIf="!editConfiguration" class="card-body">
+                  <div class="form-row ml-1 mr-1">
+                    <div class="col-2">
+                      <lc-readonly-label-value [label]="'SAP (TEWLS LEGACY) HTTPS Retries'"
+                                               [value]="outboundConfigInfo.currentSettings.ssoSapTewlsHttpRetries"></lc-readonly-label-value>
+                    </div>
+                    <div class="col-6">
+                      <lc-readonly-label-value [label]="'SAP (TEWLS LEGACY) URL'"
+                                               [value]="outboundConfigInfo.currentSettings.ssoSapTewlsUrl"></lc-readonly-label-value>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="editConfiguration" class="card-body">
+                  <div class="form-row ml-1 mr-1">
+                    <div class="col-2">
+                      <div class="form-group">
+                        <lc-number-input
+                          inputId="ssoSapTewlsHttpsRetries"
+                          label="SAP (TEWLS LEGACY) HTTPS Retries"
+                          name="ssoSapTewlsHttpsRetries"
+                          title="The number of times LogiCole should retry the connection"
+                          [minimumValue]="outboundConfigInfo.ssoSapTewlsHttpRetriesRange.minValue"
+                          [maximumValue]="outboundConfigInfo.ssoSapTewlsHttpRetriesRange.maxValue"
+                          [isRequired]="true"
+                          [(ngModel)]="outboundConfigInfo.currentSettings.ssoSapTewlsHttpRetries">
+                        </lc-number-input>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <lc-text-input [(ngModel)]="outboundConfigInfo.currentSettings.ssoSapTewlsUrl"
+                                     inputId="ssoSapTewlsUrlConfig"
+                                     name="ssoSapTewlsUrlConfig"
+                                     label="SAP (TEWLS LEGACY) URL"
+                                     pattern="https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)"
+                                     patternMessage="URL pattern is invalid. A typical URL for SAP (TEWLS LEGACY) is: https://tewled4ps.amedd.army.mil/sap/opu/odata4/sap/zcf_read_cert_data/default/sap/zcf_read_cert_data/0001/EXTIDSet"
+                                     [isRequired]="true"
+                                     title="The complete URL used to check a user's access to the SAP (TEWLS LEGACY) system.">
+                      </lc-text-input>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</ui-view>

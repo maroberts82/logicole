@@ -1,0 +1,63 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'roomRecordAuditHeader'"
+  headerTitle='Record Audit'>
+  <div header="descriptionHeader">
+    <lc-button type="edit" classes="btn-sm float-right" ariaLabel="Edit"
+               buttonId="editRecordAuditInfo"
+               title="Edit Record Audit Information"
+               [isDisabled]="!spaceService.selectedRoom.isRecordActive || spaceService.editingAnyRoomComponent"
+               (click)="editRoomRecordAuditInfo()"
+               *ngIf="canUpdate && !newRoom && !editingRecordAudit">
+    </lc-button>
+    <lc-button type="cancel" ariaLabel="Cancel" classes="btn-sm float-right ml-2"
+               buttonId="cancelRecordAuditUpdate"
+               title="Cancel Edit Record Audit Information"
+               (click)="cancelEditRoomRecordAuditInfo()"
+               *ngIf="!newRoom && editingRecordAudit">
+    </lc-button>
+    <lc-button type="save" classes="btn-sm float-right" ariaLabel="Save"
+               buttonId="saveRecordAuditInfo"
+               title="Save Record Audit Information"
+               (click)="save()"
+               *ngIf="!newRoom && editingRecordAudit">
+    </lc-button>
+  </div>
+  <div section>
+    <div *ngIf="!newRoom && !editingRecordAudit">
+      <div class="row p-1">
+        <div class="col-xl-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value [label]="'Audit By'" [value]="spaceService.selectedRoom.lastAuditBy">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-xl-2 col-md-2 col-sm-2">
+          <lc-readonly-label-value [label]="'Audit Date'" [value]="spaceService.selectedRoom.lastAuditDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newRoom || editingRecordAudit">
+      <form #editRoomRecordAuditForm="ngForm" id="editRoomRecordAuditForm" name="editRoomRecordAuditForm">
+        <div class="row p-1">
+          <div class="col-3 form-group">
+            <lc-text-input inputId="lastAuditBy" name="lastAuditBy" label="Audit By"
+                           [isRequired]="!utilService.isNullOrUndefined(roomRecordAuditEdit.lastAuditDate) ||
+                           !utilService.isNullOrEmpty(roomRecordAuditEdit.lastAuditBy)"
+                           [(ngModel)]="roomRecordAuditEdit.lastAuditBy">
+            </lc-text-input>
+          </div>
+          <div class="col-4 form-group">
+            <lc-date-input inputId="lastAuditDate" name="lastAuditDate" label="Audit Date"
+                           title="Enter the date (yyyy-mm-dd) when the Room was last audited."
+                           [isRequired]="!utilService.isNullOrUndefined(roomRecordAuditEdit.lastAuditDate) ||
+                           !utilService.isNullOrEmpty(roomRecordAuditEdit.lastAuditBy)"
+                           (ngModelChange)="setLastAuditDate($event)"
+                           [maxDate]="maxDate"
+                           [(ngModel)]="roomRecordAuditEdit.lastAuditDate">
+            </lc-date-input>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

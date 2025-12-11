@@ -1,0 +1,307 @@
+<div class="card">
+  <div class="card-header" id="manufacturerPOCHeader">
+    <span class="h5">Points of Contact</span>
+    <lc-button type="add" classes="ml-2" *ngIf="canEditPOC"
+               buttonId="addButton"
+               title="New Contact"
+               ariaLabel="New Contact"
+               [isDisabled]="isEditingPoc || editingNoteIndex !== null"
+               (click)="onAddContact()">
+    </lc-button>
+  </div>
+  <div class="card-body">
+    <form #editPocInformationForm="ngForm" id="contactForm" name="contactForm">
+      <div class="table-responsive" tabindex="0">
+        <table class="table table-sm mb-0" id="licenseTable">
+          <tbody>
+          <tr *ngFor="let contact of manufacturerContacts; index as i" id="{{'contact' + i}}">
+            <td class="pre-wrap mb-1"
+                [ngStyle]="{'border-bottom': i != manufacturerContacts.length - 1? '1px solid black' : ''}">
+              <div class="container-fluid pl-0">
+                <ng-container *ngIf="editIndex != i && !contact.newContact">
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-readonly-label-value label="First Name" [value]="contact.firstName">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Last Name" [value]="contact.lastName">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Contact Type" [value]="contact.contactType">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3 text-right">
+                      <div class="btn-group center-block" role="group">
+                        <div *ngIf="!contact.markedForDelete && !isEditingPoc && editingNoteIndex === null">
+                          <a *ngIf="canEditPOC"
+                             class="vertical-line-right pr-2 cursor-pointer" (click)="onEditPocInformation(contact, i)"
+                             id="editContact{{i}}" tabindex="0"
+                             title="Edit Contact">
+                            <em class="fas fa-edit"></em>
+                          </a>
+                          <a *ngIf="canEditPOC"
+                             class="pl-2 cursor-pointer" (click)="onRemoveContact(contact)"
+                             id="removeContact{{i}}" tabindex="0"
+                             title="Remove Contact">
+                            <em class="fas fa-trash"></em>
+                          </a>
+                        </div>
+                        <div *ngIf="contact.markedForDelete">
+                          <a class="vertical-line-right pr-2 cursor-pointer" (click)="onCancelRemove(contact)"
+                             id="{{'onCancelRemove' + i}}" tabindex="0"
+                             title="Cancel">
+                            <em class="fas fa-times"></em>
+                          </a>
+                          <a class="pl-2 cursor-pointer" (click)="removeManufacturerContact(i)"
+                             id="{{'onConfirmRemove' + i}}" tabindex="0"
+                             title="Confirm Remove">
+                            <em class="fas fa-check"></em>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Title" [value]="contact.title">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Email" [value]="contact.email">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Phone" [value]="contact.phone">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Fax" [value]="contact.fax">
+                      </lc-readonly-label-value>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Address Line 1" [value]="contact.address1">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Address Line 2" [value]="contact.address2">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="City" [value]="contact.city">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="State / Province / Territory" [value]="contact.state">
+                      </lc-readonly-label-value>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Zip" [value]="contact.zip">
+                      </lc-readonly-label-value>
+                    </div>
+                    <div class="col-3">
+                      <lc-readonly-label-value label="Country" [value]="contact.country">
+                      </lc-readonly-label-value>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col">
+                      <lc-notes2 [notesId]="i + 'notes'"
+                                 [allowSubmitOnEnterKeyPress]="false"
+                                 [isAscOrder]="false"
+                                 [isReadOnly]="!canEditPOC || isEditingPoc || (editingNoteIndex !== null && editingNoteIndex !== i)"
+                                 [itemsPerPageOnInit]="20"
+                                 [noteCharLimit]="32000"
+                                 [notes]="contact.notes"
+                                 [isInnerObject]="true"
+                                 [showHeader]="true"
+                                 [showSections]="false"
+                                 [showRefresh]="false"
+                                 [showExport]="false"
+                                 (addCallback)="saveNote(contact, $event)"
+                                 (saveCallback)="saveNote(contact, $event)"
+                                 (removeCallback)="removeNote(contact, $event)"
+                                 (editingCallback)="editingNote(i, $event)"
+                                 [exportFileName]="'ManufacturerContactNotes'">
+                      </lc-notes2>
+                    </div>
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="editIndex == i || contact.newContact">
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-text-input inputId="editFirstName{{i}}"
+                                     label="First Name"
+                                     name="editFirstName{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.firstName">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-text-input inputId="editLastName{{i}}"
+                                     label="Last Name"
+                                     name="editLastName{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.lastName">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-dropdown
+                        inputId="editContactType{{i}}"
+                        name="editContactType{{i}}"
+                        label="Contact Type"
+                        placeHolder='Select a Type'
+                        loadingText="Loading ..."
+                        [options]="contactTypes"
+                        [loading]="isLoadingContactTypes"
+                        [closeOnSelect]="true"
+                        [isRequired]="false"
+                        [(ngModel)]="contact.contactType">
+                      </lc-dropdown>
+                    </div>
+                    <div class="col-3 text-right">
+                      <div class="btn-group center-block" role="group">
+                        <lc-button type="save" classes="btn-sm float-right ml-2"
+                                   buttonId="saveButton{{i}}"
+                                   title=""
+                                   ariaLabel="Save"
+                                   (click)="onSavePocInformation(i)">
+                        </lc-button>
+                        <lc-button type="cancel" classes="btn-sm float-right"
+                                   buttonId="cancelButton{{i}}"
+                                   title=""
+                                   ariaLabel="Cancel"
+                                   (click)="onCancelPocEdit(i)">
+                        </lc-button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-text-input inputId="editTitle{{i}}"
+                                     label="Title"
+                                     name="editTitle{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.title">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-email-input inputId="editEmail{{i}}"
+                                     label="Email"
+                                     name="editEmail{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.email">
+                      </lc-email-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-text-input inputId="editPhone{{i}}"
+                                     label="Phone"
+                                     name="editPhone{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.phone">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-text-input inputId="editFax{{i}}"
+                                     label="Fax"
+                                     name="editFax{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.fax">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-text-input inputId="editAddr1{{i}}"
+                                     label="Address Line 1"
+                                     name="editAddr1{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.address1">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-text-input inputId="editAddr2{{i}}"
+                                     label="Address Line 2"
+                                     name="editAddr2{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.address2">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-text-input inputId="editCity{{i}}"
+                                     label="City"
+                                     name="editCity{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.city">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-text-input inputId="editState{{i}}"
+                                     label="State / Province / Territory"
+                                     name="editState{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.state">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-text-input inputId="editZip{{i}}"
+                                     label="Zip"
+                                     name="editZip{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.zip">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-3">
+                      <lc-text-input inputId="editCountry{{i}}"
+                                     label="Country"
+                                     name="editCountry{{i}}"
+                                     [isRequired]="false"
+                                     [(ngModel)]="contact.country">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col">
+                      <lc-notes2 #notesEdit
+                                 [notesId]="'notesEdit'"
+                                 [allowSubmitOnEnterKeyPress]="false"
+                                 [isAscOrder]="false"
+                                 [isReadOnly]="!canEditPOC || isEditingPoc"
+                                 [itemsPerPageOnInit]="20"
+                                 [noteCharLimit]="32000"
+                                 [notes]="contact.notes"
+                                 [isInnerObject]="true"
+                                 [showHeader]="true"
+                                 [showSections]="false"
+                                 [showRefresh]="false"
+                                 [showExport]="false"
+                                 (addCallback)="saveNote(contact, $event)"
+                                 (saveCallback)="saveNote(contact, $event)"
+                                 (removeCallback)="removeNote(contact, $event)"
+                                 (editingCallback)="editingNote(i, $event)"
+                                 [exportFileName]="'ManufacturerContactNotes'">
+                      </lc-notes2>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!manufacturerContacts || manufacturerContacts.length == 0">
+            <td class="text-center">
+              No Points of Contact
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>

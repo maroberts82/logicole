@@ -1,0 +1,88 @@
+<div class="card" *ngIf="!newPermission && !editPermissionInfo">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text" tabindex="0">General Permission Information</span>
+    <button type="button" id="editPermissionInformationBtn" class="btn btn-primary float-right"
+            title="Edit General Permission Information"
+            (click)="editPermissionGeneralInfo()">
+      <i class="fas fa-pencil-alt"></i> Edit
+    </button>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-2">
+        <dl>
+          <dt>Name:</dt>
+          <dd>{{ permission.name }}</dd>
+        </dl>
+        <dl>
+          <dt>Description:</dt>
+          <dd>{{ permission.description || "no description" }}</dd>
+        </dl>
+        <dl>
+          <dt>Functional Area:</dt>
+          <dd>{{ permission.functionalArea || "no functional area" }}</dd>
+        </dl>
+      </div>
+      <div class="col-2">
+        <dl>
+          <dt>Last Updated Date:</dt>
+          <dd>{{ permission.updatedDate | dmlesDateTime }}</dd>
+        </dl>
+        <dl>
+          <dt>Last Updated By:</dt>
+          <dd>{{ permission.updatedBy }}</dd>
+        </dl>
+      </div>
+      <div class="col">
+        <div class="form-group" *ngIf="permissionJson">
+          <button type="button" id="editJsonBtn" class="btn btn-primary btn-sm mb-1" title="Show and hide this permission's json" (click)="toggleJson()">
+            Show/Hide Json
+          </button>
+          <div class="col-sm-10" *ngIf="showJson">
+            <textarea class="form-control" rows="12" readonly id="editJson">{{permissionJson}}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-6">
+        <div class="form-group">
+          <lc-text-area-input inputId="relatedRoles" name="relatedRoles" label="Related Roles" [(ngModel)]="roles"
+                              title="Roles containing this permission." [isReadOnly]="true"
+                              [rows]="4" *ngIf="!newPermission"></lc-text-area-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card" *ngIf="newPermission || editPermissionInfo">
+  <div class="card-header">
+    <span class="h5 lc-card-header-text" tabindex="0"><span *ngIf="!newPermission">Edit </span>General Permission Information</span>
+  </div>
+  <div class="card-body">
+    <form #editPermissionForm="ngForm" id="editPermissionForm" name="editPermissionForm">
+      <div class="form-group">
+        <lc-text-input inputId="editPermissionName" name="editPermissionName" [isRequired]="true" label="Name"
+                       [(ngModel)]="permission.name"></lc-text-input>
+      </div>
+      <div class="form-group">
+        <lc-text-input inputId="editPermissionDescription" name="editPermissionDescription" [isRequired]="true" label="Description"
+                       [(ngModel)]="permission.description"></lc-text-input>
+      </div>
+      <div class="form-group">
+        <lc-select-input inputId="editPermissionFunctionalArea" name="editPermissionFunctionalArea" [isRequired]="true" label="Functional Area"
+                         [(ngModel)]="permission.functionalArea"
+                         [options]="functionalAreaOptions"></lc-select-input>
+      </div>
+    </form>
+  </div>
+  <div class="card-footer" *ngIf="!newPermission">
+    <button type="button" id="cancelEditPermissionInfoBtn" title="Cancel" class="btn btn-primary" (click)="cancelEditPermissionInfo()">
+      <i class="fas fa-times"></i> Cancel
+    </button>
+    <button type="button" id="savePermissionInfoBtn" title="Save Permission Information" class="btn btn-success float-right" (click)="submitPermissionInfo()"
+            [disabled]="editPermissionForm.invalid">
+      <i class="fas fa-save"></i> Save
+    </button>
+  </div>
+</div>

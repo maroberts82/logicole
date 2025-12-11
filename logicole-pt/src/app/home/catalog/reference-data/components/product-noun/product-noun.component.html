@@ -1,0 +1,37 @@
+<ui-view>
+
+    <lc-button *ngIf="!showDetailPanel" type="new" text="New Product Noun" classes="mb-2"
+               (buttonClicked)="addNewProductNoun()"
+               [titleAsTooltip]="true" tooltipPlacement="top"></lc-button>
+
+  <lc-product-noun-detail #productNounDetailComponent (canceled)="hideDetailPanel()" (saved)="submit($event)"
+                          (deleted)="delete($event)" [productNoun]="selectedProductNoun">
+  </lc-product-noun-detail>
+  <div class="mt-2">
+    <lc-data-wrapper #productNounWrapper
+                     [isLoading]="isLoading"
+                     [settings]="wrapperSettings"
+                     (refreshButtonClicked)="onRefreshClick()"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0" *ngIf="productNouns">
+        <table role="table" class="table table-hover table-striped table-sm m-0 table-clickable"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="productNounWrapperComponent.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Product Noun</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row" (click)="showDetails(productNoun)" *ngFor="let productNoun of productNouns;">
+            <td role="cell">{{productNoun.productNoun}}</td>
+          </tr>
+          <tr role="row" *ngIf="productNouns === null || productNouns.length === 0">
+            <td role="cell" colspan="3" align="center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

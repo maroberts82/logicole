@@ -1,0 +1,220 @@
+<div>
+  <div class="card">
+
+    <div class="card-header text-white bg-gradient-secondary">
+
+      <div class="d-flex justify-content-between px-3">
+        <div>
+          <span class="h5 lc-card-header-text">
+            <span>Table of Contents Versions</span>
+          </span>
+        </div>
+
+        <div class="d-flex justify-content-start">
+          <div *ngIf="!addFormatVerPending">
+
+            <lc-button
+              buttonId="addFormatVerBtn"
+              type="other"
+              [isDisabled]="false"
+              text="Add Format Version"
+              ariaLabel="Add Format Version"
+              (click)="onAddFormatVersionClick()">
+            </lc-button>
+
+          </div>
+          <div *ngIf="addFormatVerPending" class="pr-1">
+            <lc-select-input inputId="newVerReleaseInputElem"
+                             label="Release"
+                             [hideLabel]="true"
+                             [(ngModel)]="addReleaseVer"
+                             [options]="releaseList"
+                             [optionsAsValueAndText]="false"
+                             [isRequired]="false"
+                             [excludeBlankOptionTag]="true"></lc-select-input>
+
+          </div>
+          <div *ngIf="addFormatVerPending" class="pr-1">
+            <lc-button
+              buttonId="addVersionBtn"
+              type="other"
+              [isDisabled]="false"
+              text="Add"
+              ariaLabel="Add"
+              (click)="onAddVersionClick()">
+            </lc-button>
+          </div>
+          <div *ngIf="addFormatVerPending" class="pr-1">
+            <lc-button
+              buttonId="cancelVersionBtn"
+              type="other"
+              [isDisabled]="false"
+              text="Cancel"
+              ariaLabel="Cancel"
+              (click)="onCancelVersionClick()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <lc-asset-history [assetMgr]="helpCenterService.tocMgr"></lc-asset-history>
+
+    <!-- Footer with return button  -->
+    <div class="card-footer mt-1">
+      <div class="justify-content-start pl-3">
+
+        <!-- lc-button buttonId="returnFromMetaDataBtn"
+                   type="other"
+                   [isDisabled]="false"
+                   icon="fas fa-arrow-left"
+                   [text]="returnToTxt"
+                   [ariaLabel]="'Return to ' + returnToTxt"
+                   (click)="onReturnClick()">
+        </lc-button -->
+      </div>
+    </div>
+
+    <div class="card-header text-white bg-gradient-secondary" *ngIf="helpToc">
+
+      <div class="d-flex justify-content-between px-3">
+        <div class="">
+          <span class="h5 lc-card-header-text">
+            <span *ngIf="helpToc">TOC {{viewRelease}}</span>
+            <span *ngIf="tocAssetFormat && (tocAssetFormat.release != viewRelease)"> ({{tocAssetFormat.release}})</span>
+          </span>
+        </div>
+
+        <div class="">
+
+          <lc-button *ngIf="saveEnabled"
+                     buttonId="saveBtn"
+                     type="other"
+                     [isDisabled]="!saveEnabled"
+                     text="Save"
+                     ariaLabel="Save"
+                     (click)="onSaveClick()">
+          </lc-button>
+
+          <lc-button *ngIf="publishEnabled"
+                     buttonId="publishBtn"
+                     type="other"
+                     [isDisabled]="!publishEnabled"
+                     text="Publish"
+                     ariaLabel="Publish"
+                     (click)="onPublishClick()">
+          </lc-button>
+
+          <lc-button *ngIf="deleteEnabled"
+                     buttonId="deleteBtn"
+                     type="other"
+                     [isDisabled]="!deleteEnabled"
+                     text="Delete"
+                     ariaLabel="Delete Current TOC Version"
+                     (click)="onDeleteClick()">
+          </lc-button>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body" *ngIf="helpToc">
+      <div class="mapper">
+        <div class="map-container">
+
+          <lc-toc-map [tocMap]="helpToc"
+                      [tocAssetFormat]="tocAssetFormat"
+                      [selectedHelpLink]="showHelpLink"
+                      [currentNode]="currentNode"
+                      (selectedNodeChanged)="onSelectedNodeChanged($event)"
+                      (nodeModified)="onNodeModified($event)"
+                      (fieldModified)="onFieldModified()"></lc-toc-map>
+
+          <div class="btn-container">
+
+            <lc-button *ngIf="viewMappedAssetFormatEnabled"
+                       buttonId="viewAvailAssetBtn"
+                       type="other"
+                       text="View in Help Center"
+                       ariaLabel="View in Help Center"
+                       (click)="onViewInHelpCenterClick(true)">
+            </lc-button>
+
+            <lc-button *ngIf="assetFormatMgrMapped"
+                       buttonId="goToHelpAssetMappedBtn"
+                       type="other"
+                       [text]="'Edit Help Asset'"
+                       [ariaLabel]="'Edit Help Asset'"
+                       (click)="onGoToEditAssetClick(true)">
+            </lc-button>
+
+            <lc-button *ngIf="canEdit"
+                       buttonId="setDfltContentBtn"
+                       type="other"
+                       text="Set as Default Content"
+                       ariaLabel="Set as Default Content"
+                       (click)="onSetDefaultClicked()">
+            </lc-button>
+
+          </div>
+        </div>
+
+        <div *ngIf="canEdit" class="add-remove-container">
+
+          <lc-button buttonId="addContentToMapBtn"
+                     type="other"
+                     text="<<&nbsp;Link"
+                     title="Link Content to Table of Contents"
+                     ariaLabel="Link Content to Table of Contents"
+                     [isDisabled]="!linkEnabled"
+                     (click)="onLinkClick()">
+          </lc-button>
+
+          <lc-button buttonId="removeContentFromMapBtn"
+                     type="other"
+                     text="Unlink&nbsp;>>"
+                     title="Unlink Content from Table of Contents"
+                     ariaLabel="Unlink Content from Table of Contents"
+                     [isDisabled]="!unlinkEnabled"
+                     (click)="onUnlinkClick()">
+          </lc-button>
+
+        </div>
+
+        <div *ngIf="canEdit" class="content-container">
+          <lc-asset-format-list (selectionChange)="onListSelectionChanged($event)"></lc-asset-format-list>
+
+          <div class="btn-container">
+            <lc-button *ngIf="viewAvailAssetFormatEnabled"
+                       buttonId="viewAvailAssetBtn"
+                       type="other"
+                       text="View in Help Center"
+                       ariaLabel="View in Help Center"
+                       (click)="onViewInHelpCenterClick(false)">
+            </lc-button>
+
+            <lc-button *ngIf="assetFormatMgrAvail"
+                       buttonId="goToAssetEditAvailBtn"
+                       type="other"
+                       [text]="'Edit Help Asset'"
+                       [ariaLabel]="'Edit Help Asset'"
+                       (click)="onGoToEditAssetClick(false)">
+            </lc-button>
+
+            <lc-button *ngIf="helpCenterService.canEditContent"
+                       buttonId="addNewContentBtn"
+                       type="other"
+                       text="Create New Asset"
+                       ariaLabel="Create New Asset"
+                       (click)="onAddNewAssetClick()">
+            </lc-button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>

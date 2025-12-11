@@ -1,0 +1,97 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Business Contact Search page loaded</span>
+  <div class="row">
+    <div class="col-9">
+      <lc-search-input
+        newButtonTitle="Click here to create a new Business Contact"
+        newButtonId="createNewBusinessContactButton"
+        newButtonText="New"
+        [newButtonElementCheck]="newElement"
+        inputId="facilitySearchInput"
+        inputPlaceholder="Enter search text for Business Name, Type, Address, Contact First Name and Last name and Managed By."
+        [inputSearchText]="searchText"
+        (newCallback)="createNewBusinessContact()"
+        (searchCallback)="executeSearch()"
+        (clearCallback)="setSearchTextValue('')"
+        (keyupCallBack)="setSearchTextValue($event)"
+      ></lc-search-input>
+    </div>
+    <div class="col">
+      <div class="float-right">
+        <label for="statusButtons" class="mt-1 mr-1"><strong>Status:</strong></label>
+        <div id="statusButtons" class="btn-group">
+          <button id="showActiveButton" class="btn pt-1 pb-1"
+                  title="Click to show active records" aria-label="Click to show active records"
+                  [ngClass]="{'btn-primary bold':selectedStatus === ACTIVE,
+                                'btn-outline-dark':selectedStatus !== ACTIVE}"
+                  (click)="setStatusFilter(ACTIVE)">Active
+          </button>
+          <button id="showInactiveButton" class="btn pt-1 pb-1"
+                  title="Click to show inactive records" aria-label="Click to show inactive records"
+                  [ngClass]="{'btn-primary bold':selectedStatus === INACTIVE,
+                                'btn-outline-dark':selectedStatus !== INACTIVE}"
+                  (click)="setStatusFilter(INACTIVE)">Inactive
+          </button>
+          <button id="showAllButton" class="btn pt-1 pb-1"
+                  title="Click to show all records" aria-label="Click to show all records"
+                  [ngClass]="{'btn-primary bold':selectedStatus === ALL,
+                                'btn-outline-dark':selectedStatus !== ALL}"
+                  (click)="setStatusFilter(ALL)">All
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 ml-0">
+      <lc-data-wrapper #businessContactsDataWrapper
+                       [settings]="businessContactsDataWrapperSettings"
+                       [pagingSelections]="businessContactsPagingSelections"
+                       [isLoading]="loadingData"
+                       (headerButtonClicked)="headerButtonClicked($event)"
+                       (dataDisplayUpdated)="dataDisplayUpdated($event)"
+                       (allDataUpdated)="allDataUpdated($event)"
+                       (refreshButtonClicked)="refreshButtonClicked()">
+        <div class="table-responsive" tabindex="0">
+          <table role="table" #businessContactsTable class="table table-striped table-sm m-0">
+            <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Business Name</th>
+              <th role="columnheader" scope="col">Type</th>
+              <th role="columnheader" scope="col">Contact</th>
+              <th role="columnheader" scope="col">Division</th>
+              <th role="columnheader" scope="col">Phone</th>
+              <th role="columnheader" scope="col">Address</th>
+              <th role="columnheader" scope="col">Managed By</th>
+                <th role="columnheader" scope="col">Record Status</th>
+              </tr>
+            </thead>
+            <tbody #tbody>
+            <ng-container *ngFor="let businessContact of businessContactsList; index as sc">
+                <tr role="row" #row>
+                  <td role="cell">
+                    <a id="{{'businessContactLink_' + sc}}" href="javascript:void(0);"
+                       title="View Business Contact details"
+                      (click)="selectBusinessContactSummary(businessContact.id)">{{businessContact.name}}</a>
+                  </td>
+                  <td role="cell"><div *ngFor="let type of businessContact.types">{{type}}<br></div></td>
+                  <td role="cell"><div *ngFor="let name of businessContact.allContactNames">{{name}}<br></div></td>
+                  <td role="cell"><div *ngFor="let division of businessContact.allContactDivisions">{{division}}<br></div></td>
+                  <td role="cell"><div *ngFor="let phone of businessContact.allContactPhoneNumbers">{{phone}}<br></div></td>
+                  <td role="cell">{{businessContact.address}}</td>
+                  <td role="cell">{{businessContact.managedBy}}</td>
+                  <td role="cell" [ngClass]="businessContact.isActive?'text-success':'text-danger'">
+                    <strong>{{businessContact.status}}</strong>
+                  </td>
+                </tr>
+            </ng-container>
+            </tbody>
+            <tbody *ngIf="businessContactsList === null || businessContactsList.length === 0">
+            <tr role="row">
+              <td role="cell" colspan="10" align="center">No records found</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </lc-data-wrapper>
+    </div>
+</ui-view>

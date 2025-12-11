@@ -1,0 +1,208 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Maintenance Procedures loaded</span>
+  <lc-left-side-panel id="maintenanceProceduresLeftSidePanel" panelWidth="400px"
+                      [isOpen]="sidePanelService.isLeftPanelShown">
+    <div class="card" id="searchOptionsAccordion">
+      <div class="card-header bg-gradient-secondary" id="searchOptionsHeading">
+        <span class="h5 mb-0" role="heading" aria-level="2">
+          <button class="btn btn-link text-white btn-sm p-0" data-toggle="collapse" data-target="#collapseSearchOptions"
+                  aria-expanded="true" aria-controls="collapseSearchOptions" aria-label="Search Options Panel"
+                  (click)="togglePanel()">
+            <i class="fas"
+               [ngClass]="{'fa-caret-right': searchOptionsCollapsed, 'fa-caret-down': !searchOptionsCollapsed}"></i>
+            Search Options
+          </button>
+        </span>
+      </div>
+      <div id="collapseSearchOptions" class="collapse show" aria-labelledby="searchOptionsHeading"
+           data-parent="#searchOptionsAccordion">
+        <div class="card-body">
+          <lc-maintenance-procedure-domain-selector [activeFilter]="ASSET_MAINTENANCE_PROCEDURES"></lc-maintenance-procedure-domain-selector>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-status-filter
+                filterName="Status"
+                configuredFieldName="isActive"
+                (statusChange)="onSearch()">
+              </lc-status-filter>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col">
+              <lc-yes-no-filter filterId="authoritative"
+                                filterName="Authoritative"
+                                configuredFieldName="authoritative"
+                                (statusChange)="onSearchFilterChange()">
+              </lc-yes-no-filter>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <lc-search-filters
+      [facets]="searchFacets"
+      (searchFiltersUpdated)="onSearchFilterChange()"
+      [showSearchWithinResults]="false">
+    </lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+
+      <lc-search-input *ngIf="!canCreateRpssProc && canCreateProc"
+        newButtonTitle="Create a Maintenance Procedure"
+        newButtonId="newProcedureButton"
+        newButtonText="New"
+        [newButtonElementCheck]="createProcedureElement"
+        inputId="procedureSearchInput"
+        inputPlaceholder="Search for procedures by Procedure Identifier, Frequency, Shop, Facility System, Facility Subsystem, Assembly Category, or Nomenclature"
+        [inputSearchText]="maintenanceProcedureService.searchInput.searchText"
+        (newCallback)="onNewProcedure()"
+        (searchCallback)="onSearch($event)"
+        (clearCallback)="onClearSearchInput()"
+      ></lc-search-input>
+
+      <lc-search-input *ngIf="canCreateRpssProc && !canCreateProc"
+        newButtonTitle="Create a Real Property System Standards (RPSS) Maintenance Procedure Maintenance Procedure"
+        newButtonId="newRpssProcedureButton"
+        newButtonText="New RPSS"
+        [newButtonElementCheck]="createRpssProcedureElement"
+        inputId="rpssProcedureSearchInput"
+        inputPlaceholder="Search for procedures by Procedure Identifier, Frequency, Shop, Facility System, Facility Subsystem, Assembly Category, or Nomenclature"
+        [inputSearchText]="maintenanceProcedureService.searchInput.searchText"
+        (newCallback)="onNewRpssProcedure()"
+        (searchCallback)="onSearch($event)"
+        (clearCallback)="onClearSearchInput()"
+      ></lc-search-input>
+
+      <lc-search-input *ngIf="!canCreateRpssProc && !canCreateProc"
+                       inputId="procedureSearchInput"
+                       inputPlaceholder="Search for procedures by Procedure Identifier, Frequency, Shop, Facility System, Facility Subsystem, Assembly Category, or Nomenclature"
+                       [inputSearchText]="maintenanceProcedureService.searchInput.searchText"
+                       (searchCallback)="onSearch($event)"
+                       (clearCallback)="onClearSearchInput()"
+      ></lc-search-input>
+
+      <div class="input-group mb-3 input-group-lg" *ngIf="canCreateRpssProc && canCreateProc">
+        <div class="input-group-prepend">
+          <button
+            id="newProcButton"
+            class="btn btn-primary dropdown-toggle"
+            type="button"
+            data-toggle="dropdown"
+            aria-haspopup="true"
+            aria-expanded="false"><i class="fa fa-plus"></i> New</button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item" type="button" (click)="onNewProcedure()">Maintenance Procedure</button>
+            <button class="dropdown-item" type="button" title="Real Property System Standards Maintenance Procedure" (click)="onNewRpssProcedure()">RPSS Maintenance Procedure</button>
+          </div>
+        </div>
+        <input id="searchInput"
+          type="text"
+          class="form-control"
+          [(ngModel)]="maintenanceProcedureService.searchInput.searchText"
+          (keyup.enter)="onSearch()"
+          aria-label="Search for procedures by Procedure Identifier, Frequency, Shop, Facility System, Facility Subsystem, Assembly Category, or Nomenclature"
+          placeholder="Search for procedures by Procedure Identifier, Frequency, Shop, Facility System, Facility Subsystem, Assembly Category, or Nomenclature">
+        <div class="input-group-append">
+          <button id="clearButton" class="btn transparent-button-with-border" role="button"
+                  *ngIf="maintenanceProcedureService.searchInput.searchText && maintenanceProcedureService.searchInput.searchText.length > 0"
+                  aria-label="Clear Search Criteria Button. Click to clear the search criteria."
+                  title="Clear your search"
+                  (click)="onClearSearchClick()">
+            <i class="fas fa-times fa-lg"></i>
+          </button>
+          <button class="btn btn-primary" type="button" (click)="onSearch()"><i class="fa fa-search"></i> Search</button>
+        </div>
+      </div>
+
+
+      <div class="mt-2" [class.invisible]="!searchButtonClicked || isSearching">
+        <lc-data-wrapper #proceduresDataWrapper
+                         [settings]="proceduresDataWrapperSettings"
+                         [pagingSelections]="maintenancePagingSelections"
+                         [isLoading]="isSearching"
+                         (dataDisplayUpdated)="updateDisplayData($event)"
+                         (headerButtonClicked)="onHeaderButtonClicked($event)"
+                         (refreshButtonClicked)="onSearch()">
+          <div class="table-responsive" tabindex="0">
+            <table class="table table-striped"
+                   role="table" [attr.aria-label]="proceduresDataWrapperSettings.title"
+                   [attr.aria-rowcount]="proceduresDataWrapper.recordCount + 1">
+              <thead role="rowgroup">
+              <tr role="row">
+                <th *ngIf="isMultiSelectEnabled" role="columnheader" scope="col"
+                    class="text-center no-padding switch-column">
+                  <lc-checkbox checkBoxId="selectAll"
+                               title="click to select all or un-select all"
+                               [ariaLabel]="'Click to select all or un-select all'"
+                               [(ngModel)]="isAllSelected"
+                               (change)="onSelectAllSwitchClick()">
+                  </lc-checkbox>
+                </th>
+                <th role="columnheader" scope="col">Procedure Identifier</th>
+                <th role="columnheader" scope="col">Nomenclature</th>
+                <th role="columnheader" scope="col">Frequency</th>
+                <th role="columnheader" scope="col">Shop</th>
+                <th role="columnheader" scope="col">Facility System</th>
+                <th role="columnheader" scope="col">Facility Subsystem</th>
+                <th role="columnheader" scope="col">Assembly Category</th>
+                <th role="columnheader" scope="col">Managed By</th>
+                <th role="columnheader" scope="col">Status</th>
+              </tr>
+              </thead>
+              <tbody role="rowgroup">
+              <tr
+                *ngFor="let record of maintenanceProcedureService.displayData; index as index; trackBy: trackByProcedureIdentifier"
+                role="row" id="procedure-row{{index}}">
+                <td *ngIf="isMultiSelectEnabled" role="cell" class="text-center pt-1 pr-0 pb-0 pl-0">
+                  <lc-checkbox
+                    checkBoxId="checkBox{{index}}"
+                    [ariaLabel]="'Select to update ' + record.procedureIdentifier"
+                    [(ngModel)]="record['selected']">
+                  </lc-checkbox>
+                </td>
+                <td role="cell">
+                  <a href="#"
+                     (click)="onProcedureClicked($event, record)">{{record.procedureIdentifier}}</a>
+                </td>
+                <td role="cell">{{record.nomenclatureRef?.nomenclatureText}}</td>
+                <td role="cell">
+                  <div *ngIf="record.frequencyRef">
+                    {{record.frequencyRef.name}}
+                  </div>
+                </td>
+                <td role="cell">
+                  <div *ngIf="record.skillRef">
+                    {{record.skillRef.name}}
+                  </div>
+                </td>
+                <td role="cell">
+                  <div *ngIf="record.facilitySystemRef">
+                    {{record.facilitySystemRef.description}}
+                  </div>
+                </td>
+                <td role="cell">
+                  <div *ngIf="record.facilitySubsystemRef">
+                    {{record.facilitySubsystemRef.description}}
+                  </div>
+                </td>
+                <td role="cell">
+                  <div *ngIf="record.assemblyCategoryRef">
+                    {{record.assemblyCategoryRef.description}}
+                  </div>
+                </td>
+                <td role="cell">{{record.owningOrganizationRef?.name}}</td>
+                <td role="cell">{{record.isActive ? "Active" : "Inactive"}}</td>
+              </tr>
+              <tr
+                *ngIf="!maintenanceProcedureService.displayData || maintenanceProcedureService.displayData.length === 0">
+                <td [attr.colspan]="isMultiSelectEnabled ? 10 : 9" class="text-center">No records found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

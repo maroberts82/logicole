@@ -1,0 +1,213 @@
+<ui-view>
+  <form #purchaseCardForm="ngForm" id="purchaseCardFormId" name="purchaseCardForm">
+    <div *ngIf="purchaseCard" class="container-fluid">
+        <lc-workflow-steps [workflowItem]="purchaseCard"
+                           [workflowApiService]="financeService.purchaseCardApiService"
+                           workflowItemName="Purchase Card">
+        </lc-workflow-steps>
+      <div class="card animated" id="purchaseCard">
+        <div id="purchaseCardHeaderId" class="card-header text-white bg-gradient-secondary">
+          <h4 class="float-left mt-1 mb-0"><i class="fas fa-id-card"></i>
+            {{purchaseCard.name}} {{purchaseCard.workflowState?.currentStep?.name}}
+          </h4>
+          <ng-container>
+            <lc-button *ngIf="isEditable"
+                       classes="btn-sm float-right ml-2"
+                       buttonId="cancelId" ariaLabel="Cancel" type="cancel"
+                       (buttonClicked)="cancel()">
+            </lc-button>
+            <lc-button *ngIf="hasEditPermission || hasManageUpdatePermission" [isDisabled]="isEditable"
+                       classes="btn-sm float-right"
+                       buttonId="editId" ariaLabel="Edit" type="edit"
+                       (buttonClicked)="edit()">
+            </lc-button>
+          </ng-container>
+        </div>
+        <div class="card-body">
+          <div class="row p-1">
+            <div class="col-3 form-group">
+              <lc-readonly-label-value label="Card Type"
+                                       value="{{purchaseCard.type}}">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-3 form-group">
+              <lc-readonly-label-value label="Card Sub Type"
+                                       value="{{purchaseCard.subType}}">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-3 form-group">
+              <lc-readonly-label-value label="Funding Source Type"
+                                       value="{{purchaseCard.fundingSourceType}}">
+              </lc-readonly-label-value>
+            </div>
+            <div class="col-3 form-group">
+              <lc-readonly-label-value label="Managed By"
+                                       value="{{purchaseCard?.managedByOrganizationRef?.name}}">
+              </lc-readonly-label-value>
+            </div>
+          </div>
+          <ng-container *ngIf="!(purchaseCard.type === PurchaseCardType.PURCHASE_REQUEST_CARD)">
+            <div class="row p-1">
+              <div class="col-12">
+                <lc-funding-sources [fundingSourceDataList]="[purchaseCard.fundingSourceRef]"
+                                    [isLoadingFundingSources]="false"
+                                    [purchaseCard]="purchaseCard">
+                </lc-funding-sources>
+              </div>
+            </div>
+            <div class="row pb-1">
+              <div class="col-12">
+                <lc-funding-nodes [fundingNodeDataList]="purchaseCard.nodeNamesAndCustomer"
+                                  [isLoadingFundingNodes]="false"
+                                  [purchaseCard]="purchaseCard">
+                </lc-funding-nodes>
+              </div>
+            </div>
+          </ng-container>
+          <lc-expand-collapse [collapsed]="cardHolderInformationCollapsed"
+                              [id]="'cardHolderInformationId'" headerTitle='Cardholder Information'>
+            <div section>
+              <div class="row p-1">
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value label="User Profile"
+                                           value="{{purchaseCard?.userProfileRef?.fullName}}">
+                  </lc-readonly-label-value>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value *ngIf="!isEditable" label="Primary"
+                                           value="{{purchaseCard.isPrimary}}">
+                  </lc-readonly-label-value>
+                  <lc-checkbox *ngIf="isEditable"
+                               checkBoxId="primaryId" name="primary" label="Primary"
+                               [(ngModel)]="purchaseCard.isPrimary">
+                  </lc-checkbox>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value *ngIf="!isEditable || !hasManageUpdatePermission" label="Active"
+                                           value="{{purchaseCard.isActive}}">
+                  </lc-readonly-label-value>
+                  <lc-checkbox *ngIf="isEditable && hasManageUpdatePermission"
+                               checkBoxId="activeId" name="active" label="Active"
+                               [(ngModel)]="purchaseCard.isActive">
+                  </lc-checkbox>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value *ngIf="!isEditable || !hasManageUpdatePermission"
+                                           label="Approving Official"
+                                           value="{{purchaseCard?.approvingOfficial?.fullName}}">
+                  </lc-readonly-label-value>
+                  <lc-dropdown *ngIf="isEditable && hasManageUpdatePermission"
+                               name="approvingOfficialProfileRef" placeHolder='Choose Approving Official'
+                               inputId='approvingOfficialProfileRefId' label='Approving Official'
+                               bindLabel="fullName"
+                               [isRequired]="true" [loading]="isLoadingApprovingOfficials"
+                               [options]="approvingOfficialRefs"
+                               [(ngModel)]="purchaseCard.approvingOfficial">
+                  </lc-dropdown>
+                </div>
+              </div>
+              <div class="row p-1">
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value *ngIf="!isEditable" label="Card Name"
+                                           value="{{purchaseCard.name}}">
+                  </lc-readonly-label-value>
+                  <lc-text-input *ngIf="isEditable" [isRequired]="true"
+                                 inputId="cardNameId" name="name" label="Card Name"
+                                 [(ngModel)]="purchaseCard.name">
+                  </lc-text-input>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value label="Card Alias"
+                                           value="{{purchaseCard.alias}}">
+                  </lc-readonly-label-value>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value label="Bank Name"
+                                           value="{{purchaseCard.bankName}}">
+                  </lc-readonly-label-value>
+                </div>
+              </div>
+              <lc-purchase-card-cc-validation [purchaseCard]="purchaseCard"
+                                              [formValidationHandler]="isValid.bind(this)"
+                                              (purchaseCardValidated)="onPurchaseCardValidated($event)"
+                                              (purchaseCardVerified)="onPurchaseCardVerified($event)">
+              </lc-purchase-card-cc-validation>
+              <div class="row p-1">
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value *ngIf="!isEditable || !hasManageUpdatePermission || purchaseCard.currentDate <= purchaseCard.expirationDate"
+                                           label="Expiration Date"
+                                           value="{{purchaseCard.expirationDate | dmlesDate}}">
+                  </lc-readonly-label-value>
+                  <lc-date-input *ngIf="isEditable && hasManageUpdatePermission && purchaseCard.currentDate > purchaseCard.expirationDate"
+                                 [isRequired]="true"
+                                 inputId="expirationDatePicker" name="expirationDatePicker" label="Expiration Date"
+                                 title="Enter the expiration date (yyyy-mm-dd). This is a required field."
+                                 [(ngModel)]="purchaseCard.expirationDate"
+                                 #expirationDatePicker="ngModel">
+                  </lc-date-input>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value label='Establish Date'
+                                           value="{{purchaseCard?._metadata?.createdDate | dmlesDate}}">
+                  </lc-readonly-label-value>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value label='Start Day'
+                                           value="{{purchaseCard.statementBeginDay}}">
+                  </lc-readonly-label-value>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value label='End Day'
+                                           value="{{purchaseCard.statementEndDay}}">
+                  </lc-readonly-label-value>
+                </div>
+              </div>
+            </div>
+          </lc-expand-collapse>
+          <lc-expand-collapse [collapsed]="ordersCollapsed" [id]="'ordersId'" headerTitle='Order Limits'>
+            <div section>
+              <div class="row p-1">
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value *ngIf="!isEditable || !hasManageUpdatePermission"
+                                           label="Dollar Limits Per Month"
+                                           value="{{purchaseCard.monthlyLimit | currency}}">
+                  </lc-readonly-label-value>
+                  <lc-currency-input *ngIf="isEditable && hasManageUpdatePermission" [isRequired]="true"
+                                     inputId="monthlyLimitId" name="monthlyLimit"
+                                     label="Dollar Limits Per Month"
+                                     [(ngModel)]="purchaseCard.monthlyLimit">
+                  </lc-currency-input>
+                </div>
+                <div class="col-3 form-group">
+                  <lc-readonly-label-value *ngIf="!isEditable || !hasManageUpdatePermission"
+                                           label="Dollar Limits Per Order"
+                                           value="{{purchaseCard.orderLimit | currency}}">
+                  </lc-readonly-label-value>
+                  <lc-currency-input *ngIf="isEditable && hasManageUpdatePermission" [isRequired]="true"
+                                     inputId="orderLimitId" name="orderLimit"
+                                     label="Dollar Limits Per Order"
+                                     [(ngModel)]="purchaseCard.orderLimit">
+                  </lc-currency-input>
+                </div>
+              </div>
+            </div>
+          </lc-expand-collapse>
+          <div class="mt-2">
+            <lc-workflow-history [currentStep]="purchaseCard?.getWorkflowState()?.currentStep"
+                                 [workflowStepHistories]="purchaseCard?.getWorkflowState()?.workflowStepHistories">
+            </lc-workflow-history>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button buttonId="backId" type="back" ariaLabel="Back"
+                     (buttonClicked)="back()">
+          </lc-button>
+          <lc-button *ngIf="isEditable" type="save" classes="float-right"
+                     buttonId="updateId" text="Update" ariaLabel="Update"
+                     (buttonClicked)="update()">
+          </lc-button>
+        </div>
+      </div>
+    </div>
+  </form>
+</ui-view>

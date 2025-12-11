@@ -1,0 +1,203 @@
+<ng-container>
+  <div class="row no-gutters"
+       [class.h-100]="!workOrderToDefer" [attr.role]="isTable ? 'row' : null">
+    <div class="col-12 text-center pt-2 pb-2"
+         *ngIf="showHeader && !workOrdersToDisplay">
+      <span role="cell">No records found</span>
+    </div>
+    <ng-container *ngIf="!showHeader || workOrdersToDisplay">
+      <ng-container *ngIf="calendar.view == 'week' else yearAndMonthTemplate">
+        <div class="col text-center p-1 border-right"
+             [attr.role]="isTable ? 'cell' : null"
+             *ngFor="let column of columns; index as index">
+          <ng-container *ngIf="projectedWorkOrders && projectedWorkOrders[index] && projectedWorkOrders[index].workOrderSummaries
+                    && projectedWorkOrders[index].workOrderSummaries.length > 0">
+            <div class="card mb-1 cursor-pointer"
+                 *ngFor="let workOrderSummary of projectedWorkOrders[index].workOrderSummaries">
+              <div class="card-body" >
+                <ng-container *ngIf="workOrderSummary.workflowCurrentStepName !== SCHEDULED_STEP_NAME">
+                  <a *ngIf="canViewWorkOrder" href="#" title="view work order" (click)="viewWorkOrder($event, workOrderSummary)">{{workOrderSummary.workOrderNumber}}</a>
+                  <span *ngIf="!canViewWorkOrder">{{workOrderSummary.workOrderNumber}}</span>
+                  <br/>
+                </ng-container>
+                {{workOrderSummary.workflowCurrentStepName}}
+                <br/>
+                <ng-container *ngIf="projectedWorkOrders[index].workOrderSummaries[0].isSectionInspection">
+              <span class="badge badge-pill badge-secondary"
+                    style="white-space: pre-wrap;">Section Inspection</span>
+                  <br/>
+                </ng-container>
+                {{projectedCosts[index] | currency}}
+              </div>
+              <lc-context-menu *ngIf="canViewContextMenu" [menuItems]="projectedWorkOrders[index].contexts"
+                               (menuItemSelected)="onContextMenu($event, projectedWorkOrders[index].workOrderSummaries)">
+              </lc-context-menu>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="deferredWorkOrders && deferredWorkOrders[index] && deferredWorkOrders[index].workOrderSummaries
+                    && deferredWorkOrders[index].workOrderSummaries.length > 0">
+            <div class="card bg-primary text-white mb-1 cursor-pointer"
+                 *ngFor="let workOrderSummary of deferredWorkOrders[index].workOrderSummaries">
+              <div class="card-body">
+                <ng-container *ngIf="workOrderSummary.workflowCurrentStepName !== SCHEDULED_STEP_NAME">
+                  <a href="#" title="view work order" (click)="viewWorkOrder($event, workOrderSummary)">{{workOrderSummary.workOrderNumber}}</a>
+                  <br/>
+                </ng-container>
+                {{workOrderSummary.workflowCurrentStepName}}
+                <br/>
+                <span>Deferred</span>
+                <br/>
+                <ng-container *ngIf="deferredWorkOrders[index].workOrderSummaries[0].isSectionInspection">
+              <span class="badge badge-pill badge-secondary"
+                    style="white-space: pre-wrap;">Section Inspection</span>
+                  <br/>
+                </ng-container>
+                {{deferredCosts[index] | currency}}
+              </div>
+
+              <lc-context-menu *ngIf="!isReadOnly && canViewContextMenu"
+                               [menuItems]="deferredWorkOrders[index].contexts"
+                               (menuItemSelected)="onContextMenu($event, deferredWorkOrders[index].workOrderSummaries)">
+              </lc-context-menu>
+            </div>
+          </ng-container>
+          <div class="card bg-success text-white mb-1"
+               *ngIf="workedWorkOrders[index].length > 0">
+            <div class="card-body">
+              {{workedWorkOrders[index].length}} Worked
+              <br/>
+              {{workedWorkOrders[index].length * 10 | currency}}
+            </div>
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #yearAndMonthTemplate>
+        <div [class.col-1]="calendar.view == 'year'"
+             class="col text-center p-1 border-right"
+             [attr.role]="isTable ? 'cell' : null"
+             *ngFor="let column of columns; index as index">
+          <div class="card mb-1 cursor-pointer"
+               [popover]="workOrderPopover" tabindex="0"
+               [popoverContext]="{workOrders: projectedWorkOrders[index].workOrderSummaries}"
+               placement="right" container="body"
+               triggers="mouseenter:mouseleave focus contextmenu"
+               *ngIf="projectedWorkOrders && projectedWorkOrders[index] && projectedWorkOrders[index].workOrderSummaries
+                    && projectedWorkOrders[index].workOrderSummaries.length > 0">
+            <div class="card-body">
+              <span *ngIf="calendar.view !== 'week'">{{projectedWorkOrders[index].workOrderSummaries.length}} </span>
+              <span>Work Order(s)</span>
+              <br/>
+              <ng-container
+                *ngIf="calendar.view === 'week' && projectedWorkOrders[index].workOrderSummaries[0].isSectionInspection">
+              <span class="badge badge-pill badge-secondary"
+                    style="white-space: pre-wrap;">Section Inspection</span>
+                <br/>
+              </ng-container>
+              {{projectedCosts[index] | currency}}
+            </div>
+            <lc-context-menu *ngIf="canViewContextMenu" [menuItems]="projectedWorkOrders[index].contexts"
+                             (menuItemSelected)="onContextMenu($event, projectedWorkOrders[index].workOrderSummaries)">
+            </lc-context-menu>
+          </div>
+
+          <div class="card bg-primary text-white mb-1 cursor-pointer"
+               [popover]="workOrderPopover" tabindex="0"
+               [popoverContext]="{workOrders: deferredWorkOrders[index].workOrderSummaries}"
+               placement="right" container="body"
+               triggers="mouseenter:mouseleave focus contextmenu"
+               *ngIf="deferredWorkOrders && deferredWorkOrders[index] && deferredWorkOrders[index].workOrderSummaries
+                    && deferredWorkOrders[index].workOrderSummaries.length > 0">
+            <div class="card-body">
+              <span *ngIf="calendar.view !== 'week'">{{deferredWorkOrders[index].workOrderSummaries.length}} </span>
+              <span>Deferred</span>
+              <br/>
+              <ng-container
+                *ngIf="calendar.view === 'week' && deferredWorkOrders[index].workOrderSummaries[0].isSectionInspection">
+              <span class="badge badge-pill badge-secondary"
+                    style="white-space: pre-wrap;">Section Inspection</span>
+                <br/>
+              </ng-container>
+              {{deferredCosts[index] | currency}}
+            </div>
+
+            <lc-context-menu *ngIf="!isReadOnly && canViewContextMenu"
+                             [menuItems]="deferredWorkOrders[index].contexts"
+                             (menuItemSelected)="onContextMenu($event, deferredWorkOrders[index].workOrderSummaries)">
+            </lc-context-menu>
+          </div>
+          <div class="card bg-success text-white mb-1"
+               *ngIf="workedWorkOrders[index].length > 0">
+            <div class="card-body">
+              {{workedWorkOrders[index].length}} Worked
+              <br/>
+              {{workedWorkOrders[index].length * 10 | currency}}
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </ng-container>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="workOrderToDefer && canViewContextMenu">
+  <div class="row">
+    <div class="col-12">
+      <div class="card m-2">
+        <div class="card-header lc-card-header">
+          <span class="lc-card-header-text h5">
+            {{workOrderIsDeferred ? 'Defer' : 'Un-Defer'}} Work Order</span>
+          <div class="float-right">
+            <lc-button buttonId="saveButton"
+                       aria-label="click to save the comment edit"
+                       type="save"
+                       (click)="onUpdateWorkOrderIsDeferred()"></lc-button>
+            <lc-button buttonId="cancelButton"
+                       type="cancel"
+                       aria-label="click to cancel the comment edit"
+                       (click)="onCancelUpdateWorkOrderIsDeferred()"></lc-button>
+          </div>
+        </div>
+        <div class="card-body">
+          <form #deferReasonForm="ngForm">
+            <lc-text-area-input inputId="reason"
+                                [(ngModel)]="deferReason"
+                                name="reason" #reason="ngModel"
+                                label="Reason"
+                                placeholder="Add a reason"
+                                [isRequired]="true"
+                                [rows]="3">
+            </lc-text-area-input>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+
+<ng-template #workOrderPopover let-workOrders="workOrders">
+  <table class="table table-striped">
+    <thead>
+    <tr>
+      <td>Date</td>
+      <td class="text-center">Status</td>
+      <td class="text-center">Section Inspection</td>
+      <td class="text-center" *ngIf="schedule.maintenanceProcedureRef.frequencyRef.rollupPriority">Rolled Up</td>
+      <td>Estimated Cost</td>
+    </tr>
+    </thead>
+    <ng-container *ngFor="let workOrder of workOrders; index as index">
+      <tr *ngIf="index < 5">
+        <td>{{workOrder.estimatedStartDate | dmlesDate}}</td>
+        <td class="text-center">{{workOrder.workflowCurrentStepName}}</td>
+        <td class="text-center">{{workOrder.isSectionInspection | dmlesTrueFalse}}</td>
+        <td class="text-center"
+            *ngIf="schedule.maintenanceProcedureRef.frequencyRef.rollupPriority">{{workOrder.isRolledUp | dmlesTrueFalse}}</td>
+        <td>{{((workOrder.estimatedCostSummary && !workOrder.isDeferred) ? workOrder.estimatedCostSummary.total : 0) | currency}}</td>
+      </tr>
+      <tr *ngIf="index == 5">
+        <td colspan="5" class="text-center">{{workOrders.length - 5}} more...</td>
+      </tr>
+    </ng-container>
+  </table>
+</ng-template>

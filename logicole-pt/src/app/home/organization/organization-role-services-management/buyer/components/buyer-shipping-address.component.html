@@ -1,0 +1,184 @@
+<lc-expand-collapse
+        [collapsed]="collapsed"
+        [id]="'customerDetailsShippingAddressSection'"
+        headerTitle='Shipping Address'>
+  <div header="customerDetailsShippingAddressHeader">
+    <div  *ngIf="buyerService.addressSectionEditable">
+      <lc-button type="new"
+                 [isDisabled]="buyerService.confirmingDelete"
+                 title="Add an item to the list"
+                 ariaLabel="Add"
+                 [text]="'Add'"
+                 classes="btn-sm float-left"
+                 [titleAsTooltip]="true"
+                 buttonId="addAddressButton"
+                 *ngIf="buyerService.addressSectionEditable"
+                 (click)="buyerService.addBuyerShippingAddress()"></lc-button>
+    </div>
+    <div class="d-flex justify-content-end">
+      <lc-button type="edit"
+                 [isDisabled]="buyerService.confirmingDelete || buyerService.informationSectionEditable || buyerService.associatedBuyerAccountsSectionEditable || buyerService.contactSectionEditable"
+                 title="Edit this section"
+                 ariaLabel="Edit"
+                 classes="btn-sm float-right"
+                 [titleAsTooltip]="true"
+                 buttonId="addressEditButton"
+                 *ngIf="buyerService.isAccountShippingAddressFormEnabled && !buyerService.addressSectionEditable"
+                 (click)="goToAddressEditMode()"></lc-button>
+      <lc-button buttonId="addressSaveButton"
+                 title="Save this section"
+                 ariaLabel="Save"
+                 classes="btn-sm float-right"
+                 type="save"
+                 [titleAsTooltip]="true"
+                 [isDisabled]="buyerService.confirmingDelete"
+                 *ngIf="buyerService.addressSectionEditable"
+                 (click)="saveAddressSection()"></lc-button>
+      <lc-button buttonId="addressCancelButton"
+                 title="Cancel editing this section"
+                 ariaLabel="Cancel"
+                 classes="btn-sm float-right"
+                 type="cancel"
+                 [titleAsTooltip]="true"
+                 [isDisabled]="buyerService.confirmingDelete"
+                 *ngIf="buyerService.addressSectionEditable"
+                 (click)="cancelAddressEdit()"></lc-button>
+    </div>
+  </div>
+  <div section>
+    <form #shippingAddressForm="ngForm">
+      <div id="customerShippingAddressDetails" >
+        <div class="card-body" *ngIf="!buyerService.addressSectionEditable">
+          <div class="card">
+            <p class="m-2" *ngIf="buyerService.currentBuyer.Address.length ==0">No Addresses</p>
+            <div class="card-body border" [ngClass]="{'border-primary':shippingAddress.isPrimary}" *ngFor="let shippingAddress of buyerService.currentBuyer.Address | orderBy:'-isPrimary'; let i = index">
+              <div>
+                {{shippingAddress.title}}
+                <span *ngIf="shippingAddress.isPrimary" class="float-right text-primary"><i class="fas fa-star"></i> Primary Shipping Address
+              <div class="sr-only">Primary Shipping Address</div>
+              </span>
+              </div>
+              <div>{{shippingAddress.line1}},<span *ngIf="shippingAddress.line2"> {{shippingAddress.line2}},</span> {{shippingAddress.city}}, {{shippingAddress.state}}, {{shippingAddress.zip}}</div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="buyerService.addressSectionEditable">
+          <div *ngFor="let shippingaddress of buyerService.currentBuyer.Address; let i = index">
+            <div class="card-body" id="{{'shippingaddress'+i}}">
+              <div class="card">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-sm-6">
+                      <div class="form-group">
+                        <lc-text-input inputId="shippingAddressTitle{{i}}"
+                                       name="shippingAddressTitle{{i}}"
+                                       label="Title/Description"
+                                       [title]="'The title or description to associate with this shipping address (examples: Receiving, Loading Dock, etc)'"
+                                       [(ngModel)]="buyerService.currentBuyer.Address[i].title">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                    <div class="col-sm-3">
+                      <lc-switch
+                              switchId="isPrimaryShippingAddressSwitch{{i}}" name="isPrimaryShippingAddressSwitch{{i}}"
+                              [classes]="'bold'"
+                              [(ngModel)]="shippingaddress.isPrimary" ngDefaultControl
+                              [lcValue]="shippingaddress.isPrimary"
+                              [label]="'Primary Shipping Address'"
+                              [skipTabEmit]="true"
+                              (valueChange)="buyerService.setPrimaryShippingAddress(shippingaddress)"
+                              tooltip="Is this the primary shipping address for this Customer Account?"
+                              [isDisabled]="!buyerService.addressSectionEditable">
+                      </lc-switch>
+                    </div>
+                    <div class="col-sm-3">
+                      <lc-delete-button-set
+                        uniqueIdPrefix="removeAddressButton{{i}}"
+                        [showRemoveButton]="!shippingaddress.isMarkedForDelete"
+                        [showMarkedForDeleteAndUndoButton]="shippingaddress.isMarkedForDelete"
+                        [uniqueTextDescription]="'address'"
+                        [attr.aria-label]="'Remove this address'"
+                        (removeCallback)="removeFacilityContact(shippingaddress)"
+                        (undoCallback)="undoDeleteFacilityContact(shippingaddress)"
+                      >
+                      </lc-delete-button-set>
+<!--                      <lc-button classes="float-right"-->
+<!--                                 type="delete"-->
+<!--                                 text=""-->
+<!--                                 [isDisabled]="!buyerService.addressSectionEditable && !buyerService.confirmingDelete"-->
+<!--                                 (click)="buyerService.removeShippingAddress(shippingaddress)"-->
+<!--                                 [buttonId]="'shippingAddressRemoveButton'+i"-->
+<!--                                 [title]="'Remove this address from the list'">-->
+<!--                      </lc-button>-->
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-sm-6">
+                      <div class="form-group">
+                        <lc-text-input inputId="shippingAddressLine1{{i}}"
+                                       name="shippingAddressLine1{{i}}"
+                                       [isRequired]="buyerService.addressSectionEditable"
+                                       label="Line 1"
+                                       [title]="'The first line of the address'"
+                                       [(ngModel)]="buyerService.currentBuyer.Address[i].line1">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="form-group">
+                        <lc-text-input inputId="shippingAddressLine2{{i}}"
+                                       name="shippingAddressLine2{{i}}"
+                                       [isRequired]="false"
+                                       label="Line 2"
+                                       [title]="'The second line of the address'"
+                                       [(ngModel)]="buyerService.currentBuyer.Address[i].line2">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-sm-3">
+                      <div class="form-group">
+                        <lc-text-input inputId="shippingCity{{i}}"
+                                       name="shippingCity{{i}}"
+                                       [isRequired]="buyerService.addressSectionEditable"
+                                       label="City"
+                                       [title]="'The city'"
+                                       [(ngModel)]="buyerService.currentBuyer.Address[i].city">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                    <div class='col-sm-3'>
+                      <div class="form-group">
+                        <lc-select-input inputId="shippingState{{i}}"
+                                         name="shippingState{{i}}"
+                                         label="State"
+                                         [isRequired]="buyerService.addressSectionEditable"
+                                         [(ngModel)]="buyerService.currentBuyer.Address[i].state"
+                                         #editShippingState="ngModel"
+                                         [optionsAsValueAndText]="true"
+                                         [options]="buyerService.states">
+                        </lc-select-input>
+                      </div>
+                    </div>
+                    <div class="col-sm-3">
+                      <div class="form-group">
+                        <lc-text-input inputId="shippingZip{{i}}"
+                                       name="shippingZip{{i}}"
+                                       [isRequired]="buyerService.addressSectionEditable"
+                                       label="Zip Code"
+                                       [title]="'The zip code'"
+                                       [(ngModel)]="buyerService.currentBuyer.Address[i].zip">
+                        </lc-text-input>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</lc-expand-collapse>

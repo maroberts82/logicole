@@ -1,0 +1,139 @@
+<lc-expand-collapse
+  *ngIf="readOnlyMode || (!isKnownAsEditing && !createNew)"
+  [collapsed]="isKnownAsCollapsed"
+  [id]="'knownAsInformation'"
+  headerTitle='Known As Information'>
+  <div header>
+    <div class="float-right" *ngIf="isSiteOwned && classificationRequestService.isRequestor && classificationRequestService.selectedManufacturerRequest.status === classificationRequestService.REWORK_STATUS">
+      <lc-button buttonId="editKnownAsButton"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Known As Information"
+                 ariaLabel="Edit Known As Information"
+                 [isDisabled]="classificationRequestService.isEditingRequestDetails || editingCard"
+                 (click)="onEditKnownAsInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <div>
+        <div class="row p-1">
+          <div class="col-3">
+            <lc-text-value label="Previously Known As Manufacturer"
+                           [value]="classificationRequestService.selectedManufacturerRequest.previousManufacturerRef?.manufacturerNameCode">
+            </lc-text-value>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="!readOnlyMode && (isKnownAsEditing || createNew)"
+  [collapsed]="isKnownAsCollapsed"
+  [id]="'editKnownAsInformation'"
+  headerTitle='Known As Information'>
+  <div header>
+    <div class="float-right" *ngIf="isSiteOwned && !createNew && classificationRequestService.isRequestor && classificationRequestService.selectedManufacturerRequest.status === classificationRequestService.REWORK_STATUS">
+      <lc-button buttonId="saveKnownAsInformationButton"
+                 type="save"
+                 classes="btn-sm"
+                 title="Save Known As Information"
+                 ariaLabel="Save Known As Information"
+                 (click)="onSaveKnownAsInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditKnownAsInformationButton"
+                 type="cancel"
+                 classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="onCancelKnownAsInformationEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <form #editKnownAsInformationForm="ngForm" id="editKnownAsInformationForm" name="editKnownAsInformationForm">
+        <div>
+          <div class="row p-1">
+            <div class="col-3">
+              <div class="form-group">
+                <lc-dropdown
+                  inputId="previouslyKnownAsManufacturer"
+                  name="previouslyKnownAsManufacturer"
+                  label="Previously Known As Manufacturer"
+                  placeHolder="Select a Manufacturer Name - Code"
+                  loadingText="Loading ..."
+                  bindLabel="manufacturerNameCode"
+                  bindValue="manufacturerNameCode"
+                  [options]="manufacturerOptions"
+                  [loading]="isLoadingManufacturerOptions"
+                  [multiple]="false"
+                  [closeOnSelect]="true"
+                  [virtualScroll]="true"
+                  [searchUntilTermFound]="true"
+                  [isRequired]="false"
+                  [ngModel]="classificationRequestService.selectedManufacturerRequest.previousManufacturerRef?.manufacturerNameCode"
+                  (ngModelChange)="setPreviousManufacturerRef($event)">
+                </lc-dropdown>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>
+<div class="card mt-2" *ngIf="!classificationRequestService.isEditingRequestDetails && !createNew">
+  <div class="card-header lc-card-header" role="heading" aria-level="2">
+    <div class="row">
+      <div class="col-12">
+        <span class="h5 lc-card-header-text" tabindex="0">Status</span>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-3">
+        <lc-readonly-label-value label="Status"
+                                 [value]="classificationRequestService.selectedManufacturerRequest.status">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Reviewed By"
+                                 [value]="classificationRequestService.selectedManufacturerRequest.reviewedBy?.fullName">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Reviewed Date"
+                                 [value]="classificationRequestService.selectedManufacturerRequest.reviewedDateTime | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row" *ngIf="showRejected">
+      <div class="col-3">
+        <lc-readonly-label-value label="Rejected Date"
+                                 [value]="classificationRequestService.selectedManufacturerRequest.reviewedDateTime | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Rejected By"
+                                 [value]="classificationRequestService.selectedManufacturerRequest.reviewedBy?.fullName">
+        </lc-readonly-label-value>
+      </div>
+      <div class="col-3">
+        <lc-readonly-label-value label="Rejection Reason"
+                                 [value]="classificationRequestService.selectedManufacturerRequest.rejectReason">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row" *ngIf="showAccepted">
+      <div class="col-3">
+        <lc-readonly-label-value label="Accepted Date"
+                                 [value]="classificationRequestService.selectedManufacturerRequest.reviewedDateTime | dmlesDate">
+        </lc-readonly-label-value>
+      </div>
+    </div>
+  </div>
+</div>

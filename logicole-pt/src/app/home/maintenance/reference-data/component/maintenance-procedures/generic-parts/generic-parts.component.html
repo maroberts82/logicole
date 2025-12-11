@@ -1,0 +1,155 @@
+<div class="row">
+  <div class="col">
+    <lc-button *ngIf="!newGenericPart && isAllowedToCreate"
+               buttonId="newGenericPart"
+               type="new"
+               text="New {{dataReferenceTitle}}"
+               [isDisabled]="isInEdit"
+               classes="mb-2" (buttonClicked)="onNewGenericPart()"></lc-button>
+    <form *ngIf="newGenericPart"
+          #newGenericPartForm="ngForm"
+          id="newGenericPartForm">
+      <div class="card">
+        <div class="card-header">{{dataReferenceTitle}}</div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col">
+              <lc-text-input
+                inputId="newPartNumber"
+                label="Part Number"
+                name="number"
+                [isRequired]="true"
+                [(ngModel)]="newGenericPart.number"></lc-text-input>
+            </div>
+            <div class="col">
+              <lc-text-input
+                inputId="newPartManufacturer"
+                label="Part Manufacturer"
+                name="manufacturer"
+                [isRequired]="true"
+                [(ngModel)]="newGenericPart.manufacturer"></lc-text-input>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-text-input
+                inputId="newPartDescription"
+                label="Part Description"
+                name="description"
+                [isRequired]="true"
+                [(ngModel)]="newGenericPart.description"></lc-text-input>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <lc-button
+            buttonId="cancelNewGenericPart"
+            type="cancel"
+            (buttonClicked)="onCancelNewGenericPart()">
+          </lc-button>
+          <lc-button
+            classes="float-right"
+            buttonId="saveNewGenericPart"
+            type="save"
+            (buttonClicked)="onSaveNewGenericPart()">
+          </lc-button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <lc-data-wrapper #genericPartsDataWrapper
+                     [settings]="genericPartsDataWrapperSettings"
+                     [dataList]="displayedParts"
+                     (dataDisplayUpdated)="onDataDisplayUpdated($event)">
+      <div id="genericPartsTable" class="table-responsive" tabindex="0">
+        <table class="table table-hover table-striped table-sm m-0"
+               [attr.aria-label]="genericPartsDataWrapperSettings.title"
+               [attr.aria-rowcount]="genericPartsDataWrapper.recordCount + 1">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th id="partNumberHeader" scope="col">Part Number</th>
+            <th id="partDescriptionHeader" scope="col">Part Description</th>
+            <th id="partManufacturerHeader" scope="col">Part Manufacturer</th>
+            <th id="managedByHeader" scope="col">Managed By</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr *ngFor="let genericPart of displayedParts; index as i; trackBy: trackParts"
+              role="row">
+            <td role="cell">
+              <ng-container *ngIf="editGenericPart?.id !== genericPart.id">
+                {{genericPart.number}}
+              </ng-container>
+              <ng-container *ngIf="editGenericPart?.id === genericPart.id">
+                <lc-text-input
+                  inputId="editPartNumber"
+                  name="number"
+                  label="Part Number"
+                  [hideLabel]="true"
+                  [isRequired]="true"
+                  [(ngModel)]="editGenericPart.number"></lc-text-input>
+              </ng-container>
+            </td>
+            <td role="cell">
+              <ng-container *ngIf="editGenericPart?.id !== genericPart.id">
+                {{genericPart.description}}
+              </ng-container>
+              <ng-container *ngIf="editGenericPart?.id === genericPart.id">
+                <lc-text-input
+                  inputId="editPartDescription"
+                  name="description"
+                  label="Part Description"
+                  [hideLabel]="true"
+                  [isRequired]="true"
+                  [(ngModel)]="editGenericPart.description"></lc-text-input>
+              </ng-container>
+            </td>
+            <td role="cell">
+              <ng-container *ngIf="editGenericPart?.id !== genericPart.id">
+                {{genericPart.manufacturer}}
+              </ng-container>
+              <ng-container *ngIf="editGenericPart?.id === genericPart.id">
+                <lc-text-input
+                  inputId="editPartManufacturer"
+                  name="manufacturer"
+                  label="Part Manufacturer"
+                  [hideLabel]="true"
+                  [isRequired]="true"
+                  [(ngModel)]="editGenericPart.manufacturer"></lc-text-input>
+              </ng-container>
+            </td>
+            <td role="cell">
+              {{genericPart.managedByNodeRef?.name || 'N/A'}}
+              <div class="float-right">
+                <lc-inline-edit-delete-buttons
+                  buttonId="editGenericPart{{i}}"
+                  message="Generic Part"
+                  label="Generic Part"
+                  [isAllowedToEdit]="isAllowedToEdit && !isInEdit"
+                  [isAllowedToDelete]="isAllowedToDelete && !isInEdit"
+                  [record]="genericPart"
+                  (edit)="onEditGenericPart(genericPart)"
+                  (cancelEdit)="onCancelEditGenericPart()"
+                  (save)="onSaveEdit()"
+                  (remove)="onRemove()"
+                  (cancelRemove)="onCancelRemove()"
+                  (confirmRemove)="onConfirmRemove($event)">
+                </lc-inline-edit-delete-buttons>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="displayedParts && displayedParts.length === 0"
+              role="row">
+            <td role="cell" tabindex="0"
+                class="text-center" colspan="4">No records found
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</div>

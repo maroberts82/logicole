@@ -1,0 +1,96 @@
+<div id="suggestedItemsDiv">
+  <lc-data-wrapper
+    #catalogSearchWrapper
+    [dataList]="itemService.suggestedItems"
+    [settings]="catalogSearchWrapperSettings"
+    (dataDisplayUpdated)="catalogSearchDataDisplayUpdated($event)">
+    <div>
+      <table role="table" class="table table-striped table-hover">
+        <thead role="rowgroup">
+        <tr role="row" *ngIf="itemService.suggestedItems && itemService.suggestedItems.length > 0">
+          <th role="columnheader" scope="col" class="p-1" >Action</th>
+          <th role="columnheader" scope="col" class="p-1">Record Source</th>
+          <th role="columnheader" scope="col" class="p-1">Enterprise Product Identifier</th>
+          <th role="columnheader" scope="col" class="p-1" *ngIf="searchMode === 'catalog'">Catalog Item Identifier</th>
+          <th role="columnheader" scope="col" class="p-1">Item</th>
+          <th role="columnheader" scope="col" class="p-1">Manufacturer</th>
+          <th role="columnheader" scope="col" class="p-1">Manufacturer Catalog Number</th>
+          <th role="columnheader" scope="col" class="p-1">NDC</th>
+
+        </tr>
+        </thead>
+        <tbody role="rowgroup">
+        <tr role="row"  *ngFor="let item of suggestedItems; let index=index"
+            class="no-cursor-pointer"
+            id="record{{index}}">
+          <td role="cell" class="p-1" *ngIf="searchMode === 'catalog'">
+            <span *ngIf="this.utilService.isStringNullOrEmpty(item.catalogId); else elseNotFortest">
+            <lc-button [classes]="'btn-sm'"
+                       type="new"
+                       ariaLabel="Add New Catalog"
+                       text="Add"
+                       (click)="showDetails(item)"
+                       [buttonId]="'suggestedItem'+index"
+                       [titleAsTooltip]="true"
+                       [title]="'Click to add this item to your catalog'">
+            </lc-button>
+              </span>
+            <ng-template #elseNotFortest>
+              <lc-button [classes]="'btn-sm'"
+                         type="edit"
+                         ariaLabel="Edit the Catalog Item"
+                         text="Edit"
+                         (click)="showDetails(item)"
+                         [buttonId]="'suggestedItem'+index"
+                         [titleAsTooltip]="true"
+                         [title]="'Click to Edit this item in your catalog'">
+              </lc-button>
+            </ng-template>
+          </td>
+          <td role="cell" class="p-1" *ngIf="searchMode !== 'catalog'">
+            <span *ngIf="this.utilService.isStringNullOrEmpty(item.enterpriseProductIdentifier); else elseNotFortest">
+            <lc-button [classes]="'btn-sm'"
+                       type="new"
+                       ariaLabel="Add New Catalog"
+                       text="Add"
+                       (click)="showDetails(item)"
+                       [buttonId]="'suggestedItem'+index"
+                       [titleAsTooltip]="true"
+                       [title]="'Click to add this item to Enterprise Item'">
+            </lc-button>
+              </span>
+            <ng-template #elseNotFortest>
+              <lc-button [classes]="'btn-sm'"
+                         type="edit"
+                         ariaLabel="Edit the Catalog Item"
+                         text="Edit"
+                         (click)="showDetails(item)"
+                         [buttonId]="'suggestedItem'+index"
+                         [titleAsTooltip]="true"
+                         [title]="'Click to Edit this item in Enterprise Item'">
+              </lc-button>
+            </ng-template>
+          </td>
+
+          <td role="cell" class="p-1">{{item.source}}</td>
+          <td role="cell" class="p-1">
+              {{item.enterpriseProductIdentifier}}
+          </td>
+          <td role="cell" class="p-1" *ngIf="searchMode === 'catalog'">
+              {{item.catalogItemIdentifier}}
+          </td>
+          <td role="cell" class="p-1">{{item.longItemDescription | dmlesTitleCase}}</td>
+          <td role="cell" class="p-1">{{item.manufacturer | dmlesTitleCase }}</td>
+          <td role="cell" class="p-1">{{item.manufacturerCatalogNumber}}</td>
+          <td role="cell" class="p-1">{{item.ndc}}</td>
+
+        </tr>
+        <tr *ngIf="itemService.suggestedItems && itemService.suggestedItems.length == 0">
+          <td colspan="5">No Matches Found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+

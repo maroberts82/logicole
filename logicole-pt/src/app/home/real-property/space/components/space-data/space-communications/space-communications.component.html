@@ -1,0 +1,135 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'roomCommunicationsHeading'"
+  headerTitle='Communications'>
+  <div header="descriptionHeader">
+    <lc-button
+      buttonId="roomCommunicationAddButton"
+      type="new"
+      ariaLabel="New"
+      classes="btn-sm float-left"
+      [titleAsTooltip]="true"
+      (click)="addRoomCommunication()"
+      *ngIf="canAdd && editingCommunications">
+    </lc-button>
+    <lc-button
+      buttonId="roomCommunicationEditButton"
+      type="edit"
+      ariaLabel="Edit"
+      [titleAsTooltip]="true"
+      [isDisabled]="!spaceService.selectedRoom.isRecordActive || spaceService.editingAnyRoomComponent"
+      classes="btn-sm float-right"
+      (click)="editRoomCommunications()"
+      *ngIf="canEdit && !editingCommunications">
+    </lc-button>
+    <lc-button
+      buttonId="roomCommunicationCancelButton"
+      type="cancel"
+      ariaLabel="Cancel"
+      [titleAsTooltip]="true"
+      classes="btn-sm ml-2 float-right"
+      (click)="cancelRoomCommunicationEdit()"
+      *ngIf="editingCommunications">
+    </lc-button>
+    <lc-button
+      buttonId="roomCommunicationSaveButton"
+      type="save"
+      ariaLabel="Save"
+      [isDisabled]="false"
+      [titleAsTooltip]="true"
+      classes="btn-sm ml-2 float-right"
+      (click)="save()"
+      *ngIf="editingCommunications">
+    </lc-button>
+  </div>
+  <div section>
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped table-sm m-0"
+             *ngIf="!editingCommunications && spaceService.selectedRoom.phones?.length > 0">
+        <thead>
+        <tr *ngIf="spaceService.selectedRoom.phones?.length > 0">
+          <th scope="col" style="width: 30%">Phone Extension</th>
+          <th scope="col" style="width: 30%">Class of Service</th>
+          <th scope="col" style="width: 30%">Jack Identifier</th>
+          <th scope="col" style="width: 10%"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let phone of spaceService.selectedRoom.phones">
+          <td>{{phone.phoneExtension}}</td>
+          <td>{{phone.phoneClass}}</td>
+          <td>{{phone.jackId}}</td>
+          <td></td>
+        </tr>
+        <tr
+          *ngIf="spaceService.selectedRoom.phones === null || spaceService.selectedRoom.phones.length === 0">
+          <td colspan="4" align="center">No phones found</td>
+        </tr>
+        </tbody>
+      </table>
+      <table class="table table-hover table-striped table-sm m-0"
+             *ngIf="editingCommunications">
+        <thead>
+        <tr *ngIf="roomCommunicationEdit.length > 0">
+          <th></th>
+          <th scope="col" style="width: 30%">Phone Extension</th>
+          <th scope="col" style="width: 30%">Class of Service</th>
+          <th scope="col" style="width: 30%">Jack Identifier</th>
+          <th scope="col" style="width: 10%"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let roomCommunication of roomCommunicationEdit; index as i">
+          <td>
+            <span class="text-italic text-success" style="font-size: 10px"
+                  *ngIf="roomCommunication.isNewRecord">NEW</span>
+          </td>
+          <td>
+            <lc-text-input
+              inputId="phoneExtension{{i}}" name="phoneExtension{{i}}"
+              title="Phone Extension" label="Phone Extension" hideLabel="true" [isRequired]="false"
+              [(ngModel)]="roomCommunication.phoneExtension"
+              #phoneExtension="ngModel">
+            </lc-text-input>
+          </td>
+          <td>
+            <lc-select-input
+              inputId="classOfService{{i}}" name="classOfService{{i}}"
+              title="Class of Service" label="Class of Service" hideLabel="true" [isRequired]="false"
+              [(ngModel)]="roomCommunication.phoneClass"
+              [excludeBlankOptionTag]="true"
+              [optionsAsValueAndText]="true"
+              [options]="classOfServiceList">
+            </lc-select-input>
+          </td>
+          <td>
+            <lc-text-input
+              inputId="jackId{{i}}" name="jackId{{i}}"
+              title="Jack Identifier" label="Jack Identifier" hideLabel="true" [isRequired]="false"
+              [(ngModel)]="roomCommunication.jackId" [charLimit]="120"
+              #jackId="ngModel">
+            </lc-text-input>
+          </td>
+          <td>
+            <lc-delete-button-set
+              [uniqueIdPrefix]="'roomCommunication'"
+              [uniqueTextDescription]="'Room Communication'"
+              [recordIndex]="i"
+              [showMarkedForDeleteAndUndoButton]="roomCommunication.isMarkedForDelete"
+              (undoCallback)="roomCommunication.isMarkedForDelete = false"
+              [showDeleteButton]="!roomCommunication.isMarkedForDelete && !roomCommunication.isNewRecord"
+              (deleteCallback)="roomCommunication.isMarkedForDelete = true"
+              [showRemoveButton]="!roomCommunication.isMarkedForDelete && roomCommunication.isNewRecord"
+              (removeCallback)="markForDelete(i)">
+            </lc-delete-button-set>
+          </td>
+        </tr>
+        <tr
+          *ngIf="roomCommunicationEdit === null || roomCommunicationEdit.length === 0">
+          <td colspan="4" align="center">No phones found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-expand-collapse>

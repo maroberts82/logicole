@@ -1,0 +1,466 @@
+<div>
+  <div class="row padding-ew-20">
+    <div class="col-md-12 col-lg-3"><lc-loading-icon *ngIf="loadingImages"></lc-loading-icon>
+      <div *ngIf="!loadingImages" id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+        <div class="carousel-inner" role="listbox" title="Product Images">
+          <div class="carousel-item " role="option" *ngFor="let image of images; index as j; let firstItem = first;" [ngClass]="{ active: firstItem }">
+            <img class="d-block img-fluid" style="vertical-align: middle;box-sizing: content-box;max-height: 350px;height: auto;max-width: 250px;width: auto;" [src]="images[j]" alt="Product {{product.longItemDescription}} Thumbnail {{j + 1}}" title="Product {{product.longItemDescription}} Thumbnail {{j + 1}}">
+          </div>
+        </div>
+        <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev" *ngIf="images.length > 1">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="sr-only">Previous</span>
+        </a>
+        <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next" *ngIf="images.length > 1">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="sr-only">Next</span>
+        </a>
+      </div>
+    </div>
+    <div class="col-md-12 col-lg-9">
+      <hr/>
+      <h4>Product Details</h4>
+      <div class="row">
+        <div class="col-md">
+          <dl class="dl-horizontal" *ngIf="product.productUrl">
+            <dt></dt>
+            <dd>
+              <a target="_blank"
+                 [href]="product.productUrl">
+                Product Website
+              </a>
+            </dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.productGroup && isShowingLinks">
+            <dt></dt>
+            <dd>
+              <button id="productDetailsViewRelatedProductsButtonLink" type="button"
+                      class="btn btn-link no-padding"
+                      (click)="linkClicked('productGroup')"
+                      title="Click to view related products">
+                View related products
+              </button>
+            </dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.productSubstituteGroup && isShowingLinks">
+            <dt></dt>
+            <dd>
+              <button id="productDetailsViewEquivalentProductsButtonLink" type="button"
+                      class="btn btn-link no-padding"
+                      (click)="linkClicked('productSubstituteGroup')"
+                      title="Click to view equivalent products">
+                View equivalent products
+              </button>
+            </dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="product.mmcPreferredProductIdentifier && isShowingLinks">
+            <dt></dt>
+            <dd *ngIf="((product.mmcProductIdentifiers) && (product.mmcProductIdentifiers.indexOf(product.mmcPreferredProductIdentifier) >= 0))">
+              <button id="productDetailsViewPreferredProductButtonLink" type="button"
+                      class="btn btn-link no-padding"
+                      (click)="linkClicked('mmcPreferredProductIdentifier')"
+                      title="Click to view preferred product information">
+                View Preferred Product
+              </button>
+              <span class="fa-stack">
+                                        <i class="fas fa-circle fa-stack-2x"></i>
+                                        <i class="fas fa-star fa-stack-1x fa-inverse"></i>
+                                    </span>
+            </dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="product.mmcProductIdentifiers && (product.mmcProductIdentifiers.length > 0) && isShowingLinks && product.siteCount">
+            <dt></dt>
+            <dd>
+              <button id="productDetailsViewRelatedSiteRecordsButtonLink" type="button"
+                      class="btn btn-link no-padding"
+                      (click)="linkClicked('mmcProductIdentifier')"
+                      title="Click to view this product's related site records">
+                View related site records
+                <span class="badge badge-secondary">{{product.siteCount}}</span>
+              </button>
+            </dd>
+          </dl>-->
+          <!--<dl class="dl-horizontal"
+              *ngIf="product.enterpriseProductIdentifier && isShowingLinks && product.equipmentCount">
+            <dt></dt>
+            <dd>
+              <button id="productDetailsViewRelatedSiteEquipmentButtonLink" type="button"
+                      class="btn btn-link no-padding"
+                      (click)="linkClicked('equipmentCount')"
+                      title="Click to view this product's related site equipment records">
+                View site equipment records
+                <span class="badge badge-secondary">{{product.equipmentCount}}</span>
+              </button>
+            </dd>
+          </dl>-->
+          <dl class="dl-horizontal"
+              *ngIf="product.productNoun && product.productType">
+            <dt>Product Type:</dt>
+            <dd><div *ngIf="!isShowingLinks">{{product.productType}} {{product.productNoun}}</div>
+              <button id="productDetailsSearchForProductTypeButtonLink" type="button"
+                      class="btn btn-link no-padding" *ngIf="isShowingLinks"
+                      (click)="linkClicked('productNoun')"
+                      title="Click to search for products in this Product Type category">
+                {{product.productType}} {{product.productNoun}}
+              </button>
+            </dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.deviceText">
+            <dt>
+                                    <span (click)="showFullDeviceHierarchy = !showFullDeviceHierarchy">
+                                        <i class="fas fa-plus cursor-pointer"
+                                           [ngClass]="showFullDeviceHierarchy ? 'fa fa-minus':'fa fa-plus'">
+                                        </i>
+                                    </span> Device:
+            </dt>
+            <dd><div *ngIf="!isShowingLinks">{{product.deviceText}}</div>
+              <button id="productDetailsSearchForDeviceButtonLink" type="button"
+                      class="btn btn-link no-padding" *ngIf="isShowingLinks"
+                      (click)="linkClicked('deviceText')"
+                      title="Click to search for products in this Device category">
+                {{product.deviceText}}
+              </button>
+            </dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="showFullDeviceHierarchy && product.deviceClassText">
+            <dt>Device Class:</dt>
+            <dd>{{ product.deviceClassText }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.unspscCommodity">
+            <dt>
+                                    <span (click)="showFullUnspscHierarchy = !showFullUnspscHierarchy">
+                                        <i class="fas fa-plus cursor-pointer"
+                                           [ngClass]="showFullUnspscHierarchy ? 'fa fa-minus':'fa fa-plus'">
+                                        </i>
+                                    </span> Product Commodity:
+            </dt>
+            <dd><div *ngIf="!isShowingLinks">{{product.unspscCommodity}}</div>
+              <button id="productDetailsSearchForProductCommodityButtonLink" type="button"
+                      class="btn btn-link no-padding" *ngIf="isShowingLinks"
+                      (click)="linkClicked('unspscCommodity')"
+                      title="Click to search for products in this Product Commodity category">
+                {{product.unspscCommodity}}
+              </button>
+            </dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="showFullUnspscHierarchy && product.unspscSegment">
+            <dt>Product Segment:</dt>
+            <dd>{{product.unspscSegment}}</dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="showFullUnspscHierarchy && product.unspscFamily">
+            <dt>Product Family:</dt>
+            <dd>{{product.unspscFamily}}</dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="showFullUnspscHierarchy && product.unspscClass">
+            <dt>Product Class:</dt>
+            <dd>{{product.unspscClass}}</dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="showFullUnspscHierarchy && product.unspscCode">
+            <dt>Product (UNSPSC) Code:</dt>
+            <dd>{{product.unspscCode}}</dd>
+          </dl>
+        </div>
+        <div class="col-md">
+          <dl class="dl-horizontal" *ngIf="product.manufacturer">
+            <dt>Manufacturer:</dt>
+            <dd>{{ product.manufacturer }}</dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="product.manufacturerCatalogNumber">
+            <dt>Manufacturer Catalog Number:</dt>
+            <dd>{{ product.manufacturerCatalogNumber }}</dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="product.productNoun">
+            <dt>Product Name:</dt>
+            <dd>{{ product.productNoun }}</dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="product.storageType">
+            <dt>Storage Type:</dt>
+            <dd>{{ product.storageType }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.ndc">
+            <dt>National Drug Code (NDC):</dt>
+            <dd>{{ product.ndc }}</dd>
+          </dl>
+          <dl class="dl-horizontal"
+              *ngIf="product.commonModel">
+            <dt>Common Model:</dt>
+            <dd>{{ product.commonModel }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.deaCode">
+            <dt>DEA Code:</dt>
+            <dd>{{product.deaCode}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.drugCategory">
+            <dt>Label Type:</dt>
+            <dd>{{product.drugCategory}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.storageType">
+            <dt>Storage Type:</dt>
+            <dd>{{product.storageType}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.hcpcsCode">
+            <dt>HCPCS Code:</dt>
+            <dd>{{product.hcpcsCode}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.hcpcsDescription">
+            <dt>HCPCS Description:</dt>
+            <dd>{{product.hcpcsDescription}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.hcpcsStatus">
+            <dt>HCPCS Status:</dt>
+            <dd>{{product.hcpcsStatus}}</dd>
+          </dl>
+        </div>
+        <div class="col-md">
+          <dl class="dl-horizontal" *ngIf="product.commodityType">
+            <dt>Commodity Type:</dt>
+            <dd>{{ product.commodityType }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.preferredProductIndicator">
+            <dt>Preferred Product:</dt>
+            <dd>{{ product.preferredProductIndicator | dmlesTrueFalse }}</dd>
+          </dl>
+          <!--<dl class="dl-horizontal" *ngIf="product.siteCount && !isShowingLinks">
+            <dt>Site Count:</dt>
+            <dd>{{ product.siteCount }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.inUseIndicator">
+            <dt>In-Use:</dt>
+            <dd>{{ product.inUseIndicator | dmlesTrueFalse }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.catalogSource">
+            <dt>Catalog Source:</dt>
+            <dd>{{ product.catalogSource }}</dd>
+          </dl>-->
+          <dl class="dl-horizontal" *ngIf="product.genericName">
+            <dt>Generic Name:</dt>
+            <dd>{{product.genericName}}</dd>
+          </dl>
+        </div>
+        <div class="col-md">
+          <dl class="dl-horizontal" *ngIf="product.productStatus">
+            <dt>Product Status:</dt>
+            <dd>{{ product.productStatus }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.packagingDescription">
+            <dt>Packaging Description:</dt>
+            <dd>{{ product.packagingDescription }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.productComposition && product.productComposition.toString()">
+            <dt>Product Composition:</dt>
+            <dd>{{ product.productComposition.toString() }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.trademarkBrandnames && product.trademarkBrandnames.toString()">
+            <dt>Trademark/Brand Names:</dt>
+            <dd>{{ product.trademarkBrandnames.toString() }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.brandGeneric">
+            <dt>Brand Type:</dt>
+            <dd>{{ product.brandGeneric }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.sizeShape">
+            <dt>Size/Shape:</dt>
+            <dd>{{ product.sizeShape }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.productProperties && product.productProperties.toString()">
+            <dt>Properties:</dt>
+            <dd>{{ product.productProperties.toString() }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.locations && product.locations.toString()">
+            <dt>Locations:</dt>
+            <dd>{{ product.locations.toString() }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.miscellaneous && product.miscellaneous.toString()">
+            <dt>Additional Information:</dt>
+            <dd>{{ product.miscellaneous.toString() }}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.age">
+            <dt>Age:</dt>
+            <dd>{{product.age}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.gender">
+            <dt>Gender:</dt>
+            <dd>{{product.gender}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.color">
+            <dt>Color:</dt>
+            <dd>{{product.color}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.flavor">
+            <dt>Flavor:</dt>
+            <dd>{{product.flavor}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.fragrance">
+            <dt>Fragrance:</dt>
+            <dd>{{product.fragrance}}</dd>
+          </dl>
+        </div>
+        <div class="col-md"
+             *ngIf="product.brandName || product.disposableReusable || product.diameter || product.volume || product.weight ||
+             product.lengthWidthHeight || product.lengthWidthHeight2 || product.sterileNonsterile || product.hazardCode || product.latexCode || product.implant">
+          <dl class="dl-horizontal" *ngIf="product.brandName">
+            <dt>Brand Name:</dt>
+            <dd>{{product.brandName}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.disposableReusable">
+            <dt>Disposable:</dt>
+            <dd>{{product.disposableReusable}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.diameter">
+            <dt>Diameter:</dt>
+            <dd>{{product.diameter}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.volume">
+            <dt>Volume:</dt>
+            <dd>{{product.volume}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.weight">
+            <dt>Weight:</dt>
+            <dd>{{product.weight}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.lengthWidthHeight">
+            <dt>Dimensions:</dt>
+            <dd>{{product.lengthWidthHeight}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.lengthWidthHeight2">
+            <dt>Secondary Dimensions:</dt>
+            <dd>{{product.lengthWidthHeight2}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.sterileNonsterile">
+            <dt>Sterile/Nonsterile:</dt>
+            <dd>{{product.sterileNonsterile}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.hazardCode">
+            <dt>Hazard Code:</dt>
+            <dd>{{product.hazardCode}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.latexCode">
+            <dt>Latex Code:</dt>
+            <dd class="badge badge-primary">{{product.latexCode}}</dd>
+          </dl>
+          <dl class="dl-horizontal" *ngIf="product.implant">
+            <dt>Implant:</dt>
+            <dd>{{product.implant}}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  <hr *ngIf="product.packaging && product.packaging.length > 0"/>
+  <div class="ml-2" *ngIf="product.packaging && product.packaging.length > 0">
+    <h4>Packaging Details</h4>
+    <table class="table table-striped">
+      <tr class="bg-light">
+        <th>
+          Enterprise Package Id
+        </th>
+        <th>
+          Package Quantity
+        </th>
+        <th >
+          Package Unit Description
+        </th>
+        <th>
+          Dose or Use Count
+        </th>
+        <th>
+          National Stock Numbers (NSN)
+        </th>
+        <th>
+          Inner Pack Multiple
+        </th>
+        <th>
+          Bar Codes
+        </th>
+        <th>
+          Other Package Information
+        </th>
+      </tr>
+      <tr *ngFor="let packaging of product.packaging">
+        <td>{{packaging.enterprisePackageIdentifier}}</td>
+        <td>{{packaging.packageQuantity}}</td>
+        <td>{{packaging.packageUnitDescription }}</td>
+        <td>{{packaging.doseOrUseCount}}</td>
+        <td><span *ngFor="let nsn of packaging.nsn; trackBy: trackByString">{{nsn}}<br/></span></td>
+        <td>{{packaging.innerPackMultiple}}</td>
+        <td><span *ngFor="let bc of packaging.barcodes; trackBy: trackByString">{{bc}}<br/></span></td>
+        <td><span *ngFor="let otherPackage of packaging.otherPackageIdentifiers; trackBy: trackByString">{{otherPackage}}<br/></span></td>
+      </tr>
+    </table>
+  </div>
+  <hr *ngIf="product.secondaryProductIdentifiers && product.secondaryProductIdentifiers.length > 0"/>
+  <div *ngIf="product.secondaryProductIdentifiers && product.secondaryProductIdentifiers.length > 0">
+    <h4>Additional Product Identifiers</h4>
+    <table class="table table-striped">
+      <tr class="bg-light">
+        <th>
+          Identifier
+        </th>
+        <th>
+          Identifier Type
+        </th>
+      </tr>
+      <tr *ngFor="let secProduct of product.secondaryProductIdentifiers; trackBy: trackByProductIdentifier">
+        <td>{{secProduct.identifier}}</td>
+        <td>{{secProduct.identifierType}}</td>
+      </tr>
+    </table>
+  </div>
+  <hr *ngIf="product.productDocumentation && product.productDocumentation.length > 0"/>
+  <div *ngIf="product.productDocumentation && product.productDocumentation.length > 0">
+    <h4>Product Documentation</h4>
+    <table class="table table-striped">
+      <tr class="bg-light">
+        <th>
+          Document Type
+        </th>
+        <th>
+          Document Name
+        </th>
+        <th>
+          Document Link
+        </th>
+      </tr>
+      <tr *ngFor="let doc of product.productDocumentation; trackBy: trackByProductDocument">
+        <td>{{doc.documentType}}</td>
+        <td>{{doc.documentName}}</td>
+        <td *ngIf="doc.documentType">
+          <button id="viewProductDocumentButtonLink{doc.index}"
+                  (click)="downloadAndDisplayPdfInNewTab(doc.documentURL)"
+                  class="btn btn-link no-padding">View
+          </button>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <hr *ngIf="product.trademarkBrandnames || product.locations || product.productProperties"/>
+  <div class="row">
+    <div class="col-md-4" *ngIf="product.trademarkBrandnames && product.trademarkBrandnames.length > 0">
+      <h3>Trademark Brand Names</h3>
+      <div *ngFor="let brandName of product.trademarkBrandnames">
+        {{brandName}}</div><br/>
+    </div>
+    <div class="col-md-4" *ngIf="product.locations && product.locations.length > 0">
+      <h3>Locations</h3>
+      <div *ngFor="let location of product.locations">
+        {{location}}<br/>
+      </div>
+    </div>
+    <div class="col-md-4" *ngIf="product.productProperties && product.productProperties.length > 0">
+      <h3>Product Properties</h3>
+      <div *ngFor="let property of product.productProperties">
+        {{property}}<br/>
+      </div>
+    </div>
+  </div>
+</div>

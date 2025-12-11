@@ -1,0 +1,325 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Group Invitation page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h4">Group Invitation</span>
+    </div>
+    <div class="card-body">
+      <div class="card">
+        <div class="card-header lc-card-header">
+          <div class="h5 lc-card-header-text">
+            Invitation
+          </div>
+          <div class="float-right">
+            <lc-button buttonId="editGroupInvitationBtn" type="edit" *ngIf="editAllowed && !editingGroupInvitation"
+                       title="Edit Invitation"
+                       classes="btn-sm"
+                       [isDisabled]="editingAccess || editingRoles || editingAssignableRoles"
+                       (buttonClicked)="editInvitationInformation()">
+            </lc-button>
+            <lc-button buttonId="saveGroupInvitationBtn" type="save"
+                       classes="btn-sm" title="Save Invitation"
+                       [isDisabled]="groupInvitationInformationComponent ? groupInvitationInformationComponent.groupInvitationInformationForm.invalid : false"
+                       (buttonClicked)="saveInvitation()"
+                       *ngIf="editingGroupInvitation">
+            </lc-button>
+            <lc-button buttonId="cancelGroupInvitationEditBtn" type="cancel"
+                       classes="btn-sm"
+                       title="Cancel" [isDisabled]="false"
+                       (buttonClicked)="cancelInvitationEdit()"
+                       *ngIf="editingGroupInvitation">
+            </lc-button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row" *ngIf="!editingGroupInvitation">
+            <div class="col-lg-4">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Profile Name:</dt>
+                <dd class="col-8">{{userProfileManagementService.groupInvitation?.name}}</dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Invitation Expiration Date:</dt>
+                <dd class="col-8">{{userProfileManagementService.groupInvitation?.expirationDate | dmlesDate}}</dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Profile Expiration Date:</dt>
+                <dd class="col-8">{{userProfileManagementService.groupInvitation?.userProfileTemplate.profileExpirationDate | dmlesDate}}</dd>
+              </dl>
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Reason for Access:</dt>
+                <dd class="col-8">{{userProfileManagementService.groupInvitation?.reason}}</dd>
+              </dl>
+            </div>
+            <div class="col-lg-4">
+              <lc-clipboard-copy [id]="'groupUrlCopy'"
+                                 [label]="'Invitation URL'"
+                                 value="{{userProfileManagementService.groupInvitation?.invitationUrl}}">
+              </lc-clipboard-copy>
+            </div>
+          </div>
+          <div class="row" *ngIf="editingGroupInvitation">
+            <div class="col-12">
+              <lc-group-invitation-information
+                [editGroupInvitationMode]="true"
+                [(editingGroupInvitation)]="editingGroupInvitation"></lc-group-invitation-information>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header lc-card-header">
+          <div class="h5 lc-card-header-text">
+            Organization Access
+          </div>
+          <div class="float-right">
+            <lc-button buttonId="editInvAccessBtn" type="edit" *ngIf="editAllowed && !editingAccess"
+                       title="Edit Organization Access"
+                       classes="btn-sm"
+                       [isDisabled]="editingGroupInvitation || editingRoles || editingAssignableRoles"
+                       (buttonClicked)="editAccessInformation()">
+            </lc-button>
+            <lc-button buttonId="saveInvAccessBtn" type="save"
+                       classes="btn-sm" title="Save Organization Access"
+                       [isDisabled]="!isAccessFormValid()"
+                       (buttonClicked)="saveAccess()"
+                       *ngIf="editingAccess">
+            </lc-button>
+            <lc-button buttonId="cancelInvAccessEditBtn" type="cancel"
+                       classes="btn-sm"
+                       title="Cancel" [isDisabled]="false"
+                       (buttonClicked)="cancelAccessEdit()"
+                       *ngIf="editingAccess">
+            </lc-button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row" *ngIf="!editingAccess">
+            <div class="col-lg-4">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Last Accessed:</dt>
+                <dd class="col-8">{{userProfileManagementService.groupInvitation?.userProfileTemplate.currentNodeRef.name}}</dd>
+              </dl>
+              <div class="form-row">
+                <div class="col-4 text-right">
+                  <strong>Access To:</strong>
+                </div>
+                <div class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                  <lc-loading-icon *ngIf="isLoadingAccessTo"></lc-loading-icon>
+                  <ng-container *ngIf="!isLoadingAccessTo">
+                    <p class="mb-2" *ngFor="let node of accessTo | orderBy:'name'; index as i" id="{{'access-node' + i}}">{{node.name}}</p>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Level:</dt>
+                <dd class="col-8">{{userProfileManagementService.groupInvitation?.userProfileTemplate.nodeTypeRef.name}}</dd>
+              </dl>
+              <div class="form-row">
+                <div class="col-4 text-right">
+                  <strong>Scope Of:</strong>
+                </div>
+                <div class="col-8" style="max-height: 20em; overflow: auto; overflow-x: hidden;">
+                  <p class="mb-2"
+                     *ngFor="let node of userProfileManagementService.groupInvitation?.userProfileTemplate.scopeNodeRefs
+                     | orderBy:'name'; index as i" id="{{'user-node' + i}}">
+                    {{node.name}}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <dl class="form-row compact-dl">
+                <dt class="col-4 text-right">Managed By:</dt>
+                <dd class="col-8 text-nowrap">{{userProfileManagementService.groupInvitation ? userProfileManagementService.groupInvitation.userProfileTemplate.managedByNodeRef.name : null}}</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="row" *ngIf="editingAccess">
+            <div class="col-12">
+              <lc-profile-access
+                [editGroupInvitationMode]="true"
+                [(editingAccess)]="editingAccess"></lc-profile-access>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header lc-card-header">
+          <div class="h5 lc-card-header-text">
+            Roles
+          </div>
+          <div class="float-right">
+            <lc-button buttonId="editInvRolesBtn" type="edit" *ngIf="editAllowed && !editingRoles"
+                       title="Edit Roles"
+                       classes="btn-sm"
+                       [isDisabled]="editingGroupInvitation || editingAccess || editingAssignableRoles"
+                       (buttonClicked)="editRolesInformation()">
+            </lc-button>
+            <lc-button buttonId="saveInvRolesBtn" type="save"
+                       classes="btn-sm" title="Save Roles Information"
+                       [isDisabled]="false"
+                       (buttonClicked)="saveRoles()"
+                       *ngIf="editingRoles">
+            </lc-button>
+            <lc-button buttonId="cancelInvRolesEditBtn" type="cancel"
+                       classes="btn-sm"
+                       title="Cancel" [isDisabled]="false"
+                       (buttonClicked)="cancelRolesEdit()"
+                       *ngIf="editingRoles">
+            </lc-button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row" *ngIf="!editingRoles">
+            <div class="col-12">
+              <lc-role-collections [roleRefs]="roleRefs" [viewOnly]="true"></lc-role-collections>
+            </div>
+          </div>
+          <div class="row" *ngIf="editingRoles">
+            <div class="col-12">
+              <lc-profile-roles
+                [editGroupInvitationMode]="true"
+                [(editingRoles)]="editingRoles"></lc-profile-roles>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-2" *ngIf="userProfileManagementService.isRoleWithAssignableRolesAssigned">
+        <div class="card-header lc-card-header">
+          <div class="h5 lc-card-header-text" tabindex="0">
+            <h6>Assignable Roles</h6>
+            <i class="ml-1 fas fa-info-circle"
+               style="font-size:14px"
+               popover="Select the roles that this user will be able to assign to other users"
+               container="body"
+               aria-haspopup="true"
+               triggers="hover focus click"></i>
+          </div>
+          <div class="float-right">
+            <lc-button buttonId="editAssignableRolesButton" type="edit" *ngIf="editAllowed && !editingAssignableRoles"
+                       title="Edit Profile Assignable Roles Information"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       classes="btn-sm"
+                       [isDisabled]="editingGroupInvitation || editingAccess || editingRoles"
+                       (buttonClicked)="editAssignableRoles()"></lc-button>
+            <lc-button buttonId="saveAssignableRolesButton" type="save"
+                       classes="btn-sm" title="Save Group Invitation Assignable Roles Information"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       [isDisabled]="false"
+                       (buttonClicked)="saveAssignableRoles()"
+                       *ngIf="editingAssignableRoles">
+            </lc-button>
+            <lc-button buttonId="cancelAssignableRolesEditButton" type="cancel"
+                       classes="btn-sm"
+                       title="Cancel"
+                       [titleAsTooltip]="true"
+                       tooltipPlacement="top"
+                       [isDisabled]="false"
+                       (buttonClicked)="cancelAssignableRolesEdit()"
+                       *ngIf="editingAssignableRoles">
+            </lc-button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row" *ngIf="!editingAssignableRoles">
+            <div class="col">
+              <div class="row">
+                <div class="col-2">
+                  <div class="form-group">
+                    <lc-switch switchId="allAssignableRolesToggleReadOnly"
+                               label="All Assignable Roles"
+                               [isDisabled]="true"
+                               tooltip="If enabled, users who accept this Invitation will be able to assign all roles to other users"
+                               [(ngModel)]="userProfileManagementService.groupInvitation.userProfileTemplate.isAllAssignableRoles">
+                    </lc-switch>
+                  </div>
+                </div>
+              </div>
+              <lc-role-collections
+                *ngIf="!userProfileManagementService.groupInvitation.userProfileTemplate.isAllAssignableRoles"
+                [isAssignableRoles]="true"
+                [roleRefs]="userProfileManagementService.groupInvitation.userProfileTemplate.assignableRoleRefs"
+                [viewOnly]="true"></lc-role-collections>
+            </div>
+          </div>
+          <div class="row" *ngIf="editingAssignableRoles">
+            <div class="col">
+              <div class="row">
+                <div class="col-2">
+                  <div class="form-group"
+                       tooltip="If enabled, this user is able to assign all roles to other users within the selected Organization Access scope. Current user must have All Assignable Roles in order to enable it for other users"
+                       aria-label="If enabled, this user is able to assign all roles to other users within the selected Organization Access scope. Current user must have All Assignable Roles in order to enable it for other users">
+                    <lc-switch switchId="allAssignableRolesToggle"
+                               label="All Assignable Roles"
+                               [isDisabled]="!currentUser?.profile?.isAllAssignableRoles"
+                               [(ngModel)]="isAllAssignableRoles">
+                    </lc-switch>
+                  </div>
+                </div>
+              </div>
+              <lc-profile-roles #assignableRolesComponent
+                                [isAssignableRoles]="true"
+                                [allAssignableRolesMode]="isAllAssignableRoles"
+                                [editGroupInvitationMode]="true"
+                                [(editingRoles)]="editingAssignableRoles"></lc-profile-roles>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-2">
+        <lc-data-wrapper #profilesWrapper [settings]="wrapperSettings"
+                         (dataDisplayUpdated)="profilesDataDisplayUpdated($event)"
+                         (refreshButtonClicked)="loadUserProfiles()">
+          <div class="table-responsive" tabindex="0">
+            <table class="table table-hover table-striped table-sm m-0 table-clickable"
+                   tabindex="0"
+                   [attr.aria-label]="wrapperSettings.title"
+                   [attr.aria-rowcount]="dataWrapperComponent.recordCount + 1">
+              <thead>
+              <tr>
+                <th tabindex="0" scope="col">Invitation Status</th>
+                <th tabindex="0" scope="col">PKI DN</th>
+                <th tabindex="0" scope="col">Profile Name</th>
+                <th tabindex="0" scope="col">Last Name</th>
+                <th tabindex="0" scope="col">First Name</th>
+                <th tabindex="0" scope="col">Email</th>
+                <th tabindex="0" scope="col">Managed By</th>
+                <th tabindex="0" scope="col">Last Login</th>
+                <th tabindex="0" scope="col">Update</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let profile of groupInvitationUserProfiles; trackBy: trackProfile; index as i"
+                  id="{{'group-profile' + i}}" (click)="viewUserProfile(profile)">
+                <td tabindex="0">{{profile.invitationStatus}}</td>
+                <td tabindex="0">{{profile.pkiDn}}</td>
+                <td tabindex="0">{{profile.profileName}}</td>
+                <td tabindex="0">{{profile.lastName}}</td>
+                <td tabindex="0">{{profile.firstName}}</td>
+                <td tabindex="0">{{profile.email}}</td>
+                <td tabindex="0">{{profile.managedByNodeRefName}}</td>
+                <td tabindex="0">{{profile.lastLoginDate | dmlesDateTime}}</td>
+                <td tabindex="0">{{profile.updatedDate | dmlesDateTime}}</td>
+              </tr>
+              <tr *ngIf="groupInvitationUserProfiles === null || groupInvitationUserProfiles.length === 0">
+                <td tabindex="0" colspan="9" class="text-center">No records found</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </lc-data-wrapper>
+      </div>
+    </div>
+    <div class="card-footer" role="navigation">
+      <lc-button type="back" (buttonClicked)="goToUserProfileManagement()" buttonId="backButton" [titleAsTooltip]="true" tooltipPlacement="top" title="Go back to Profile Management">
+      </lc-button>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,48 @@
+<ui-view>
+  <div class="row" *ngIf="healthCheck">
+    <div class="col-1 pr-0 mr-0">
+      <div *ngIf="healthCheck.nestedHealthChecks" class="d-flex justify-content-between align-items-center">
+        <button class="btn-sm btn-primary ml-2 mt-1 pt-0 pb-0 pr-1 pl-1"
+                *ngIf="healthCheck.nestedHealthChecks.length"
+                id="{{healthCheck.componentName}}Button" (click)="toggleExpanded()">
+          <i class="fas" [ngClass]="isExpanded ? 'fa-minus' : 'fa-plus'"></i>
+        </button>
+        <hr *ngIf="healthCheck.nestedHealthChecks.length" class="mt-3" width="100%">
+      </div>
+    </div>
+    <div class="col-11 pl-0 ml-0">
+      <div class="card mb-1" [ngClass]="!isSuccess ? 'border-danger' : ''">
+        <div class="card-body pb-0">
+          <div class="row pb-0">
+            <div class="col-4 mr-0">
+              <h5>
+                <i class="fas ml-2 mr-1"
+                   [ngClass]="!isSuccess ? 'fa-times text-danger' : failedCount>0 ? 'fa-check text-warning' : 'fa-check text-success'">
+                </i>
+                <h6 style="display: inline-block" id="{{healthCheck.componentName}}Name">
+                  <b> {{healthCheck.componentName ? healthCheck.componentName : 'UNDEFINED'}}</b> - {{healthCheck.componentType}}
+                </h6>
+              </h5>
+            </div>
+            <div class="col-4 mr-0 ml-0">
+              <h6 id="{{healthCheck.componentName}}Status">
+                <b>Status:</b> {{healthCheck.componentResult}}
+                <i *ngIf="failedCount>0"> with component failures ({{failedCount}})</i>
+              </h6>
+            </div>
+            <div class="col-4 ml-0">
+              <h6 class="text-right" id="{{healthCheck.componentName}}UpdateDate">
+                <b> Last Updated:</b> {{healthCheck.checkDate | dmlesDateTime}}
+              </h6>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="container-fluid no-padding" *ngIf="isExpanded">
+        <div *ngFor="let detail of healthCheck.nestedHealthChecks; trackBy: trackHealthChecks">
+          <health-check-detail [healthCheck]="detail" [level]="level+1"></health-check-detail>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

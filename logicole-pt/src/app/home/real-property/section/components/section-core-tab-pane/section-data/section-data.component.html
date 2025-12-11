@@ -1,0 +1,275 @@
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  [id]="'systemInfo'"
+  headerTitle='System Information'>
+  <div header="systemInfoHeader">
+      <div *lcElementChecker="updateElement">
+        <lc-button type="edit" classes="btn-sm float-right" ariaLabel="Edit"
+                   buttonId="editSectionInfo"
+                   title="Edit Section Information"
+                   [isDisabled]="!sectionService.selectedSection.isRecordActive || sectionService.editingAnyComponent || sectionService.editingCustomFields"
+                   (click)="editSectionDataInfo()"
+                   *ngIf="!newSection && !sectionService.editingSectionData">
+        </lc-button>
+        <lc-button type="cancel" ariaLabel="Cancel" classes="btn-sm float-right ml-2"
+                   buttonId="cancelSectionUpdate"
+                   title="Cancel Edit Section Information"
+                   (click)="cancelEditSectionDataInfo()"
+                   *ngIf="!newSection && sectionService.editingSectionData">
+        </lc-button>
+        <lc-button type="save" classes="btn-sm float-right" ariaLabel="Save"
+                   buttonId="saveSectionInfo"
+                   title="Save Section Information"
+                   (click)="save()"
+                   *ngIf="!newSection && sectionService.editingSectionData">
+        </lc-button>
+      </div>
+  </div>
+  <div section>
+    <div *ngIf="!newSection && !sectionService.editingSectionData">
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Quantity'"
+                                   [value]="sectionService.selectedSection?.quantity_1 + ' ' + sectionService.selectedSection.measurementUnit_1">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Replacement Cost'"
+                                   [value]="sectionService.selectedSection.sectionReplacementCost | currency">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Install Year'"
+                                   [value]="sectionService.selectedSection.installYear">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Estimated'"
+                                   [value]="sectionService.selectedSection.installYearEstimatedInd | dmlesTrueFalse">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Renewal Year'"
+                                   [value]="sectionService.selectedSection.renewalYear">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Estimated'"
+                                   [value]="sectionService.selectedSection.renewalYearEstimatedInd | dmlesTrueFalse">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Age'"
+                                   [value]="sectionService.selectedSection.sectionAge.toString()">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Remaining Service Life (RSL)'"
+                                   [value]="sectionService.selectedSection.remainingServiceLife.toString()">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Design Life'"
+                                   [value]="sectionService.selectedSection.designLife.toString()">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Remaining Design Life (RDL)'"
+                                   [value]="sectionService.selectedSection.designLifeRemaining.toString()">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row p-1">
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Component Section Condition Index (CSCI)'"
+                                   [value]="sectionService.selectedSection.sectionConditionIndex.toString()">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value [label]="'Rating'"
+                                   [value]="rating">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-switch
+            switchId="linkedToBuilder"
+            classes="font-weight-bold"
+            ngDefaultControl
+            [(ngModel)]="sectionService.selectedSection.isLinkedToSMS"
+            [ngModelOptions]="{standalone: true}"
+            [isDisabled]="true"
+            [label]="'Linked to SMS'"
+          ></lc-switch>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="newSection || sectionService.editingSectionData">
+      <form #editSectionDataForm="ngForm" id="editSectionDataForm" name="editSectionDataForm">
+        <div class="row p-1">
+          <div class="form-group col-2">
+            <lc-number-input
+              inputId="editQuantity"
+              name="editQuantity"
+              [isRequired]="true"
+              [minimumValue]="minQuantityValue"
+              [maximumValue]="maxQuantityValue"
+              label="Quantity" [hideLabel]="false"
+              title="Quantity"
+              [(ngModel)]="sectionDataEdit.quantity_1">
+            </lc-number-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-dropdown
+              bindLabel='text'
+              inputId="measurementUnit_1"
+              name="measurementUnit_1"
+              [label]="'Unit of Measure'"
+              loadingText="Loading ..."
+              placeHolder='Choose A Unit of Measure'
+              [closeOnSelect]="true"
+              [isRequired]="true"
+              [multiple]="false"
+              [addTag]="true"
+              [options]="sectionService.quantityUnits"
+              [searchUntilTermFound]="true"
+              [virtualScroll]="true"
+              [(ngModel)]="sectionDataEdit.measurementUnit_1">
+            </lc-dropdown>
+          </div>
+          <div class="form-group col-2">
+            <lc-currency-input
+              inputId="sectionReplacementCost"
+              label="Replacement Cost"
+              name="sectionReplacementCost"
+              title="The replacement cost of the section."
+              [min]="0"
+              [max]="9999999999999.99"
+              [(ngModel)]="sectionDataEdit.sectionReplacementCost">
+            </lc-currency-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-text-input
+              inputId="installYear"
+              name="installYear"
+              [isRequired]="true"
+              label="Install Year"
+              [(ngModel)]="sectionDataEdit.installYear"
+              pattern="[0-9]{4}"
+              patternMessage="Year must be a 4 character numeric string">
+            </lc-text-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-switch
+              switchId="installYearEstimatedInd"
+              name="installYearEstimatedInd"
+              [isRequired]="false"
+              [(ngModel)]="sectionDataEdit.installYearEstimatedInd"
+              ngDefaultControl
+              [label]="'Estimated'">
+            </lc-switch>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="form-group col-2">
+            <lc-text-input
+              inputId="renewalYear"
+              name="renewalYear"
+              [isRequired]="false"
+              label="Renewal Year"
+              [(ngModel)]="sectionDataEdit.renewalYear"
+              pattern="[0-9]{4}"
+              patternMessage="Year must be a 4 character numeric string">
+            </lc-text-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-switch
+              switchId="renewalYearEstimatedInd"
+              name="renewalYearEstimatedInd"
+              [isRequired]="false"
+              [(ngModel)]="sectionDataEdit.renewalYearEstimatedInd"
+              ngDefaultControl
+              [label]="'Estimated'">
+            </lc-switch>
+          </div>
+          <div class="col-2">
+            <lc-readonly-label-value [label]="'Age'"
+                                     [value]="sectionDataEdit.sectionAge.toString()">
+            </lc-readonly-label-value>
+          </div>
+          <div class="col-2">
+            <lc-number-input
+              inputId="remainingServiceLife"
+              name="remainingServiceLife"
+              [isRequired]="false"
+              [minimumValue]="minValue"
+              [maximumValue]="maxValue"
+              label="Remaining Service Life (RSL)" [hideLabel]="false"
+              title="Remaining Service Life (RSL)"
+              [(ngModel)]="sectionDataEdit.remainingServiceLife"
+              (change)="onChange($event, 'remainingServiceLife')">
+            </lc-number-input>
+          </div>
+          <div class="col-2">
+            <lc-number-input
+              inputId="designLife"
+              name="designLife"
+              [isRequired]="false"
+              [minimumValue]="minValue"
+              [maximumValue]="maxValue"
+              label="Design Life" [hideLabel]="false"
+              title="Design Life"
+              [(ngModel)]="sectionDataEdit.designLife"
+              (change)="onChange($event, 'designLife')">
+            </lc-number-input>
+          </div>
+          <div class="col-2">
+            <lc-number-input
+              inputId="designLifeRemaining"
+              name="designLifeRemaining"
+              [isRequired]="false"
+              [minimumValue]="minValue"
+              [maximumValue]="maxValue"
+              label="Remaining Design Life (RDL)" [hideLabel]="false"
+              title="Remaining Design Life (RDL)"
+              [(ngModel)]="sectionDataEdit.designLifeRemaining"
+              (change)="onChange($event, 'designLifeRemaining')">
+            </lc-number-input>
+          </div>
+        </div>
+        <div class="row p-1">
+          <div class="form-group col-2">
+            <lc-number-input
+              inputId="sectionConditionIndex"
+              name="sectionConditionIndex"
+              [isRequired]="false"
+              [minimumValue]="minConditionValue"
+              [maximumValue]="maxConditionValue"
+              label="Component Section Condition Index (CSCI)" [hideLabel]="false"
+              title="Component Section Condition Index (CSCI)"
+              [(ngModel)]="sectionDataEdit.sectionConditionIndex"
+              (change)="onChange($event, 'sectionConditionIndex')"
+              (quantityChange)="rating = sectionService.getCondition(sectionDataEdit.sectionConditionIndex).displayText">
+            </lc-number-input>
+          </div>
+          <div class="form-group col-2">
+            <lc-readonly-label-value [label]="'Rating'"
+                                     [value]="rating">
+            </lc-readonly-label-value>
+          </div>
+          <div class="form-group col-2">
+            <lc-switch
+              switchId="isLinkedToSMS"
+              name="isLinkedToSMS"
+              [isRequired]="false"
+              [(ngModel)]="sectionDataEdit.isLinkedToSMS"
+              ngDefaultControl
+              [label]="'Linked to SMS'">
+            </lc-switch>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

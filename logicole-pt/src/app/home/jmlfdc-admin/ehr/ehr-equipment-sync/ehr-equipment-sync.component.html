@@ -1,0 +1,192 @@
+<label class="sr-only">E H R Equipment Sync page loaded</label>
+<div class="card">
+  <div class="card-header bg-gradient-secondary text-white d-flex justify-content-between">
+    <h5 id="abiSearchHeader" class="mb-0 mt-1">
+      <i class="fas fa-search"></i> Equipment Search Criteria
+    </h5>
+  </div>
+  <form (ngSubmit)="loadEhrEquipmentItems()" #ehrEquipmentSearchForm="ngForm">
+    <div class="card-body">
+      <div class="row mb-2">
+        <div class="col-12">
+          <lc-site-customer #siteCustomerComponent
+            [selectedSite]="ehrSearch.siteOrgId"
+            [selectedCustomer]="ehrSearch.customerOrgId"
+            (siteChange)="setSite($event)"
+            (customerChange)="setCustomer($event)"
+            [listSelector]="'Equipment'">
+          </lc-site-customer>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-4">
+          <lc-text-input
+            inputId="itemId" name="itemId"
+            [(ngModel)]="ehrSearch.itemId"
+            label="Item Identifier" title="Item Identifier" [charLimit]="100">
+          </lc-text-input>
+        </div>
+        <div class="col-4">
+          <lc-text-input
+            inputId="description" name="description"
+            [(ngModel)]="ehrSearch.description"
+            label="Description" title="Description" [charLimit]="1000">
+          </lc-text-input>
+        </div>
+        <div class="col-4">
+          <lc-text-input
+            inputId="ecn" name="ecn"
+            [(ngModel)]="ehrSearch.ecn"
+            label="Equipment Control Number" title="Equipment Control Number" [charLimit]="1000">
+          </lc-text-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-4">
+          <lc-text-input
+            inputId="manufacturer" name="manufacturer"
+            [(ngModel)]="ehrSearch.manufacturer"
+            label="Manufacturer" title="Manufacturer" [charLimit]="100">
+          </lc-text-input>
+        </div>
+        <div class="col-4">
+          <lc-text-input
+            inputId="modelNumber" name="modelNumber"
+            [(ngModel)]="ehrSearch.modelNumber"
+            label="Model Number" title="Model Number" [charLimit]="100">
+          </lc-text-input>
+        </div>
+        <div class="col-4 mt-3">
+          <label for="statusButtons" class="mt-1 mr-1"><strong>EHR Status:</strong></label>
+          <div id="statusButtons" class="btn-group">
+            <button type="button" id="retrieveEHRButton" class="btn pt-1 pb-1"
+                    title="Click to retrieve EHR records" aria-label="Click to retrieve EHR records"
+                    [ngClass]="{'btn-primary bold':ehrSearch.isEhrEnabled === true, 'btn-outline-dark':ehrSearch.isEhrEnabled !== true}"
+                    (click)="setStatus(true)">Enabled
+            </button>
+            <button type="button" id="retrieveNonEHRButton" class="btn pt-1 pb-1"
+                    title="Click to retrieve Non-EHR records" aria-label="Click to retrieve Non-EHR records"
+                    [ngClass]="{'btn-primary bold':ehrSearch.isEhrEnabled === false, 'btn-outline-dark':ehrSearch.isEhrEnabled !== false}"
+                    (click)="setStatus(false)">Disabled
+            </button>
+            <button type="button" id="retrieveAllButton" class="btn pt-1 pb-1"
+                    title="Click to retrieve all records" aria-label="Click to retrieve all records"
+                    [ngClass]="{'btn-primary bold':ehrSearch.isEhrEnabled === null, 'btn-outline-dark':ehrSearch.isEhrEnabled !== null}"
+                    (click)="setStatus(null)">All
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer" style="overflow:auto">
+      <lc-submit-button
+        buttonId="equipmentSearch"
+        classes="btn-primary float-right"
+        title="Search"
+        text="Search"
+        icon="fa-search"
+        [titleAsTooltip]="true"
+        (buttonClicked)="loadEhrEquipmentItems()">
+      </lc-submit-button>
+    </div>
+  </form>
+</div>
+<div class="mt-2 animated fadeIn">
+  <lc-data-wrapper
+    #ehrEqipmentSyncWrapperView
+    [settings]="ehrEquipmentSyncWrapperSettings"
+    (dataDisplayUpdated)="equipmentRecordUpdated($event)"
+    (refreshButtonClicked)="loadEhrEquipmentItems()"
+  >
+    <div class="table-responsive" tabindex="0">
+      <lc-loading-icon *ngIf="loadingEhrEquipmentItems"></lc-loading-icon>
+      <table class="table table-hover table-sm m-0"
+             *ngIf="!loadingEhrEquipmentItems">
+        <thead>
+        <tr *ngIf="equipmentItems.length > 0">
+          <th scope="col">EHR Catalog Item</th>
+          <th scope="col">Item Identifier</th>
+          <th scope="col" class="text-center">Enterprise Product Identifier</th>
+          <th scope="col">Manufacturer</th>
+          <th scope="col">Manufacturer Part Number</th>
+          <th scope="col">Model Number</th>
+          <th scope="col">Serial Number</th>
+          <th scope="col">Control Number</th>
+          <th scope="col">Equipment Control Number</th>
+          <th scope="col">Long Item Description</th>
+          <th scope="col">Delete Ind</th>
+        </tr>
+        </thead>
+        <tbody>
+        <ng-container *ngFor="let item of equipmentItems; trackBy: trackActiveData; index as i">
+          <tr>
+            <td>
+              <ul class="list-unstyled mb-0">
+                <li>
+                  <a class="float-left" (click)="toggleCollapse(i)">
+                    <i class="fas chevron-left margin-2-n"
+                       [ngClass]="(collapsedDetailsFlag[i]) ? 'fa-caret-right':'fa-caret-down'"></i>
+                  </a>
+                  <div class="ml-3">
+                    <lc-switch switchId=enableEquipmentSwitch{{i}} [(ngModel)]="item.isEhrEnabled" ngDefaultControl
+                               [stateDescription]="item.isEhrEnabled?'Enabled':'Disabled'" label=""
+                               [stateClasses]="item.isEhrEnabled?'ml-1 text-success-header bold':'ml-1 text-danger-header bold'"
+                               (change)="equipmentEnabledChanged(item, i)">
+                    </lc-switch>
+                  </div>
+                </li>
+              </ul>
+            </td>
+            <td>{{item.itemId}}</td>
+            <td>{{item.enterpriseProductIdentifier}}</td>
+            <td>{{(item.manufacturer != null && item.manufacturer != '') ? item.manufacturer : ''}}</td>
+            <td>{{(item.nameplateModel != null && item.nameplateModel != '') ? item.nameplateModel : ''}}</td>
+            <td>{{(item.commonModel != null && item.commonModel != '') ? item.commonModel : ''}}</td>
+            <td>{{(item.meMfgSerialId != null && item.meMfgSerialId != '') ? item.meMfgSerialId : ''}}</td>
+            <td>{{(item.meGuid != null && item.meGuid != '') ? item.meGuid : ''}}</td>
+            <td>{{(item.meEcnId != null && item.meEcnId != '') ? item.meEcnId : ''}}</td>
+            <td>{{(item.longItemDescription != null && item.longItemDescription != '') ? item.longItemDescription : ''}}</td>
+            <td>{{(item.deleteInd != null) ? item.deleteInd : ''}}</td>
+          </tr>
+          <tr class="lc-bg-darker-gray-header" [ngClass]="(collapsedDetailsFlag[i]) ? 'collapse':'collapse.show'">
+            <td colspan="2">
+              <ul class="list-unstyled mb-0">
+                <li>
+                  DMLSS Item ID - {{item.itemId}}
+                </li>
+                <li>
+                  Manufacturer Part No - {{item.manufacturerCatalogNumber}}
+                </li>
+              </ul>
+            </td>
+            <td colspan="6">
+              <ul class="list-unstyled mb-0">
+                <li>
+                  Short Description - {{item.shortItemDescription}}
+                </li>
+                <li>
+                  Equipment Description - {{item.nameplateModel}}
+                </li>
+              </ul>
+            </td>
+            <td colspan="2">
+              <ul class="list-unstyled mb-0">
+                <li>
+                  Available for service - {{item.ehrAvailableForService? 'Yes' : 'No'}}
+                </li>
+                <li>
+                  Previous Enterprise Product Id - {{item.ehrPreviousEnterpriseProductIdentifier}}
+                </li>
+              </ul>
+            </td>
+          </tr>
+        </ng-container>
+        <tr *ngIf="equipmentItems == null || equipmentItems.length === 0">
+          <td colspan="8" align="center">No equipment records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+

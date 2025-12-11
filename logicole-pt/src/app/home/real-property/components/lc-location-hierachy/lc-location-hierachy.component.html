@@ -1,0 +1,93 @@
+<ng-container *ngIf="!showHierarchyLinks" [formGroup]="locationHierarchyForm">
+  <div class="row">
+    <div class="col-4">
+      <lc-dropdown *ngIf="!readOnlyInstallation"
+        formControlName="installation"
+        placeHolder='Choose A Installation'
+        loadingText="Loading ..."
+        bindLabel="name"
+        label="Installation"
+        [inputId]="installationId"
+        [isRequired]="true"
+        [options]="installationList"
+        [loading]="loadingInstallations"
+        (valueChange)="onInstallationValueChange($event)">
+      </lc-dropdown>
+      <lc-readonly-label-value *ngIf="readOnlyInstallation"
+        label="Installation"
+        value="{{locationHierarchyForm.controls['installation'].value.name}}">
+      </lc-readonly-label-value>
+    </div>
+    <div class="form-group col-4">
+      <lc-dropdown *ngIf="!readOnlySite"
+        formControlName="site"
+        placeHolder='Choose A Site'
+        loadingText="Loading ..."
+        bindLabel="name"
+        label="Site"
+        [inputId]="siteId"
+        [isRequired]="true"
+        [options]="siteList"
+        [loading]="loadingSites"
+        (valueChange)="onSiteValueChange($event)">
+      </lc-dropdown>
+      <lc-readonly-label-value *ngIf="readOnlySite"
+        label="Site"
+        value="{{locationHierarchyForm.controls['site'].value.name}}">
+      </lc-readonly-label-value>
+    </div>
+    <div class="form-group {{facilityWidth}}">
+      <lc-dropdown *ngIf="!readOnlyFacility"
+        formControlName="facility"
+        placeHolder='Choose A Facility'
+        loadingText="Loading ..."
+        bindLabel="name"
+        label="Facility"
+        [inputId]="facilityId"
+        [isRequired]="isFacilityRequired"
+        [options]="facilityOptions"
+        [loading]="loadingFacilities"
+        [multiple]="multipleFacilitySelection"
+        (valueChange)="onFacilityValueChange($event)"
+        [closeOnSelect]="closeOnSelectFacility">
+      </lc-dropdown>
+      <ng-container *ngIf="readOnlyFacility">
+        <dl class="mb-0">
+          <dt>Facility</dt>
+          <ng-container *ngIf="isFacilityAnArray">
+            <dd *ngFor="let facilityRef of locationHierarchyForm.controls['facility']?.value">
+              {{facilityRef.name}}
+            </dd>
+          </ng-container>
+          <ng-container *ngIf="!isFacilityAnArray">
+            <dd>
+              {{locationHierarchyForm.controls['facility']?.value?.name}}
+            </dd>
+          </ng-container>
+        </dl>
+      </ng-container>
+    </div>
+  </div>
+</ng-container>
+<ng-container *ngIf="showHierarchyLinks">
+  <span>
+    <ng-container *ngIf="locationHierarchyContainer?.installation">
+      <a class="float-left mr-2" tabindex="0" (click)="goToInstallationDetails()">
+        {{locationHierarchyContainer.installation?.name}}
+      </a>
+    </ng-container>
+    <ng-container *ngIf="locationHierarchyContainer?.site">
+      <span class="float-left mr-2">/</span>
+      <a class="float-left mr-2" tabindex="0" (click)="goToSiteDetails()">
+        {{locationHierarchyContainer.site?.name}}
+      </a>
+    </ng-container>
+    <ng-container *ngIf="locationHierarchyContainer?.facility">
+      <span class="float-left mr-2">/</span>
+      <a class="float-left mr-2" tabindex="0" (click)="goToFacilityDetails()">
+        {{locationHierarchyContainer.facility?.name}}
+      </a>
+    </ng-container>
+  </span>
+</ng-container>
+

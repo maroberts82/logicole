@@ -1,0 +1,160 @@
+<lc-expand-collapse
+  [id]="'facilityPermit'"
+  [collapsed]="collapsed"
+  headerTitle='Permits'>
+  <div header="facilityPermitHeading" *ngIf="canEdit">
+    <lc-button
+      buttonId="assetPermitsAddButton"
+      type="new"
+      ariaLabel="New"
+      classes="btn-sm float-left"
+      [titleAsTooltip]="true"
+      (buttonClicked)="addPermit()"
+      *ngIf="editingPermits"
+    >
+    </lc-button>
+    <lc-button
+      buttonId="assetPermitsEditButton"
+      type="edit"
+      ariaLabel="Edit"
+      [titleAsTooltip]="false"
+      classes="btn-sm float-right"
+      (buttonClicked)="editPermits()"
+      [isDisabled]="!facilityService.selectedFacility.isFacilityActive || facilityService.editingAnyFacilitySection"
+      *ngIf="!editingPermits"
+    >
+    </lc-button>
+    <lc-button
+      buttonId="assetPermitsCancelEditButton"
+      type="cancel"
+      ariaLabel="Cancel"
+      [titleAsTooltip]="false"
+      classes="btn-sm float-right ml-2"
+      (buttonClicked)="cancelEditPermits()"
+      *ngIf="editingPermits"
+    >
+    </lc-button>
+    <lc-button
+      buttonId="assetPermitsSaveButton"
+      type="save"
+      ariaLabel="Save"
+      [titleAsTooltip]="false"
+      classes="btn-sm float-right"
+      (buttonClicked)="save()"
+      *ngIf="editingPermits"
+    >
+    </lc-button>
+  </div>
+  <div section class="card-body" tabindex="0">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-striped table-sm m-0" *ngIf="!editingPermits" aria-label="Permits">
+        <thead>
+        <tr *ngIf="facilityService.currentFacilityPermits.length > 0">
+          <th scope="col">Number</th>
+          <th scope="col">Type</th>
+          <th scope="col">Issue Date</th>
+          <th scope="col">Expiration Date</th>
+          <th scope="col">Purpose</th>
+          <th scope="col">Regulatory Requirement</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr
+          *ngFor="let facilityPermit of facilityService.currentFacilityPermits | orderBy:'expirationDate'; index as i">
+          <td>{{facilityPermit.permitNumber}}</td>
+          <td>{{facilityPermit.permitTypeRef?.name | dmlesTitleCase}}</td>
+          <td>{{facilityPermit.issueDate | dmlesDate}}</td>
+          <td>{{facilityPermit.expirationDate | dmlesDate}}</td>
+          <td>{{facilityPermit.purpose}}</td>
+          <td>{{facilityPermit.regulatoryRequirement}}</td>
+        </tr>
+        <tr
+          *ngIf="facilityService.currentFacilityPermits === null || facilityService.currentFacilityPermits.length === 0">
+          <td colspan="8" class="text-center">No permits found</td>
+        </tr>
+        </tbody>
+      </table>
+      <table class="table table-sm m-0" *ngIf="editingPermits" aria-label="Permits">
+        <thead>
+        <tr *ngIf="permitsToEdit.length > 0">
+          <th scope="col"><span class="text-danger">*</span> Number</th>
+          <th scope="col"><span class="text-danger">*</span> Type</th>
+          <th scope="col"><span class="text-danger">*</span> Issue Date</th>
+          <th scope="col"><span class="text-danger">*</span> Expiration Date</th>
+          <th scope="col">Purpose</th>
+          <th scope="col" colspan="2">Regulatory Requirement</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let facilityPermit of permitsToEdit | orderBy:'expirationDate';index as i">
+          <td>
+            <lc-text-input
+              [(ngModel)]="facilityPermit.permitNumber"
+              inputId="permitNumberInput{{i}}"
+              [isReadOnly]="facilityPermit.isReadOnly"
+              [isRequired]="true"
+              title="Permit Number">
+            </lc-text-input>
+          </td>
+          <td>
+            <select class="form-control" id="permitType{{i}}" name="permitType{{i}}" aria-label="Permit Type"
+                    [(ngModel)]="facilityPermit.permitTypeRef.id"
+                    (change)="setPermitType(i, facilityPermit.permitTypeRef.id)">
+              <option [ngValue]=""></option>
+              <option *ngFor="let type of permitTypes| orderBy:'name'" [ngValue]="type.id">
+                {{type.name | dmlesTitleCase}}
+              </option>
+            </select>
+          </td>
+          <td>
+            <lc-date-input inputId="issueDate{{i}}" label="Issue Date"
+                           title="Enter the issue date (yyyy-mm-dd). This is a required field."
+                           [hideLabel]="true" [isRequired]="true"
+                           [(ngModel)]="facilityPermit.issueDate"
+            ></lc-date-input>
+          </td>
+          <td>
+            <lc-date-input inputId="expirationDate{{i}}" label="Expiration Date"
+                           title="Enter the expiration date (yyyy-mm-dd). This is a required field."
+                           [hideLabel]="true" [isRequired]="true"
+                           [(ngModel)]="facilityPermit.expirationDate"
+            ></lc-date-input>
+          </td>
+          <td>
+            <lc-text-input [(ngModel)]="facilityPermit.purpose"
+                           inputId="permitPurposeInput{{i}}"
+                           [isRequired]="false"
+                           title="Purpose">
+            </lc-text-input>
+          </td>
+          <td>
+            <lc-text-input [(ngModel)]="facilityPermit.regulatoryRequirement"
+                           inputId="permitRegulatoryRequirementInput{{i}}"
+                           [isRequired]="false"
+                           title="Regulatory Requirement">
+            </lc-text-input>
+          </td>
+          <td>
+            <lc-delete-button-set
+              [uniqueIdPrefix]="'facilityPermit'"
+              [uniqueTextDescription]="'Facility Permit'"
+              [recordIndex]="i"
+              [showMarkedForDeleteAndUndoButton]="facilityPermit.isMarkedForDelete"
+              (undoCallback)="facilityPermit.isMarkedForDelete = false"
+              [showDeleteButton]="!facilityPermit.isMarkedForDelete && !utilService.isNullOrEmpty(facilityPermit.id)"
+              [shouldDeleteButtonBeDisabled]="false"
+              (deleteCallback)="facilityPermit.isMarkedForDelete = true"
+              [showRemoveButton]="!facilityPermit.isMarkedForDelete && utilService.isNullOrEmpty(facilityPermit.id)"
+              (removeCallback)="removeFacilityPermit(i)">
+            </lc-delete-button-set>
+          </td>
+        </tr>
+        <tr
+          *ngIf="permitsToEdit === null || permitsToEdit.length === 0">
+          <td colspan="8" class="text-center">No permits</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-expand-collapse>

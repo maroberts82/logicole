@@ -1,0 +1,337 @@
+<div *ngIf="this.loadChangeOrders">
+  <lc-expand-collapse
+    [id]="'projectChangeOrderSection'"
+    [collapsed]="collapsed"
+    headerTitle='Change Orders'>
+    <div section>
+      <div class="row">
+        <div class="col-5 pr-0 pl-3 pt-0">
+          <lc-data-wrapper
+              #changeOrdersTableWrapper
+              (allDataUpdated)="changeOrderAllDataUpdated($event)"
+              (dataDisplayUpdated)="changeOrderDataUpdated($event)"
+              (refreshButtonClicked)="refreshProjectChangeOrders()"
+              [dataList]="project.changeOrdersList"
+              (headerButtonClicked)="onHeaderButtonClicked($event)"
+              [pagingSelections]="changeOrdersPagingSelections"
+              [settings]="changeOrdersTableWrapperSettings">
+            <div class="table-responsive" tabindex="0">
+              <table class="table m-0">
+                <thead>
+                <tr *ngIf="changeOrdersOnPage.length > 0">
+                  <th scope="col" class="p-1">Number</th>
+                  <th scope="col" class="p-1">Description</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr
+                  *ngFor="let changeOrder of changeOrdersOnPage | orderBy: '-changeOrderNumber';trackBy: trackByIndex; index as i"
+                  [ngClass]="{'bg-primary': changeOrdersOnPage && selectedChangeOrder && selectedChangeOrder.id === changeOrder.id,
+                              'cursor-pointer':!editingChangeOrders}"
+                    (click)="setSelectedChangeOrder(changeOrder)" (keyup.enter)="setSelectedChangeOrder(changeOrder)">
+                  <td role="cell"><b>{{changeOrder.changeOrderNumber}}</b></td>
+                  <td role="cell">{{changeOrder.changeOrderDescription}}</td>
+                </tr>
+                <tr>
+                  <td colspan="2" *ngIf="!isLoadingChangeOrders && changeOrdersOnPage.length == 0">No Change Orders</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </lc-data-wrapper>
+        </div>
+        <div class="col-7" *ngIf="changeOrdersOnPage?.length > 0 || isNewProjectChangeOrder">
+          <div class="card">
+            <div class="card-header" id="changeOrderHeader">
+              <div class="row">
+                <div class="col-lg-6">
+                  <div>
+                    <span class="h5 text-dark pt-1 mb-0 mr-2 float-left">Change Order Information</span>
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <lc-button type="edit" classes="btn-sm float-right"
+                             buttonId="editChangeOrder"
+                             title="Edit Change Order"
+                             ariaLabel="Edit"
+                             [isDisabled]="!isEditable"
+                             (buttonClicked)="onEditChangeOrder(selectedChangeOrder)"
+                             *ngIf="canEditChangeOrders && !editingChangeOrders">
+                  </lc-button>
+                  <lc-button type="cancel" classes="btn-sm float-right ml-2"
+                             buttonId="cancelChangeOrderUpdate"
+                             title="Cancel Edit Change order"
+                             ariaLabel="Cancel"
+                             (buttonClicked)="onCancel()"
+                             *ngIf="editingChangeOrders || isNewProjectChangeOrder">
+                  </lc-button>
+                  <lc-button type="save" classes="btn-sm float-right"
+                             buttonId="saveChangeOrder"
+                             title="Save Change Order Information"
+                             ariaLabel="Save"
+                             (buttonClicked)="onSave()"
+                             *ngIf="editingChangeOrders || isNewProjectChangeOrder"></lc-button>
+                </div>
+              </div>
+            </div>
+            <div class="card-body" id="changeOrderSection">
+              <div *ngIf="!editingChangeOrders && !isNewProjectChangeOrder && changeOrdersOnPage?.length > 0">
+                <div class="row">
+                  <div class="col-3">
+                    <lc-readonly-label-value label="Change Order Number" [value]="selectedChangeOrder?.changeOrderNumber"></lc-readonly-label-value>
+                  </div>
+                  <div class="col-4">
+                    <lc-readonly-label-value label="Change Order Description" [value]="selectedChangeOrder?.changeOrderDescription"></lc-readonly-label-value>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-12">
+                    <div class="card">
+                      <div class="card-header">
+                        <span class="h5 text-dark pt-1 mb-0 mr-2">Funding Details</span>
+                      </div>
+                      <div class="card-body p-0">
+                        <div class="table-responsive max-height-200" tabindex="0">
+                          <table class="table table-striped table-sm m-0">
+                            <thead>
+                            <tr *ngIf="selectedChangeOrder?.changeOrderFundingList.length > 0">
+                              <th scope="col">Fiscal Year</th>
+                              <th scope="col">Project Center</th>
+                              <th scope="col">Expense Center</th>
+                              <th scope="col">Commodity Class</th>
+                              <th scope="col">Estimated Amount</th>
+                              <th scope="col">Actual Amount</th>
+                              <th scope="col">Funded Date</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr *ngFor="let funds of selectedChangeOrder?.changeOrderFundingList;index as i">
+                              <td>{{funds.fundedFiscalYear}}</td>
+                              <td>
+                                {{[funds?.fundingInfo?.projectFundingNodeRef?.name, funds?.fundingInfo?.projectFundingNodeRef?.description] | stringArrayConcat: ' - '}}
+                                <span *ngIf="funds?.fundingInfo?.projectFundingNodeRef?.name || '' !== ''" [outsideClick]="true"
+                                      [popoverContext]="{fundingNodeRef: funds?.fundingInfo?.projectFundingNodeRef}"
+                                      [popoverTitle]="'Appropriation Information'" [popover]="sloaPopover"
+                                      class="fas fa-exclamation-circle"
+                                      placement="right" tabindex="0" triggers="mouseenter focus">
+                                </span>
+                              </td>
+                              <td>{{[funds?.fundingInfo?.expenseFundingNodeRef?.name, funds?.fundingInfo?.expenseFundingNodeRef?.description] | stringArrayConcat: ' - '}}</td>
+                              <td>{{[funds?.fundingInfo?.commodityCodeRef?.code, funds?.fundingInfo?.commodityCodeRef?.name] | stringArrayConcat: ' - '}}</td>
+                              <td>{{funds?.estimateChangeOrderAmt | currency}}</td>
+                              <td>{{funds?.actualChangeOrderAmt | currency}}</td>
+                              <td>{{funds?.fundedChangeOrderDate | dmlesDate}}</td>
+                            </tr>
+                            <tr *ngIf="selectedChangeOrder?.changeOrderFundingList === null || selectedChangeOrder?.changeOrderFundingList.length === 0">
+                              <td colspan="5" align="center">No Funding Details</td>
+                            </tr>
+                            </tbody>
+                            <tfoot>
+                            <tr  *ngIf="selectedChangeOrder?.changeOrderFundingList.length > 0">
+                              <td colspan="3" role="cell"></td>
+                              <td role="cell"><strong>Totals</strong></td>
+                              <td role="cell"><strong>{{totalEstimatedAmount | currency}}</strong></td>
+                              <td role="cell"><strong>{{totalActualAmount | currency}}</strong></td>
+                            </tr>
+                            </tfoot>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="editingChangeOrders || isNewProjectChangeOrder">
+                <form #projectChangeOrdersForm="ngForm" id="projectChangeOrdersForm" name="projectChangeOrdersForm">
+                  <div>
+                  <div class="row">
+                    <div class="col-3">
+                      <lc-readonly-label-value *ngIf="!this.isNewProjectChangeOrder" label="Change Order Number" [value]="selectedChangeOrder?.changeOrderNumber"></lc-readonly-label-value>
+                      <lc-text-input *ngIf="this.isNewProjectChangeOrder"
+                        inputId="changeOrderNumber"
+                        name="changeOrderNumber"
+                        label="Change Order Number"
+                        [isRequired]="true"
+                        [(ngModel)]="selectedChangeOrder.changeOrderNumber"
+                        #changeOrderNumber="ngModel">
+                      </lc-text-input>
+                    </div>
+                    <div class="col-9">
+                      <lc-text-input
+                        inputId="changeOrderDescription"
+                        name="changeOrderDescription"
+                        label="Change Order Description"
+                        [isRequired]="true"
+                        [(ngModel)]="selectedChangeOrder.changeOrderDescription"
+                        #changeOrderDescription="ngModel">
+                      </lc-text-input>
+                    </div>
+                  </div>
+                  <div class="card">
+                    <div class="card-header mb-2">
+                      <span class="h5 text-dark pt-1 mb-0 mr-2">Funding Details</span>
+                      <lc-button buttonId="fundingDetailsAddButton"
+                                 type="new"
+                                 ariaLabel="New"
+                                 classes="btn-sm"
+                                 [titleAsTooltip]="true"
+                                 (buttonClicked)="addNewFunding()"
+                                 *ngIf="isNewProjectChangeOrder || editingChangeOrders">
+                      </lc-button>
+                    </div>
+                    <div *ngFor="let fund of this.selectedChangeOrder.changeOrderFundingList; index as i"
+                         [class.striped-row]="i%2 !== 0" [class.pt-2]="i > 0" class="pb-3 pl-2 pr-2 border-bottom border-primary">
+                      <ng-container [ngTemplateOutlet]="fundsLineItemPanel"
+                                    [ngTemplateOutletContext]="{fund: fund, index: i}">
+                      </ng-container>
+                    </div>
+                    </div>
+                  </div>
+
+
+<ng-template #fundsLineItemPanel let-fund="fund" let-index="index">
+  <div class="row">
+    <div class="col-11">
+
+      <div class="row">
+        <div class="col-3">
+          <lc-readonly-label-value *ngIf="!fund.isNewRecord"
+                                   [value]="fund.fundedFiscalYear"
+                                   label="Fiscal Year">
+          </lc-readonly-label-value>
+          <lc-dropdown (valueChange)="fiscalYearChanged($event, fund)"
+                       *ngIf="fund.isNewRecord"
+                       [(ngModel)]="fund.fundedFiscalYear"
+                       [closeOnSelect]="true"
+                       [isRequired]="true"
+                       [multiple]="false"
+                       [options]="fiscalYearOptions"
+                       [searchUntilTermFound]="true"
+                       [virtualScroll]="true"
+                       inputId="{{'fundedFiscalYear' + fund.id}}"
+                       label="Fiscal Year"
+                       name="{{'fundedFiscalYear' + fund.id}}"></lc-dropdown>
+        </div>
+        <div class="col-3">
+          <lc-readonly-label-value *ngIf="!fund.isNewRecord"
+                                   [value]="[fund.fundingInfo?.projectFundingNodeRef?.name, fund.fundingInfo?.projectFundingNodeRef?.description] | stringArrayConcat: ' - '"
+                                   label="Project Center">
+          </lc-readonly-label-value>
+          <lc-dropdown (valueChange)="projectCenterChanged($event, fund)"
+                       *ngIf="fund.isNewRecord"
+                       [(ngModel)]="projectCenterSelectedOption[fund.id]"
+                       [closeOnSelect]="true"
+                       [disabled]="!fund.fundedFiscalYear"
+                       [isRequired]="true"
+                       [multiple]="false"
+                       [options]="projectCenterOptions[fund.id]?.fundingNodeSummaries"
+                       [searchUntilTermFound]="true"
+                       [virtualScroll]="true"
+                       bindLabel="label"
+                       inputId="{{'projectCenter' + fund.id}}"
+                       label="Project Center"
+                       name="{{'projectCenter' + fund.id}}"></lc-dropdown>
+        </div>
+        <div class="col-4">
+          <lc-readonly-label-value *ngIf="!fund.isNewRecord"
+                                   [value]="[fund.fundingInfo?.expenseFundingNodeRef?.name, fund.fundingInfo?.expenseFundingNodeRef?.description] | stringArrayConcat: ' - '"
+                                   label="Expense Center">
+          </lc-readonly-label-value>
+          <lc-dropdown *ngIf="fund.isNewRecord"
+                       (valueChange)="expenseCenterChanged($event, fund)"
+                       [(ngModel)]="expenseCenterSelectedOption[fund.id]"
+                       [closeOnSelect]="true"
+                       [disabled]="!fund.fundedFiscalYear || !projectCenterSelectedOption[fund.id]?.id"
+                       [isRequired]="true"
+                       [multiple]="false"
+                       [options]="expenseCenterOptions[fund.id]?.fundingNodeSummaries"
+                       [searchUntilTermFound]="true"
+                       [virtualScroll]="true"
+                       bindLabel="label"
+                       inputId="{{'expenseCenter' + fund.id}}"
+                       label="Expense Center"
+                       name="{{'expenseCenter' + fund.id}}">
+          </lc-dropdown>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-3">
+          <lc-dropdown
+            [(ngModel)]="commodityCodeSelectedOption[fund.id]"
+                       [closeOnSelect]="true"
+                       [disabled]="(fund.isNewRecord && (!fund.fundedFiscalYear || !projectCenterSelectedOption[fund.id]?.id || !expenseCenterSelectedOption[fund.id]?.id))"
+                       [isRequired]="true"
+                       [multiple]="false"
+                       [options]="commodityCodeOptions[fund.id]?.commodityCodeRefs"
+                       [searchUntilTermFound]="true"
+                       [virtualScroll]="true"
+                       bindLabel="label"
+                       inputId="{{'commodityCode' + fund.id}"
+                       label="Commodity Class"
+                       name="{{'commodityCode' + fund.id}}">
+          </lc-dropdown>
+        </div>
+        <div class="col-3">
+          <lc-currency-input [(ngModel)]="fund.estimateChangeOrderAmt"
+                             [isRequired]="false"
+                             [max]="9999999999999999.99"
+                             inputId="{{'estimateChangeOrderAmt' + fund.id}}"
+                             label="Estimated Amount"
+                             name="{{'estimateChangeOrderAmt' + fund.id}}">
+          </lc-currency-input>
+        </div>
+        <div class="col-3">
+          <lc-currency-input [(ngModel)]="fund.actualChangeOrderAmt"
+                             [max]="9999999999999999.99"
+                             inputId="{{'actualChangeOrderAmt' + fund.id}}"
+                             label="Actual Amount"
+                             name="{{'actualChangeOrderAmt' + fund.id}}">
+          </lc-currency-input>
+          <div class="validation-error ng-star-inserted" *ngIf="fund.hasActualAmountFieldError">
+            {{requiredErrorMessage}}
+          </div>
+        </div>
+        <div class="col-3">
+          <lc-date-input [(ngModel)]="fund.fundedChangeOrderDate"
+            inputId="{{'fundedChangeOrderDate' + fund.id}}"
+            label="Funded Date"
+            name="{{'fundedChangeOrderDate' + fund.id}}">
+          </lc-date-input>
+          <div class="validation-error ng-star-inserted" *ngIf="fund.hasFundedDateFieldError">
+            {{requiredErrorMessage}}
+          </div>
+        </div>
+      </div>
+    </div>
+        <div class="col-1">
+          <lc-delete-button-set
+            [uniqueIdPrefix]="'awardedButtonDelete'"
+            [uniqueTextDescription]="'Awarded Fund'"
+            [recordIndex]="index"
+            [showMarkedForDeleteAndUndoButton]="fund.isMarkedForDelete"
+            (undoCallback)="fund.isMarkedForDelete = false"
+            [showDeleteButton]="!fund.isMarkedForDelete && !fund.isNew"
+            (deleteCallback)="fund.isMarkedForDelete = true"
+            [showRemoveButton]="!fund.isMarkedForDelete && fund.isNew"
+            (removeCallback)="onRemove(index)">
+          </lc-delete-button-set>
+        </div>
+  </div>
+</ng-template>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </lc-expand-collapse>
+</div>
+<ng-template #sloaPopover let-fundingNodeRef="fundingNodeRef">
+  <strong>Fund ID:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.mainAccountCode}}<br/>
+  <strong>Functional Area:</strong> {{fundingNodeRef.fundingSourceRefs[0].sloa.functionalArea}}<br/>
+  <strong>Fund Target:</strong> {{fundingNodeRef.target | currency}}<br/>
+  <strong>Fund Start Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].beginDate | dmlesDate}}<br/>
+  <strong>Fund End Date:</strong> {{fundingNodeRef.fundingSourceRefs[0].endDate | dmlesDate}}
+</ng-template>
+

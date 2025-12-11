@@ -1,0 +1,86 @@
+<div class="card">
+  <div class="card-header">
+    <lc-review-status-result-label [reviewName]="reviewName"
+    *ngIf="(!utilService.isNullOrEmpty(requestService.requestNomenclature) &&
+            !utilService.isNullOrEmpty(requestService.requestNomenclature.modalityRef) &&
+            !utilService.isStringNullOrEmpty(requestService.requestNomenclature.modalityRef.id))"></lc-review-status-result-label>
+    <div class="float-right" *ngIf="!isPrintView">
+      <lc-notes-attachments-buttons [name]="acquisitionContentName" [isAttachmentSectionAccumulative]="true"
+                                    [consultantMode]="true"
+                                    [hasPermission]="requestService.hasCreateEquipRequests || requestService.hasManageEquipRequests"></lc-notes-attachments-buttons>
+    </div>
+  </div>
+</div>
+<div class="mt-2">
+  <div class="row mt-2">
+    <div class="col">
+      <lc-readonly-label-value label="Associated Nomenclature Code"
+                               [value]="requestService.request?.requestInformation?.equipment?.deviceCode || '&nbsp;'">
+      </lc-readonly-label-value>
+
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Associated Nomenclature Description"
+                               [value]="requestService.request?.requestInformation?.equipment?.nomenclature || '&nbsp;'">
+      </lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <lc-readonly-label-value label="Associated Modality Classification"
+                               [value]="requestService.request?.acquisitionInformation?.modalityRef?.name || '&nbsp;'">
+      </lc-readonly-label-value>
+    </div>
+    <div class="col">
+      <dl class="mb-0">
+        <dt class="mb-0">
+          Local Priority
+          <ng-container *ngIf="!requestService.isLocalPriorityValid && this.requestService.localPriority !== '' && canEditPrioritization && !isPrintView">
+            <i class="mr-1 text-danger fas fa-exclamation-circle"
+               popover="Local Priority must be assigned on Equipment Request Prioritization page before Equipment Request can be Approved or Submitted for Higher Approval"
+               placement="top"
+               container="body"
+               triggers="hover"
+               aria-hidden="true">
+            </i>
+            <span class="sr-only">Local Priority must be assigned on Equipment Request Prioritization page before Equipment Request can be Approved or Submitted for Higher Approval</span>
+          </ng-container>
+        </dt>
+        <dd>
+          {{requestService.localPriority || '&nbsp;'}}
+        </dd>
+      </dl>
+    </div>
+  </div>
+  <lc-review-comments [review]="requestService.reviewSelected"
+                      reviewId="acquisitionReviewComments"
+                      *ngIf="requestService.performingReview(reviewName)"></lc-review-comments>
+  <div class="mt-3" *ngIf="requestService?.request?.acquisitionInformation?.acquisitionRequirements.length > 0">
+    <div class="table-responsive" tabindex="0">
+      <table class="table mb-0">
+        <thead>
+        <tr>
+          <th scope="col">Document Name</th>
+          <th scope="col">Location</th>
+          <th *ngIf="!isPrintView" scope="col" class="text-center" title="Attachments specific to each Document type">Attachments</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr
+          *ngFor="let option of requestService.request.acquisitionInformation.acquisitionRequirements; let index=index">
+          <td>
+            {{option.name}}
+          </td>
+          <td>
+            {{option.location}}
+          </td>
+          <td class="text-center" *ngIf="!isPrintView">
+            <lc-notes-attachments-buttons name="{{acquisitionContentName}} - {{option.name}}" [showNotes]="false"
+                                          [hasPermission]="requestService.hasCreateEquipRequests || requestService.hasManageEquipRequests"
+                                          [consultantMode]="true"
+                                          [isAttachmentRequired]="true"></lc-notes-attachments-buttons>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

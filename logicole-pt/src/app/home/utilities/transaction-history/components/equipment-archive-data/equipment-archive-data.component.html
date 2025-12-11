@@ -1,0 +1,58 @@
+<div [class.d-none]="!shown">
+  <div class="row mt-2 mb-1" *ngIf="maxRecordInfoMessage.length > 0">
+    <div class="col">
+      <i class="fas fa-info-circle"></i> {{maxRecordInfoMessage}}
+    </div>
+  </div>
+  <div class="row mt-2">
+    <div class="col">
+      <lc-data-wrapper #equipmentArchiveHistoryWrapper
+                       [settings]="equipmentArchiveHistoryWrapperSettings"
+                       [isLoading]="isLoading"
+                       [dataList]="tableData"
+                       [pagingSelections]="searchResultsPagingSelections"
+                       (refreshButtonClicked)="onReasonsRefresh()"
+                       (dataDisplayUpdated)="displayedRecords=$event">
+        <table #equipmentArchiveHistoryTable id="medicalEquipmentTable" class="table table-striped"
+               [attr.aria-label]="equipmentArchiveHistoryWrapperSettings.title"
+               [attr.aria-rowcount]="equipmentArchiveHistoryWrapper.recordCount + 1">
+          <thead>
+          <tr aria-label="Equipment Archive Transaction search results table header row">
+            <th scope="col">Document #</th>
+            <th scope="col">Transaction Code</th>
+            <th scope="col">Quantity</th>
+            <th scope="col">Date Created</th>
+            <th scope="col">Legacy User Id</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup">
+          <tr role="row" *ngFor="let record of displayedRecords; index as i" id="{{'equipmentArchiveHistory' + i}}">
+            <td role="cell">
+              <a href="javascript:void(0);"
+                 title="View equipment transaction details"
+                 (click)="onItemClicked(record)">
+                {{record.documentNumber}}
+              </a>
+            </td>
+            <td role="cell">
+              <span [popover]="record.transactionDescription"
+                    placement="left"
+                    triggers="hover"
+                    container="body">{{record.transactionCode}}</span>
+            </td>
+            <td role="cell">{{record.quantity}}</td>
+            <td role="cell">{{record.occurredDate | removeTandZ:'RemoveT':'RemoveZone'}}</td>
+            <td role="cell">{{record.userId}}</td>
+          </tr>
+          <tr *ngIf="tableData == null || tableData.length == 0">
+            <td class="text-center" colspan="5">
+              <span *ngIf="!isLoading">No records found</span>
+              <span *ngIf="isLoading">Loading records...</span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</div>

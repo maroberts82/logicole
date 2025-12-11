@@ -1,0 +1,42 @@
+<div>
+  <form #editBulkUpdateFloorsForm="ngForm" id="editBulkUpdateFloorsForm" name="editBulkUpdateFloorsForm">
+    <div class="row mb-2">
+      <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+        <lc-checkbox
+          checkBoxId="floorCheckbox"
+          name="floorCheckbox"
+          [label]="spaceBulkUpdateService.FLOOR"
+          [(ngModel)]="spaceBulkUpdateService.isFloorSelected"
+          (ngModelChange)="spaceBulkUpdateService.initializeFloor()"
+          #floorCheckbox="ngModel"
+        >
+        </lc-checkbox>
+      </div>
+    </div>
+    <div class="row mb-2" *ngIf="spaceBulkUpdateService.isFloorSelected && !this.areRoomsInSameFacility">
+      <div class="form-group col-xl-12 col-lg-12 col-md-12 col-sm-12 text-danger bold">
+        {{roomsNotInSameFacilityError}}
+      </div>
+    </div>
+    <div class="row mb-2" *ngIf="spaceBulkUpdateService.isFloorSelected && this.areRoomsInSameFacility">
+      <div class="form-group col-xl-2 col-md-2 col-sm-2">
+        <lc-loading-icon *ngIf="areFloorsLoading"></lc-loading-icon>
+        <div class="form-group" *ngIf="!areFloorsLoading">
+          <label for="selectedFloor" class="bold no-bottom-margin">
+            {{spaceBulkUpdateService.floorLabel}}
+          </label>
+          <select class="form-control"
+                  id="selectedFloor"
+                  name="selectedFloor"
+                  #selectedFloor="ngModel"
+                  [compareWith]="utilService.compareObjectsById"
+                  [(ngModel)]="spaceBulkUpdateService.roomFloorUpdate">
+            <option *ngFor="let floor of currentFloors | orderBy:'identifier'; index as i"
+                    id="{{'floorNumber' + i}}"
+                    label="{{floor.identifier}}" [ngValue]="floor"></option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,216 @@
+<ui-view>
+  <span class="sr-only" aria-live="assertive">Organization page loaded</span>
+  <div class="row">
+    <div class="col-md">
+      <div class="card">
+        <h6>
+        <div class="card-header" [ngClass]="headerClass">
+          <i class="fas fa-sitemap"></i>&nbsp;<span>Organization Tree<span
+          *ngIf="showSelect">: {{selectionTitle}}</span></span>
+          <lc-button *ngIf="showSelect" type="cancel" classes="float-right btn-sm ml-2"
+                     (buttonClicked)="onCancelClicked()"></lc-button>
+        </div>
+        </h6>
+        <div class="card-body">
+          <lc-org-finder [expandFindTxt]="'Expand Organization Search [+]'"
+                         title="Expand/Collapse Organization Search"
+                         [collapseFindTxt]="'' +
+                          'Collapse Organization Search [-]'"
+                         [popoverPlacement]="'right'" (orgFoundEmitter)="onOrgFound($event)"></lc-org-finder>
+
+          <div class="row">
+            <div class="col">
+              <lc-tree #orgTreeComponent
+                       [treeData]="simpleTreeService.treeData"
+                       [showCheckbox]="showCheckboxes"
+                       [showRefresh]="showRefresh"
+                       [nodeTitle]="'Organization'"
+                       [preSelectionIds]="preSelectionIds"
+                       [isLoading]="isTreeLoading"
+                       [viewOnly]="simpleTreeService.viewOnly"
+                       [showRemove]="simpleTreeService.showRemove"
+                       [showRefreshCache]="simpleTreeService.showRefreshCache"
+                       [showReSync]="simpleTreeService.showReSync"
+                       [showReSyncChildren]="simpleTreeService.showReSyncChildren"
+                       [showCreate]="simpleTreeService.showCreate"
+                       [isCreateButtonDisabled]="isCreateButtonDisabled"
+                       [isRemoveButtonDisabled]="isRemoveButtonDisabled"
+                       [showExpandCollapse]="showExpandCollapse"
+                       [nodeFoundId]="orgFoundId"
+                       (createClicked)="createOrganization()"
+                       (removeClicked)="deleteOrganization()"
+                       (refreshClicked)="onRefresh(null, false, $event)"
+                       (reSyncClicked)="onReSyncClicked()"
+                       (childrenReSyncClicked)="onChildrenReSyncClicked()"
+              ></lc-tree>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div ngForm #orgForm="ngForm" class="col-md" *ngIf="organizationService.selectedOrganization && showDetail">
+      <div class="card">
+        <div>
+          <h6>
+            <div class="card-header lc-card-header" [ngClass]="headerClass">
+              <span class="lc-card-header-text"><em class="fas fa-street-view"></em>Organization Details</span>
+              <div *lcElementChecker="configurationButtonView" >
+                <lc-button buttonId="detailsConfigurationButton"
+                           type="other"
+                           classes="btn-sm"
+                           title="Configuration and further details"
+                           [icon]="'fa-tasks'"
+                           [titleAsTooltip]="true"
+                           tooltipPlacement="top"
+                           class="float-left ml-2"
+                           *ngIf="isRootOrUserOrganization"
+                           text="Configure"
+                           (buttonClicked)="goToConfiguration()">
+                </lc-button>
+              </div>
+              <div class="float-right"
+                   *ngIf="!this.simpleTreeService.viewOnly && organizationService.allowDevLogiColeEditing">
+                <ng-container *ngIf="!isCreateOrganization">
+                  <lc-button type="edit" classes="btn-sm" title="Edit Organization Information"
+                             buttonId="organizationEditButton" (buttonClicked)="goToInfoEditMode()"
+                             *ngIf="organizationService.isInfoSectionEditEnabled && !organizationService.isInfoSectionEditable">
+                  </lc-button>
+                  <lc-button type="cancel" classes="btn-sm" title="Cancel Organization Information Update"
+                             (buttonClicked)="cancelInfoSectionEdit()" *ngIf="organizationService.isInfoSectionEditable">
+                  </lc-button>
+                  <lc-button type="save" classes="btn-sm" title="Save Organization Information"
+                             (buttonClicked)="saveInfoSectionEdit()" *ngIf="organizationService.isInfoSectionEditable">
+                  </lc-button>
+                </ng-container>
+
+                <ng-container *ngIf="isCreateOrganization">
+                  <lc-button type="cancel" classes="btn-sm" title="Cancel Organization Creation"
+                             (buttonClicked)="cancelCreateOrganization()">
+                  </lc-button>
+                  <lc-button type="save" classes="btn-sm" title="Create Organization"
+                             (buttonClicked)="saveCreateOrganization()">
+                  </lc-button>
+                </ng-container>
+              </div>
+            </div>
+          </h6>
+        </div>
+        <div class="card-body">
+
+          <div class="row">
+            <div class="col-sm">
+              <lc-readonly-label-value
+                [label]="'Hierarchy'"
+                [value]="organizationService.selectedOrganization.organizationHierarchy"></lc-readonly-label-value>
+            </div>
+          </div>
+
+          <div *ngIf="!organizationService.isInfoSectionEditable && !isCreateOrganization" aria-live="assertive">
+            <div class="row">
+              <div class="col">
+                <lc-readonly-label-value label="Name"
+                                         [value]="organizationService.selectedOrganization.name"></lc-readonly-label-value>
+              </div>
+              <div class="col">
+                <lc-readonly-label-value label="Identifier"
+                                         [value]="organizationService.selectedOrganization.organizationIdentifier.toUpperCase()"></lc-readonly-label-value>
+              </div>
+              <div class="col">
+                <lc-readonly-label-value label="Type"
+                                         [value]="organizationService.selectedOrganization.organizationTypeRef.name"></lc-readonly-label-value>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="organizationService.isInfoSectionEditable">
+            <div class="row">
+              <lc-text-input class="col" inputId="orgNodeName" name="nodeName" label="Name"
+                             [(ngModel)]="organizationService.selectedOrganization.name"
+                             [isRequired]="true"></lc-text-input>
+
+              <lc-text-input classes="col text-uppercase"
+                             inputId="orgNodeId" name="stateName" label="Identifier"
+                             pattern="[a-zA-Z0-9]+"
+                             [(ngModel)]="organizationService.selectedOrganization.organizationIdentifier"
+                             [isRequired]="false"
+              ></lc-text-input>
+              <lc-readonly-label-value class="col"
+                                       label="Type"
+                                       [value]="organizationService.selectedOrganization.organizationTypeRef.name">
+              </lc-readonly-label-value>
+
+            </div>
+          </div>
+          <div *ngIf="isCreateOrganization">
+            <div class="row">
+              <lc-text-input class="col-sm-4" inputId="orgNodeName" name="nodeName" label="Name"
+                             [(ngModel)]="newOrganization.name"
+                             [isRequired]="true"></lc-text-input>
+
+              <lc-text-input classes="col-sm text-uppercase"
+                             inputId="orgNodeId" name="stateName" label="Identifier"
+                             pattern="[a-zA-Z0-9]+"
+                             [(ngModel)]="newOrganization.organizationIdentifier"
+                             [isRequired]="false"></lc-text-input>
+              <div *ngIf="hasOrganizationTypeSelections" class="col-sm">
+                <lc-dropdown
+                  class="col margin-10-ew"
+                  [inputId]="'organizationTypeSelector'"
+                  name="organizationTypeSelector"
+                  label="Type"
+                  bindLabel="name"
+                  [options]="organizationTypes"
+                  [(ngModel)]="newOrganization.organizationTypeRef"
+                  [multiple]="false"
+                  [isRequired]="true"
+                  [preSelectedValue]="organizationTypes[0]"
+                ></lc-dropdown>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="!simpleTreeService.viewOnly" class="row">
+            <div class="col-sm padding-bottom-5">
+              <lc-button [buttonId]="'addConsumerButton'"
+                         type="add"
+                         title="Add Organization Management Consumer"
+                         text="Add Consumer"
+                         (buttonClicked)="goToAddConsumer()">
+              </lc-button>
+            </div>
+          </div>
+          <div class="row" *ngIf="!simpleTreeService.viewOnly && organizationService.selectedOrganization.hasConsumers">
+            <div class="col">
+              <lc-consumers [consumers]="organizationService.selectedOrganization.consumers"></lc-consumers>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <lc-organization-business-services
+                *ngIf="displayAssignBusinessServiceDefinitions"
+                (servicesUpdate)="onRefresh($event, true)"
+                [organization]="isCreateOrganization ? newOrganization : organizationService.selectedOrganization"
+                [editBusinessServices]="(isCreateOrganization || organizationService.isInfoSectionEditable) && !showSelect"
+                [resetToOriginalServices]="resetToOriginalServices">
+              </lc-organization-business-services>
+              <lc-organization-services #orgServicesComponent
+                                     *ngIf="!displayAssignBusinessServiceDefinitions"
+                                     (servicesUpdate)="onRefresh($event, true)"
+                                     [organization]="isCreateOrganization ? newOrganization : organizationService.selectedOrganization"
+                                     [editServices]="(isCreateOrganization || organizationService.isInfoSectionEditable) && !showSelect"
+                                     [resetToOriginalServices]="resetToOriginalServices">
+              </lc-organization-services>
+            </div>
+          </div>
+          <div class="row" *ngIf="!simpleTreeService.viewOnly">
+            <div class="col-sm">
+              <lc-organization-tree-structure
+                [organization]="isCreateOrganization ? newOrganization : organizationService.selectedOrganization"
+                [editServices]="(isCreateOrganization || organizationService.isInfoSectionEditable) && !showSelect"
+              ></lc-organization-tree-structure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

@@ -1,0 +1,242 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Inventory Management page loaded</span>
+
+  <div *ngIf="isSlepAccessGranted">
+    <div class="card w-100 mt-2 mb-2" *ngIf="userHasMoreThanOneDodaac">
+      <div class="card-header bg-secondary text-white">
+          <span class="lc-card-header-text" (click)="collapsed=!collapsed">
+            <i class="fas" [ngClass]="collapsed ? 'fa-caret-right':'fa-caret-down'"></i>
+            Organization Filters
+          </span>
+      </div>
+      <div class="card-body" [collapse]="collapsed">
+        <div class="row">
+          <div class="col-3" *ngIf="hasSelectServiceAgencyPermission">
+            <div title="The Service / Agency to show inventory for">
+              <label class="font-weight-bold" for="serviceAgency">Service / Agency</label>
+
+              <div>
+                <lc-button
+                  buttonId="selectAllServiceAgenciesButton"
+                  classes="mb-2"
+                  text="Select All"
+                  title="Select All to add all Services and Agencies to the filter list.  Filter defaults to ALL when no values are selected."
+                  tooltipPlacement="top"
+                  type="other"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="toggleAllServiceAgencies(true)">
+                </lc-button>
+                <lc-button
+                  buttonId="deselectAllServiceAgenciesButton"
+                  classes="mb-2"
+                  text="Deselect All"
+                  title="Deselect All to remove all selected Service/Agency filter values from the filter list."
+                  tooltipPlacement="top"
+                  type="other"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="toggleAllServiceAgencies(false)">
+                </lc-button>
+                <lc-button
+                  buttonId="selectAllDoDServiceAgenciesButton"
+                  classes="mb-2"
+                  text="Select All (DoD)"
+                  title="Select All DoD filter values.  Only those organizations that are DoD will be added to the filter.  Filter defaults to ALL when no values are selected."
+                  tooltipPlacement="top"
+                  type="other"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="toggleAllDoDServiceAgencies(true)">
+                </lc-button>
+              </div>
+
+              <div>
+                <div class="input-group input-group-sm mb-1 mr-2">
+                  <div class="input-group-prepend">
+                    <i class="input-group-text input-group-fa fas fa-filter"></i>
+                  </div>
+                  <input
+                    aria-label="Enter a Service / Agency"
+                    class="form-control"
+                    placeholder="Enter a Service / Agency"
+                    type="search"
+                    [(ngModel)]="serviceAgencyFilterValue">
+                </div>
+                <select
+                  class="form-control"
+                  id="serviceAgency"
+                  multiple
+                  size="7"
+                  title="Select a Service/Agency.  When selecting multiple, use SHIFT+left click to select a consecutive block of values.  Use CTRL+left click to select non-consecutive values from the list."
+                  (change)="initDodaacList()"
+                  [(ngModel)]="selectedServiceAgencies">
+                  <option
+                    *ngFor="let serviceAgency of serviceAgencyList | serviceFilterPipe:serviceAgencyFilterValue"
+                    [ngValue]="serviceAgency"
+                    [title]="serviceAgency">{{serviceAgency}}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-3">
+            <div title="The DoDAAC to show inventory for">
+              <label class="font-weight-bold" for="dodaac">DoDAAC</label>
+
+              <div>
+                <lc-button
+                  buttonId="selectAllDoDAACsButton"
+                  classes="mb-2"
+                  text="Select All"
+                  title="Select All to add all DoDAACs to the filter list.  Filter defaults to ALL when no values are selected."
+                  tooltipPlacement="top"
+                  type="other"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="toggleAllDodaacs(true)">
+                </lc-button>
+                <lc-button
+                  buttonId="deselectAllDoDAACsButton"
+                  classes="mb-2"
+                  text="Deselect All"
+                  title="Deselect All to remove all selected DoDAACs from the filter list."
+                  tooltipPlacement="top"
+                  type="other"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="toggleAllDodaacs(false)">
+                </lc-button>
+              </div>
+
+              <div>
+                <div class="input-group input-group-sm mb-1 mr-2">
+                  <div class="input-group-prepend">
+                    <i class="input-group-text input-group-fa fas fa-filter"></i>
+                  </div>
+                  <input
+                    aria-label="Enter a DoDAAC"
+                    class="form-control"
+                    placeholder="Enter a DoDAAC"
+                    type="search"
+                    [(ngModel)]="dodaacFilterValue">
+                </div>
+
+                <select
+                  class="form-control"
+                  id="dodaac"
+                  multiple
+                  size="7"
+                  title="Select a DoDAAC.  When selecting multiple, use SHIFT+left click to select a consecutive block of values.  Use CTRL+left click to select non-consecutive values from the list."
+                  [(ngModel)]="selectedDodaacIds">
+                  <option
+                    *ngFor="let dodaacOption of dodaacList | dodaacFilterPipe:dodaacFilterValue"
+                    [ngValue]="dodaacOption.dodaacId"
+                    [title]="dodaacOption.dodaacId + ' - ' + dodaacOption.dodaacName">
+                    {{dodaacOption.dodaacId}} - {{dodaacOption.dodaacName}}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-1" style="margin-top: 4.2rem !important; margin-left: -10px;">
+            <lc-button
+              buttonId="applyFiltersButton"
+              text="Apply"
+              title="Apply selected filter values to view inventory."
+              tooltipPlacement="top"
+              type="other"
+              [isDisabled]="!userHasMoreThanOneDodaac"
+              [titleAsTooltip]="true"
+              (buttonClicked)="applyFilterSelections()">
+            </lc-button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12 mt-2">
+        <span class="sr-only">
+          The Inventory Management - View table shows all lots that belong to the selected sites.
+          There are filters beneath each column header that can be used to reduce the rows in the table.
+        </span>
+        <div id="inventoryManagementGridContainer" class="collapse show">
+          <lc-data-wrapper #inventoryManagementDataWrapper [settings]="inventoryManagementDataWrapperSettings"
+                           [isLoading]="inventoryManagementStateService.gridLoading"
+                           (dataDisplayUpdated)="inventoryData = $event || []"
+                           (headerButtonClicked)="goToEditInventory()"
+                           (refreshButtonClicked)="inventoryManagementStateService.retrieveGridData()">
+            <div class="table-responsive" tabindex="0">
+              <table class="table table-striped m-0" [attr.aria-label]="inventoryManagementDataWrapperSettings.title" tabindex="0">
+                <thead>
+                <tr>
+                  <th scope="col">DoDAAC</th>
+                  <th scope="col">Lot Status</th>
+                  <th scope="col">NSN</th>
+                  <th scope="col">Nomenclature</th>
+                  <th scope="col">Lot Number</th>
+                  <th scope="col">Manufacturer</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Unit of Issue Code</th>
+                  <th scope="col">Unit of Issue Quantity</th>
+                  <th scope="col">NDC</th>
+                  <th scope="col">Original Expiration Date</th>
+                  <th scope="col">Current Expiration Date</th>
+                  <th scope="col">Most Recent Project ID</th>
+                  <th scope="col">Comments</th>
+                  <th scope="col">Updated Date</th>
+                </tr>
+                </thead>
+                <tbody role="rowgroup">
+                <tr role="row" id="{{'inventoryManagementRecord' + i}}" *ngFor="let record of inventoryData; trackBy: trackById; index as i">
+                  <td role="row">{{record.dodaacId}}</td>
+                  <td role="cell">{{record.status}}</td>
+                  <td role="cell">{{record.nsn}}</td>
+                  <td role="cell">{{record.nomenclature}}</td>
+                  <td role="cell">{{record.lotNum}}</td>
+                  <td role="cell">{{record.manufacturer}}</td>
+                  <td role="cell">{{record.ohQuantity}}</td>
+                  <td role="cell">{{record.unitOfIssueCode}}</td>
+                  <td role="cell">{{record.unitOfIssueQty}}</td>
+                  <td role="cell">{{record.ndc}}</td>
+                  <td role="cell">{{record.origExpDate | dmlesDate}}</td>
+                  <td role="cell">{{record.expDate | dmlesDate}}</td>
+                  <td role="cell">{{record.recentProjectId}}</td>
+                  <td role="cell">{{record.comment}}</td>
+                  <td role="cell">{{record.updatedDate | dmlesDate}}</td>
+                </tr>
+                <tr *ngIf="!inventoryData || inventoryData.length === 0">
+                  <td colspan="15" class="text-center">No records found</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </lc-data-wrapper>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="isSlepAccessGranted === false">
+    <div class="row mb-2">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header" style="border-bottom: none">
+            <div class="btn-toolbar justify-content-between" role="toolbar">
+              <div class="btn-group btn-group-sm mr-2 mb-1" role="group">
+                <lc-button
+                  buttonId="noSlepAccessGrantedBackButton"
+                  text="Go back to previous page"
+                  tooltipPlacement="top"
+                  type="back"
+                  [titleAsTooltip]="true"
+                  (buttonClicked)="goBack()">
+                </lc-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    Your SLEP user profile has not been assigned.
+  </div>
+
+</ui-view>

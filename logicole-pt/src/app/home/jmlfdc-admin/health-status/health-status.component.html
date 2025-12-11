@@ -1,0 +1,54 @@
+<ui-view>
+  <div class="card" *ngIf="healthCheckData">
+    <div class="card-header bg-gradient-secondary lc-card-header text-white" id="healthStatusHeader">
+      <span class="h5 lc-card-header-text">
+        <i class="fas fa-signal"></i> {{healthCheckData.componentName}} Health Status</span>
+      <div class="float-right form-inline">
+        <h5 class="mt-2">{{healthCheckData.overallResult ? healthCheckData.overallResult : 'UNKNOWN'}}
+          <span class="badge badge-pill ml-1 mr-3 p-lg-2"
+                [ngClass]="isSuccess ? 'badge-success' : 'badge-danger'">
+            <i class="fas" [ngClass]="isSuccess ? 'fa-check' : 'fa-times'"></i>
+          </span>
+        </h5>
+        <lc-button buttonId="RefreshHealthStatusButton" type="refresh"
+                   title="Refresh the Health Status data" [titleAsTooltip]="false" tooltipPlacement="top"
+                   (buttonClicked)="refreshHealthCheck()">
+        </lc-button>
+      </div>
+    </div>
+    <div id="healthStatusDetail" class="panel panel-default bottom-margin-10">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-4">
+            <h5 id="HealthStatusTotalComponents">
+              <h6 style="display: inline-block"><b>Total {{healthCheckData.componentType}} Components:</b></h6>
+              <span class="badge badge-pill badge-primary ml-2">
+                {{nestedCount}}
+              </span>
+            </h5>
+          </div>
+          <div class="col-4">
+            <h5 id="HealthStatusFailedComponents">
+              <h6 style="display: inline-block"><b>Failed Components:</b></h6>
+              <span class="badge badge-pill ml-2" [ngClass]="failedCount>0 ? 'badge-danger' : 'badge-primary'">
+                {{failedCount}}
+              </span>
+            </h5>
+          </div>
+          <div class="col-4">
+            <h5 id="HealthStatusPercentFailed">
+              <h6 style="display: inline-block"><b>Percent Failed:</b></h6>
+              <span class="badge badge-pill ml-2" [ngClass]="failedCount>0 ? 'badge-danger' : 'badge-primary'">
+                {{failedPercent}} %
+              </span>
+            </h5>
+          </div>
+        </div>
+        <div *ngFor="let healthCheck of healthCheckData.nestedHealthChecks; trackBy: trackHealthChecks; index as i"
+        id="{{'health-check' + i}}">
+          <health-check-detail *ngIf="healthCheck" [healthCheck]="healthCheck"></health-check-detail>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

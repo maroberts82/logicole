@@ -1,0 +1,86 @@
+<button *ngIf="!showElementCard" type="button" id="newElementBtn" class="btn btn-primary mb-1" title="New Element" (click)="setupNewElement()">
+  <span class="fas fa-plus"></span> New Element
+</button>
+<div class="card mb-2" *ngIf="showElementCard">
+  <div class="card-header" tabindex="0">{{title}}</div>
+  <div class="card-body row">
+    <div class="col-lg">
+      <form #newElementForm="ngForm" id="newElementForm" name="newElementForm">
+        <div class="form-group">
+          <lc-text-input inputId="elementName" name="elementName" label="Name" [(ngModel)]="elementEdit.name"
+                         [title]="'The Element name must be unique. Separate camelcase segments with a dash. For Example: user-profile-management'"
+                         [isRequired]="true"></lc-text-input>
+        </div>
+        <div class="form-group">
+          <lc-select-input inputId="elementFunctionalArea" name="elementFunctionalArea" [isRequired]="true" label="Functional Area"
+                           [(ngModel)]="elementEdit.functionalArea"
+                           [options]="functionalAreaOptions"></lc-select-input>
+
+        </div>
+        <div class="form-group">
+          <lc-text-area-input inputId="elementPermission" name="elementPermission" label="Permissions" [(ngModel)]="elementPermissions"
+                              title="Permissions containing this element." [isReadOnly]="true"
+                              [rows]="3" *ngIf="!newElement"></lc-text-area-input>
+        </div>
+      </form>
+      <div class="form-group" *ngIf="elementJson">
+        <button type="button" id="editJsonBtn" class="btn btn-primary btn-sm mb-1" title="Show and hide this element's json" (click)="toggleJson()">
+          Show/Hide Json
+        </button>
+        <textarea class="form-control" rows="6" readonly id="editJson" *ngIf="showJson" aria-label="Edit Json">{{elementJson}}</textarea>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer">
+    <button type="button" id="cancelElementBtn" class="btn btn-primary" title="Cancel" (click)="cancel()">
+      <span class="fas fa-times"></span> Cancel
+    </button>
+    <div class="float-right">
+      <button type="button" id="saveElementBtn" class="btn btn-success mr-2" title="Save Element" [disabled]="newElementForm.invalid"
+              (click)="submit()">
+        <span class="fas fa-save"></span> Save
+      </button>
+      <button type="button" id="deleteElementBtn" class="btn btn-danger" title="Delete Element" (click)="prepareForDelete()" *ngIf="!newElement">
+        <span class="fas fa-trash"></span> Delete
+      </button>
+    </div>
+  </div>
+
+</div>
+<div class="row">
+  <div class="col-sm-12 clearfix">
+  </div>
+</div>
+<div class="mt-2">
+  <lc-data-wrapper #elementWrapper [settings]="wrapperSettings"
+                   (dataDisplayUpdated)="elementDataDisplayUpdated($event)">
+    <div class="table-responsive" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0 table-clickable"
+             tabindex="0"
+             [attr.aria-label]="wrapperSettings.title"
+             [attr.aria-rowcount]="elementWrapperComponent.recordCount + 1">
+        <thead>
+        <tr>
+          <th tabindex="0" scope="col">Name</th>
+          <th tabindex="0" scope="col">Functional Area</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let element of elements; trackBy: trackElements; index as i" id="{{'element' + i}}"
+            (click)="goToElementDetails(element)">
+          <td tabindex="0">
+            <div>{{element.name}}</div>
+          </td>
+          <td tabindex="0">{{element.functionalArea}}</td>
+        </tr>
+        <tr *ngIf="elements === null || elements.length === 0">
+          <td tabindex="0" colspan="8" class="text-center">No records found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </lc-data-wrapper>
+</div>
+<lc-message-box messageBoxId="messageBox" #messageBox [title]="'Confirmation'"
+                [message]="'Are you sure you want to delete the Element?'"
+                [configuration]="messageConfig" (buttonClicked)="deleteElement($event)"></lc-message-box>

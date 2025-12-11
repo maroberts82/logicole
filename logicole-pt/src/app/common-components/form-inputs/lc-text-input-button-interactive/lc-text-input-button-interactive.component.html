@@ -1,0 +1,49 @@
+<label [for]="inputId" class="bold no-bottom-margin" [class.sr-only]="hideLabel" *ngIf="label">
+  <span class="text-danger" *ngIf="isRequired && !isReadOnly">*</span> {{label}}
+</label>
+<div class="input-group">
+  <div class="input-group-prepend" *ngIf="buttonPosition === 'left'">
+    <button id="{{inputId}}LeftButton"
+            type="button"
+            [title]="buttonTooltip"
+            [ngClass]="buttonStyleClasses"
+            (click)="buttonClicked()"
+            [attr.aria-label]="buttonTooltip"
+            [disabled]="!isValueValid || (textInput.invalid && (textInput.dirty || textInput.touched)) && !isReadOnly"
+            tabindex="0">
+      <i class="{{buttonIcon}}"></i> {{buttonText}}
+    </button>
+  </div>
+  <input type="text" class="form-control {{classes}}" [id]="inputId" [readonly]="isReadOnly"
+         [(ngModel)]="lcValue" [name]="inputId" (keyup)="emitUpdate()" (focus)="hasFocus=true"
+         (blur)="hasFocus=false;addTrim();onTouched()"
+         [required]="isRequired && !isReadOnly" [title]="title" [maxLength]="charLimit" (change)="emitChange()"
+         [placeholder]="placeholder" #textInput="ngModel">
+  <div class="input-group-append" *ngIf="buttonPosition === 'right'">
+    <button id="{{inputId}}RightButton"
+            type="button"
+            [title]="buttonTooltip"
+            [ngClass]="buttonStyleClasses"
+            (click)="buttonClicked()"
+            [attr.aria-label]="buttonTooltip"
+            [disabled]="!isValueValid || (textInput.invalid && (textInput.dirty || textInput.touched)) && !isReadOnly"
+            tabindex="0">
+      <i class="{{buttonIcon}}"></i> {{buttonText}}
+    </button>
+  </div>
+</div>
+<lc-loading-icon [loadingMsg]="buttonLoadingMsg" *ngIf="buttonLoading"></lc-loading-icon>
+<small class="form-text text-muted" *ngIf="(charLimit>=20 && lcValue?.length >= (charLimit-20)) && hasFocus">
+  {{charLimit}} character limit. Characters left: {{charLimit - lcValue?.length}}
+</small>
+<div class="validation-error" tabindex="0" role="alert" *ngIf="!isValueValid || (textInput.invalid && (textInput.dirty || textInput.touched)) && !isReadOnly">
+  {{errorDisplayMsg}}
+</div>
+<div class="form-text text-success text-italic" tabindex="0" role="alert" *ngIf="isValueValid && !(textInput.invalid && (textInput.dirty || textInput.touched)) && buttonActionSuccess">
+  {{buttonActionSuccess}}
+</div>
+<div class="validation-error" tabindex="0" role="alert" *ngIf="isValueValid && !(textInput.invalid && (textInput.dirty || textInput.touched)) && buttonActionFailed">
+  {{buttonActionFailed}}
+</div>
+
+

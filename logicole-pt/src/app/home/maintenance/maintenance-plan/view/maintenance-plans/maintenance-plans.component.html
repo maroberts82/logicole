@@ -1,0 +1,78 @@
+<ui-view>
+  <label class="sr-only" aria-live="polite">Maintenance Plans loaded</label>
+  <lc-left-side-panel id="maintenancePlansLeftSidePanel" panelWidth="400px"
+                      [isOpen]="sidePanelService.isLeftPanelShown">
+    <lc-expand-collapse [id]="'searchOptionPanel'"
+                        headerTitle="Search Options"
+                        [isPrimaryHeader]="true"
+                        [isSideNav]="true">
+
+      <div section>
+        <lc-maintenance-plan-schedule-selector
+          [activeFilter]="ASSET_MAINTENANCE_PLANS"></lc-maintenance-plan-schedule-selector>
+        <div class="row my-2">
+          <div class="col">
+            <lc-date-range-filter #revisionDateFilter
+                                  filterId="revisedDate"
+                                  configuredFieldName="revisedDate"
+                                  filterName="Revised Date"
+                                  (statusChange)="onSearchFilterChange()"></lc-date-range-filter>
+          </div>
+        </div>
+      </div>
+    </lc-expand-collapse>
+    <lc-search-filters [class.d-none]="isSearchLoading"
+                       [facets]="searchFacets"
+                       (searchFiltersUpdated)="onSearchFilterChange()"
+                       [showSearchWithinResults]="false"></lc-search-filters>
+  </lc-left-side-panel>
+  <div [ngStyle]="sidePanelService.leftOuterStyle">
+    <div class="container-fluid">
+      <div class="input-group input-group-lg">
+        <div class="input-group-prepend" *lcElementChecker="createElement">
+          <lc-button type="new"
+                     buttonId="createNewMaintenancePlan"
+                     text="New"
+                     classes="btn-lg"
+                     title="Create Maintenance Plan"
+                     [titleAsTooltip]="true"
+                     tooltipPlacement="bottom"
+                     (buttonClicked)="onCreateNewMaintenancePlan()">
+          </lc-button>
+        </div>
+        <input id="maintenancePlanSearch" type="search" class="form-control" style="padding-right: 60px"
+               aria-label="Search input. Enter search criteria that describes the maintenance plan you would like to see"
+               placeholder="Enter search text by Nomenclature, Manufacturer, or Product"
+               [(ngModel)]="searchInput.searchText" [ngModelOptions]="{standalone: true}"
+               (keyup.enter)="onSearch()"/>
+        <div class="input-group-append">
+          <button id="clearButton" class="btn transparent-button-with-border" role="button"
+                  *ngIf="searchInput.searchText && searchInput.searchText.length > 0"
+                  aria-label="Clear Search Criteria Button"
+                  title="Clear your search"
+                  (click)="onClearSearchInput()">
+            <em class="fas fa-times fa-lg"></em>
+          </button>
+          <button id="searchButton" class="btn btn-primary" type="submit" role="button"
+                  aria-label="Search"
+                  title="Search Work Orders"
+                  (click)="onSearch()">
+            <em class="fas fa-search"></em> Search
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2" [class.invisible]="!searchButtonClicked">
+        <p *ngIf="maxRecordInfoMessage" class="mb-1">
+          <i class="fas fa-info-circle"></i> {{maxRecordInfoMessage}}
+        </p>
+        <lc-data-wrapper #maintenancePlanDataWrapper
+                         [isLoading]="isSearchLoading"
+                         [settings]="maintenancePlanDataWrapperSettings"
+                         [useBuiltInTable]="true"
+                         (refreshButtonClicked)="onSearch()"
+                         (dataDisplayUpdated)="displayMaintenancePlans=$event"></lc-data-wrapper>
+      </div>
+    </div>
+  </div>
+</ui-view>

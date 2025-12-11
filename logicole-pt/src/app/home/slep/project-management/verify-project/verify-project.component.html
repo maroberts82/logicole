@@ -1,0 +1,158 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">SLEP Verify Project page loaded</span>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white" role="heading" aria-level="2">
+      <span class="float-left title"> Verify Project</span>
+    </div>
+    <div class="card-body">
+  <div class="card mt-2">
+
+    <div class="card-header text-white bg-gradient-secondary" role="heading" aria-level="2">
+      <span class="h5 float-left mt-1 mb-0"><i class="fas fa-tasks"></i> Project Information</span>
+    </div>
+
+    <div class="card-body" *ngIf="slepProject">
+
+      <div class="row">
+        <div class="col-2">
+          <lc-readonly-label-value
+            label="Project ID"
+            [value]="slepProject.projectId">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            label="Project Start Date"
+            [value]="slepProject.startDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            label="Project End Date"
+            [value]="slepProject.endDate | dmlesDate">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            label="FDA Estimated Testing Cost"
+            [value]="slepProject.estimatedFdaCostAmt | currency">
+          </lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value
+            label="FDA Final Testing Cost"
+            [value]="slepProject.finalFdaCostAmt | currency">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-8">
+          <lc-readonly-label-value
+            label="Comments"
+            [value]="slepProject.comment">
+          </lc-readonly-label-value>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body" *ngIf="!slepProject">
+      You have not selected a Project to verify. Please go back to the Project Management query page and select a Project to verify.
+    </div>
+
+  </div>
+
+  <div class="card mt-2" *ngIf="slepProject">
+    <span class="sr-only">
+      The Lots Requiring Verification table shows all lots in the current project that are ready to be verified.
+      There are filters beneath each column header that can be used to reduce the rows in the table.
+    </span>
+
+    <lc-data-wrapper
+      #verifyProjectDataWrapperComponent
+      [isLoading]="isLoading"
+      [settings]="verifyProjectDataWrapperSettings"
+      (refreshButtonClicked)="loadLots()"
+      (allDataUpdated)="allDataUpdated($event)"
+      (dataDisplayUpdated)="dataDisplayUpdated($event)"
+      (headerButtonClicked)="headerButtonClicked($event)">
+      <div class="table-responsive" tabindex="0">
+        <table role="table" class="table table-hover table-striped table-sm m-0" tabindex="0"
+               [attr.aria-label]="verifyProjectDataWrapperSettings.title"
+               [attr.aria-rowcount]="(verifyProjectDataWrapperComponent.recordCount ? verifyProjectDataWrapperComponent.recordCount + 1 : 0)">
+          <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col" class="text-center no-padding switch-column">
+              <lc-checkbox
+                checkBoxId="selectAllCheckbox"
+                ariaLabel="Click to select all or un-select all"
+                (change)="onSelectAllSwitchClick()"
+                ngDefaultControl
+                [(ngModel)]="isAllSelected">
+              </lc-checkbox>
+            </th>
+            <th role="columnheader" scope="col">NSN</th>
+            <th role="columnheader" scope="col">Nomenclature</th>
+            <th role="columnheader" scope="col">Lot Number</th>
+            <th role="columnheader" scope="col">Manufacturer</th>
+            <th role="columnheader" scope="col">NDC</th>
+            <th role="columnheader" scope="col">Lot Status</th>
+            <th role="columnheader" scope="col">New Lot Status</th>
+            <th role="columnheader" scope="col">Original Expiration Date</th>
+            <th role="columnheader" scope="col">Current Expiration Date</th>
+            <th role="columnheader" scope="col">New Expiration Date</th>
+            <th role="columnheader" scope="col">FDA Decision</th>
+            <th role="columnheader" scope="col">FDA Decision Date</th>
+          </tr>
+          </thead>
+          <tbody role="rowgroup" >
+          <tr role="row" id="{{'lotToVerify' + i}}" *ngFor="let record of projectManagementStateService.displayedLotsToVerify; trackBy: trackById; index as i">
+            <td role="cell">
+              <lc-checkbox
+                checkBoxId="lotToVerifyCheckBox{{i}}"
+                ariaLabel="Select Lot"
+                [(ngModel)]="record.selected">
+              </lc-checkbox>
+            </td>
+            <td role="cell"><div class="sr-only">NSN</div>{{record.nsn | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Nomenclature</div>{{record.nomenclature | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Lot Number</div>{{record.lotNum | uppercase}}</td>
+            <td role="cell"><div class="sr-only">Manufacturer</div>{{record.manufacturer | uppercase}}</td>
+            <td role="cell"><div class="sr-only">NDC</div>{{record.ndc}}</td>
+            <td role="cell"><div class="sr-only">Lot Status</div>{{record.status | uppercase}}</td>
+            <td role="cell"><div class="sr-only">New Lot Status</div>{{record.fdaStatus | uppercase}}</td>
+            <td role="cell" ><div class="sr-only">Original Expiration Date</div>{{record.origExpDate | dmlesDate}}</td>
+            <td role="cell"><div class="sr-only">Current Expiration Date</div>{{record.expDate | dmlesDate}}</td>
+            <td role="cell"><div class="sr-only">New Expiration Date</div>{{record.newExpDate | dmlesDate}}</td>
+            <td role="cell"><div class="sr-only">FDA Decision</div>{{record.fdaDecision | uppercase}}</td>
+            <td role="cell"><div class="sr-only">FDA Decision Date</div>{{record.fdaDecisionDate | dmlesDate}}</td>
+          </tr>
+          <tr *ngIf="!projectManagementStateService.displayedLotsToVerify || projectManagementStateService.displayedLotsToVerify.length === 0">
+            <td colspan="12" class="text-center">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+
+  <div class="card mt-2" *ngIf="slepProject">
+    <lc-slep-project-attachments
+      [editable]="false"
+      [slepProject]="slepProject">
+    </lc-slep-project-attachments>
+  </div>
+    </div>
+  <div class="card-footer">
+    <lc-button
+      buttonId="goBackToProjectManagementFromVerify"
+      title="Go back to Project Management."
+      tooltipPlacement="top"
+      type="back"
+      [titleAsTooltip]="true"
+      (buttonClicked)="goToProjectManagement()">
+    </lc-button>
+  </div>
+  </div>
+
+</ui-view>

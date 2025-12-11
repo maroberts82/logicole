@@ -1,0 +1,107 @@
+<div>
+  <div class="row">
+    <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+      <lc-checkbox
+        checkBoxId="attributesCheckbox"
+        name="attributesCheckbox"
+        [label]="spaceBulkUpdateService.ATTRIBUTES"
+        [(ngModel)]="spaceBulkUpdateService.isAttributesSelected"
+        (ngModelChange)="spaceBulkUpdateService.initializeAttributes()"
+        #attributesCheckbox="ngModel"
+      >
+      </lc-checkbox>
+    </div>
+  </div>
+  <div class="row mb-2">
+    <div class="col-lg-1" *ngIf="spaceBulkUpdateService.isAttributesSelected">
+      <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+                 buttonId="bulkUpdateAttributeAddButton"
+                 [titleAsTooltip]="true"
+                 (click)="addAttributeUpdate()">
+      </lc-button>
+    </div>
+  </div>
+  <form #editBulkUpdateAttributesForm="ngForm" id="editBulkUpdateAttributesForm" name="editBulkUpdateAttributesForm"
+        *ngIf="spaceBulkUpdateService.isAttributesSelected">
+    <table class="table table-hover table-striped table-sm m-0">
+      <thead>
+      <tr *ngIf="spaceBulkUpdateService.roomAttributeUpdates.length > 0">
+        <th scope="col" style="width: 20%">Update Action</th>
+        <th scope="col" style="width: 20%">{{spaceBulkUpdateService.attributeGroupLabel}}</th>
+        <th scope="col" style="width: 30%">{{spaceBulkUpdateService.attributeNameLabel}}</th>
+        <th scope="col" style="width: 20%">{{spaceBulkUpdateService.attributeValueLabel}}</th>
+        <th scope="col" style="width: 10%"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let roomAttributeUpdate of spaceBulkUpdateService.roomAttributeUpdates; index as i">
+        <td>
+          <lc-select-input
+            inputId="editUpdateAction{{i}}"
+            name="editUpdateAction{{i}}"
+            label="Update Action"
+            [hideLabel]="true"
+            [isRequired]="false"
+            [excludeBlankOptionTag]="true"
+            [options]="spaceBulkUpdateService.updateActionListMinusUpdate"
+            [optionsAsValueAndText]="true"
+            [(ngModel)]="roomAttributeUpdate.updateAction">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-select-input
+            (valueChange)="onAttributeTypeChange($event, i)"
+            [(ngModel)]="roomAttributeUpdate.type"
+            [excludeBlankOptionTag]="true"
+            [isRequired]="false"
+            [optionsAsValueAndText]="false"
+            [options]="attributeTypeList"
+            hideLabel="true"
+            inputId="attributeType{{i}}"
+            label="Group"
+            name="attributeType{{i}}"
+            title="Group">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-select-input
+            inputId="attributeName{{i}}"
+            name="attributeName{{i}}"
+            title="Attribute Name"
+            label="Attribute Name"
+            hideLabel="true"
+            [isRequired]="false"
+            [excludeBlankOptionTag]="true"
+            [(ngModel)]="roomAttributeUpdate.id"
+            (valueChange)="setRoomAttributeUpdateName(roomAttributeUpdate.id, i)"
+            [optionsAsValueAndText]="true"
+            [options]="attributeNameList[i.toString()]">
+          </lc-select-input>
+        </td>
+        <td>
+          <lc-text-input
+            inputId="roomAttributeUpdateValue{{i}}"
+            name="roomAttributeUpdateValue{{i}}"
+            title="Attribute Value"
+            [isRequired]="false"
+            [(ngModel)]="roomAttributeUpdate.value">
+          </lc-text-input>
+        </td>
+        <td>
+          <lc-button
+            buttonId="roomAttributeUpdateRemoveButton{{i}}"
+            type="other"
+            [otherUseBtnPrimary]="false"
+            text="Remove"
+            classes="float-right btn-danger"
+            (buttonClicked)="removeAttribute(i)"
+            [title]="'Remove this Attribute'"
+            [titleAsTooltip]="true"
+            tooltipPlacement="top">
+          </lc-button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </form>
+</div>

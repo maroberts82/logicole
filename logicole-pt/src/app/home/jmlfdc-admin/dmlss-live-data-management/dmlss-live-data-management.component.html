@@ -1,0 +1,158 @@
+<ui-view>
+  <label class="sr-only" aria-live="assertive">DMLSS Live Data Management loaded</label>
+  <div class="card animated fadeIn">
+
+    <div class="input-group-append">
+      <lc-button type="save"
+                 text="Ensure Health"
+                 (buttonClicked)="ensureRecurrenceHealth()"
+                 [buttonId]="'ensureschedulerMasterHealth'">
+      </lc-button>
+    </div>
+
+    <lc-data-wrapper #dmlssFunctionWrapper [settings]="dmlssFunctionWrapperSettings"
+                     (refreshButtonClicked)="getAllRecurringFunctions()"
+                     (dataDisplayUpdated)="recurringFunctionDataDisplayUpdated($event)"
+    >
+      <lc-loading-icon *ngIf="loadingRecurringFunctions"></lc-loading-icon>
+      <ul class="list-group" *ngIf="!loadingRecurringFunctions">
+        <li class="list-group-item p-0 card "
+            *ngFor="let recurringFunction of recurringFunctions; trackBy: trackRecurringFunction; index as i">
+          <div class="card-header lc-card-header pt-1 pb-1" role="heading">
+
+            <!--***********   HEADER ROW  *****************-->
+
+            <div class="row bold">
+              <div class="col">
+                {{recurringFunction.name}}
+                <br><br>
+              </div>
+            </div>
+
+            <!--***********   ROW 1  *****************-->
+
+            <div class="row ldmWrapper">
+
+              <div class="ldmStatusColumn">
+                <div>Server Name:</div>
+                <div>{{recurringFunction.recurrence.serverName}}</div>
+                <div>Last Attempt:</div>
+                <div>{{recurringFunction.recurrence.lastRunAttempt | dmlesDateTime}}</div>
+                <div>Last Attempt Status:</div>
+                <div>{{recurringFunction.recurrence.lastRunAttemptResult}}</div>
+                <div>Frequency:</div>
+                <div>{{recurringFunction.recurrence.frequency}}</div>
+                <div>Remaining Delay:</div>
+                <div>{{recurringFunction.recurrence.remainingDelay}}</div>
+                <div>Recurrence Running:</div>
+                <div>{{recurringFunction.recurrence.isRunning}}</div>
+              </div>
+
+              <!--              *** Status Column ***-->
+              <div class="ldmStatusColumn">
+                <div>Function State:</div>
+                <div>{{recurringFunction.status.state}}</div>
+                <div>Last Running Server:</div>
+                <div>{{recurringFunction.status.runningMachineName}}</div>
+                <div>Last Start:</div>
+                <div>{{recurringFunction.status.lastStartTime | dmlesDateTime}}</div>
+                <div>Last Stop:</div>
+                <div>{{recurringFunction.status.lastStopTime | dmlesDateTime}}</div>
+                <div>Last Status:</div>
+                <div>{{recurringFunction.status.lastCompletionStatus}}</div>
+                <div>Error Message:</div>
+                <div>{{recurringFunction.status.errorMessage}}</div>
+              </div>
+
+              <!--              *** Configuration Column ***-->
+              <div class="ldmConfigurationColumn">
+                <lc-switch class="ldmConfigIsEnabled" [switchId]="recurringFunction.id + 'isEnabled'"
+                           [label]="'is Enabled?'"
+                           (valueChange)="setIsEnabled(recurringFunction)"
+                           [(ngModel)]="recurringFunction.configuration.isEnabled">
+                </lc-switch>
+
+                <lc-switch class="ldmConfigUseMock" [switchId]="recurringFunction.id + 'useMock'"
+                           [label]="'use mock?'"
+                           (valueChange)="setUseMock(recurringFunction)"
+                           [(ngModel)]="recurringFunction.configuration.useMock">
+                </lc-switch>
+
+                <div class="ldmInput">
+                  <div class="ldmInputLabel">Mock Duration (sec)</div>
+                  <div class="ldmInputEntry">
+                    <input [id]="'editableMockDurationFor' + recurringFunction.id" type="text"
+                           aria-label="mockDuration"
+                           [(ngModel)]="recurringFunction.configuration.mockDuration"/>
+                    <lc-button type="save"
+                               text="Set"
+                               (buttonClicked)="setMockDuration(recurringFunction)"
+                               [buttonId]="'setMockDurationButtonFor' + recurringFunction.id">
+                    </lc-button>
+                  </div>
+                </div>
+
+                <div class="ldmInput">
+                  <div class="ldmInputLabel">Frequency (sec)</div>
+                  <div class="ldmInputEntry">
+                    <input [id]="'editablePullFrequencyFor' + recurringFunction.id" type="text"
+                           aria-label="selectedFrequency"
+                           [(ngModel)]="recurringFunction.configuration.frequency"/>
+                    <lc-button type="save"
+                               text="Set"
+                               (buttonClicked)="setFrequency(recurringFunction)"
+                               [buttonId]="'setPullFrequencyButtonFor' + recurringFunction.id">
+                    </lc-button>
+                  </div>
+                </div>
+
+                <div class="ldmInput">
+                  <div class="ldmInputLabel">Timeout Period (sec)</div>
+                  <div class="ldmInputEntry">
+                    <input [id]="'editableTimeoutFor' + recurringFunction.id" type="text"
+                           aria-label="timeout"
+                           [(ngModel)]="recurringFunction.configuration.timeout"/>
+                    <lc-button type="save"
+                               text="Set"
+                               (buttonClicked)="setTimeout(recurringFunction)"
+                               [buttonId]="'setTimeoutButtonFor' + recurringFunction.id">
+                    </lc-button>
+                  </div>
+                </div>
+
+              </div>
+
+              <!--              *** Action Column ***-->
+              <div class="ldmActionColumn" *ngIf="hasRecurringFunctionEditPermission">
+                <lc-button [buttonId]="'stopRecurringPullFor' + recurringFunction.id"
+                           [title]="'Stop Recurrence for ' + recurringFunction.name"
+                           [text]="'Stop Recurrence '"
+                           type="cancel"
+                           [titleAsTooltip]="false"
+                           (buttonClicked)="stopRecurrence(recurringFunction)">
+                </lc-button>
+                <lc-button [buttonId]="'startRecurringPullFor' + recurringFunction.id"
+                           [title]="'Start Recurrence for ' + recurringFunction.name"
+                           [text]="'Start Recurrence'"
+                           type="refresh"
+                           [titleAsTooltip]="false"
+                           (buttonClicked)="startRecurrence(recurringFunction)">
+                </lc-button>
+                <lc-button [buttonId]="'initiateSingleFunction' + recurringFunction.id"
+                           [title]="'Execute Single ' + recurringFunction.name"
+                           [text]="'Execute Single'"
+                           type="other" icon="fa-arrow-circle-down"
+                           [titleAsTooltip]="false"
+                           (buttonClicked)="initiateRecurringFunction(recurringFunction)">
+                </lc-button>
+              </div>
+
+            </div>
+          </div>
+        </li>
+      </ul>
+    </lc-data-wrapper>
+  </div>
+
+  <lc-dmlss-server-management></lc-dmlss-server-management>
+</ui-view>

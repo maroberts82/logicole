@@ -1,0 +1,166 @@
+<ng-container *ngIf="maintenancePlan else loadingTemplate">
+  <div class="sr-only" role="alert" aria-live="assertive">{{pageTitle}} loaded</div>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h4" id="pageTitle">{{pageTitle}}</span>
+    </div>
+    <div class="card-body">
+      <form #newMaintenancePlanForm="ngForm" id="newMaintenancePlanForm" name="newMaintenancePlanForm">
+        <div class="row">
+          <div class="col-3">
+            <div class="form-group">
+              <lc-dropdown inputId="nomenclature"
+                           name="nomenclature"
+                           label="Nomenclature"
+                           loadingText="Loading ..."
+                           bindLabel="nomenclatureText"
+                           [isRequired]="true"
+                           [virtualScroll]="true"
+                           [searchUntilTermFound]="true"
+                           [(ngModel)]="selectedNomenclature"
+                           (valueChange)="onNomenclatureSelected($event)"
+                           [isServerSide]="true"
+                           [apiRequest]="searchForNomenclatures()"
+                           (loadingChange)="onNomenclatureLoadingChange($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value id="deviceCode"
+                                     label="Device Code"
+                                     [value]="selectedNomenclature?.nomenclatureCode"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value id="deviceClassName"
+                                     label="Device Class Name"
+                                     [value]="selectedNomenclature?.nomenclatureClassNameRef?.text"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value id="deviceClassCode"
+                                     label="Device Class Code"
+                                     [value]="selectedNomenclature?.nomenclatureClassNameRef?.code"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value id="riskLevel"
+                                     label="Risk Level"
+                                     value="{{selectedNomenclature?.riskLevel}}"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <lc-readonly-label-value id="lifeExpectancy"
+                                     label="Life Expectancy"
+                                     value="{{selectedNomenclature?.lifeExpectancyYearsQty}}"></lc-readonly-label-value>
+          </div>
+          <div class="col">
+            <dl class="mb-0" id="specialty">
+              <dt class="mb-0">Specialty</dt>
+              <dd *ngFor="let specialtyRef of selectedNomenclature?.specialtyRefs">{{specialtyRef.name}}</dd>
+              <dd *ngIf="!selectedNomenclature?.specialtyRefs"></dd>
+            </dl>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <div class="form-group">
+              <lc-dropdown inputId="item"
+                           name="item"
+                           label="Product"
+                           loadingText="Loading ..."
+                           bindLabel="displayText"
+                           [isReadOnly]="isNomenclaturesLoading"
+                           [isRequired]="false"
+                           [virtualScroll]="true"
+                           [searchUntilTermFound]="true"
+                           [isServerSide]="true"
+                           [apiRequest]="searchForItems()"
+                           [resetSearch$]="resetItems$"
+                           [(ngModel)]="selectedItem"
+                           (valueChange)="onItemSelected($event)"
+                           (loadingChange)="onItemsLoadingChange($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="hasSiteProcedurePermission" class="row">
+          <div class="col-3">
+            <div class="form-group">
+              <lc-dropdown inputId="ecn"
+                           name="ecn"
+                           label="ECN"
+                           loadingText="Loading ..."
+                           bindLabel="identifier"
+                           [isReadOnly]="isNomenclaturesLoading || isItemsLoading"
+                           [virtualScroll]="true"
+                           [searchUntilTermFound]="true"
+                           [(ngModel)]="maintenancePlan.assetRef"
+                           (valueChange)="onAssetSelected($event)"
+                           [isServerSide]="true"
+                           [apiRequest]="searchForAssets()"
+                           [resetSearch$]="resetAssets$">
+              </lc-dropdown>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <div class="form-group">
+              <lc-dropdown inputId="maintenanceResponsibility"
+                           name="maintenanceResponsibility"
+                           label="Maintenance Responsibility"
+                           loadingText="Loading ..."
+                           [loading]="isMaintenanceResponsibilitiesLoading"
+                           [options]="maintenanceResponsibilities"
+                           [isRequired]="true"
+                           [(ngModel)]="maintenancePlan.maintenanceResponsibility">
+              </lc-dropdown>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+
+            <lc-dropdown inputId="agencyProcedure"
+                         name="agencyProcedure"
+                         label="Procedure"
+                         bindLabel="displayText"
+                         [options]="agencyMaintenanceProcedures"
+                         [isRequired]="false"
+                         [(ngModel)]="maintenancePlan.procedureSummary">
+            </lc-dropdown>
+          </div>
+          <div class="col-3">
+            <ng-container *ngIf="hasSiteProcedurePermission">
+              <lc-dropdown inputId="localProcedure"
+                           name="localProcedure"
+                           label="Local Procedure"
+                           bindLabel="displayText"
+                           [options]="localMaintenanceProcedures"
+                           [isRequired]="false"
+                           [(ngModel)]="maintenancePlan.localProcedureSummary">
+              </lc-dropdown>
+            </ng-container>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <lc-maintenance-plan-intervals [maintenancePlan]="maintenancePlan"
+                                           [isInEdit]="true"></lc-maintenance-plan-intervals>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="cancelButton"
+                 type="cancel"
+                 (buttonClicked)="onCancel()"></lc-button>
+      <div class="float-right">
+        <lc-button buttonId="saveButton"
+                   type="save"
+                   (buttonClicked)="onSave()"></lc-button>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<ng-template #loadingTemplate>
+  Loading...
+</ng-template>

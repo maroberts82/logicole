@@ -1,0 +1,183 @@
+<lc-expand-collapse
+  [id]="'projectEstimateDetailsSection'"
+  [collapsed]="collapsed"
+  headerTitle='Estimate Details'>
+
+  <div header="estimateDetails" *lcElementChecker="hasEditEstimateDetailsPermission">
+    <div  *ngIf="editingEstimateDetails">
+      <lc-button
+        buttonId="estimateAddButton"
+        type="new"
+        title="Click to Add New Estimate"
+        ariaLabel="New"
+        classes="btn-sm float-left"
+        [titleAsTooltip]="true"
+        (buttonClicked)="addProjectEstimate()"
+      >
+      </lc-button>
+    </div>
+    <lc-button
+      type="edit" classes="btn-sm float-right"
+      buttonId="editEstimateDetails"
+      title="Edit Estimate Details"
+      ariaLabel="Edit"
+      [isDisabled]="!isEditable"
+      (click)="editProjectEstimateDetails()"
+      *ngIf="!editingEstimateDetails">
+    </lc-button>
+    <lc-button
+      type="cancel" classes="btn-sm float-right ml-2"
+      buttonId="cancelEstimateEdit"
+      title="Cancel Edit Estimate Details"
+      ariaLabel="Cancel"
+      (click)="cancelEditEstimateDetails()"
+      *ngIf="!newProject && editingEstimateDetails">
+    </lc-button>
+    <lc-button
+      type="save" classes="btn-sm float-right"
+      buttonId="saveEstimateDetails"
+      title="Save Estimate Details"
+      ariaLabel="Save"
+      (click)="saveEstimateDetails()"
+      *ngIf="!newProject && editingEstimateDetails">
+    </lc-button>
+  </div>
+  <div section>
+    <div *ngIf="!newProject && !editingEstimateDetails" tabindex="0">
+      <table class="table table-hover table-striped table-sm m-0" *ngIf="!editingEstimateDetails" >
+        <thead>
+        <tr *ngIf="project.projectEstimateList !== null && project.projectEstimateList?.length > 0">
+          <th scope="col">Estimate Source Type</th>
+          <th scope="col">Estimate Source</th>
+          <th scope="col">Estimate Date</th>
+          <th scope="col">Design Status</th>
+          <th scope="col">Estimator</th>
+          <th scope="col">Estimate</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let projectEstimate of project.projectEstimateList">
+          <td>{{projectEstimate.estimateSourceType}}</td>
+          <td>{{projectEstimate.estimateSource}}</td>
+          <td>{{projectEstimate.estimateDate | dmlesDate}}</td>
+          <td>{{projectEstimate.designStatus}}</td>
+          <td>{{projectEstimate.estimatorName}}</td>
+          <td>{{projectEstimate.estimateDesignAmt | currency}}</td>
+        </tr>
+        <tr *ngIf="project.projectEstimateList?.length === 0">
+          <td colspan="5">No Estimates found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="newProject || editingEstimateDetails">
+      <form #projectEstimateDetailsForm="ngForm" id="projectEstimateDetailsForm"
+            name="projectEstimateDetailsForm">
+        <div class="card-body">
+        <div *ngFor="let estimate of estimatesToEdit; index as i">
+          <hr *ngIf="i > 0">
+          <div class="container-fluid">
+          <div class="row">
+            <span class="text-italic text-success" style="font-size: 10px" *ngIf="estimate.isNewRecord">NEW</span>
+         </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-loading-icon *ngIf="loadingEstimateSourceTypeList"></lc-loading-icon>
+            <div class="form-group" *ngIf="!loadingEstimateSourceTypeList">
+              <lc-dropdown
+                bindLabel='text'
+                inputId="editEstimateType{{i}}"
+                loadingText="Loading ..."
+                name="editEstimateType{{i}}"
+                label="Estimate Source Type"
+                placeHolder='Choose or Enter a Estimate Type'
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [multiple]="false"
+                [addTag]="true"
+                [options]="estimateSourceTypeList"
+                [searchUntilTermFound]="true"
+                [virtualScroll]="true"
+                (valueChange)="checkForDuplicateEstimateTypes(estimate)"
+                [(ngModel)]="estimate.estimateSourceType">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="editEstimateSource{{i}}"
+                           name="editEstimateSource{{i}}"
+                           [isRequired]="false"
+                           label="Estimate Source"
+                           [(ngModel)]="estimate.estimateSource"
+                           #editEstimateSource="ngModel">
+            </lc-text-input>
+          </div>
+          <div class="col-2">
+            <lc-date-input
+              inputId="editEstimateDate{{i}}"
+              name="editEstimateDate{{i}}"
+              label="Estimate Date"
+              title="Estimate Date"
+              [isRequired]="true"
+              [(ngModel)]="estimate.estimateDate"
+              [placement]="'right'"
+              [labelBold]="true"
+              [dateFormatAsAriaLabel]="true"
+              #editEstimateDate="ngModel">
+            </lc-date-input>
+          </div>
+          <div class="col-3">
+            <lc-text-input inputId="editEstimateStatus{{i}}"
+                           name="editEstimateStatus{{i}}"
+                           label="Design Status"
+                           [(ngModel)]="estimate.designStatus"
+                           #editEstimateStatus="ngModel"
+            >
+            </lc-text-input>
+          </div>
+          <div  class="col-1 float-right align-bottom">
+            <lc-delete-button-set
+              [uniqueIdPrefix]="'projectEstimate'"
+              [uniqueTextDescription]="'Project Estimate'"
+              [recordIndex]="i"
+              [showMarkedForDeleteAndUndoButton]="estimate.isMarkedForDelete"
+              (undoCallback)="estimate.isMarkedForDelete = false"
+              [showDeleteButton]="!estimate.isMarkedForDelete && !estimate.isNewRecord"
+              [shouldDeleteButtonBeDisabled]="false"
+              (deleteCallback)="estimate.isMarkedForDelete = true"
+              [showRemoveButton]="!estimate.isMarkedForDelete && estimate.isNewRecord"
+              (removeCallback)="removeProjectEstimate(i)">
+            </lc-delete-button-set>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <lc-text-input inputId="editEstimatorName{{i}}"
+                           name="editEstimatorName{{i}}"
+                           label="Estimator Name"
+                           [(ngModel)]="estimate.estimatorName"
+                           #editEstimatorName="ngModel"
+            >
+            </lc-text-input>
+          </div>
+          <div class="col-3">
+            <lc-currency-input
+              inputId="editEstimateDesignAmt{{i}}"
+              [isRequired]="false"
+              label="Estimate"
+              name="editEstimateDesignAmt{{i}}"
+              [min]="0"
+              [max]="9999999999999.99"
+              [(ngModel)]="estimate.estimateDesignAmt"
+              #editEstimateDesignAmt="ngModel"
+            >
+            </lc-currency-input>
+          </div>
+        </div>
+        </div>
+        </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

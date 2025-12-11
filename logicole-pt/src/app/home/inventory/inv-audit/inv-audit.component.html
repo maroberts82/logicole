@@ -1,0 +1,61 @@
+<ui-view>
+  <div>
+    <div class="row padding-bottom-10">
+      <div class="col col-lg">
+        <button id="scheduledAuditButton" class="btn btn-primary animated fadeInLeft" type="button"
+                (click)="createNewScheduledAudit()">
+          <i class="fas fa-plus"></i> Create a Schedule
+        </button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <lc-data-wrapper #inventoryAuditWrapperComponent
+                     [settings]="wrapperSettings"
+                     (dataDisplayUpdated)="dataDisplayUpdated($event)">
+      <div class="table-responsive" tabindex="0">
+
+        <table class="table table-hover table-striped table-sm m-0 table-clickable"
+               [attr.aria-label]="wrapperSettings.title"
+               [attr.aria-rowcount]="inventoryAuditWrapperComponent.recordCount + 1">
+          <caption></caption>
+          <thead>
+          <tr>
+            <th scope="col">Inventory Control Number</th>
+            <th scope="col">Customer Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Supervisor First Name</th>
+            <th scope="col">Supervisor Last Name</th>
+            <th scope="col">Scheduled Start</th>
+            <th scope="col">Count Method</th>
+            <th scope="col">Official</th>
+            <th scope="col">Status</th>
+
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let inventoryAudit of invAuditsService.invAudits; index as i; trackBy: trackInventoryAudits"
+              (click)="lcGridGoToRowDetails(inventoryAudit)">
+            <td>{{inventoryAudit.controlNumber}}</td>
+            <td>{{inventoryAudit.inventoryOwnerRef.name}}</td>
+            <td>{{inventoryAudit.auditTypeRef.name}}</td>
+            <td>{{inventoryAudit.supervisorPoc.firstName}}</td>
+            <td>{{inventoryAudit.supervisorPoc.lastName}}</td>
+            <td>{{inventoryAudit.scheduledStartDate | dmlesDate}}</td>
+            <td>{{inventoryAudit.countMethod}}</td>
+            <td><lc-checkbox checkBoxId="checkBox{{i}}"
+                             [disabled]="true"
+                             [ngModelOptions]="{standalone: true}"
+                             [ngModel]="inventoryAudit.isOfficial">
+            </lc-checkbox></td>
+            <td>{{inventoryAudit.auditStatusRef.name}}</td>
+          </tr>
+          <tr *ngIf="invAuditsService.invAudits && invAuditsService.invAudits.length === 0">
+            <td class="align-content-center text-center" colspan="9">No records found</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </lc-data-wrapper>
+  </div>
+</ui-view>

@@ -1,0 +1,113 @@
+<div class="card" *ngIf="!newRole && !editRoleInfo">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text">General Role Information</span>
+    <lc-button type="edit" classes="float-right"
+               buttonId="editRoleInformationBtn"
+               title="Edit General Role Information"
+               [titleAsTooltip]="true"
+               tooltipPlacement="top"
+               *ngIf="canEditRole"
+               (buttonClicked)="editRoleGeneralInfo()"></lc-button>
+  </div>
+  <div class="card-body">
+    <div class="row mb-2">
+      <div class="col-lg-6">
+        <lc-readonly-label-value class="mb-2" label="Name" [value]="role.name"></lc-readonly-label-value>
+        <lc-readonly-label-value class="mb-2" label="Description" [value]="role.description || 'no description'"></lc-readonly-label-value>
+        <lc-readonly-label-value class="mb-2" label="Functional Area" [value]="role.functionalArea || 'no functional area'"></lc-readonly-label-value>
+        <lc-readonly-label-value class="mb-2" label="Enabled" [value]="role.isActive | dmlesTrueFalse"></lc-readonly-label-value>
+        <lc-readonly-label-value class="mb-2" label="Last Updated Date" [value]="role.updatedDate | dmlesDateTime"></lc-readonly-label-value>
+        <lc-readonly-label-value class="mb-2" label="Last Updated By" [value]="role.updatedBy"></lc-readonly-label-value>
+
+        <div class="row" *ngIf="canEditRole">
+          <div class="col">
+            <button type="button" id="editJsonBtn" class="btn btn-primary btn-sm mb-1" (click)="toggleJson()">
+              Show/Hide Json
+            </button>
+          </div>
+        </div>
+        <div class="row" *ngIf="canEditRole">
+          <div class="col">
+            <textarea *ngIf="showJson" class="form-control" rows="15" readonly id="editJson">{{roleJson}}</textarea>
+          </div>
+        </div>
+
+      </div>
+      <div class="col-lg-6">
+        <div class="row">
+          <div class="col">
+            <dl class="mb-0">
+              <dt>Organization Types</dt>
+              <dd></dd>
+            </dl>
+            <ul class="list-group">
+              <ng-container *ngIf="role.nodeTypeRefs?.length > 0">
+                <li class="list-group-item" *ngFor="let nodeType of role.nodeTypeRefs | orderByCaseInsensitive:'name'">
+                  {{nodeType.name}}
+                </li>
+              </ng-container>
+              <li class="list-group-item" *ngIf="role.nodeTypeRefs == null || role.nodeTypeRefs?.length == 0">
+                No Organization Types Found
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" *ngIf="newRole || editRoleInfo">
+  <div class="card-header">
+    <span class="h5 lc-card-header-text" tabindex="0"><span *ngIf="!newRole">Edit </span>General Role Information</span>
+  </div>
+  <div class="card-body">
+    <form #editRoleForm="ngForm" id="editRoleForm" name="editRoleForm">
+      <div class="form-group">
+        <lc-text-input inputId="editRoleName" name="editRoleName" [isRequired]="true" label="Name"
+                       [(ngModel)]="role.name"></lc-text-input>
+      </div>
+      <div class="form-group">
+        <lc-text-input inputId="editRoleDescription" name="editRoleDescription" [isRequired]="true" label="Description"
+                       [(ngModel)]="role.description"></lc-text-input>
+      </div>
+      <div class="form-row">
+        <div class="col">
+          <div class="form-group">
+            <lc-select-input inputId="editRoleFunctionalArea" name="editRoleFunctionalArea" [isRequired]="true" label="Functional Area"
+                             [(ngModel)]="role.functionalArea"
+                             [options]="functionalAreaOptions"
+                             [optionsAsValueAndText]="true"></lc-select-input>
+          </div>
+        </div>
+        <div class="col">
+          <div class="form-group">
+            <label for="nodeTypeRefs" class="bold no-bottom-margin"><span class="text-danger">*</span> Organization Types</label>
+            <select class="form-control" id="nodeTypeRefs" style="height: 225px"
+                    name="nodeTypeRefs" required multiple
+                    (change)="nodeChanged()"
+                    [(ngModel)]="nodeTypeRefs">
+              <option *ngFor="let nodeType of organizationTypes; index as i" label="{{nodeType.name}}"
+                      value="{{nodeType.name}}" id="{{'node-type' + i}}"></option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </form>
+    <div class="form-group">
+      <lc-switch switchId="roleActiveEdit" [(ngModel)]="role.isActive" ngDefaultControl [label]="enabledSwitchLabel">
+      </lc-switch>
+    </div>
+  </div>
+  <div class="card-footer" *ngIf="!newRole">
+    <lc-button type="cancel" (buttonClicked)="cancelEditRoleInfo()"
+               buttonId="cancelEditRoleInfoBtn"
+               title="Cancel" [titleAsTooltip]="true"
+               tooltipPlacement="top"></lc-button>
+    <lc-button type="save" classes="float-right" (buttonClicked)="submitRoleInfo()"
+               buttonId="saveRoleInfoBtn"
+               [isDisabled]="editRoleForm.invalid"
+               title="Save this role's information" [titleAsTooltip]="true"
+               tooltipPlacement="top"></lc-button>
+  </div>
+</div>

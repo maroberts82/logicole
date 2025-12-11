@@ -1,0 +1,98 @@
+<ng-container *ngIf="maintenanceProcedure$ | async as maintenanceProcedure">
+  <lc-medical-equipment-maintenance-procedure-header id="detailProcedureHeader"
+                                                     [maintenanceProcedure]="maintenanceProcedure"
+                                                     [(isEditDisabled)]="isChildInEdit"
+                                                     (edit)="isChildInEdit=$event"></lc-medical-equipment-maintenance-procedure-header>
+  <div class="mt-2">
+    <lc-tabs [activeTab]="activeTab">
+      <lc-tab tabId="general" text="General">
+        <lc-maintenance-procedure-general-tab-content [maintenanceProcedure]="maintenanceProcedure"
+                                                      [(isEditDisabled)]="isChildInEdit"
+                                                      (edit)="isChildInEdit=$event"></lc-maintenance-procedure-general-tab-content>
+      </lc-tab>
+      <lc-tab tabId="maintenancePlansTab" text="Maintenance Plans">
+        <lc-procedure-maintenance-plans #maintenancePlansComponent [maintenanceProcedure]="maintenanceProcedure"
+                                        lcObserveVisibility
+                                        (visible)="maintenancePlansComponent.onLoadMaintenancePlans()"></lc-procedure-maintenance-plans>
+      </lc-tab>
+      <lc-tab tabId="requiredMaterialsTab" text="Required Materials">
+        <lc-procedure-cataloged-parts [maintenanceProcedure]="maintenanceProcedure"
+                                      [(isEditDisabled)]="isChildInEdit"
+                                      (edit)="isChildInEdit=$event"></lc-procedure-cataloged-parts>
+        <div class="mt-2">
+          <lc-procedure-generic-parts [maintenanceProcedure]="maintenanceProcedure"
+                                      [(isEditDisabled)]="isChildInEdit"
+                                      (edit)="isChildInEdit=$event"></lc-procedure-generic-parts>
+        </div>
+        <div class="mt-2">
+          <lc-procedure-test-equipment-special-tools
+            [maintenanceProcedure]="maintenanceProcedure"
+            [(isEditDisabled)]="isChildInEdit"
+            (edit)="isChildInEdit=$event"></lc-procedure-test-equipment-special-tools>
+        </div>
+        <div class="mt-2">
+          <lc-procedure-miscellaneous-supplies
+            [maintenanceProcedure]="maintenanceProcedure"
+            [(isEditDisabled)]="isChildInEdit"
+            (edit)="isChildInEdit=$event"></lc-procedure-miscellaneous-supplies>
+        </div>
+      </lc-tab>
+      <lc-tab tabId="inspectionTab" text="Inspection" ariaLabel="Inspection" title="Inspection">
+        <lc-procedure-inspection-tab-content
+          [maintenanceProcedure]="maintenanceProcedure"
+          [(isEditDisabled)]="isChildInEdit"
+          (edit)="isChildInEdit=$event"></lc-procedure-inspection-tab-content>
+      </lc-tab>
+      <lc-tab tabId="pmTab" text="Preventive Maintenance" ariaLabel="Preventive Maintenance"
+              title="Preventive Maintenance">
+        <lc-procedure-pm-tab-content [maintenanceProcedure]="maintenanceProcedure"
+                                     [(isEditDisabled)]="isChildInEdit"
+                                     (edit)="isChildInEdit=$event"></lc-procedure-pm-tab-content>
+      </lc-tab>
+      <lc-tab tabId="calibrationTab" text="Calibration" ariaLabel="Calibration" title="Calibration">
+        <lc-procedure-calibration-tab-content
+          [maintenanceProcedure]="maintenanceProcedure"
+          [(isEditDisabled)]="isChildInEdit"
+          (edit)="isChildInEdit=$event"></lc-procedure-calibration-tab-content>
+      </lc-tab>
+      <lc-tab tabId="sprTab" text="Scheduled Parts Replacement" ariaLabel="Scheduled Parts Replacement"
+              title="Scheduled Parts Replacement">
+        <lc-procedure-spr-tab-content [maintenanceProcedure]="maintenanceProcedure"
+                                      [(isEditDisabled)]="isChildInEdit"
+                                      (edit)="isChildInEdit=$event"></lc-procedure-spr-tab-content>
+      </lc-tab>
+      <lc-tab tabId="acceptanceTab" text="Acceptance" ariaLabel="Acceptance" title="Acceptance">
+        <lc-procedure-acceptance-tab-content
+          [maintenanceProcedure]="maintenanceProcedure"
+          [(isEditDisabled)]="isChildInEdit"
+          (edit)="isChildInEdit=$event"></lc-procedure-acceptance-tab-content>
+      </lc-tab>
+      <lc-tab tabId="attachmentsTab" text="Attachments" ariaLabel="Attachments" title="Attachments">
+        <lc-procedure-attachments [maintenanceProcedure]="maintenanceProcedure"
+                                  [(isEditDisabled)]="isChildInEdit"
+                                  (edit)="isChildInEdit=$event"></lc-procedure-attachments>
+      </lc-tab>
+      <lc-tab-footer>
+        <lc-button buttonId="backButtonMaintenancePlansTab"
+                   type="back"
+                   (buttonClicked)="onBack()"
+                   ariaLabel="Back to Previous Page"></lc-button>
+        <div class="float-right">
+          <lc-button *ngIf="isAllowedToDelete && maintenanceProcedure.isDraft"
+                     buttonId="deleteMaintenanceProcedure"
+                     classes="float-right"
+                     type="delete"
+                     (click)="messageBox.showDialog()"
+                     ariaLabel="Delete Maintenance Procedure"></lc-button>
+        </div>
+      </lc-tab-footer>
+    </lc-tabs>
+  </div>
+
+  <lc-message-box2 #confirmDeleteMessageBox
+                   messageBoxId="confirmDelete"
+                   title="Confirmation"
+                   (buttonClicked)="onConfirmDeleteButtonClicked($event, maintenanceProcedure.id)"
+                   [configuration]="confirmMessageBoxConfiguration"
+                   message="Are you sure you want to delete this Maintenance Procedure?"></lc-message-box2>
+</ng-container>

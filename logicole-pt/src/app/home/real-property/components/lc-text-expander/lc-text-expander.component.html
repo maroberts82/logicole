@@ -1,0 +1,56 @@
+<ng-container *ngIf="messageBoxClicked">
+  <lc-message-box-control
+    [configuration]="configuration"
+    [editing]="editing"
+    [content]="text"
+    [model]="model"
+    [clickHander]="clickHandlerForMessageBoxControl.bind(this)"
+    [messageBoxTitle]="headerTitle"
+    [textAreaTitle]="textAreaTitle"
+    (callback)="updatedModel($event)">
+  </lc-message-box-control>
+</ng-container>
+
+<lc-expand-collapse
+  [collapsed]="collapsed"
+  id="{{sectionId}}Parent"
+  [headerTitle]="headerTitle">
+  <div section>
+    <div class="row p-1">
+      <div class="col-12">
+        <ng-container *ngIf="text || editing"
+                      [ngTemplateOutlet]="messageBox"
+                      [ngTemplateOutletContext]="{buttonId: buttonId, onClickHandler: clickHandlerForButton.bind(this)}"></ng-container>
+        <div *ngIf="!editing" class="lc-overflow-text-scroll pre-wrap">
+          {{text}}
+        </div>
+        <ng-container *ngIf="editing">
+          <lc-text-area-input
+            label="Editing"
+            rows=8
+            inputId="{{sectionId}}Child"
+            [isRequired]="isRequired"
+            [disabled]="disabled"
+            [name]="name"
+            [(ngModel)]="model"
+            (blur)="onTouched()"
+            (input)="onChange($event.target.value)">
+          </lc-text-area-input>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</lc-expand-collapse>
+
+<ng-template #messageBox
+             let-buttonId='buttonId'
+             let-onClickHandler='onClickHandler'>
+  <lc-button type="other"
+             title="View the description in a larger window"
+             titleAsTooltip="View the description in a larger window"
+             icon="fa-external-link-alt"
+             classes="btn-primary float-right"
+             [buttonId]="buttonId"
+             (click)="onClickHandler()"
+  ></lc-button>
+</ng-template>

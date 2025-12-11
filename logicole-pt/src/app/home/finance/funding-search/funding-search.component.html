@@ -1,0 +1,101 @@
+<ui-view>
+  <span class="sr-only" role="alert" aria-live="assertive">Funding Node Search page loaded</span>
+  <div class="row pb-1">
+    <div class="col">
+      <div class="form-inline float-right">
+        <label for="typeFilter" class="mr-1"><strong>Type:</strong></label>
+        <select id="typeFilter" name="typeFilter" class="form-control"
+                [(ngModel)]="typeFilter" (change)="onTypeFilterChange()">
+          <ng-container *ngIf="fundUsageTypes$ | async as fundUsageTypes">
+            <option *ngFor="let fundUsageType of fundUsageTypes" value="{{fundUsageType.name}}">
+              {{fundUsageType.name}}
+            </option>
+          </ng-container>
+        </select>
+        <button *ngIf="typeFilter"
+                id="clearFilter"
+                class="btn btn-outline-secondary"
+                type="button"
+                role="button"
+                (click)="clearFilter()"
+                popover="Clear the Funding Node Type filter"
+                placement="auto"
+                aria-label="Clear the Funding Node Type filter"
+                aria-haspopup="true"
+                triggers="hover focus click">
+                <i class="fas fa-times"></i></button>
+        <div class="btn-group ml-4">
+          <button class="btn btn-primary pt-1 pb-1 mr-1" (click)="setCollapsedFlags(false)">
+            <i class="fas fa-caret-down"></i> Expand All
+          </button>
+          <button class="btn btn-primary pt-1 pb-1" (click)="setCollapsedFlags(true)">
+            <i class="fas fa-caret-right"></i> Collapse All
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <lc-data-wrapper #fundingNodesWrapper
+                       [settings]="fundingNodesWrapperSettings"
+                       (dataDisplayUpdated)="fundingNodesDataDisplayUpdated($event)"
+                       [isLoading]="isLoadingData"
+                       [pagingSelections]="fundingNodePagingSelections"
+                       [selectInputOptions]="fiscalYears"
+                       [buttonGroupData]="statusSelections"
+                       (selectedInputChanged)="onFiscalYearChange($event)"
+                       (buttonGroupSelectionsChanged)="onStatusFilterChange($event)"
+                       (refreshButtonClicked)="onRefreshClick()">
+        <div *ngIf="!isLoadingData">
+          <div *ngIf="fundingNodeList" class="card-body app-table-body" role="table" aria-label="Funding Node Results">
+            <div class="card">
+              <div class="card-body bg-gradient-secondary text-white pt-1 pb-1" role="rowgroup">
+                <div class="row mb-0" role="row">
+                  <div class="col-2 vertical-line-right pr-1" role="columnheader">
+                      Status/Type
+                  </div>
+                  <div class="col-2 vertical-line-right pl-2 pr-1" role="columnheader">
+                    Name
+                  </div>
+                  <div class="col-3 vertical-line-right pl-2 pr-1" role="columnheader">
+                    Description
+                  </div>
+                  <div class="col-2 vertical-line-right pl-2 pr-1" role="columnheader">
+                    Authorized Organization
+                  </div>
+                  <div class="col-1 vertical-line-right pl-2 pr-1" role="columnheader">
+                    Fiscal Year
+                  </div>
+                  <div class="col-2 pl-2" role="columnheader">
+                    Target
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="fundingNodeList.length === 0">
+              <p class="text-center">No results to show</p>
+            </div>
+            <div *ngFor="let cardRecord of fundingNodeList; index as i">
+              <lc-funding-search-item *ngIf="(i === 0 || cardRecord.id !== fundingNodeList[i - 1]?.id)"
+                                   [item] = "cardRecord"
+                                   [isParent] = "true"
+                                   [i] = i
+                                   [collapsedDetailFlag] = collapsedDetailsFlag[i]>
+              </lc-funding-search-item>
+              <div *ngFor="let childRecord of cardRecord.children">
+                <lc-funding-search-item [item] = "childRecord"
+                                     [isParent] = "false"
+                                     [parentName] = "cardRecord.name"
+                                     [parentType] = "cardRecord.fundingNodeType"
+                                     [i] = i
+                                     [collapsedDetailFlag] = collapsedDetailsFlag[i]>
+                </lc-funding-search-item>
+              </div>
+            </div>
+          </div>
+        </div>
+      </lc-data-wrapper>
+    </div>
+  </div>
+</ui-view>

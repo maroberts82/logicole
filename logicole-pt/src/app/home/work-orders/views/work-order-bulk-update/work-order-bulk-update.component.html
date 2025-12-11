@@ -1,0 +1,51 @@
+<ui-view>
+  <div class="card">
+    <div class="card-header bg-gradient-secondary text-white">
+      <span class="h4">Bulk Update - Field</span>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-warning" role="alert" *ngIf="!fieldOptions.length">
+        No bulk action is available for selected Work Orders.
+      </div>
+      <form #workOrderBulkUpdateForm="ngForm" id="workOrderBulkUpdateForm" name="workOrderBulkUpdateForm">
+        <div class="row">
+          <div class="col-4">
+            <lc-select-input inputId="fieldOption"
+                             label="Bulk Action"
+                             name="fieldOption"
+                             [options]="fieldOptions"
+                             [optionsAsValueAndText]="true"
+                             [(ngModel)]="workOrderBulkUpdateService.fieldToUpdate"
+                             [isRequired]="true"></lc-select-input>
+          </div>
+        </div>
+        <ng-container
+          *ngIf="this.workOrderBulkUpdateService.actionsWithResponse.includes(this.workOrderBulkUpdateService.fieldToUpdate)">
+          <div class="row">
+            <div class="col-12">
+              <lc-text-area-input inputId="commentText"
+                                  [(ngModel)]="this.workOrderBulkUpdateService.bulkRequiredMessage"
+                                  name="reason" #reason="ngModel"
+                                  label="Reason"
+                                  placeholder="Add a reason"
+                                  [isRequired]="this.workOrderBulkUpdateService.actionsWithResponseRequired.includes(this.workOrderBulkUpdateService.fieldToUpdate)"
+                                  [rows]="3">
+              </lc-text-area-input>
+            </div>
+          </div>
+        </ng-container>
+      </form>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="cancelButton"
+                 type="cancel"
+                 (buttonClicked)="onCancel()"></lc-button>
+      <div class="float-right">
+        <lc-button buttonId="nextButton"
+                   type="next"
+                   [isDisabled]="workOrderBulkUpdateForm.invalid"
+                   (buttonClicked)="onNext()"></lc-button>
+      </div>
+    </div>
+  </div>
+</ui-view>

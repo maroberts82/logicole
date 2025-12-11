@@ -1,0 +1,77 @@
+<form #inspectionForm="ngForm" id="inspectionForm" name="inspectionForm">
+  <div class="card">
+    <div class="card-header lc-card-header">
+      <span role="heading" aria-level="2" class="h5 pt-1 mb-0 mr-2 float-left">In Progress Inspection</span>
+      <ng-container *ngIf="canEdit">
+        <div class="float-right" *ngIf="!maintenanceProcedureService.newMaintenanceProcedure">
+          <lc-button buttonId="inspectionEditButton"
+                     type="edit"
+                     (click)="edit()"
+                     ariaLabel="Edit In Progress Inspection"
+                     [isDisabled]="maintenanceProcedureService.isSectionBeingEdited"
+                     *ngIf="!editMode"></lc-button>
+          <lc-button buttonId="inspectionSaveButton"
+                     type="save"
+                     [isDisabled]="!inspectionForm.valid"
+                     (click)="save()"
+                     ariaLabel="Save In Progress Inspection"
+                     *ngIf="editMode"></lc-button>
+          <lc-button buttonId="inspectionCancelEditButton"
+                     type="cancel"
+                     (click)="cancel()"
+                     ariaLabel="Cancel In Progress Inspection Edit"
+                     *ngIf="editMode"></lc-button>
+        </div>
+      </ng-container>
+    </div>
+    <div class="card-body">
+      <div class="row" *ngIf="!(canEdit && (editMode || maintenanceProcedureService.newMaintenanceProcedure))">
+        <div class="col-3">
+          <lc-readonly-label-value label="In Progress Inspection Candidate"></lc-readonly-label-value>
+          <lc-switch switchId="ipiCandidate"
+                     name="ipiCandidate"
+                     [(ngModel)]="procedure.ipiCandidate"
+                     [isDisabled]="true"
+                     [label]="procedure.ipiCandidate ? 'Yes' : 'No'">
+          </lc-switch>
+        </div>
+      </div>
+      <div class="row mt-2" *ngIf="!(canEdit && (editMode || maintenanceProcedureService.newMaintenanceProcedure))">
+        <div class="col-12">
+          <lc-text-area-input label="In Progress Inspection Notes"
+                              inputId="ipiNotes"
+                              name="ipiNotes"
+                              [rows]="3"
+                              [charLimit]="32000"
+                              [isReadOnly]="true"
+                              [(ngModel)]="procedure.ipiNotes">
+          </lc-text-area-input>
+        </div>
+      </div>
+      <div class="row" *ngIf="canEdit && (editMode || maintenanceProcedureService.newMaintenanceProcedure)">
+        <div class="col-3">
+          <lc-readonly-label-value label="In Progress Inspection Candidate"></lc-readonly-label-value>
+          <lc-switch switchId="ipiCandidate"
+                     name="ipiCandidate"
+                     [(ngModel)]="ipiCandidate"
+                     [isDisabled]="false"
+                     [label]="ipiCandidate ? 'Yes' : 'No'"
+                     (valueChange)="updateIpiCandidateYesNo()">
+          </lc-switch>
+        </div>
+      </div>
+      <div class="row mt-2" *ngIf="canEdit && (editMode || maintenanceProcedureService.newMaintenanceProcedure)">
+        <div class="col-12">
+          <lc-text-area-input label="In Progress Inspection Notes"
+                              inputId="ipiNotes"
+                              name="ipiNotes"
+                              [rows]="3"
+                              [charLimit]="32000"
+                              [(ngModel)]="this.ipiNotes"
+                              (quantityChange)="updateIpiNotes()">
+          </lc-text-area-input>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

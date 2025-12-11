@@ -1,0 +1,111 @@
+<div class="row mb-2">
+  <div class="form-group col-xl-1 col-lg-1 col-md-1 col-sm-1">
+    <lc-checkbox
+      checkBoxId="specificationsCheckbox"
+      name="specificationsCheckbox"
+      [label]="assetManagementBulkUpdateService.SPECIFICATIONS_FIELD"
+      [(ngModel)]="assetManagementBulkUpdateService.isSpecificationsFieldSelected"
+      (ngModelChange)="initializeSpecificationsField()"
+      #specificationsCheckbox="ngModel">
+    </lc-checkbox>
+  </div>
+</div>
+<div *ngIf="assetManagementBulkUpdateService.isSpecificationsFieldSelected">
+  <div *ngIf="!isLoadingSpecifications; else loadingSpecifications">
+    <div *ngIf="specificationOptions && specificationOptions.length > 0; else noSpecifications">
+      <div class="row mb-2">
+        <div class="col-lg-1" *ngIf="assetManagementBulkUpdateService.isSpecificationsFieldSelected">
+          <lc-button type="new" ariaLabel="New" classes="btn-sm float-left"
+                     buttonId="bulkUpdateSpecificationAddButton"
+                     [titleAsTooltip]="true"
+                     (click)="addSpecificationUpdate()">
+          </lc-button>
+        </div>
+      </div>
+      <form #editBulkUpdateSpecificationsForm="ngForm" id="editBulkUpdateSpecificationsForm" name="editBulkUpdateSpecificationsForm"
+            *ngIf="assetManagementBulkUpdateService.isSpecificationsFieldSelected">
+        <table class="table table-hover table-striped table-sm m-0">
+          <thead>
+          <tr *ngIf="assetManagementBulkUpdateService.specificationsUpdatedValue.length > 0">
+            <th scope="col" style="width: 15%">Update Action</th>
+            <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.specificationUnitLabel}}</th>
+            <th scope="col" style="width: 15%">{{assetManagementBulkUpdateService.specificationValueLabel}}</th>
+            <th scope="col" style="width: 55%"></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let specificationUpdate of assetManagementBulkUpdateService.specificationsUpdatedValue; index as i">
+            <td>
+              <lc-select-input
+                inputId="editUpdateAction{{i}}"
+                name="editUpdateAction{{i}}"
+                label="Update Action"
+                [hideLabel]="true"
+                [isRequired]="true"
+                [excludeBlankOptionTag]="true"
+                [options]="assetManagementBulkUpdateService.updateActionList"
+                [optionsAsValueAndText]="true"
+                [(ngModel)]="specificationUpdate.updateAction">
+              </lc-select-input>
+            </td>
+            <td>
+              <lc-dropdown
+                inputId="unitOfMeasure{{i}}"
+                name="unitOfMeasure{{i}}"
+                label="Unit Of Measure"
+                hideLabel="true"
+                placeHolder="Select a Unit Of Measure"
+                loadingText="Loading ..."
+                bindLabel="text"
+                bindValue="value"
+                [options]="availableSpecificationOptions"
+                [loading]="isLoadingSpecifications"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [isRequired]="true"
+                [(ngModel)]="specificationUpdate.specification.specificationUnit"
+                (valueChange)="getAvailableSpecificationOptions()">
+              </lc-dropdown>
+            </td>
+            <td>
+              <lc-text-input
+                inputId="specificationUpdateValue{{i}}"
+                name="specificationUpdateValue{{i}}"
+                title="Attribute Value"
+                [isRequired]="false"
+                [(ngModel)]="specificationUpdate.specification.specificationValue">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-button
+                buttonId="specificationUpdateRemoveButton{{i}}"
+                type="other"
+                text="Remove"
+                classes="float-right btn-danger"
+                (buttonClicked)="removeSpecificationUpdate(i)"
+                [title]="'Remove this Specification'"
+                [titleAsTooltip]="true"
+                tooltipPlacement="top">
+              </lc-button>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </form>
+    </div>
+    <ng-template #noSpecifications>
+      <div class="row mb-2">
+        <div class="form-group col-xl-12 col-lg-12 col-md-12 col-sm-12 text-danger bold">
+          There are no specifications for this organization
+        </div>
+      </div>
+    </ng-template>
+  </div>
+  <ng-template #loadingSpecifications>
+    <div class="row mb-2">
+      <div class="col-lg-6">
+        Loading specifications.
+      </div>
+    </div>
+  </ng-template>
+</div>

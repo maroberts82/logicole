@@ -1,0 +1,376 @@
+<form #newNonAssetScheduleForm="ngForm" id="newNonAssetScheduleForm" name="newNonAssetScheduleForm">
+  <div class="card mb-2">
+    <div class="card-header bg-gradient-secondary text-white lc-card-header">
+      <span class="h4 lc-card-header-text">New Schedule</span>
+    </div>
+    <div class="card-body">
+      <div class="row mr-1">
+        <div class="col-9">
+          <div class="row">
+            <div class="col-4">
+              <lc-date-input inputId="startDate"
+                             name="startDate"
+                             label="Start Date"
+                             title="Enter the Start date (yyyy-mm-dd)"
+                             [minDate]="minDate"
+                             [maxDate]="maxDate"
+                             [isRequired]="true"
+                             (ngModelChange)="setStartDate($event)"
+                             [ngModel]="newSchedule.startDate">
+              </lc-date-input>
+            </div>
+            <div class="col-4">
+              <lc-date-input inputId="endDate"
+                             name="endDate"
+                             label="End Date"
+                             title="Enter the End date (yyyy-mm-dd)"
+                             [minDate]="minDate"
+                             [maxDate]="maxDate"
+                             [isRequired]="false"
+                             (ngModelChange)="setEndDate($event)"
+                             [ngModel]="newSchedule.endDate">
+              </lc-date-input>
+            </div>
+          </div>
+          <div class="row mt-3">
+            <div class="col-9">
+              <lc-dropdown inputId="nomenclatures"
+                           name="nomenclatures"
+                           bindLabel="optionValue"
+                           loadingText="Loading ..."
+                           label="Nomenclature"
+                           placeHolder="Search Nomenclatures ..."
+                           [options]="nomenclatureOptions"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [loading]="loadingNomenclatureOptions"
+                           [addTag]="false"
+                           [hideLabel]="false"
+                           [virtualScroll]="true"
+                           [searchUntilTermFound]="true"
+                           [(ngModel)]="nomenclatureSearchInput"
+                           (valueChange)="setNomenclature($event);"></lc-dropdown>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col">
+              <div class="form-group">
+                <lc-dropdown
+                  inputId="procedureList"
+                  name="procedureList"
+                  label="Procedure Identifier"
+                  placeHolder="Procedure Identifier"
+                  bindLabel="procedureIdentifier"
+                  [isRequired]="true"
+                  [options]="procedureOptions"
+                  [(ngModel)]="newSchedule.maintenanceProcedureRef"
+                  [loading]="isLoadingProcedureOptions"
+                  [isReadOnly]="false"
+                  [virtualScroll]="true"
+                  [multiple]="false"
+                  [closeOnSelect]="true"
+                  [searchUntilTermFound]="true"
+                  (valueChange)="onProcedureChange($event)"></lc-dropdown>
+              </div>
+            </div>
+            <div class="col">
+              <lc-dropdown
+                inputId="businessContact"
+                name="businessContact"
+                label="Business Name"
+                placeHolder="Business Name"
+                bindLabel="name"
+                [isRequired]="true"
+                [disabled]="!newSchedule.maintenanceProcedureRef"
+                [options]="businessContactOptions"
+                [(ngModel)]="newSchedule.scheduleBusinessContact.businessContactRef"
+                [loading]="isLoadingBusinessContactOptions"
+                [virtualScroll]="true"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                (valueChange)="onBusinessContactChange($event)"></lc-dropdown>
+            </div>
+            <div class="col">
+              <lc-dropdown
+                inputId="personnel"
+                name="personnel"
+                label="Contact"
+                placeHolder="Contact"
+                bindLabel="text"
+                [isRequired]="false"
+                [disabled]="!newSchedule.scheduleBusinessContact.businessContactRef"
+                [options]="personnelOptions"
+                [(ngModel)]="newSchedule.scheduleBusinessContact.personnel"
+                [loading]="false"
+                [virtualScroll]="true"
+                [multiple]="false"
+                [closeOnSelect]="true"
+                [searchUntilTermFound]="true"
+                (valueChange)="onPersonnelChange($event)"
+              ></lc-dropdown>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-4">
+              <lc-text-input inputId="roster"
+                             name="roster"
+                             label="Roster/Information Location"
+                             [(ngModel)]="newSchedule.rosterInfoLocation"></lc-text-input>
+            </div>
+            <div class="col-4">
+              <lc-text-input inputId="remarks"
+                             name="remarks"
+                             label="Remarks"
+                             [(ngModel)]="newSchedule.remarks"></lc-text-input>
+            </div>
+            <div class="col-2 pt-3">
+              <lc-switch switchId="QA"
+                         name="QA"
+                         [(ngModel)]="newSchedule.isQualityAssuranceRequired"
+                         [label]="'Quality Assurance'">
+              </lc-switch>
+            </div>
+            <div class="col-2 pt-3">
+              <lc-switch switchId="QC"
+                         name="QC"
+                         [(ngModel)]="newSchedule.isQualityControlRequired"
+                         [label]="'Quality Control'">
+              </lc-switch>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col">
+              <lc-readonly-label-value label="Facility System"
+                                       [value]="facilitySystemRef?.description"></lc-readonly-label-value>
+            </div>
+            <div class="col">
+              <lc-readonly-label-value label="Facility Subsystem"
+                                       [value]="facilitySubsystemRef?.description"></lc-readonly-label-value>
+            </div>
+            <div class="col">
+              <lc-readonly-label-value label="Assembly Category"
+                                       [value]="assemblyCategoryRef?.description"></lc-readonly-label-value>
+            </div>
+          </div>
+        </div>
+        <div class="card col-3">
+          <div class="card-body">
+            <div class="row pt-2">
+              <div class="col">
+                <lc-readonly-label-value label="Procedure Type"
+                                         [value]="newSchedule.maintenanceProcedureRef?.procedureType"></lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <lc-readonly-label-value label="Frequency"
+                                         [value]="newSchedule.maintenanceProcedureRef?.frequencyRef?.name"></lc-readonly-label-value>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <lc-recurrence-input *ngIf="newSchedule.recurrence.recurrenceType" componentId="recurrence"
+                                     name="recurrence"
+                                     [recurrence]="newSchedule.recurrence"
+                                     [startDate]="newSchedule.startDate"
+                                     [isEditable]="true"></lc-recurrence-input>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header">
+          <span class="h5">Location</span>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-3">
+              <lc-dropdown inputId="site"
+                           name="site"
+                           label="Site"
+                           bindLabel="displayName"
+                           bindValue="name"
+                           loadingText="Loading ..."
+                           placeHolder="Select a Site"
+                           [options]="siteOptions"
+                           [isRequired]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [(ngModel)]="selectedSite"
+                           (valueChange)="onSiteSelected($event)"></lc-dropdown>
+            </div>
+            <div class="col-3">
+              <lc-dropdown inputId="facility"
+                           name="facility"
+                           label="Facility"
+                           bindLabel="displayName"
+                           placeHolder="Select a Facility"
+                           loadingText="Loading ..."
+                           [options]="facilityOptions"
+                           [isRequired]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [(ngModel)]="selectedFacility"
+                           (valueChange)="onFacilitySelected($event)"
+                           [isReadOnly]="!selectedSiteName"></lc-dropdown>
+            </div>
+            <div class="col-3">
+              <lc-dropdown inputId="room"
+                           name="room"
+                           label="Room"
+                           bindLabel="roomDropdownText"
+                           placeHolder="Select a Room"
+                           loadingText="Loading..."
+                           [options]="roomOptions"
+                           [multiple]="true"
+                           [virtualScroll]="true"
+                           [closeOnSelect]="true"
+                           [(ngModel)]="selectedRooms"
+                           [isReadOnly]="!selectedFacilityName || isRoomSelectionDisabled"></lc-dropdown>
+            </div>
+            <div class="col-3">
+              <lc-text-input inputId="otherLocation" name="otherLocation" label="Other Location"
+                             [(ngModel)]="newSchedule.otherLocation"></lc-text-input>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header lc-card-header">
+          <span class="h5 lc-card-header-text">Funding Source</span>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-3">
+              <lc-dropdown inputId="laborProjectCenter"
+                           name="laborProjectCenter"
+                           label="Labor/Service Project Center"
+                           bindLabel="name"
+                           bindValue="id"
+                           [options]="projectCenterOptions"
+                           [(ngModel)]="laborProjectCenterSelectedOption.id"
+                           [isRequired]="newSchedule?.maintenanceProcedureRef?.estimatedLaborHours > 0"
+                           [virtualScroll]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [searchUntilTermFound]="true"
+                           (valueChange)="laborProjectCenterValueChanged($event)">
+              </lc-dropdown>
+            </div>
+            <div class="col-3">
+              <lc-dropdown inputId="laborExpenseCenter"
+                           name="laborExpenseCenter"
+                           label="Labor/Service Expense Center"
+                           bindLabel="optionValue"
+                           bindValue="id"
+                           [isRequired]="newSchedule?.maintenanceProcedureRef?.estimatedLaborHours > 0"
+                           [options]="laborExpenseCenterOptions"
+                           [(ngModel)]="laborExpenseCenterSelectedOption.id"
+                           [virtualScroll]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [searchUntilTermFound]="true"
+                           (valueChange)="laborExpenseCenterValueChanged($event)">
+              </lc-dropdown>
+            </div>
+            <div class="col-3">
+              <lc-dropdown inputId="laborCommodityCode"
+                           name="laborCommodityCode"
+                           bindValue="id"
+                           label="Labor/Service Comm Class/EOR"
+                           bindLabel="optionValue"
+                           [isRequired]="newSchedule?.maintenanceProcedureRef?.estimatedLaborHours > 0"
+                           [options]="commodityCodeOptions"
+                           [(ngModel)]="laborCommodityCodeSelectedOption.id"
+                           [virtualScroll]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [searchUntilTermFound]="true"
+                           (valueChange)="laborCommodityCodeValueChanged($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+          <div class="row" *ngIf="nomenclatureRef">
+            <div class="col-3">
+              <lc-dropdown inputId="materialProjectCenter"
+                           name="materialProjectCenter"
+                           label="Material Project Center"
+                           bindLabel="name"
+                           bindValue="id"
+                           [isRequired]="newSchedule?.maintenanceProcedureRef?.estimatedMaterialCost > 0 && newSchedule?.maintenanceProcedureRef?.procedureType !== 'Regulatory Compliance'"
+                           [options]="projectCenterOptions"
+                           [(ngModel)]="materialProjectCenterSelectedOption.id"
+                           [virtualScroll]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [searchUntilTermFound]="true"
+                           (valueChange)="materialProjectCenterValueChanged($event)">
+              </lc-dropdown>
+            </div>
+            <div class="col-3">
+              <lc-dropdown inputId="materialExpenseCenter"
+                           name="materialExpenseCenter"
+                           label="Material Expense Center"
+                           bindLabel="optionValue"
+                           bindValue="id"
+                           [isRequired]="newSchedule?.maintenanceProcedureRef?.estimatedMaterialCost > 0 && newSchedule?.maintenanceProcedureRef?.procedureType !== 'Regulatory Compliance'"
+                           [options]="materialExpenseCenterOptions"
+                           [(ngModel)]="materialExpenseCenterSelectedOption.id"
+                           [virtualScroll]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [searchUntilTermFound]="true"
+                           (valueChange)="materialExpenseCenterValueChanged($event)">
+              </lc-dropdown>
+            </div>
+            <div class="col-3">
+              <lc-dropdown inputId="materialCommodityCode"
+                           name="materialCommodityCode"
+                           label="Material Comm Class/EOR"
+                           bindLabel="optionValue"
+                           bindValue="id"
+                           [isRequired]="newSchedule?.maintenanceProcedureRef?.estimatedMaterialCost > 0 && newSchedule?.maintenanceProcedureRef?.procedureType !== 'Regulatory Compliance'"
+                           [options]="commodityCodeOptions"
+                           [(ngModel)]="materialCommodityCodeSelectedOption.id"
+                           [virtualScroll]="true"
+                           [multiple]="false"
+                           [closeOnSelect]="true"
+                           [searchUntilTermFound]="true"
+                           (valueChange)="materialCommodityCodeValueChanged($event)">
+              </lc-dropdown>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="alert alert-info mt-2" role="alert"
+           *ngIf="newSchedule.maintenanceProcedureRef && newSchedule.maintenanceProcedureRef.procedureType !== 'Regulatory Compliance'">
+        <i class="fas fa-info-circle"></i> Equipment selection is required based on selected <strong>Procedure
+        Identifier</strong>
+      </div>
+      <div class="mt-2">
+        <lc-equipment-group [maintenanceProcedureRef]="newSchedule.maintenanceProcedureRef"
+                            [facilityRef]="newSchedule.facilityRef"
+                            (equipmentGroupSelected)="equipmentGroupSelected($event)"></lc-equipment-group>
+      </div>
+      <div class="mt-2">
+        <lc-equipment [maintenanceProcedureRef]="newSchedule.maintenanceProcedureRef"
+                      [facilityRef]="newSchedule.facilityRef"
+                      [assetGroupRef]="newSchedule.assetGroupRef"
+                      (equipmentSelected)="equipmentSelected($event)"></lc-equipment>
+      </div>
+    </div>
+    <div class="card-footer">
+      <lc-button buttonId="cancelButton" type="cancel" (buttonClicked)="onCancel()" ariaLabel="Cancel"></lc-button>
+      <div class="float-right">
+        <lc-button buttonId="saveButton" type="save" (buttonClicked)="onConfirmSaveModifiedSchedule($event)" ariaLabel="Save Schedule"></lc-button>
+      </div>
+    </div>
+  </div>
+</form>
+<lc-message-box messageBoxId="overrideStartDateMessageBox" #overrideStartDateMessageBox title="Confirmation"
+                [message]="overrideStartDateMessage"
+                [configuration]="overrideStartDateMessageBoxConfig"
+                (buttonClicked)="onConfirmOverrideStartDate($event)"></lc-message-box>
+

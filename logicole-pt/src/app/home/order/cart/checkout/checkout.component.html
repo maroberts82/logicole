@@ -1,0 +1,407 @@
+<ui-view>
+  <lc-add-buyer-address-message-box #addressMessageBox (saveBuyersAddress)="saveAddress($event)"></lc-add-buyer-address-message-box>
+  <div class="row" [ngClass]="{'d-flex justify-content-center': orderRequests.length === 1}">
+    <div class="col-xl-3 col-lg-3 col-md-12 col-sm-12" *ngIf="orderRequests.length>1">
+      <div class="card animated slideInLeft" id="order-list">
+        <div class="card-header bg-gradient-secondary text-white">
+              <h5>Order Groups
+              </h5>
+        </div>
+        <div class="card-body no-padding">
+          <ul class="list-group list-group-flush" role="list">
+            <li class="list-group-item animated" tabindex="0" role="listitem" *ngFor="let order of orderRequests;index as i" id="nav-order-tab-{{i}}"
+                [ngClass]="{'active bg-gradient-primary text-dark': i == currentOrderIndex}" (click)="selectPurchaseRequest(i)">
+                <h5>
+                  {{i+1}}. Items ({{order.orderItems.length}}): {{getTotalOrderCost(i) | currency}}
+                  <em *ngIf="i== currentOrderIndex" class="fas fa-arrow-circle-right float-right"></em>
+                </h5>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-9 col-lg-9 col-md-12 animated fadeIn" id="order-tab">
+      <div class="card" *ngIf="orderRequests.length>0">
+        <div class="card-header bg-gradient-secondary text-white">
+          <h5 class="no-bottom-margin">Order Details
+            <lc-button [classes]="'btn btn-primary float-right'"
+                       type="other"
+                       ariaLabel="Submit Order"
+                       text="Submit Order"
+                       [isDisabled]="vendorReferenceNumberInput?.invalid"
+                       [icon]="'fa-paper-plane'"
+                       (buttonClicked)="submitOrder()"
+                       [buttonId]="'submitOrderButton'">
+            </lc-button>
+          </h5>
+        </div>
+        <div class="card-body" id="orderSummary">
+          <div class="row card-title mb-1" id="headingOne">
+            <div class="col-3">
+              <h6 class="mb-1" id="shippingHeading" *ngIf="shippingCollapsed"><strong>Shipping</strong></h6>
+              <h6 class="mb-1" id="chooseShippingHeading" *ngIf="!shippingCollapsed"><strong>Select an Address</strong></h6>
+            </div>
+            <div class="col-9">
+              <lc-button type="add"
+                         *ngIf="orderRequests[currentOrderIndex].sellerTypeOrderConfiguration?.canUpdateOrderDeliveryLocation || !orderRequests[currentOrderIndex].shippingAddressList || orderRequests[currentOrderIndex].shippingAddressList.length == 0"
+                         [buttonId]="'addBuyersAddressId'"
+                         (buttonClicked)="addBuyersAddress()"
+                         [titleAsTooltip]="true" tooltipPlacement="right"
+                         text="Add Shipping Address" >
+              </lc-button>
+              <lc-button
+                type="edit"
+                buttonId="changeShippingAddressButton"
+                classes="float-right"
+                (buttonClicked)="shippingCollapsed=!shippingCollapsed"
+                text="Change"
+                title="Change Shipping Address"
+                *ngIf="orderRequests[currentOrderIndex].shippingAddressList.length > 1"
+                data-toggle="collapse"
+                href="#shippingAddressChange"
+                aria-expanded="false"
+                aria-controls="shippingAddressChange">
+              </lc-button>
+              <div *ngIf="orderRequests[currentOrderIndex].shippingAddressList && orderRequests[currentOrderIndex].shippingAddressList.length > 0">
+                <span *ngIf="shippingCollapsed">
+                  <span *ngIf="orderRequests[currentOrderIndex].shippingAddress.title">{{orderRequests[currentOrderIndex].shippingAddress.title}}<br/></span>
+                  <span *ngIf="orderRequests[currentOrderIndex].shippingAddress.line1">{{orderRequests[currentOrderIndex].shippingAddress.line1}}<br/></span>
+                  <span *ngIf="orderRequests[currentOrderIndex].shippingAddress.line2">{{orderRequests[currentOrderIndex].shippingAddress.line2}}<br/></span>
+                  {{orderRequests[currentOrderIndex].shippingAddress.city}}, {{orderRequests[currentOrderIndex].shippingAddress.state}} {{orderRequests[currentOrderIndex].shippingAddress.zip}} <br/>
+                  {{orderRequests[currentOrderIndex].shippingAddress.country}}<br/>
+                </span>
+              </div>
+              <div id="shippingAddressChange" class="collapse" role="tabpanel" aria-labelledby="chooseShippingHeading">
+                <div class="pt-0 pb-0">
+                  <div class="list-group">
+                    <a  class="list-group-item list-group-item-action pt-1 pb-1 mt-1" [ngClass]="{'active text-dark': (address.line1 == orderRequests[currentOrderIndex].shippingAddress.line1)}"
+                        *ngFor="let address of orderRequests[currentOrderIndex].shippingAddressList;trackBy: trackByLine1" (click)="setShippingAddress(address)" role="button"
+                        data-toggle="collapse" data-target="#shippingAddressChange" aria-expanded="false" aria-controls="shippingAddressChange">
+                      <span *ngIf="address.title">{{address.title}} <span class="pull-right text-secondary" *ngIf="address.isPrimary" title="Primary Location"><em class="fas fa-star"></em> Primary</span><br/></span>
+                      <span *ngIf="address.line1">{{address.line1}}<br/></span>
+                      <span *ngIf="address.line2">{{address.line2}} <br/></span>
+                      {{address.city}}, {{address.state}} {{address.zip}}<br/>
+                      {{address.country}}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr *ngIf="this.showOptions"/>
+          <div class="row" *ngIf="this.showOptions">
+            <div class="col-3">
+              <h6><strong>Options</strong></h6>
+            </div>
+            <div class="col-3">
+              <strong *ngIf="orderRequests[currentOrderIndex].isNonSubmitOrder">
+                Non-Submit Order
+              </strong>
+              <div>
+                <lc-switch switchId="creditOrder" name="creditOrder"
+                           [(ngModel)]="orderRequests[currentOrderIndex].isCreditOrder" ngDefaultControl
+                           label="Credit Order">
+                </lc-switch>
+              </div>
+            </div>
+            <div class="col-2">
+              <lc-text-input
+                *ngIf="orderRequests[currentOrderIndex].sellerTypeOrderConfiguration.allowManualAssignmentOfCallNumbers"
+                inputId="callNumberInput"
+                name="callNumberInput"
+                label="Call Number"
+                [(ngModel)]="orderRequests[currentOrderIndex].callNumber">
+              </lc-text-input>
+              <div class="form-group" *ngIf="orderRequests[currentOrderIndex].sellerTypeOrderConfiguration.canAllowDelayedDeliveryOrders">
+                <lc-date-input inputId="delayedDeliveryDate" name="delayedDeliveryDate" label="Delayed Delivery Date"
+                               [(ngModel)]="orderRequests[currentOrderIndex].delayedDeliveryDate"
+                               [maxDate]="maxDelayedDate"
+                               [minDate]="minDelayedDate"
+                               [isReadOnly]="orderRequests[currentOrderIndex].isEmergencyOrder && !orderRequests[currentOrderIndex].delayedDeliveryDate"
+                               [dateFormatAsAriaLabel]="true"
+                               (callback)="validateDelayedDate()"
+                               #delayedDeliveryDate="ngModel"></lc-date-input>
+                <em>{{delayedDateMsg}}</em><br/>
+                <em>{{delayedDateContractLimit}}</em>
+              </div>
+            </div>
+          </div>
+          <hr *ngIf="orderRequests[currentOrderIndex].sellerTypeOrderConfiguration.needCustomerContract"/>
+          <div class="row" *ngIf="orderRequests[currentOrderIndex].sellerTypeOrderConfiguration.needCustomerContract">
+            <div class="col-3">
+              <h6><strong>Contract</strong></h6>
+            </div>
+            <div class="col-5">
+              {{orderRequests[currentOrderIndex].contractNumber}}<br/>
+            </div>
+          </div>
+          <hr/>
+          <div class="row">
+            <div class="col-3">
+              <h6><strong>Supplier</strong></h6>
+            </div>
+            <div class="col-3" *ngIf="orderRequests[currentOrderIndex].sellerTypeOrderConfiguration.assignVendorReferenceNumber">
+              <lc-text-input #vendorReferenceNumberInput="ngModel"
+                             inputId="vendorReferenceNumberId"
+                             name="vendorReferenceNumberId"
+                             label="Vendor Reference Number"
+                             [charLimit]="20"
+                             [pattern]="'^[A-Za-z0-9]+$'"
+                             [patternMessage]="'Only Alphanumeric Characters are allowed'"
+                             [(ngModel)]="orderRequests[currentOrderIndex].vendorReferenceNumber">
+              </lc-text-input>
+            </div>
+            <div class="col-4">
+              {{orderRequests[currentOrderIndex].seller.sellerName}}<br/>
+              <div *ngIf="orderRequests[currentOrderIndex].buyerSellerLocation?.id; else sellerPOC">
+                <b>Contact: </b>{{orderRequests[currentOrderIndex].buyerSellerLocation.contact?.firstName}} {{orderRequests[currentOrderIndex].buyerSellerLocation.contact?.lastName}}
+                <em
+                  *ngIf="orderRequests[currentOrderIndex].buyerSellerLocation.contact?.dutyTitle">- {{orderRequests[currentOrderIndex].buyerSellerLocation.contact?.dutyTitle}}</em>
+                <div>
+                  {{orderRequests[currentOrderIndex].buyerSellerLocation.contact?.email}}
+                  <span
+                    *ngIf="orderRequests[currentOrderIndex].buyerSellerLocation.contact?.phoneNumbers.length>0">{{orderRequests[currentOrderIndex].buyerSellerLocation.contact?.phoneNumbers[0].value}}</span>
+                </div>
+              </div>
+              <ng-template #sellerPOC>
+                <b>Contact: </b>
+                <div *ngIf="orderRequests[currentOrderIndex].seller.locations.length > 0">
+                  {{orderRequests[currentOrderIndex].seller.locations[0].contact?.firstName}} {{orderRequests[currentOrderIndex].seller.locations[0].contact?.lastName}}
+                  <em
+                    *ngIf="orderRequests[currentOrderIndex].seller.locations[0].contact?.dutyTitle">- {{orderRequests[currentOrderIndex].seller.locations[0].contact?.dutyTitle}}</em>
+                  <div>
+                    {{orderRequests[currentOrderIndex].seller.locations[0].contact?.email}}
+                    <span
+                      *ngIf="orderRequests[currentOrderIndex].seller.locations[0].contact?.phoneNumbers.length>0">{{orderRequests[currentOrderIndex].seller.locations[0].contact.phoneNumbers[0].value}}</span>
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+            <div class="col-4">
+              <div *ngIf="orderRequests[currentOrderIndex].sellerTypeOrderConfiguration.hasUserAccountNumber">
+                <b>User Account Number: </b>{{orderRequests[currentOrderIndex].userSellerAccountNumber}}
+              </div>
+              <div *ngIf="orderRequests[currentOrderIndex].sellerTypeOrderConfiguration.hasAccountNumberWithBuyer && orderRequests[currentOrderIndex].organizationSellerAccountNumber">
+                <b>Customer Account Number: </b>{{orderRequests[currentOrderIndex].organizationSellerAccountNumber}}
+              </div>
+            </div>
+          </div>
+          <hr/>
+          <div class="row">
+            <div class="col-3">
+              <h6><strong>Fund</strong></h6>
+            </div>
+            <div *ngIf="orderRequests[currentOrderIndex].sellerTypeOrderConfiguration.canAcceptPurchaseCard" class="col-3">
+              <div *ngIf="orderRequests[currentOrderIndex].purchaseCards.length == 0">
+                No Purchase Cards Available
+              </div>
+              <lc-dropdown placeHolder='Choose a card for this order'
+                           label="Purchase Card"
+                           inputId="purchaseCardId"
+                           name="purchaseCard"
+                           bindLabel="name"
+                           title="Purchase card"
+                           [isRequired]="true"
+                           [(ngModel)]="orderRequests[currentOrderIndex].purchaseCardRef"
+                           [options]="orderRequests[currentOrderIndex].purchaseCards"
+                           (valueChange)="onPurchaseCardChange($event, currentOrderIndex)"
+              >
+              </lc-dropdown>
+            </div>
+            <div class="col-5">
+                <lc-text-value label="Account"
+                               [value]="orderRequests[currentOrderIndex].fundingNodeRef?.name">
+                </lc-text-value>
+            </div>
+          </div>
+          <hr/>
+          <div class="row" *ngIf="this.orderRequests[this.currentOrderIndex].sellerTypeOrderConfiguration.canEnterShippingCost">
+            <div class="col-3">
+              <h6><strong>Item(s) Total</strong></h6>
+            </div>
+            <div class="col-5">
+              {{getTotalOrderItemsCost(currentOrderIndex) | currency}}
+            </div>
+          </div>
+          <hr *ngIf="this.orderRequests[this.currentOrderIndex].sellerTypeOrderConfiguration.canEnterShippingCost"/>
+          <div class="row" *ngIf="this.orderRequests[this.currentOrderIndex].sellerTypeOrderConfiguration.canEnterShippingCost">
+            <div class="col-3">
+              <h6><strong>Shipping</strong></h6>
+            </div>
+            <div class="col-2">
+              <lc-currency-input
+                [(ngModel)]="shippingHandling"
+                label="Shipping and Handling Cost"
+                [inputId]="'shippingHandlingFee'"
+                [isRequired]="false"
+                (isValueValid)="isPriceValueValid = $event"
+                [title]="'Shipping and Handling'"
+                name="shippingHandling"
+                (change)="loadShippingCommodityCodes()"
+               >
+              </lc-currency-input>
+            </div>
+            <div class="col-3" *ngIf="this.orderRequests[this.currentOrderIndex].shippingHandling > 0 && this.shippingCommodityCodeRefs.length > 1">
+              <lc-loading-icon *ngIf="isLoadingShippingCommodityCodes"></lc-loading-icon>
+              <lc-dropdown *ngIf="!isLoadingShippingCommodityCodes"
+                           label="Shipping/Transportation Commodity Class"
+                           inputId="shippingCommodityCode"
+                           name="shippingCommodityCode"
+                           bindLabel="name"
+                           title="Shipping Commodity Code"
+                           [isRequired]="true"
+                           [(ngModel)]="orderRequests[currentOrderIndex].shippingCommodityCodeRef"
+                           [options]="shippingCommodityCodeRefs"
+                           (valueChange)="onShippingCommodityCodeChange($event, currentOrderIndex)"
+              >
+              </lc-dropdown>
+              </div>
+              <div class="col-3" *ngIf="this.orderRequests[this.currentOrderIndex].shippingHandling > 0">
+              <lc-loading-icon *ngIf="isLoadingShippingFunds"></lc-loading-icon>
+              <lc-dropdown *ngIf="!isLoadingShippingFunds"
+                           label="Shipping/Transportation Fund"
+                           inputId="shippingFund"
+                           name="shippingFund"
+                           bindLabel="name"
+                           title="Shipping Fund"
+                           [isRequired]="true"
+                           [(ngModel)]="orderRequests[currentOrderIndex].shippingFundingNodeRef"
+                           [options]="shippingFundingNodeRefs"
+                           (valueChange)="onShippingFundChange($event, currentOrderIndex)"
+              >
+              </lc-dropdown>
+              </div>
+          </div>
+          <hr *ngIf="this.orderRequests[this.currentOrderIndex].sellerTypeOrderConfiguration.canEnterShippingCost"/>
+          <div class="row">
+            <div class="col-3">
+              <h6><strong>Order Total</strong></h6>
+            </div>
+            <div class="col-5">
+              {{getTotalOrderCost(currentOrderIndex) | currency}}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12">
+          <span class="sr-only" role="contentinfo" aria-live="polite">{{'List of Items'}}</span>
+          <lc-data-wrapper
+            #checkoutComponentWrapper
+            [settings]="checkoutWrapperSettings"
+            [pagingSelections]="checkoutPagingSelections"
+            (dataDisplayUpdated)="checkoutDataDisplayUpdated($event)"
+          >
+            <div role="table">
+              <div role="rowgroup">
+                <div role="row" class="row">
+                  <th class="col-5 ml-2" scope="col" role="columnheader">Item</th>
+                  <th class="col-2" scope="col" role="columnheader">Unit Price</th>
+                  <th class="col-2" scope="col" role="columnheader">Packaging</th>
+                  <th class="col-1" scope="col" role="columnheader">Quantity</th>
+                </div>
+              </div>
+              <div class="card" *ngFor="let orderItem of getCurrentOrderItems();index as i" role="rowgroup">
+                <div class="card-header" role="row">
+                  <div class="row">
+                    <div class="col-5" role="cell">
+                      <strong>{{orderItem.catalogPurchase.catalog.shortDescription | dmlesTitleCase}}</strong>
+                      <span *ngIf="orderItem.catalogPurchase.catalog.itemRef.latexCode === 'Latex'" class="badge badge-primary ml-1" >
+                          Contains Latex
+                      </span>
+                      <div *ngIf="orderItem.specialOptions || orderItem.isEmergencyOrder || orderItem.isHoldingOrder">
+                          <em>{{orderItem.specialOptions}}</em>
+                          <div *ngIf="orderItem.isEmergencyOrder">
+                            <span class="badge badge-primary">Emergency Order</span>
+                          </div>
+                          <div *ngIf="orderItem.isHoldingOrder">
+                            <span class="badge badge-primary">Holding Order</span>
+                          </div>
+                      </div>
+                    </div>
+                    <div class="col-2" role="cell">{{orderItem.price | currency}} <span *ngIf="orderItem.isFreeBuyItem">(<em>Free Buy</em>)</span></div>
+                    <div class="col-2" role="cell">{{orderItem.catalogPurchase.catalog.itemPackaging.packageUnitDescription}}</div>
+                    <div class="col-1">
+                      <td role="cell">
+                        <lc-number-input
+                          inputId="itemPurchaseQuantity{{i}}"
+                          name="itemPurchaseQuantity{{i}}"
+                          label="Item Quantity" [hideLabel]="true"
+                          title="Item Quantity"
+                          [isRequired]="true"
+                          [isReadOnly]="!canUpdateQuantity"
+                          [minimumValue]="minItemQuantity"
+                          [maximumValue]="maxItemQuantity"
+                          [(ngModel)]="orderItem.requestedQuantity"
+                          (ngModelChange)="orderItem.remainingQuantity = $event"
+                          (quantityChange)="updateCheckoutQuantity(orderItem, i)"
+                        ></lc-number-input>
+                      </td>
+                    </div>
+                    <div class="col-1" role="cell">
+                      <lc-button [classes]="'btn-sm btn-light'"
+                                 [otherUseBtnPrimary]="false"
+                                 type="other"
+                                 ariaLabel="Return Item to Cart"
+                                 text="Return to Cart"
+                                 (buttonClicked)="returnToCart(i)"
+                                 [buttonId]="'returnToCartButton'+i">
+                      </lc-button>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-8 padding-top-5">
+                      <a class="no-underline" id="itemOptionsHeader{{currentOrderIndex}}{{i}}" tabindex="0" data-toggle="collapse" href="#itemOptions{{currentOrderIndex}}{{i}}"
+                         [attr.aria-expanded]="orderItem.collapsed" [attr.aria-controls]="'itemOptions'+currentOrderIndex+i" (click)="orderItem.collapsed=!orderItem.collapsed">
+                        <em class="fas fa-sm" [ngClass]="!orderItem.collapsed?'fa-plus':'fa-minus'"></em> Additional Item Options
+                      </a>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-body p-1 collapse" id="itemOptions{{currentOrderIndex}}{{i}}">
+                  <div class="row">
+                    <div class="col-12">
+                        <div class="row padding-top-5 padding-bottom-5">
+                          <div class="col-4">
+                            <strong>Advice Code: </strong> {{orderItem.adviceCodeRef?.code}} - {{orderItem.adviceCodeRef?.description}}
+                          </div>
+                          <div class="col-4">
+                            <strong>Demand Code: </strong> {{orderItem.demandCodeRef?.code}} - {{orderItem.demandCodeRef?.description}}
+                          </div>
+                          <div class="col-4">
+                            <strong>Priority Code: </strong> {{orderItem.priorityCodeRef?.code}} - {{orderItem.priorityCodeRef?.description}}
+                          </div>
+                        </div>
+                        <div class="row padding-top-5 padding-bottom-5">
+                          <div class="col-4">
+                            <strong>Media Status Code: </strong> {{orderItem.mediaStatusCodeRef?.code}} - {{orderItem.mediaStatusCodeRef?.description}}
+                          </div>
+                          <div class="col-4">
+                            <strong>Signal Code: </strong> {{orderItem.signalCodeRef?.code}} - {{orderItem.signalCodeRef?.description}}
+                          </div>
+                          <div class="col-4">
+                            <strong>Required Delivery Date: </strong> {{orderItem.requiredDeliveryDate | dmlesDate}}
+                          </div>
+                        </div>
+                        <div class="row padding-top-5 padding-bottom-5">
+                          <div class="col-4">
+                            <strong>Distribution Code: </strong> <span *ngIf="orderItem.distributionCodeRef?.id">{{orderItem.distributionCodeRef?.code}} - {{orderItem.distributionCodeRef?.description}}</span>
+                          </div>
+                          <div class="col-4">
+                            <strong>Project Code: </strong> {{orderItem.projectCode}}
+                          </div>
+                          <div class="col-4">
+                            <strong>Supplementary Address: </strong> {{orderItem.supplementalAddress}}
+                          </div>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </lc-data-wrapper>
+        </div>
+      </div>
+    </div>
+  </div>
+</ui-view>

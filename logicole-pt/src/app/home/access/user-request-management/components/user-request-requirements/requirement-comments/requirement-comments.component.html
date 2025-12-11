@@ -1,0 +1,67 @@
+<div>
+  <button type="button" id="requirementCommentCollapseButton{{elementIndex}}"
+          class="btn btn-link" aria-expanded="false" (click)="collapsed=!collapsed">
+    <i class="fas" [ngClass]="collapsed?'fa-angle-right':'fa-angle-down'"></i> Comments</button>
+  <span class="badge badge-secondary ml-1" *ngIf="requirement.comments != null && requirement.comments.length > 0"
+        [title]="requirement.comments.length + ' comment' + (requirement.comments.length === 1 ? '' : 's') + ' for this section'">{{requirement.comments.length}}</span>
+  <div id="requirementComments{{elementIndex}}" [collapse]="collapsed" class="mt-1">
+    <ng-container *ngIf="userCanComment">
+      <div class="text-italic mb-1" *ngIf="!candidateMode">These comments will be visible to the Candidate</div>
+      <lc-text-input-button [lcValue]="commentToBeAdded"
+                            inputId="userRequestRequirementCommentInput{{elementIndex}}"
+                            label="Comment"
+                            placeholder="Add your comment here"
+                            title="Type your comment here and click Save button when finished"
+                            [charLimit]="400"
+                            (callback)="determineWhichCommentAdd($event)"
+                            [hideLabel]="true"
+                            buttonIcon="fa-plus-circle"
+                            buttonText="Add"
+                            buttonTooltip="Click to save the comment"
+                            buttonPosition="right">
+      </lc-text-input-button>
+    </ng-container>
+    <div class="table-responsive" tabindex="0">
+      <table role="table" id="userRequestRequirementCommentsTable"
+             class="table table-striped mt-3"
+             [attr.aria-label]="'User Request requirement comments'"
+             [attr.aria-rowcount]="requirement.comments.length + 1">
+        <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col" style="width:20%" class="p-1">Created</th>
+          <th role="columnheader" scope="col" style="width:20%" class="p-1">User</th>
+          <th role="columnheader" scope="col" style="width:55%" class="p-1">Comment</th>
+          <th role="columnheader" scope="col" style="width:5%" class="p-1"></th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row" id="requirementComment{{elementIndex}}{{index}}"
+              *ngFor="let comment of requirement.comments | orderBy:'-created'; let index=index">
+            <td role="cell" class="p-1">
+              {{ comment.createdDate | dmlesDateTime}}
+            </td>
+            <td role="cell" class="p-1">
+              {{ comment.fullName }}
+            </td>
+            <td role="cell" class="p-1">
+              {{ comment.comment }}
+            </td>
+            <td role="cell" class="p-1">
+              <lc-button type="delete" classes="btn-light" text=""
+                         *ngIf="userCanComment && (candidateMode && utilService.isNullOrEmpty(comment.userId)) || (!candidateMode && loginService.getCurrentUser().profile != null && comment.userId === loginService.getCurrentUser().profile.id)"
+                         (buttonClicked)="determineWhichCommentRemove(comment)"
+                         buttonId="removeRequirementCommentButton{{index}}"
+                         title="Delete this Comment"
+                         [titleAsTooltip]="true"
+                         tooltipPlacement="top">
+              </lc-button>
+            </td>
+          </tr>
+          <tr role="row" *ngIf="requirement.comments == null || requirement.comments.length == 0">
+            <td role="cell" colspan="4" class="p-1">No Comments</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

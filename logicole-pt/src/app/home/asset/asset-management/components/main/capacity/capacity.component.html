@@ -1,0 +1,123 @@
+<lc-expand-collapse
+  *ngIf="!isCapacityEditing"
+  [collapsed]="collapsed"
+  [id]="'capacityInformation'"
+  headerTitle='Capacities'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="editCapacity"
+                 type="edit"
+                 classes="btn-sm"
+                 title="Edit Capacities Information"
+                 ariaLabel="Edit Capacities Information"
+                 [isDisabled]="assetService.editingAnyComponent"
+                 (click)="editCapacityInformation()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <table class="table table-striped table-sm m-0" aria-label="Capacities Information Panel">
+        <thead>
+        <tr *ngIf="assetService.selectedAsset.features?.capacity">
+          <th scope="col">Unit of Measure</th>
+          <th scope="col">Value</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let capacity of assetService.selectedAsset.features?.capacity">
+          <td>{{capacity.capacityUnit}}</td>
+          <td>{{capacity.capacityValue}}</td>
+        </tr>
+        <tr *ngIf="!assetService.selectedAsset.features?.capacity || assetService.selectedAsset.features?.capacity.length === 0">
+          <td colspan="8" class="text-center">No Capacities found</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</lc-expand-collapse>
+<lc-expand-collapse
+  *ngIf="isCapacityEditable && isCapacityEditing"
+  [collapsed]="collapsed"
+  [id]="'editCapacityInformation'"
+  headerTitle='Edit Capacities'>
+  <div header>
+    <div class="float-right" *lcElementChecker="editRpeElement">
+      <lc-button buttonId="newCapacitiesButton" type="new" classes="btn-sm"
+                 title="Add new Capacities"
+                 ariaLabel="Add new Capacities"
+                 (click)="newCapacities()">
+      </lc-button>
+      <lc-button buttonId="saveCapacity"
+                 type="save"
+                 classes="btn-sm"
+                 title="Save Capacities Information"
+                 ariaLabel="Save Capacities Information"
+                 (click)="saveCapacityInformation()">
+      </lc-button>
+      <lc-button buttonId="cancelEditCapacity"
+                 type="cancel"
+                 classes="btn-sm"
+                 title="Cancel Edit"
+                 ariaLabel="Cancel Edit"
+                 (click)="cancelCapacityEdit()">
+      </lc-button>
+    </div>
+  </div>
+  <div class="row p-1" section>
+    <div class="col">
+      <form #editCapacitiesForm="ngForm" id="editCapacitiesForm" name="editCapacitiesForm">
+        <table class="table table-striped table-sm m-0" aria-label="Capacities Information Panel">
+          <thead>
+          <tr *ngIf="assetService.capacitiesListEdit">
+            <th scope="col" style="width: 30%"><span class="text-danger">*</span> Unit of Measure</th>
+            <th scope="col" style="width: 30%"><span class="text-danger">*</span> Value</th>
+            <th scope="col" style="width: 40%"></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let capacity of assetService.capacitiesListEdit; index as i">
+            <td>
+              <select [(ngModel)]="capacity.capacityUnit"
+                      aria-label="Unit of Measure"
+                      class="form-control"
+                      id="editMeasurementUnit{{i}}"
+                      name="editMeasurementUnit{{i}}">
+                <option [ngValue]=""></option>
+                <option *ngFor="let unit of assetService.capacityUnits | orderBy:'capacityUnitText'"
+                        label="{{unit.capacityUnitText}}" [ngValue]="unit.capacityUnitText"></option>
+              </select>
+            </td>
+            <td>
+              <lc-text-input [(ngModel)]="capacity.capacityValue"
+                             [hideLabel]="true"
+                             [isRequired]="true"
+                             inputId="capacityValue{{i}}"
+                             label="Measurement Value"
+                             name="capacityValue{{i}}">
+              </lc-text-input>
+            </td>
+            <td>
+              <lc-delete-button-set
+                [uniqueIdPrefix]="'capacityUnit'"
+                [uniqueTextDescription]="'Capacity Unit'"
+                [recordIndex]="i"
+                [showMarkedForDeleteAndUndoButton]="capacity.isMarkedForDelete"
+                (undoCallback)="capacity.isMarkedForDelete = false"
+                [showDeleteButton]="!capacity.isMarkedForDelete && !utilService.isNullOrEmpty(capacity.capacityUnit)"
+                (deleteCallback)="capacity.isMarkedForDelete = true"
+                [showRemoveButton]="!capacity.isMarkedForDelete && utilService.isNullOrEmpty(capacity.capacityUnit)"
+                (removeCallback)="removeCapacities(i)">
+              </lc-delete-button-set>
+            </td>
+          </tr>
+          <tr *ngIf="!assetService.capacitiesListEdit || assetService.capacitiesListEdit.length == 0">
+            <td colspan="8" class="text-center">No Capacities found</td>
+          </tr>
+          </tbody>
+        </table>
+      </form>
+    </div>
+  </div>
+</lc-expand-collapse>

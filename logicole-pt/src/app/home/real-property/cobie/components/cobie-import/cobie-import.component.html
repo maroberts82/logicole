@@ -1,0 +1,68 @@
+<lc-data-wrapper
+    #cobieFileImportWrapper
+    [isLoading]="isLoading"
+    [settings]="cobieFileImportWrapperSettings"
+    (allDataUpdated)="allDataUpdated($event)"
+    (dataDisplayUpdated)="dataDisplayUpdated($event)"
+    (refreshButtonClicked)="refreshButtonClicked()">
+
+  <div class="table-responsive" tabindex="0">
+    <table class="table table-striped table-sm m-0"
+           [attr.aria-label]="cobieFileImportWrapperSettings.title"
+           [attr.aria-rowcount]="cobieFileImportWrapper.recordCount + 1">
+      <thead>
+      <tr>
+        <th scope="col">File Name</th>
+        <th scope="col">File Size</th>
+        <th scope="col">Uploaded Date</th>
+        <th scope="col">Uploaded By</th>
+        <th scope="col">Site Name</th>
+        <th scope="col">Facility Name</th>
+        <th scope="col">Facility Number</th>
+        <th scope="col">Processing Status</th>
+        <th scope="col" *ngIf="canShowDeleteImports">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr id="{{'cobieImportFile' + i}}"
+          *ngFor="let cobieFile of displayedCobieFileImports; index as i">
+        <th scope="row">
+          <a id="{{'fileName' + i}}"
+             href="javascript:void(0);"
+             title="View COBie details"
+             (click)="onCOBieFileClicked(cobieFile)">
+            {{cobieFile?.fileRef?.uploadedFileName}}
+          </a>
+        </th>
+        <td>{{cobieFile?.fileSizeStr}}</td>
+        <td>{{cobieFile?.fileRef?.uploadDateTime | dmlesDateTime }}</td>
+        <td>{{cobieFile?.fileRef?.uploadedByName}}</td>
+        <td>{{cobieFile?.siteRef?.name}}</td>
+        <td>{{cobieFile?.facilityRef?.name}}</td>
+        <td>{{cobieFile?.facilityRef?.facilityNumber}}</td>
+        <td>{{cobieFile?.processingStatus}}</td>
+        <td *ngIf="canShowDeleteImports">
+          <lc-button
+            buttonId="deleteImportButton{{i}}"
+            text=""
+            type="delete"
+            (buttonClicked)="onDeleteClicked(cobieFile)">
+          </lc-button>
+        </td>
+      </tr>
+      <tr *ngIf="displayedCobieFileImports === null || displayedCobieFileImports.length === 0">
+        <td  [colSpan]="canShowDeleteImports ? 9 : 8" class="text-center">No records found</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</lc-data-wrapper>
+
+<lc-message-box
+    #deleteImportMessageBox
+    messageBoxId="deleteImportMessageBox"
+    message="This import will be deleted. Select Yes to continue."
+    title="Delete Import Confirmation"
+    [configuration]="deleteImportMessageBoxConfig"
+    (buttonClicked)="confirmDeleteImport($event)">
+</lc-message-box>

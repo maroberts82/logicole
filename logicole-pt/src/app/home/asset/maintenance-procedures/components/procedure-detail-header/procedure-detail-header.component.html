@@ -1,0 +1,655 @@
+<lc-message-box
+  messageBoxId="confirmMaintenanceProcedureStatusBox"
+  #confirmMaintenanceProcedureStatusBox
+  message="This Maintenance Procedure will be set to {{this.newStatus ? 'Active' : 'Inactive'}}. Select Yes to continue."
+  title="Set {{this.newStatus ? 'Active' : 'Inactive'}} Warning"
+  [configuration]="confirmMaintenanceProcedureStatusBoxConfig"
+  (buttonClicked)="confirmMaintenanceProcedureStatus($event)">
+</lc-message-box>
+<div class="row mb-2">
+  <div class="col" *ngIf="hasSchedules">
+    <div class="float-right">
+      <div class="info-hover-text"
+           popover="Cannot edit Active state. This Procedure has Schedule(s) associated with it."
+           triggers="mouseenter:mouseleave"
+           container="body"
+           placement="top">
+        <lc-switch switchId="procedureActiveEdit"
+                   name="procedureActiveEdit"
+                   [stateDescription]="maintenanceProcedureService.currentMaintenanceProcedure.isActive?' - Active':' - Inactive'"
+                   [(ngModel)]="maintenanceProcedureService.currentMaintenanceProcedure.isActive"
+                   [isDisabled]="true"
+                   label="Record Status">
+        </lc-switch>
+      </div>
+    </div>
+  </div>
+  <div class="col" *ngIf="!hasSchedules && !maintenanceProcedureService.newMaintenanceProcedure">
+    <div class="float-right" *ngIf="canEditStatus">
+      <lc-switch
+        switchId="procedureActive" name="procedureActive" classes="bold"
+        [stateDescription]="maintenanceProcedureService.currentMaintenanceProcedure.isActive?' - Active':' - Inactive'"
+        [stateClasses]="maintenanceProcedureService.currentMaintenanceProcedure.isActive?'m1-1 text-success bold':'m1-1 text-danger bold'"
+        [(ngModel)]="newStatus" ngDefaultControl
+        label="Record Status" (click)="showConfirmMaintenanceProcedureActiveBox()">
+      </lc-switch>
+    </div>
+    <div class="float-right" *ngIf="!canEditStatus">
+      <b>Record Status </b>
+      <b
+        [ngClass]="maintenanceProcedureService.currentMaintenanceProcedure.isActive?'text-success':'text-danger'">
+        {{maintenanceProcedureService.currentMaintenanceProcedure.isActive ? '- Active' : '- Inactive'}}
+      </b>
+    </div>
+  </div>
+</div>
+<div class="card" *ngIf="!editMode && !maintenanceProcedureService.newMaintenanceProcedure">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text">Details</span>
+    <lc-button class="float-right"
+               buttonId="maintenanceProcedureService.editProcedureButton"
+               type="edit"
+               ariaLabel="Edit Maintenance Procedure Details"
+               (click)="startEditMaintenanceProcedure()"
+               [isDisabled]="maintenanceProcedureService.isSectionBeingEdited"
+               *ngIf="canEdit"></lc-button>
+    <div *ngIf="maintenanceProcedureService.clonedProcedure">
+      <i class="float-right cursor-pointer mt-1 ml-1 mr-2">
+          <span popoverTitle="Authoritative Data"
+                placement="left"
+                aria-label="Authoritative Data"
+                container="body"
+                aria-haspopup="true"
+                [popover]="popTemplate"
+                tabindex="0"
+                triggers="hover focus">
+            <span class="m-1">Authoritative Data</span> <i class="fas fa-exclamation-circle"></i>
+          </span>
+        <ng-template #popTemplate let-message="message">
+          <div aria-live="polite">
+            <div *ngIf="maintenanceProcedureService.clonedProcedure.authoritativeSourceRef"><b>Authoritative
+              Source:</b> {{maintenanceProcedureService.clonedProcedure.authoritativeSourceRef.code}}
+              <br></div>
+            <div *ngIf="maintenanceProcedureService.clonedProcedure.facilitySystemRef"><b>Facility
+              System:</b> {{maintenanceProcedureService.clonedProcedure.facilitySystemRef.description}}<br></div>
+            <div *ngIf="maintenanceProcedureService.clonedProcedure.facilitySubsystemRef"><b>Facility
+              Subsystem:</b> {{maintenanceProcedureService.clonedProcedure.facilitySubsystemRef.description}}<br>
+            </div>
+            <div *ngIf="maintenanceProcedureService.clonedProcedure.assemblyCategoryRef"><b>Assembly
+              Category:</b> {{maintenanceProcedureService.clonedProcedure.assemblyCategoryRef.description}}<br></div>
+          </div>
+          <div *ngIf="maintenanceProcedureService.clonedProcedure.nomenclatureRef">
+            <b>Nomenclature:</b> {{maintenanceProcedureService.clonedProcedure.nomenclatureRef.nomenclatureCode}}
+            <br></div>
+        </ng-template>
+      </i>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col no-gutters">
+
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-2">
+        <lc-readonly-label-value label="Procedure Identifier"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.procedureIdentifier"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Procedure Type"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.procedureType"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Managed By"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.owningOrganizationRef?.name"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Authoritative Source"
+                                 [title]="maintenanceProcedureService.currentMaintenanceProcedure?.authoritativeSourceRef?.code"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure?.authoritativeSourceRef?.name"></lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-2">
+        <lc-readonly-label-value label="Facility System"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.facilitySystemRef?.description"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Facility Subsystem"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.facilitySubsystemRef?.description"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Assembly Category"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.assemblyCategoryRef?.description"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Nomenclature"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.nomenclatureRef?.nomenclatureText"></lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-2">
+        <lc-readonly-label-value label="Frequency"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.frequencyRef?.name"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Shop"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.skillRef?.name"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Estimated Labor Hours"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.estimatedLaborHours"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Estimated Material Cost"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.estimatedMaterialCost| currency"></lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-2">
+        <lc-readonly-label-value label="Maintenance Driver Agency"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.maintDriverAgency"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Maintenance Driver Reference and Year"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.maintDriver"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Maintenance Driver Paragraph"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.maintDriverPara"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Accreditation Agency Name"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.agencyName"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Accreditation Reference"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.accreditationReference"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Accreditation Paragraph"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.accreditationParagraph"></lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-2">
+        <ul class="list-unstyled no-bottom-margin ">
+          <li><b>Occupancy Type</b></li>
+          <li
+            *ngFor="let eProcedureOccupancyType of this.maintenanceProcedureService.currentMaintenanceProcedure.eProcedureOccupancyTypes">
+            {{eProcedureOccupancyType}}
+          </li>
+        </ul>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Service-Specific Maintenance"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.serviceSpecificMaint"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Ambulatory Paragraph"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.ambulatoryParagraph"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Ambulatory Reference"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.ambulatoryReference"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Regulatory Paragraph Number"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.regulatoryParagraphNumber"></lc-readonly-label-value>
+      </div>
+    </div>
+    <div class="row mt-2">
+      <div class="col-2">
+        <lc-readonly-label-value label="Item Recipient"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.itemRecipient"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Regulatory Compliance Subject"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.regulatoryComplianceSubject"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Regulatory Compliance Action"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.regulatoryComplianceActionRef?.name"></lc-readonly-label-value>
+      </div>
+      <div class="col-2">
+        <lc-readonly-label-value label="Regulatory Compliance Code"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.regulatoryComplianceCodeRef?.name"></lc-readonly-label-value>
+      </div>
+      <div class="col-4">
+        <lc-readonly-label-value label="Regulatory Paragraph Text"
+                                 [value]="maintenanceProcedureService.currentMaintenanceProcedure.regulatoryParagraphText"></lc-readonly-label-value>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card" *ngIf="editMode || maintenanceProcedureService.newMaintenanceProcedure">
+  <div class="card-header lc-card-header">
+    <span class="h5 lc-card-header-text">Edit Details</span>
+    <ng-container *ngIf="canEdit">
+      <div class="float-right" *ngIf="!maintenanceProcedureService.newMaintenanceProcedure">
+        <lc-button type="save"
+                   buttonId="saveProcedureHeaderButton"
+                   ariaLabel="Save Maintenance Procedure Details"
+                   (click)="saveProcedureHeader()"></lc-button>
+        <lc-button buttonId="cancelEditMaintenanceProcedureDetailButton" type="cancel"
+                   ariaLabel="Cancel Maintenance Procedure Detail Edit"
+                   (click)="cancelEditMaintenanceProcedureDetail()"></lc-button>
+      </div>
+    </ng-container>
+  </div>
+  <div class="card-body">
+    <form #procedureDetailForm="ngForm" id="procedureDetailForm" name="procedureDetailForm">
+      <div class="row">
+        <div class="col-3">
+          <div class="form-group" *ngIf="!hasSchedules">
+            <lc-text-input-button-interactive
+              inputId="procedureIdentifier"
+              name="procedureIdentifier"
+              [isRequired]="true"
+              label="Procedure Identifier"
+              [(ngModel)]="maintenanceProcedureService.editProcedure.procedureIdentifier"
+              [buttonIcon]="'fas fa-lg fa-search'"
+              [charLimit]="4000"
+              buttonTooltip="Verify the Procedure Identifier is unique"
+              buttonPosition="right"
+              buttonStyleClasses="btn btn-primary"
+              (buttonClick)="verifyProcedureIdentifier(maintenanceProcedureService.editProcedure.procedureIdentifier)">
+            </lc-text-input-button-interactive>
+          </div>
+          <div class="form-group" *ngIf="hasSchedules">
+            <span class="info-hover-text"
+                  popover="Cannot edit Procedure Identifier. This Procedure has Schedule(s) associated with it."
+                  triggers="mouseenter:mouseleave"
+                  container="body"
+                  placement="top">
+              <lc-text-input-button-interactive
+                inputId="procedureIdentifier"
+                name="procedureIdentifier"
+                [isRequired]="true"
+                isReadOnly="true"
+                label="Procedure Identifier"
+                [(ngModel)]="maintenanceProcedureService.editProcedure.procedureIdentifier"
+                [buttonIcon]="'fas fa-lg fa-search'"
+                [charLimit]="4000"
+                buttonTooltip="Verify the Procedure Identifier is unique"
+                buttonPosition="right"
+                buttonStyleClasses="btn btn-primary">
+              </lc-text-input-button-interactive>
+            </span>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group" *ngIf="!hasSchedules">
+            <lc-select-input inputId="procedureType"
+                             label="Procedure Type"
+                             name="procedureType"
+                             title="Select a Procedure Type from the dropdown list. This is a required field."
+                             [isRequired]="true"
+                             [options]="procedureTypeOptions"
+                             [optionsAsValueAndText]="true"
+                             [(ngModel)]="maintenanceProcedureService.editProcedure.procedureType"
+                             (valueChange)="handleProcedureTypeChange($event)">
+            </lc-select-input>
+          </div>
+          <div class="form-group" *ngIf="hasSchedules">
+            <span class="info-hover-text"
+                  popover="Cannot edit Procedure Type. This Procedure has Schedule(s) associated with it."
+                  triggers="mouseenter:mouseleave"
+                  container="body"
+                  placement="top">
+            <lc-text-input label="Procedure Type"
+                           inputId="editProcedureType"
+                           [lcValue]="maintenanceProcedureService.editProcedure.procedureType"
+                           [isReadOnly]="true"
+                           [isRequired]=true></lc-text-input>
+            </span>
+          </div>
+        </div>
+        <div class="col-7">
+          <div class="form-group"
+               *ngIf="(!hasSchedules && (maintenanceProcedureService.editProcedure.procedureType !== 'Regulatory Compliance'))">
+            <lc-dropdown inputId="nomenclatures"
+                         name="nomenclatures"
+                         bindLabel="optionValue"
+                         loadingText="Loading ..."
+                         label="Nomenclature"
+                         placeHolder="Select Nomenclatures ..."
+                         [options]="nomenclatureOptions"
+                         [isRequired]="maintenanceProcedureService.editProcedure.procedureType !== 'Regulatory Compliance'"
+                         [multiple]="false"
+                         [closeOnSelect]="true"
+                         [loading]="loadingNomenclatureOptions"
+                         [addTag]="false"
+                         [hideLabel]="false"
+                         [virtualScroll]="true"
+                         [searchUntilTermFound]="true"
+                         [(ngModel)]="maintenanceProcedureService.nomenclatureSearchInput"
+                         (valueChange)="setNomenclature($event);"></lc-dropdown>
+          </div>
+          <div class="form-group"
+               *ngIf="(hasSchedules && (maintenanceProcedureService.editProcedure.procedureType !== 'Regulatory Compliance'))">
+            <span class="info-hover-text"
+                  popover="Cannot edit Nomenclature. This Procedure has Schedule(s) associated with it."
+                  triggers="mouseenter:mouseleave"
+                  container="body"
+                  placement="top">
+            <lc-text-input label="Nomenclature"
+                           inputId="editNomenclature"
+                           [lcValue]="maintenanceProcedureService.editProcedure.nomenclatureRef?.nomenclatureText"
+                           [isReadOnly]="true"
+                           [isRequired]="maintenanceProcedureService.editProcedure.procedureType !== 'Regulatory Compliance'"></lc-text-input>
+            </span>
+          </div>
+          <div class="form-group"
+               *ngIf="(maintenanceProcedureService.editProcedure.procedureType === 'Regulatory Compliance')">
+            <span class="info-hover-text"
+                  popover="Nomenclature is not applicable for Regulatory Compliance Procedures"
+                  triggers="mouseenter:mouseleave"
+                  container="body"
+                  placement="top">
+            <lc-text-input label="Nomenclature"
+                           inputId=""
+                           [lcValue]=""
+                           [isReadOnly]="true"></lc-text-input>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-2">
+          <lc-readonly-label-value label="Facility System"
+                                   [value]="maintenanceProcedureService.editProcedure.facilitySystemRef?.description"></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Facility Subsystem"
+                                   [value]="maintenanceProcedureService.editProcedure.facilitySubsystemRef?.description"></lc-readonly-label-value>
+        </div>
+        <div class="col-2">
+          <lc-readonly-label-value label="Assembly Category"
+                                   [value]="maintenanceProcedureService.editProcedure.assemblyCategoryRef?.description"></lc-readonly-label-value>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-2">
+          <div class="form-group" *ngIf="!hasSchedules">
+            <lc-select-input inputId="frequency"
+                             name="frequency"
+                             label="Frequency"
+                             [options]="frequencyRefOptions"
+                             [optionsAsValueAndText]="true"
+                             [(ngModel)]="maintenanceProcedureService.selectedFrequencyRefId"
+                             (valueChange)="onFrequencyChange($event)"
+                             [isRequired]="true"></lc-select-input>
+          </div>
+          <div class="form-group" *ngIf="hasSchedules">
+            <span class="info-hover-text"
+                  popover="Cannot edit Frequency. This Procedure has Schedule(s) associated with it."
+                  triggers="mouseenter:mouseleave"
+                  container="body"
+                  placement="top">
+            <lc-select-input inputId="frequency"
+                             name="frequency"
+                             label="Frequency"
+                             [isDisabled]="true"
+                             [options]="frequencyRefOptions"
+                             [optionsAsValueAndText]="true"
+                             [(ngModel)]="maintenanceProcedureService.selectedFrequencyRefId"></lc-select-input>
+            </span>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group" *ngIf="!hasSchedules">
+            <lc-select-input inputId="skill"
+                             name="skill"
+                             label="Shop"
+                             (ngModelChange)="onSkillChange($event)"
+                             [isRequired]="true"
+                             [options]="skillsRefOptions"
+                             [optionsAsValueAndText]="true"
+                             [(ngModel)]="maintenanceProcedureService.selectedSkillRefId">
+            </lc-select-input>
+          </div>
+          <div class="form-group" *ngIf="hasSchedules">
+            <span class="info-hover-text"
+                  popover="Cannot edit Shop. This Procedure has Schedule(s) associated with it."
+                  triggers="mouseenter:mouseleave"
+                  container="body"
+                  placement="top">
+              <lc-select-input inputId="skill"
+                               name="skill"
+                               label="Shop"
+                               [isRequired]="true"
+                               [isDisabled]="true"
+                               [options]="skillsRefOptions"
+                               [optionsAsValueAndText]="true"
+                               [(ngModel)]="maintenanceProcedureService.selectedSkillRefId">
+              </lc-select-input>
+            </span>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-number-input-no-arrows label="Estimated Labor Hours"
+                             inputId="editLaborHours"
+                             name="editLaborHours"
+                             [minimumValue]="0.01"
+                             [maximumValue]="999.99"
+                             [isRequired]="true"
+                             [(ngModel)]="maintenanceProcedureService.editProcedure.estimatedLaborHours"></lc-number-input-no-arrows>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-currency-input label="Estimated Material Cost"
+                               inputId="editMaterialCost"
+                               name="editMaterialCost"
+                               [min]="0.00"
+                               [max]="99999.99"
+                               [(ngModel)]="maintenanceProcedureService.editProcedure.estimatedMaterialCost"></lc-currency-input>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-2">
+          <div class="form-group">
+            <lc-text-input label="Maintenance Driver Agency"
+                           inputId="maintenanceDriverAgencyId"
+                           name="maintenanceDriverAgencyId"
+                           [(ngModel)]="maintenanceProcedureService.editProcedure.maintDriverAgency"></lc-text-input>
+            <lc-data-replacement *ngIf="maintenanceProcedureService.clonedProcedure"
+                                 label="Use Authoritative"
+                                 [isVisible]="clonedProcedureExists()"
+                                 (click)="setMaintDriverAgency()"
+                                 [popoverText]="maintenanceProcedureService.clonedProcedure.maintDriverAgency"></lc-data-replacement>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-text-input label="Maintenance Driver Reference and Year"
+                           inputId="maintenanceDriverId"
+                           name="maintenanceDriverId"
+                           [(ngModel)]="maintenanceProcedureService.editProcedure.maintDriver"></lc-text-input>
+            <lc-data-replacement *ngIf="maintenanceProcedureService.clonedProcedure"
+                                 label="Use Authoritative"
+                                 [isVisible]="clonedProcedureExists()"
+                                 (click)="setMaintDriver()"
+                                 [popoverText]="maintenanceProcedureService.clonedProcedure.maintDriver"></lc-data-replacement>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-text-input label="Maintenance Driver Paragraph"
+                           inputId="maintenanceDriverTextId"
+                           name="maintenanceDriverTextId"
+                           [(ngModel)]="maintenanceProcedureService.editProcedure.maintDriverPara"></lc-text-input>
+            <lc-data-replacement *ngIf="maintenanceProcedureService.clonedProcedure"
+                                 label="Use Authoritative"
+                                 [isVisible]="clonedProcedureExists()"
+                                 (click)="setMaintDriverPara()"
+                                 [popoverText]="maintenanceProcedureService.clonedProcedure.maintDriverPara"></lc-data-replacement>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-text-input label="Accreditation Agency Name"
+                           inputId="agencyNameId"
+                           name="agencyNameId"
+                           [(ngModel)]="maintenanceProcedureService.editProcedure.agencyName"></lc-text-input>
+            <lc-data-replacement *ngIf="maintenanceProcedureService.clonedProcedure"
+                                 label="Use Authoritative"
+                                 [isVisible]="clonedProcedureExists()"
+                                 (click)="setAgencyName()"
+                                 [popoverText]="maintenanceProcedureService.clonedProcedure.agencyName"></lc-data-replacement>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-text-input label="Accreditation Reference"
+                           inputId="accreditationReferenceId"
+                           name="accreditationReferenceId"
+                           [(ngModel)]="maintenanceProcedureService.editProcedure.accreditationReference"></lc-text-input>
+            <lc-data-replacement *ngIf="maintenanceProcedureService.clonedProcedure"
+                                 label="Use Authoritative"
+                                 [isVisible]="clonedProcedureExists()"
+                                 (click)="setAccreditationReference()"
+                                 [popoverText]="maintenanceProcedureService.clonedProcedure.accreditationReference"></lc-data-replacement>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-text-input label="Accreditation Paragraph"
+                           inputId="accreditationParagraph"
+                           name="accreditationParagraph"
+                           [(ngModel)]="maintenanceProcedureService.editProcedure.accreditationParagraph"></lc-text-input>
+            <lc-data-replacement *ngIf="maintenanceProcedureService.clonedProcedure"
+                                 label="Use Authoritative"
+                                 [isVisible]="clonedProcedureExists()"
+                                 (click)="setAccreditationParagraph()"
+                                 [popoverText]="maintenanceProcedureService.clonedProcedure.accreditationParagraph"></lc-data-replacement>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-2">
+          <div class="form-group">
+            <lc-dropdown name="occupancyType"
+                         inputId="occupancyType"
+                         label="Occupancy Type"
+                         placeHolder="Select Occupancy Type(s)..."
+                         loadingText="Loading..."
+                         [isRequired]="false"
+                         [options]="eProcedureOccupancyTypeOptions"
+                         [multiple]="true"
+                         [virtualScroll]="true"
+                         [closeOnSelect]="false"
+                         [(ngModel)]="maintenanceProcedureService.selectedEProcedureOccupancyTypes">
+            </lc-dropdown>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-text-input label="Service-Specific Maintenance"
+                           inputId="serviceSpecificMaint"
+                           name="serviceSpecificMaint"
+                           [(ngModel)]="maintenanceProcedureService.editProcedure.serviceSpecificMaint">
+            </lc-text-input>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-text-input inputId="ambulatoryParagraph"
+                           name="ambulatoryParagraph"
+                           label="Ambulatory Paragraph"
+                           [(ngModel)]="maintenanceProcedureService.editProcedure.ambulatoryParagraph"></lc-text-input>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-text-input inputId="ambulatoryReference"
+                           name="ambulatoryReference"
+                           label="Ambulatory Reference"
+                           [(ngModel)]="maintenanceProcedureService.editProcedure.ambulatoryReference"></lc-text-input>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-text-input label="Regulatory Paragraph Number"
+                           inputId="regulatoryParagraphNumber"
+                           name="regulatoryParagraphNumber"
+                           [(ngModel)]="maintenanceProcedureService.editProcedure.regulatoryParagraphNumber">
+            </lc-text-input>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-2">
+          <div class="form-group">
+            <lc-select-input inputId="itemRecipient"
+                             label="Item Recipient"
+                             name="itemRecipient"
+                             title="Select a Item Recipient from the dropdown list."
+                             [isRequired]="maintenanceProcedureService.editProcedure.procedureType === 'Regulatory Compliance'"
+                             [options]="itemRecipientOptions"
+                             [optionsAsValueAndText]="true"
+                             (valueChange)="itemRecipientValueChanged($event);"
+                             [(ngModel)]="maintenanceProcedureService.editProcedure.itemRecipient">
+            </lc-select-input>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-select-input inputId="regulatoryComplianceSubject"
+                             label="Regulatory Compliance Subject"
+                             name="regulatoryComplianceSubject"
+                             title="Select a Regulatory Compliance Subject from the dropdown list."
+                             [isRequired]="maintenanceProcedureService.editProcedure.procedureType === 'Regulatory Compliance'"
+                             [options]="regulatoryComplianceSubjectOptions"
+                             [optionsAsValueAndText]="true"
+                             (valueChange)="regulatoryComplianceSubjectValueChanged($event);"
+                             [(ngModel)]="maintenanceProcedureService.editProcedure.regulatoryComplianceSubject">
+            </lc-select-input>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-select-input inputId="regulatoryComplianceActionRef"
+                             label="Regulatory Compliance Action"
+                             name="regulatoryComplianceActionRef"
+                             title="Select a Regulatory Compliance Action from the dropdown list. This is a required field."
+                             [isRequired]="maintenanceProcedureService.editProcedure.procedureType === 'Regulatory Compliance'"
+                             [options]="regulatoryComplianceActionOptions"
+                             [optionsAsValueAndText]="true"
+                             (valueChange)="regulatoryComplianceActionValueChanged($event);"
+                             [(ngModel)]="maintenanceProcedureService.editProcedure.regulatoryComplianceActionRef.id">
+            </lc-select-input>
+          </div>
+        </div>
+        <div class="col-2">
+          <div class="form-group">
+            <lc-select-input inputId="regulatoryComplianceCodeRef"
+                             label="Regulatory Compliance Code"
+                             name="regulatoryComplianceCodeRef"
+                             title="Select a Regulatory Compliance Code from the dropdown list. This is a required field."
+                             [isRequired]="maintenanceProcedureService.editProcedure.procedureType === 'Regulatory Compliance'"
+                             [options]="regulatoryComplianceCodeOptions"
+                             [optionsAsValueAndText]="true"
+                             (valueChange)="regulatoryComplianceCodeValueChanged($event);"
+                             [(ngModel)]="maintenanceProcedureService.editProcedure.regulatoryComplianceCodeRef.id">
+            </lc-select-input>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="form-group">
+            <lc-text-area-input inputId="regulatoryParagraphText" name="regulatoryParagraphText"
+                                label="Regulatory Paragraph Text"
+                                [hideLabel]="false"
+                                [rows]="1"
+                                [(ngModel)]="maintenanceProcedureService.editProcedure.regulatoryParagraphText">
+            </lc-text-area-input>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
