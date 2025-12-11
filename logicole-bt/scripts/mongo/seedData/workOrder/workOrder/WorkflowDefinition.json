@@ -1,0 +1,1218 @@
+{
+	"_id": {
+		"$oid": "60a7deea15d7bdca8deed7cb"
+	},
+	"name": "StandardMedicalEquipmentWorkOrder",
+	"microservice": "MedicalEquipmentWorkOrder",
+	"isCurrent": true,
+	"organizationRefs": [],
+	"version": "1.0",
+	"holdProcessor": "",
+	"steps": [
+		{
+			"name": "Submitted",
+			"position": 0,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Unassign",
+					"roles": [],
+					"actionValidatorCdiName": "MedicalEquipmentWorkOrderUnassignValidator",
+					"actionProcessorCdiName": "",
+					"apiEndpointName": "unassign",
+					"nextStepPosition": 0,
+					"actionOverrideName": "",
+					"message": "Unassigned",
+					"element": "medical-work-orders-workflow-unassign",
+					"isVisible": false,
+					"type": "SUCCESS"
+				},
+				{
+					"name": "Assign",
+					"roles": [],
+					"actionValidatorCdiName": "MedicalEquipmentWorkOrderAssignValidator",
+					"actionProcessorCdiName": "",
+					"apiEndpointName": "assign",
+					"nextStepPosition": 0,
+					"actionOverrideName": "",
+					"message": "Assigned",
+					"element": "medical-work-orders-workflow-assign",
+					"isVisible": false,
+					"type": "SUCCESS"
+				},
+				{
+					"name": "Set Work In Progress",
+					"roles": [],
+					"actionValidatorCdiName": "MedicalEquipmentWorkOrderInProgressValidator",
+					"actionProcessorCdiName": "",
+					"actionVisibilityCdiName": "MedicalEquipmentWorkOrderInProgressVisibilityRule",
+					"apiEndpointName": "setWorkInProgress",
+					"nextStepPosition": 1,
+					"actionOverrideName": "",
+					"message": "In Progress",
+					"element": "medical-work-orders-workflow-setInProgress",
+					"type": "SUCCESS"
+				}
+			],
+			"stepExitValidatorCdiName": null
+		},
+		{
+			"name": "In Progress",
+			"position": 1,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Complete",
+					"roles": [],
+					"actionValidatorCdiName": "",
+					"actionProcessorCdiName": "",
+					"apiEndpointName": "complete",
+					"nextStepPosition": 2,
+					"actionOverrideName": "",
+					"message": "Complete",
+					"type": "SUCCESS",
+					"isDefault": true,
+					"element": "medical-work-orders-workflow-complete"
+				}
+			]
+		},
+		{
+			"name": "Complete",
+			"position": 2,
+			"isEndOfWorkflow": true,
+			"workflowActions": [
+				{
+					"name": "Close",
+					"roles": [],
+					"actionValidatorCdiName": "",
+					"actionProcessorCdiName": "",
+					"apiEndpointName": "",
+					"nextStepPosition": 2,
+					"actionOverrideName": "",
+					"message": "Closed",
+					"type": "SUCCESS",
+					"isDefault": true,
+					"isVisible": false
+				}
+			]
+		}
+	]
+}
+{
+	"_id": {
+		"$oid": "60240acf89133986516d371d"
+	},
+	"name": "StandardServiceRequest",
+	"microservice": "WorkOrder",
+	"isCurrent": true,
+	"organizationRefs": [],
+	"version": "1.0",
+	"holdProcessor": "AssetWorkOrderHoldProcessor",
+	"steps": [
+		{
+			"name": "Submitted",
+			"position": 0,
+			"isEndOfWorkflow": false,
+			"workflowActions": [
+				{
+					"name": "Approve Work",
+					"roles": [],
+					"actionValidatorCdiName": "AssetServiceRequestApproveRequestValidator",
+					"apiEndpointName": "approveRequest",
+					"nextStepPosition": 1,
+					"actionOverrideName": "AssetInProgressActionOverride",
+					"type": "SUCCESS",
+					"message": "Service Request Approved",
+					"element": "work-orders-workflow-approve-request",
+					"icon": "fa fa-check"
+				},
+				{
+					"name": "Request Cancel",
+					"roles": [],
+					"apiEndpointName": "requestCancel",
+					"nextStepPosition": 0,
+					"type": "SUCCESS",
+					"message": "Cancellation Sent",
+					"element": "work-orders-workflow-request-cancel",
+					"icon": "fa fa-external-link-alt",
+					"actionValidatorCdiName": "AssetServiceRequestRequestCancelValidator",
+					"actionProcessorCdiName": "AssetServiceRequestRequestCancelProcessor",
+					"isVisible": false
+				},
+				{
+					"name": "Cancel Work",
+					"roles": [],
+					"apiEndpointName": "approveCancel",
+					"type": "SUCCESS",
+					"message": "Cancellation Approved",
+					"element": "work-orders-workflow-approve-cancel",
+					"nextStepPosition": 5,
+					"icon": "fa fa-times",
+					"actionValidatorCdiName": "AssetServiceRequestApproveCancelValidator",
+					"actionProcessorCdiName": "AssetServiceRequestCancelProcessor",
+					"actionVisibilityCdiName": "AssetServiceRequestApproveCancelVisibilityRule"
+				},
+				{
+					"name": "Cancel Service Request",
+					"roles": [],
+					"actionProcessorCdiName": "AssetServiceRequestCancelProcessor",
+					"apiEndpointName": "cancelServiceRequest",
+					"type": "SUCCESS",
+					"message": "Service Request Cancelled",
+					"element": "work-orders-workflow-cancel-service-request",
+					"nextStepPosition": 5,
+					"icon": "fa fa-times",
+					"actionVisibilityCdiName": "AssetServiceRequestCancelServiceRequestVisibilityRule",
+					"actionValidatorCdiName": "AssetServiceRequestCancelServiceRequestValidator"
+				}
+			],
+			"stepExitValidatorCdiName": null
+		},
+		{
+			"name": "In Progress",
+			"position": 1,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Assign",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderAssignValidator",
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "assign",
+					"nextStepPosition": 1,
+					"message": "Assigned",
+					"icon": "fas fa-user",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-assign"
+				},
+				{
+					"name": "Send for Approval",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "sendForApproval",
+					"nextStepPosition": 1,
+					"message": "Awaiting Approval",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-for-approval"
+				},
+				{
+					"name": "Approve",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "approve",
+					"nextStepPosition": 1,
+					"message": "Approved",
+					"icon": "fa fa-thumbs-up",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-approved"
+				},
+				{
+					"name": "Send for Funds Approval",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "sendForFundsApproval",
+					"nextStepPosition": 1,
+					"message": "Awaiting for Funds Approval",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-for-funds-approval"
+				},
+				{
+					"name": "Funds Approved",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "fundsApproved",
+					"nextStepPosition": 1,
+					"message": "Funds Approved",
+					"icon": "fa fa-dollar-sign",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-funds-approved"
+				},
+				{
+					"name": "Send for Validation",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "sendForValidation",
+					"nextStepPosition": 1,
+					"message": "Awaiting Validation",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-awaiting-validation"
+				},
+				{
+					"name": "Validated",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "validated",
+					"nextStepPosition": 1,
+					"message": "Validate",
+					"icon": "fa fa-check",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-validated"
+				},
+				{
+					"name": "Send for Review",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderSendForReviewValidator",
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "sendForReview",
+					"nextStepPosition": 2,
+					"message": "Sent for Review",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-review",
+					"isDefault": true
+				},
+				{
+					"name": "Elevate Priority",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderElevatePriorityValidator",
+					"actionProcessorCdiName": "AssetWorkOrderElevatePriorityProcessor",
+					"actionVisibilityCdiName": "AssetWorkOrderElevatePriorityVisibilityRule",
+					"apiEndpointName": "elevatePriority",
+					"nextStepPosition": 1,
+					"message": "Elevate Priority",
+					"icon": "fa fa-arrow-alt-circle-up",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-priority"
+				},
+				{
+					"name": "Downgrade Priority",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderDowngradePriorityValidator",
+					"actionProcessorCdiName": "AssetWorkOrderDowngradePriorityProcessor",
+					"actionVisibilityCdiName": "AssetWorkOrderDowngradePriorityVisibilityRule",
+					"apiEndpointName": "downgradePriority",
+					"nextStepPosition": 1,
+					"message": "Downgrade Priority",
+					"icon": "fa fa-arrow-alt-circle-down",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-priority"
+				},
+				{
+					"name": "Awaiting Parts",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setAwaitingParts",
+					"nextStepPosition": 1,
+					"message": "Awaiting Parts",
+					"icon": "fa fa-business-time",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-awaiting-parts"
+				},
+				{
+					"name": "Parts Received",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setPartsReceived",
+					"nextStepPosition": 1,
+					"message": "Parts Received",
+					"icon": "fa fa-box-open",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-parts-received"
+				},
+				{
+					"name": "Parts Cancelled",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setPartsCancelled",
+					"nextStepPosition": 1,
+					"message": "Parts Cancelled",
+					"icon": "fa fa-times",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-parts-cancelled"
+				},
+				{
+					"name": "Preventative Maintenance Deferred",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setPreventativeMaintenanceDeferred",
+					"nextStepPosition": 1,
+					"message": "Preventive Maintenance Deferred",
+					"icon": "fa fa-arrow-right",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-preventative-maintenance-deferred"
+				},
+				{
+					"name": "Unable To Locate",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setUnableToLocate",
+					"nextStepPosition": 1,
+					"message": "Unable to Locate",
+					"icon": "fa fa-question",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-unable-to-locate"
+				},
+				{
+					"name": "Send to Work Control",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setSendToWorkControl",
+					"nextStepPosition": 1,
+					"message": "Awaiting Work Control",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-to-work-control"
+				},
+				{
+					"name": "Send For Scheduling",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setSendForScheduling",
+					"nextStepPosition": 1,
+					"message": "Awaiting Schedule",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-for-scheduling"
+				},
+				{
+					"name": "Send For Service Order",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setSendForServiceOrder",
+					"nextStepPosition": 1,
+					"message": "Awaiting Service Order",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-for-service-order"
+				},
+				{
+					"name": "Send For Contract Agency Approval",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setSendForContractAgencyApproval",
+					"nextStepPosition": 1,
+					"message": "Awaiting Contract Agency Approval",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-for-contract-agency-approval"
+				},
+				{
+					"name": "Notice To Proceed",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setNoticeToProceed",
+					"nextStepPosition": 1,
+					"message": "Notice to Proceed",
+					"icon": "fa fa-check",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-notice-to-proceed"
+				},
+				{
+					"name": "Rework",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setRework",
+					"nextStepPosition": 1,
+					"message": "Reject and Rework",
+					"icon": "fa fa-reply",
+					"type": "SUCCESS",
+					"element": "work-orders-rework",
+					"isVisible": true
+				}
+			],
+			"stepExitValidatorCdiName": null
+		},
+		{
+			"name": "Review",
+			"position": 2,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Cancel",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderCancelValidator",
+					"actionProcessorCdiName": "AssetWorkOrderCancelProcessor",
+					"apiEndpointName": "cancel",
+					"nextStepPosition": 5,
+					"icon": "fa fa-times",
+					"message": "Cancelled",
+					"type": "CANCEL",
+					"element": "work-orders-workflow-cancel"
+				},
+				{
+					"name": "Complete",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderCompleteValidator",
+					"actionProcessorCdiName": "AssetWorkOrderCompleteProcessor",
+					"apiEndpointName": "complete",
+					"nextStepPosition": 3,
+					"icon": "fa fa-check",
+					"message": "Completed",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-complete"
+				},
+				{
+					"name": "Convert to Requirement",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderConvertToRequirementValidator",
+					"actionProcessorCdiName": "AssetWorkOrderConvertToRequirementProcessor",
+					"actionVisibilityCdiName": "AssetWorkOrderConvertToRequirementVisibilityRule",
+					"apiEndpointName": "convertToRequirement",
+					"nextStepPosition": 5,
+					"icon": "fa fa-random",
+					"message": "Converted to Requirement",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-convert-to-requirement"
+				},
+				{
+					"name": "Assign to Project",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderAssignToProjectValidator",
+					"actionProcessorCdiName": "AssetWorkOrderAssignToProjectProcessor",
+					"apiEndpointName": "assignToProject",
+					"nextStepPosition": 5,
+					"icon": "fa fa-external-link-alt",
+					"message": "Assigned to Project",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-assign-to-project"
+				}
+			]
+		},
+		{
+			"name": "Quality Control",
+			"position": 3,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Pass",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityControlPassValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityControlPassProcessor",
+					"apiEndpointName": "passQualityControl",
+					"nextStepPosition": 4,
+					"icon": "fa fa-check",
+					"message": "QC Passed",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-quality-control-pass"
+				},
+				{
+					"name": "Fail",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityControlFailValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityControlFailProcessor",
+					"apiEndpointName": "failQualityControl",
+					"nextStepPosition": 1,
+					"icon": "fa fa-times",
+					"message": "QC Failed",
+					"type": "ERROR",
+					"actionOverrideName": "AssetQaQcActionOverride",
+					"element": "work-orders-workflow-quality-control-fail",
+					"addStateProperties": [
+						"Quality Control Rework"
+					]
+				},
+				{
+					"name": "Not Performed",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityControlNotPerformedValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityControlNotPerformedProcessor",
+					"apiEndpointName": "markQualityControlAsNotPerformed",
+					"nextStepPosition": 4,
+					"icon": "fa fa-circle",
+					"message": "QC Not Performed",
+					"type": "CANCEL",
+					"element": "work-orders-workflow-quality-control-not-performed"
+				},
+				{
+					"name": "Not Required",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityControlNotRequiredValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityControlNotRequiredProcessor",
+					"apiEndpointName": "markQualityControlAsNotRequired",
+					"nextStepPosition": 4,
+					"icon": "fa fa-check-circle",
+					"message": "QC Not Required",
+					"type": "CANCEL",
+					"element": "work-orders-workflow-quality-control-not-required",
+					"isVisible": false
+				}
+			]
+		},
+		{
+			"name": "Quality Assurance",
+			"position": 4,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Pass",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityAssurancePassValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityAssurancePassProcessor",
+					"apiEndpointName": "passQualityAssurance",
+					"nextStepPosition": 5,
+					"icon": "fa fa-check",
+					"message": "QA Passed",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-quality-assurance-pass"
+				},
+				{
+					"name": "Fail",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityAssuranceFailValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityAssuranceFailProcessor",
+					"apiEndpointName": "failQualityAssurance",
+					"nextStepPosition": 1,
+					"icon": "fa fa-times",
+					"message": "QA Failed",
+					"type": "ERROR",
+					"element": "work-orders-workflow-quality-assurance-fail",
+					"actionOverrideName": "AssetQaQcActionOverride",
+					"addStateProperties": [
+						"Quality Assurance Rework"
+					]
+				},
+				{
+					"name": "Not Performed",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityAssuranceNotPerformedValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityAssuranceNotPerformedProcessor",
+					"apiEndpointName": "markQualityAssuranceAsNotPerformed",
+					"nextStepPosition": 5,
+					"icon": "fa fa-circle",
+					"message": "QA Not Performed",
+					"type": "CANCEL",
+					"element": "work-orders-workflow-quality-assurance-not-performed"
+				},
+				{
+					"name": "Not Required",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityAssuranceNotRequiredValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityAssuranceNotRequiredProcessor",
+					"apiEndpointName": "markQualityAssuranceAsNotRequired",
+					"nextStepPosition": 5,
+					"icon": "fa fa-check-circle",
+					"message": "QA Not Required",
+					"type": "CANCEL",
+					"element": "work-orders-workflow-quality-assurance-not-required",
+					"isVisible": false
+				}
+			]
+		},
+		{
+			"name": "Final Acceptance",
+			"position": 5,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Accept",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderAcceptValidator",
+					"actionProcessorCdiName": "AssetWorkOrderAcceptProcessor",
+					"apiEndpointName": "accept",
+					"nextStepPosition": 6,
+					"icon": "fa fa-thumbs-up",
+					"message": "Accepted",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-accept"
+				},
+				{
+					"name": "Reject",
+					"roles": [],
+					"actionValidatorCdiName": "AssetServiceRequestRejectValidator",
+					"actionProcessorCdiName": "AssetWorkOrderRejectProcessor",
+					"actionVisibilityCdiName": "AssetServiceRequestRejectVisibilityRule",
+					"apiEndpointName": "reject",
+					"nextStepPosition": 1,
+					"icon": "fa fa-thumbs-down",
+					"message": "Rejected",
+					"type": "ERROR",
+					"element": "work-orders-workflow-reject",
+					"actionOverrideName": "AssetFinalAccpetanceActionOverride",
+					"addStateProperties": [
+						"Final Acceptance Rework"
+					]
+				}
+			],
+			"stepExitValidatorCdiName": null
+		},
+		{
+			"name": "Closed",
+			"position": 6,
+			"isEndOfWorkflow": true,
+			"workflowActions": [],
+			"stepExitValidatorCdiName": null
+		}
+	]
+}
+{
+	"_id": {
+		"$oid": "5e8b4446a1ef550b11e88ee1"
+	},
+	"name": "StandardWorkOrder",
+	"microservice": "WorkOrder",
+	"isCurrent": true,
+	"organizationRefs": [],
+	"version": "1.0",
+	"holdProcessor": "AssetWorkOrderHoldProcessor",
+	"steps": [
+		{
+			"name": "Scheduled",
+			"position": 0,
+			"isEndOfWorkflow": false,
+			"workflowActions": [
+				{
+					"name": "Open",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderOpenValidator",
+					"actionProcessorCdiName": "AssetWorkOrderOpenProcessor",
+					"apiEndpointName": "open",
+					"nextStepPosition": 1,
+					"actionOverrideName": "AssetInProgressActionOverride",
+					"type": "SUCCESS",
+					"message": "Opened"
+				},
+				{
+					"name": "Defer",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderDeferValidator",
+					"actionProcessorCdiName": "AssetWorkOrderDeferProcessor",
+					"apiEndpointName": "defer",
+					"nextStepPosition": 0,
+					"message": "Deferred",
+					"element": "work-orders-workflow-defer"
+				},
+				{
+					"name": "Un-Defer",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderUnDeferValidator",
+					"actionProcessorCdiName": "AssetWorkOrderUnDeferProcessor",
+					"apiEndpointName": "unDefer",
+					"element": "work-orders-workflow-un-defer",
+					"nextStepPosition": 0
+				}
+			],
+			"stepExitValidatorCdiName": null
+		},
+		{
+			"name": "In Progress",
+			"position": 1,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Assign",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderAssignValidator",
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "assign",
+					"nextStepPosition": 1,
+					"message": "Assigned",
+					"icon": "fas fa-user",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-assign"
+				},
+				{
+					"name": "Assign to Project",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderAssignToProjectValidator",
+					"actionProcessorCdiName": "AssetWorkOrderAssignToProjectProcessor",
+					"apiEndpointName": "assignToProject",
+					"nextStepPosition": 5,
+					"icon": "fa fa-external-link-alt",
+					"message": "Assigned to Project",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-assign-to-project"
+				},
+				{
+					"name": "Send for Approval",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "sendForApproval",
+					"nextStepPosition": 1,
+					"message": "Awaiting Approval",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-for-approval"
+				},
+				{
+					"name": "Approve",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "approve",
+					"nextStepPosition": 1,
+					"message": "Approved",
+					"icon": "fa fa-thumbs-up",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-approved"
+				},
+				{
+					"name": "Send for Funds Approval",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "sendForFundsApproval",
+					"nextStepPosition": 1,
+					"message": "Awaiting for Funds Approval",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-for-funds-approval"
+				},
+				{
+					"name": "Funds Approved",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "fundsApproved",
+					"nextStepPosition": 1,
+					"message": "Funds Approved",
+					"icon": "fa fa-dollar-sign",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-funds-approved"
+				},
+				{
+					"name": "Send for Validation",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "sendForValidation",
+					"nextStepPosition": 1,
+					"message": "Awaiting Validation",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-awaiting-validation"
+				},
+				{
+					"name": "Validated",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "validated",
+					"nextStepPosition": 1,
+					"message": "Validate",
+					"icon": "fa fa-check",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-validated"
+				},
+				{
+					"name": "Send for Review",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderSendForReviewValidator",
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "sendForReview",
+					"nextStepPosition": 2,
+					"message": "Sent for Review",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-review",
+					"isDefault": true
+				},
+				{
+					"name": "Elevate Priority",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderElevatePriorityValidator",
+					"actionProcessorCdiName": "AssetWorkOrderElevatePriorityProcessor",
+					"actionVisibilityCdiName": "AssetWorkOrderElevatePriorityVisibilityRule",
+					"apiEndpointName": "elevatePriority",
+					"nextStepPosition": 1,
+					"message": "Elevate Priority",
+					"icon": "fa fa-arrow-alt-circle-up",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-priority"
+				},
+				{
+					"name": "Downgrade Priority",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderDowngradePriorityValidator",
+					"actionProcessorCdiName": "AssetWorkOrderDowngradePriorityProcessor",
+					"actionVisibilityCdiName": "AssetWorkOrderDowngradePriorityVisibilityRule",
+					"apiEndpointName": "downgradePriority",
+					"nextStepPosition": 1,
+					"message": "Downgrade Priority",
+					"icon": "fa fa-arrow-alt-circle-down",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-priority"
+				},
+				{
+					"name": "Awaiting Parts",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setAwaitingParts",
+					"nextStepPosition": 1,
+					"message": "Awaiting Parts",
+					"icon": "fa fa-business-time",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-awaiting-parts"
+				},
+				{
+					"name": "Parts Received",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setPartsReceived",
+					"nextStepPosition": 1,
+					"message": "Parts Received",
+					"icon": "fa fa-box-open",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-parts-received"
+				},
+				{
+					"name": "Parts Cancelled",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setPartsCancelled",
+					"nextStepPosition": 1,
+					"message": "Parts Cancelled",
+					"icon": "fa fa-times",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-parts-cancelled"
+				},
+				{
+					"name": "Preventative Maintenance Deferred",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setPreventativeMaintenanceDeferred",
+					"nextStepPosition": 1,
+					"message": "Preventive Maintenance Deferred",
+					"icon": "fa fa-arrow-right",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-preventative-maintenance-deferred"
+				},
+				{
+					"name": "Unable To Locate",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setUnableToLocate",
+					"nextStepPosition": 1,
+					"message": "Unable to Locate",
+					"icon": "fa fa-question",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-unable-to-locate"
+				},
+				{
+					"name": "Send to Work Control",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setSendToWorkControl",
+					"nextStepPosition": 1,
+					"message": "Awaiting Work Control",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-to-work-control"
+				},
+				{
+					"name": "Send For Scheduling",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setSendForScheduling",
+					"nextStepPosition": 1,
+					"message": "Awaiting Schedule",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-for-scheduling"
+				},
+				{
+					"name": "Send For Service Order",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setSendForServiceOrder",
+					"nextStepPosition": 1,
+					"message": "Awaiting Service Order",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-for-service-order"
+				},
+				{
+					"name": "Send For Contract Agency Approval",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setSendForContractAgencyApproval",
+					"nextStepPosition": 1,
+					"message": "Awaiting Contract Agency Approval",
+					"icon": "fa fa-external-link-alt",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-send-for-contract-agency-approval"
+				},
+				{
+					"name": "Notice To Proceed",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setNoticeToProceed",
+					"nextStepPosition": 1,
+					"message": "Notice to Proceed",
+					"icon": "fa fa-check",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-notice-to-proceed"
+				},
+				{
+					"name": "Rework",
+					"roles": [],
+					"actionValidatorCdiName": null,
+					"actionProcessorCdiName": null,
+					"apiEndpointName": "setRework",
+					"nextStepPosition": 1,
+					"message": "Reject and Rework",
+					"icon": "fa fa-reply",
+					"type": "SUCCESS",
+					"element": "work-orders-rework",
+					"isVisible": true
+				}
+			],
+			"stepExitValidatorCdiName": null
+		},
+		{
+			"name": "Review",
+			"position": 2,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Cancel",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderCancelValidator",
+					"actionProcessorCdiName": "AssetWorkOrderCancelProcessor",
+					"apiEndpointName": "cancel",
+					"nextStepPosition": 5,
+					"icon": "fa fa-times",
+					"message": "Cancelled",
+					"type": "CANCEL",
+					"element": "work-orders-workflow-cancel"
+				},
+				{
+					"name": "Complete",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderCompleteValidator",
+					"actionProcessorCdiName": "AssetWorkOrderCompleteProcessor",
+					"apiEndpointName": "complete",
+					"nextStepPosition": 3,
+					"icon": "fa fa-check",
+					"message": "Completed",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-complete",
+					"isDefault": true
+				},
+				{
+					"name": "Convert to Requirement",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderConvertToRequirementValidator",
+					"actionProcessorCdiName": "AssetWorkOrderConvertToRequirementProcessor",
+					"actionVisibilityCdiName": "AssetWorkOrderConvertToRequirementVisibilityRule",
+					"apiEndpointName": "convertToRequirement",
+					"nextStepPosition": 5,
+					"icon": "fa fa-random",
+					"message": "Converted to Requirement",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-convert-to-requirement"
+				},
+				{
+					"name": "Assign to Project",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderAssignToProjectValidator",
+					"actionProcessorCdiName": "AssetWorkOrderAssignToProjectProcessor",
+					"apiEndpointName": "assignToProject",
+					"nextStepPosition": 5,
+					"icon": "fa fa-external-link-alt",
+					"message": "Assigned to Project",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-assign-to-project"
+				}
+			]
+		},
+		{
+			"name": "Quality Control",
+			"position": 3,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Pass",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityControlPassValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityControlPassProcessor",
+					"apiEndpointName": "passQualityControl",
+					"nextStepPosition": 4,
+					"icon": "fa fa-check",
+					"message": "QC Passed",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-quality-control-pass",
+					"isDefault": true
+				},
+				{
+					"name": "Fail",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityControlFailValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityControlFailProcessor",
+					"apiEndpointName": "failQualityControl",
+					"nextStepPosition": 1,
+					"icon": "fa fa-times",
+					"message": "QC Failed",
+					"type": "ERROR",
+					"actionOverrideName": "AssetQaQcActionOverride",
+					"element": "work-orders-workflow-quality-control-fail",
+					"addStateProperties": [
+						"Quality Control Rework"
+					]
+				},
+				{
+					"name": "Not Performed",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityControlNotPerformedValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityControlNotPerformedProcessor",
+					"apiEndpointName": "markQualityControlAsNotPerformed",
+					"nextStepPosition": 4,
+					"icon": "fa fa-circle",
+					"message": "QC Not Performed",
+					"type": "CANCEL",
+					"element": "work-orders-workflow-quality-control-not-performed"
+				},
+				{
+					"name": "Not Required",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityControlNotRequiredValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityControlNotRequiredProcessor",
+					"apiEndpointName": "markQualityControlAsNotRequired",
+					"nextStepPosition": 4,
+					"icon": "fa fa-check-circle",
+					"message": "QC Not Required",
+					"type": "CANCEL",
+					"element": "work-orders-workflow-quality-control-not-required",
+					"isVisible": false
+				}
+			]
+		},
+		{
+			"name": "Quality Assurance",
+			"position": 4,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Pass",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityAssurancePassValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityAssurancePassProcessor",
+					"apiEndpointName": "passQualityAssurance",
+					"nextStepPosition": 5,
+					"icon": "fa fa-check",
+					"message": "QA Passed",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-quality-assurance-pass",
+					"isDefault": true
+				},
+				{
+					"name": "Fail",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityAssuranceFailValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityAssuranceFailProcessor",
+					"apiEndpointName": "failQualityAssurance",
+					"nextStepPosition": 1,
+					"icon": "fa fa-times",
+					"message": "QA Failed",
+					"type": "ERROR",
+					"element": "work-orders-workflow-quality-assurance-fail",
+					"actionOverrideName": "AssetQaQcActionOverride",
+					"addStateProperties": [
+						"Quality Assurance Rework"
+					]
+				},
+				{
+					"name": "Not Performed",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityAssuranceNotPerformedValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityAssuranceNotPerformedProcessor",
+					"apiEndpointName": "markQualityAssuranceAsNotPerformed",
+					"nextStepPosition": 5,
+					"icon": "fa fa-circle",
+					"message": "QA Not Performed",
+					"type": "CANCEL",
+					"element": "work-orders-workflow-quality-assurance-not-performed"
+				},
+				{
+					"name": "Not Required",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderQualityAssuranceNotRequiredValidator",
+					"actionProcessorCdiName": "AssetWorkOrderQualityAssuranceNotRequiredProcessor",
+					"apiEndpointName": "markQualityAssuranceAsNotRequired",
+					"nextStepPosition": 5,
+					"icon": "fa fa-check-circle",
+					"message": "QA Not Required",
+					"type": "CANCEL",
+					"element": "work-orders-workflow-quality-assurance-not-required",
+					"isVisible": false
+				}
+			]
+		},
+		{
+			"name": "Final Acceptance",
+			"position": 5,
+			"isEndOfWorkflow": false,
+			"allowHold": true,
+			"workflowActions": [
+				{
+					"name": "Accept",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderAcceptValidator",
+					"actionProcessorCdiName": "AssetWorkOrderAcceptProcessor",
+					"apiEndpointName": "accept",
+					"nextStepPosition": 6,
+					"icon": "fa fa-thumbs-up",
+					"message": "Accepted",
+					"type": "SUCCESS",
+					"element": "work-orders-workflow-accept",
+					"isDefault": true
+				},
+				{
+					"name": "Reject",
+					"roles": [],
+					"actionValidatorCdiName": "AssetWorkOrderRejectValidator",
+					"actionProcessorCdiName": "AssetWorkOrderRejectProcessor",
+					"apiEndpointName": "reject",
+					"nextStepPosition": 1,
+					"icon": "fa fa-thumbs-down",
+					"message": "Rejected",
+					"type": "ERROR",
+					"element": "work-orders-workflow-reject",
+					"actionOverrideName": "AssetFinalAccpetanceActionOverride",
+					"addStateProperties": [
+						"Final Acceptance Rework"
+					]
+				}
+			],
+			"stepExitValidatorCdiName": null
+		},
+		{
+			"name": "Closed",
+			"position": 6,
+			"isEndOfWorkflow": true,
+			"workflowActions": [],
+			"stepExitValidatorCdiName": null
+		}
+	]
+}

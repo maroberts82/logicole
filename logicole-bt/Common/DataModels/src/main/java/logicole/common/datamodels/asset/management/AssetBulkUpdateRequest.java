@@ -1,0 +1,88 @@
+package logicole.common.datamodels.asset.management;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import logicole.common.datamodels.MonetaryValue;
+import logicole.common.datamodels.asset.businesscontact.BusinessContactRef;
+import logicole.common.datamodels.asset.classification.NomenclatureRef;
+import logicole.common.datamodels.general.customfield.CustomFieldValue;
+import logicole.common.datamodels.realpropertysection.SectionRef;
+import logicole.common.datamodels.space.SpaceRef;
+import logicole.common.datamodels.space.ZoneRef;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class AssetBulkUpdateRequest {
+    public List<String> assetIds = new ArrayList<>();
+    public boolean isActive;
+    public LocationInformation locationInformation;
+    public String spaceRefId;
+    public SpaceRef spaceRef;
+    public String zoneId;
+    public ZoneRef zoneRef;
+    public String otherLocation;
+    public String nomenclatureId;
+    public NomenclatureRef nomenclatureRef;
+    public String realPropertyEquipmentSpare;
+    public String realPropertyEquipmentGroupId;
+    public AssetGroupRef realPropertyEquipmentGroup;
+    public String sectionId;
+    public SectionRef sectionRef;
+    public String barcode;
+    public Boolean pmScheduleRequired;
+    public Boolean pmPerformedWithPrimeComponent;
+    public String primeComponentId;
+    public AssetRef parentAssetRef;
+    public String rpssEngineeringId;
+    public ERiskFactor riskFactor;
+    public EQaQcInspectionMethod qaInspectionMethod;
+    public EQaQcInspectionMethod qcInspectionMethod;
+    public String auditBy;
+    public Date auditDate;
+    public Date installDate;
+    public Integer lifeExpectancyInYears;
+    public Boolean isAssessmentRequired;
+
+    public String assessingOrganization;
+    public String pointOfContact;
+    public ECondition condition;
+    public Date conditionDeterminationDate;
+    public String relatedCause;
+    public Float lifeUsed;
+    public String conditionObservations;
+    public String conditionRecommendations;
+    public List<AssetBulkUpdateHazards> hazardUpdates = new ArrayList<>();
+    public List<CustomFieldValue> customFieldUpdates = new ArrayList<>();
+    public List<AssetBulkUpdateSpecifications> specificationUpdates = new ArrayList<>();
+    public List<AssetBulkUpdateCapacities> capacityUpdates = new ArrayList<>();
+    public MonetaryValue acquisitionCost;
+    public String maintenanceContractNumber;
+    public String maintenanceContractor;
+    public Date maintenanceContractStartDate;
+    public String maintenanceContractTitle;
+    public Date maintenanceContractEndDate;
+    public String productManufacturerNameId;
+    public BusinessContactRef productManufacturerName = new BusinessContactRef();
+    public String productManufacturerSerialNumber;
+    public String productModelNumber;
+    public String productCatalogNumber;
+    public String equipmentIdentifier;
+    public MonetaryValue costInformationReplacementCost;
+    public String warrantyPurchaseOrderNumber;
+    public String warrantyVendorId;
+    public String warrantyContact;
+    public BusinessContactRef businessContactRef;
+    public Date warrantyStartDate;
+    public Integer warrantyLaborDuration;
+    public ECalendarType warrantyLaborCalendarType;
+    public Date warrantyLaborEndDate;
+    public Integer warrantyPartsDuration;
+    public ECalendarType warrantyPartsCalendarType;
+    public Date warrantyPartsEndDate;
+    public List<AssetBulkUpdateReference> referenceUpdates;
+    public List<AssetBulkUpdateStandards> standardsUpdates;
+    public List<AssetBulkUpdateSpace> spaceBulkUpdates;
+    public List<AssetBulkUpdateZones> zonesBulkUpdates;
+}

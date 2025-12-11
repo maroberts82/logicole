@@ -1,0 +1,41 @@
+package logicole.servers.communications.business.translation.datamodel;
+
+public class Record210 extends UdfRecordSerializer {
+    public String quantityType;
+    public String estimatedMonthlyUsage;
+    public String agencyQualifierCode;
+    public String accountingType;
+    public String issuingDepartment;
+    public String transferDepartment;
+    public String fiscalYear;
+    public String basicSymbol;
+    public String limit;
+    public String fundCode;
+    public String transactionType;
+    public String eliminationCode;
+    public String accountingTransactionCode;
+    public String expenseCenter;
+    public String documentNumber;
+    public String projectCode;
+    public String materialCatelogCode;
+    public String elementOfResource;
+    public String accountingRequirementsCode;
+    public String blockNumber;
+    public String financialCode;
+    public String sourceOfSupplyTypeCode;
+    public String projectCenter;
+    public String itemId;
+    public String stratTypeCode;
+    public String wrmCode;
+    public String transactionDate;
+    public String commodityClass;
+    public String stratStateCode;
+    public String equipmentId;
+    public String reversalIndicator;
+    public String refundCode;
+    public String unitOfSale;
+    public String quantity;
+    public String oldUnitPrice;
+    public String premiumTransportCode;
+    public String detailMessage;
+}

@@ -1,0 +1,2979 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2013 rel. 2 (http://www.altova.com) by Judith Critzer (Northrop Grumman Mission Systems) -->
+<!--   
+		IUID Registry v5.1.1
+			Final - 17 January 2012
+
+		Changes from 5.1:
+			[NonUIIAmountsType]
+				-  <NonUIIAction>:  Added "REQUISITION BY CONTRACTOR" to enumeration list.
+				- Added new element <DollarLimitAuthorized>.
+				- <Version> - Changed enum to "5.1" (7/8/2013)
+
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified" version="V5.0 final (17 January 2012)">
+	<xs:element name="UidDocument">
+		<xs:annotation>
+			<xs:documentation>Each UID Document must start with this element.  Legacy items and new procurement cannot be mixed in the same transaction.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="LegacyOrNewCode"/>
+				<xs:element ref="Version">
+					<xs:annotation>
+						<xs:documentation>Contains the UID Element Schema Version used to produce the XML transaction.  Always '5.1'.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="Contact" type="ContactType"/>
+				<xs:element ref="AddItem" minOccurs="0"/>
+				<xs:element ref="UpdateItem" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element name="NonUIIByDocument" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>For non-UIIed items that come in on documents such as the 527R and the WAWF PSN.</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="DocumentIdentifiers">
+								<xs:annotation>
+									<xs:documentation>Identifies the transactional document of the actions against the non-UIIed items.</xs:documentation>
+								</xs:annotation>
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="GFPContractNumber" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>The contract under which the non-UIIed items are designated as GFP.</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:minLength value="1"/>
+													<xs:maxLength value="25"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="GFPContractNumberType" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>The type of award instrument provided in GFP Contract Number.  (see list)</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="ContractType">
+													<xs:minLength value="1"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="GFPContractOrderNumber" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>The release, delivery, or task order number when applicable.</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:minLength value="1"/>
+													<xs:maxLength value="30"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="ContractAttachmentNumber" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>The numerical sequence number of the attachment in accordance with PGI 204.7105(b)(5).</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:positiveInteger">
+													<xs:minInclusive value="1"/>
+													<xs:maxInclusive value="99999"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="DocumentNumber" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>The document number of the receipt.  This may be the same as Shipment Number and Transfer Document Number  (527R)</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:maxLength value="50"/>
+													<xs:minLength value="1"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="DocumentTransmissionDate" type="xs:date" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>The date the document was transmitted in CCYY-MM-DD format.</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="DocumentTransmissionTime" type="xs:time" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>The time the document was transmitted in HH:MM:SS format.</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="PurchaseCardAccountNumber" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Used by Army Medical Material Agreement (AMMA) purchase card receipts to identify the purchase card account number.  This is not a credit card number.</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:maxLength value="50"/>
+													<xs:minLength value="1"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="ShipmentNumber" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>This may be the same as Document Number.  (WAWF)</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:maxLength value="50"/>
+													<xs:minLength value="1"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="TransferDocumentNumber" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>This may be the same as Document Number.  (WAWF)</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:maxLength value="50"/>
+													<xs:minLength value="1"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="OtherDocumentIdentifiers" type="OtherDocumentIdentifiersType" minOccurs="0" maxOccurs="unbounded">
+											<xs:annotation>
+												<xs:documentation>Used when the document identifier is not covered by one of the discrete elements.</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="DocumentDates" minOccurs="0" maxOccurs="unbounded">
+								<xs:annotation>
+									<xs:documentation>Dates relevant to a document.</xs:documentation>
+								</xs:annotation>
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="DocumentDateDescription">
+											<xs:annotation>
+												<xs:documentation>The description of the date.  (see list)</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:token">
+													<xs:enumeration value="ACCEPTANCE DATE"/>
+													<xs:enumeration value="BACKORDER RELEASE DATE"/>
+													<xs:enumeration value="DELIVERED ON"/>
+													<xs:enumeration value="ESTIMATED DELIVERY DATE"/>
+													<xs:enumeration value="ESTIMATED SHIPMENT DATE"/>
+													<xs:enumeration value="INSPECTION DATE"/>
+													<xs:enumeration value="MAP EDITION DATE"/>
+													<xs:enumeration value="MAP EFFECTIVE DATE"/>
+													<xs:enumeration value="OFFERED FOR DELIVERY"/>
+													<xs:enumeration value="ORDERED DATE"/>
+													<xs:enumeration value="POSTED TO PROPERTY RECORD"/>
+													<xs:enumeration value="RECEIVED DATE"/>
+													<xs:enumeration value="SHIPPED DATE"/>
+													<xs:enumeration value="TRANSACTION PREPARED"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="DocumentDate" type="EffectiveDateType">
+											<xs:annotation>
+												<xs:documentation>The date.</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="NonUIIByDocumentDetails" maxOccurs="unbounded">
+								<xs:annotation>
+									<xs:documentation>Details that apply to one or more buckets of non-UIIed items.</xs:documentation>
+								</xs:annotation>
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="Addresses" minOccurs="0" maxOccurs="unbounded">
+											<xs:annotation>
+												<xs:documentation>Addresses relevant to one or more buckets of non-UIIed items.</xs:documentation>
+											</xs:annotation>
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="AddressDescription">
+														<xs:annotation>
+															<xs:documentation>The description of the address.  (see list)</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:token">
+																<xs:enumeration value="ACCEPTANCE LOCATION"/>
+																<xs:enumeration value="ACCOUNTABLE PARTY"/>
+																<xs:enumeration value="ASSEMBLY/MAINTENANCE ORGANIZATION"/>
+																<xs:enumeration value="AUTOMATED DATA PROCESSING POINT"/>
+																<xs:enumeration value="COMPONENT UNIT REGISTRY"/>
+																<xs:enumeration value="CONTRACT ADMINISTRATIVE OFFICE"/>
+																<xs:enumeration value="CONTRACT ISSUING OFFICE"/>
+																<xs:enumeration value="CONTRACTING OFFICER REPRESENTATIVE"/>
+																<xs:enumeration value="CONTRACTOR"/>
+																<xs:enumeration value="GOVERNMENT PROJECT MANAGER"/>
+																<xs:enumeration value="GOVERNMENT PROPERTY OFFICE"/>
+																<xs:enumeration value="INSPECTION LOCATION"/>
+																<xs:enumeration value="MARK FOR PARTY"/>
+																<xs:enumeration value="ORGANIZATION SHIPPING MATERIAL"/>
+																<xs:enumeration value="PARTY TO RECEIVE CREDIT"/>
+																<xs:enumeration value="PARTY TO RECEIVE INVOICE"/>
+																<xs:enumeration value="PARTY TO RECEIVE REPORTS"/>
+																<xs:enumeration value="PAYING OFFICE"/>
+																<xs:enumeration value="PRIME CONTRACTOR"/>
+																<xs:enumeration value="PURCHASER"/>
+																<xs:enumeration value="RECEIVING OR DESIGNATED TO RECEIVE ORGANIZATION"/>
+																<xs:enumeration value="REPAIR CONTRACTOR"/>
+																<xs:enumeration value="SERVICE PERFORMANCE SITE"/>
+																<xs:enumeration value="SHIP FROM"/>
+																<xs:enumeration value="SHIP TO"/>
+																<xs:enumeration value="SUBMITTER"/>
+																<xs:enumeration value="SUPPLY SOURCE"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="CAGE" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>CAGE: Commercial and Government Entity  </xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:pattern value="([0-9A-Z]){5}"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="DoDAAC" type="DODAACType" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>DODAAC: Department of Defense Activity Address Code. </xs:documentation>
+														</xs:annotation>
+													</xs:element>
+													<xs:element name="DUNS" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>DUNS:  Data Universal Numbering System Identifier.  </xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:pattern value="([0-9]){9}"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="DUNSPlusFour" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>DUNS+4: Data Universal Numbering System identifier with four character suffix.  </xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:pattern value="([0-9]){13}"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="GainingEntity" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>When provided, identifies the entity that is acquiring the property.  (see list)</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:token">
+																<xs:enumeration value="TRUE"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="LosingEntity" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>When provided, identifies the entity that is losing the property.  (see list)</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:token">
+																<xs:enumeration value="TRUE"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="MAPAC" type="DODAACType" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>MAPAC: Military Assistance Program Address Code.  </xs:documentation>
+														</xs:annotation>
+													</xs:element>
+													<xs:element name="RoutingIdentifierCode" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>RIC:  Routing Identifier Code.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:pattern value="([0-9A-Z]){3}"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="UniformResourceLocator" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>URL:  Uniform Resource Locator.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="250"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="WAWF" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>Provided when the address in the WAWF PSN is denoted by the text "WAWF".  (see list)</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:token">
+																<xs:enumeration value="TRUE"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+										<xs:element ref="Custody" minOccurs="0" maxOccurs="2">
+											<xs:annotation>
+												<xs:documentation>Custodial information that applies to one or more buckets of non-UIIed items.</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="ItemCharacteristics" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Descriptive characteristics that apply to one or more buckets of non-UIIed items.</xs:documentation>
+											</xs:annotation>
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="AttachmentItemNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>The numerical sequence number of an item listed in on a contract attachment such as the GFP attachment.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:positiveInteger">
+																<xs:minExclusive value="1"/>
+																<xs:maxExclusive value="99999"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="Description" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>A collection and compliation of data to describe an item.  The descriptive noun of the item nomenclature, as defined in DoD 4100.39-M, Glossary.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="250"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="ManufacturerCAGE" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>The Commercial and Government Entity (CAGE) code of the manufacturer.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:pattern value="([0-9A-Z]){5}"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="MarkingInstructions" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>Tag, label, or permanent marking instructions.  The requiring activity should determine if the item will be marked with a UII in accordance with DFARS 252.211.7003.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="250"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="ModelNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>[SERIALIZED AND NON-SERIALIZED ITEM LIST ONLY] Model number of the item.  At least one of Part Number, Model Number, National Stock Number, and Part or Identifying Number must be provided.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="NationalStockNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>A 13 digit stock number used to identify items of supply as defined in DoD 4140.1-R.  At least one of Part Number, Model Number, and National Stock Number must be provided.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="13"/>
+																<xs:minLength value="13"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="Nomenclature" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>1) The combination of a Government assigned type designation and an approved item name; 2) Names assigned to kinds and group of products; or 3) Formal designations assigned to products by customer or supplier.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="250"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="PartNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>[SERIALIZED AND NON-SERIALIZED ITEM LIST ONLY] Part number of the item.  At least one of Part Number, Model Number, National Stock Number, and Part or Identifying Number must be provided.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="PartOrIdentifyingNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>The identifier assigned by the original design activity, or by the controlling nationally recognized standard, that uniquely identifies (relative to that design activity) a specific item, as defined by Military Standard 130, latest version.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="SerialNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>[SERIALIZED ITEM LIST ONLY] An assigned designation that provides a means of identifying a specific individual item, as defined by Military Standard 130, latest version.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="TypeDesignation" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>A combination of letters and numbers arranged in a specific sequence to provide a short, significant method of identification for an item.  See PGI 245.201-70(16) for the list of type designator standards.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="100"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="UniqueItemIdentifier" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>[SERIALIZED ITEM LIST ONLY] Unique Item Identifier (UII). See DFARS 252.211-7003.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="UnitAcquisitionCost" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>The acquisition cost per unit of the item.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:float">
+																<xs:minExclusive value="0"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="UseAsIs" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>Denotes whether the item should be used as is (without modificaton) or not.  (see list)</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:token">
+																<xs:enumeration value="NO"/>
+																<xs:enumeration value="YES"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="OtherItemCharacteristics" type="OtherItemCharacteristicsType" minOccurs="0" maxOccurs="unbounded">
+														<xs:annotation>
+															<xs:documentation>Used when additional item characteristics are needed.</xs:documentation>
+														</xs:annotation>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+										<xs:element name="NonUIIDetails" maxOccurs="unbounded">
+											<xs:annotation>
+												<xs:documentation>Individual buckets of non-UIIed items delineated by various actions such as movement to or from DoD inventory and any related codes such as condition codes.</xs:documentation>
+											</xs:annotation>
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="NonUIIAmounts" type="NonUIIAmountsType">
+														<xs:annotation>
+															<xs:documentation>A single bucket of non-UIIed items for a specific action.</xs:documentation>
+														</xs:annotation>
+													</xs:element>
+													<xs:element name="NonUIIRelatedCodes" minOccurs="0" maxOccurs="unbounded">
+														<xs:annotation>
+															<xs:documentation>Codes related to the non-UIIed items specified in Non UII Amounts.</xs:documentation>
+														</xs:annotation>
+														<xs:complexType>
+															<xs:sequence>
+																<xs:element name="NonUIIRelatedCodeDescription">
+																	<xs:annotation>
+																		<xs:documentation>The description of the code.  (see list)</xs:documentation>
+																	</xs:annotation>
+																	<xs:simpleType>
+																		<xs:restriction base="xs:token">
+																			<xs:enumeration value="ADVICE CODE"/>
+																			<xs:enumeration value="CAV RECEIPT TYPE CODE"/>
+																			<xs:enumeration value="COGNIZANCE SYMBOL"/>
+																			<xs:enumeration value="CONTROLLED INVENTORY ITEM CODE"/>
+																			<xs:enumeration value="CUSTOMER SERVICE DESIGNATOR"/>
+																			<xs:enumeration value="DISCREPANCEY INDICATOR CODE"/>
+																			<xs:enumeration value="DISTRIBUTION CODE"/>
+																			<xs:enumeration value="DOCUMENT IDENTIFICATION CODE"/>
+																			<xs:enumeration value="ESTIMATED TIME OF ARRIVAL CODE"/>
+																			<xs:enumeration value="EXCHANGE PRICING CONVERSION INDICATOR"/>
+																			<xs:enumeration value="EXCHANGE PRICING INDICATOR"/>
+																			<xs:enumeration value="EXCHANGE PRICING TYPE OF CREDIT"/>
+																			<xs:enumeration value="ITEM MANAGEMENT CODE"/>
+																			<xs:enumeration value="MANAGEMENT CODE"/>
+																			<xs:enumeration value="MATERIAL CONDITION CODE"/>
+																			<xs:enumeration value="MATERIAL CONTROL CODE"/>
+																			<xs:enumeration value="MATERIAL MANAGEMENT AGGREGATION CODE (MMAC)"/>
+																			<xs:enumeration value="MEDIA AND STATUS CODE"/>
+																			<xs:enumeration value="OWNERSHIP CODE"/>
+																			<xs:enumeration value="PRIORITY DESIGNATOR CODE"/>
+																			<xs:enumeration value="PROJECT CODE"/>
+																			<xs:enumeration value="PURPOSE CODE"/>
+																			<xs:enumeration value="QUALITY INSPECTION CODE"/>
+																			<xs:enumeration value="REASON FOR DISPOSAL CODE"/>
+																			<xs:enumeration value="REASON FOR REQUISITIONING CODE"/>
+																			<xs:enumeration value="SERVICE INTERNATIONAL LOGISTICS CONTROL OFFICE (ILCO)"/>
+																			<xs:enumeration value="SIGNAL CODE"/>
+																			<xs:enumeration value="SPECIAL MATERIAL IDENTIFICATION CODE (SMIC)"/>
+																			<xs:enumeration value="SUBSISTENCE TYPE OF PACK CODE"/>
+																			<xs:enumeration value="SUPPLEMENTED ADDRESS (SUPAAD)"/>
+																			<xs:enumeration value="TYPE PHYSICAL INVENTORY OR TRANSACTION HISTORY CODE"/>
+																		</xs:restriction>
+																	</xs:simpleType>
+																</xs:element>
+																<xs:element name="NonUIIRelatedCodeValue">
+																	<xs:annotation>
+																		<xs:documentation>The value of the code.</xs:documentation>
+																	</xs:annotation>
+																	<xs:simpleType>
+																		<xs:restriction base="xs:string">
+																			<xs:maxLength value="100"/>
+																			<xs:minLength value="1"/>
+																		</xs:restriction>
+																	</xs:simpleType>
+																</xs:element>
+															</xs:sequence>
+														</xs:complexType>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="NonUIIByContract" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>For bulk load of non-UIIed items directly from systems.  Not for data carried on documents.</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="GFPContractNumber">
+								<xs:annotation>
+									<xs:documentation>The unique identifier for the award instrument document under which the item was provided as governement furnished property.  Does not include the delivery order, task order, or call number.</xs:documentation>
+								</xs:annotation>
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:minLength value="1"/>
+										<xs:maxLength value="25"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="ContractNumberType" type="ContractType">
+								<xs:annotation>
+									<xs:documentation>The type of award instrument.  Required when ContractNumber is provided.  (see list)</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="GFPContractOrderNumber" type="OrderNumberType" minOccurs="0">
+								<xs:annotation>
+									<xs:documentation>The release, delivery, or task order number when applicable.</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element ref="CAGE" minOccurs="0"/>
+							<xs:element ref="DODAAC" minOccurs="0"/>
+							<xs:element ref="DUNS" minOccurs="0"/>
+							<xs:element name="NonUIIByContractDetails" maxOccurs="unbounded">
+								<xs:annotation>
+									<xs:documentation>Details that apply to one or more buckets of non-UIIed items.</xs:documentation>
+								</xs:annotation>
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="DocumentIdentifiers" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Identifies one or more documents associated with the non-UIIed itemsl.</xs:documentation>
+											</xs:annotation>
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="ContractAttachmentNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>The numerical sequence number of the attachment in accordance with PGI 204.7105(b)(5).</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:positiveInteger">
+																<xs:minInclusive value="1"/>
+																<xs:maxInclusive value="99999"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="DocumentNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>The document number of the receipt.  This may be the same as Shipment Number and Transfer Document Number  (527R(</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="PurchaseCardAccountNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>Used by Army Medical Material Agreement (AMMA) purchase card receipts to identify the purchase card account number.  This is not a credit card number.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="ShipmentNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>This may be the same as Document Number.  (WAWF)</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="TransferDocumentNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>This may be the same as Document Number.  (WAWF)</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="OtherDocumentIdentifiers" type="OtherDocumentIdentifiersType" minOccurs="0" maxOccurs="unbounded">
+														<xs:annotation>
+															<xs:documentation>Used when the document identifier is not covered by one of the discrete elements.</xs:documentation>
+														</xs:annotation>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+										<xs:element name="ItemCharacteristics">
+											<xs:annotation>
+												<xs:documentation>Descriptive characteristics that apply to one or more buckets of non-UIIed items.</xs:documentation>
+											</xs:annotation>
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="NonUIIIdentifier">
+														<xs:annotation>
+															<xs:documentation>Identifies the bucket of non-UIIed items with a unique serial number, with a National Stock Number, or by a combination of Manufacturer CAGE and unit acquisition cost.</xs:documentation>
+														</xs:annotation>
+														<xs:complexType>
+															<xs:choice>
+																<xs:element name="SerializedSerialNumber">
+																	<xs:annotation>
+																		<xs:documentation>1) The combination of a Government assigned type designation and an approved item name; 2) Names assigned to kinds and group of products; or 3) Formal designations assigned to products by customer or supplier.</xs:documentation>
+																	</xs:annotation>
+																	<xs:simpleType>
+																		<xs:restriction base="xs:string">
+																			<xs:maxLength value="50"/>
+																			<xs:minLength value="1"/>
+																		</xs:restriction>
+																	</xs:simpleType>
+																</xs:element>
+																<xs:element name="NonSerializedNationalStockNumber">
+																	<xs:annotation>
+																		<xs:documentation>A 13 digit stock number used to identify items of supply as defined in DoD 4140.1-R.  At least one of Part Number, Model Number, and National Stock Number must be provided.</xs:documentation>
+																	</xs:annotation>
+																	<xs:simpleType>
+																		<xs:restriction base="xs:string">
+																			<xs:maxLength value="13"/>
+																			<xs:minLength value="13"/>
+																		</xs:restriction>
+																	</xs:simpleType>
+																</xs:element>
+																<xs:sequence>
+																	<xs:annotation>
+																		<xs:documentation>Used when the non-UIIed items cannot be identifed by a Serial Number or a National Stock Number.</xs:documentation>
+																	</xs:annotation>
+																	<xs:element name="NonSerializedNonNSNManufacturerCAGE">
+																		<xs:annotation>
+																			<xs:documentation>The Commercial and Government Entity (CAGE) code of the manufacturer.</xs:documentation>
+																		</xs:annotation>
+																		<xs:simpleType>
+																			<xs:restriction base="xs:string">
+																				<xs:pattern value="([0-9A-Z]){5}"/>
+																			</xs:restriction>
+																		</xs:simpleType>
+																	</xs:element>
+																	<xs:element name="NonSerializedNonNSNUnitAcquisitionCost">
+																		<xs:annotation>
+																			<xs:documentation>The acquisition cost per unit of the item.</xs:documentation>
+																		</xs:annotation>
+																		<xs:simpleType>
+																			<xs:restriction base="xs:float">
+																				<xs:minExclusive value="0"/>
+																			</xs:restriction>
+																		</xs:simpleType>
+																	</xs:element>
+																</xs:sequence>
+															</xs:choice>
+														</xs:complexType>
+													</xs:element>
+													<xs:element name="AttachmentItemNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>The numerical sequence number of an item listed in on a contract attachment such as the GFP attachment.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:positiveInteger">
+																<xs:minExclusive value="1"/>
+																<xs:maxExclusive value="99999"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="Description">
+														<xs:annotation>
+															<xs:documentation>A collection and compliation of data to describe an item.  The descriptive noun of the item nomenclature, as defined in DoD 4100.39-M, Glossary.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="250"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="ManufacturerCAGE" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>The Commercial and Government Entity (CAGE) code of the manufacturer.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:pattern value="([0-9A-Z]){5}"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="MarkingInstructions" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>Tag, label, or permanent marking instructions.  The requiring activity should determine if the item will be marked with a UII in accordance with DFARS 252.211.7003.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="250"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="ModelNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>[SERIALIZED AND NON-SERIALIZED ITEM LIST ONLY] Model number of the item.  At least one of Part Number, Model Number, National Stock Number, and Part or Identifying Number must be provided.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="NationalStockNumber" type="NationalStockNumberType" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>A 13 digit stock number used to identify items of supply as defined in DoD 4140.1-R.  At least one of Part Number, Model Number, and National Stock Number must be provided.</xs:documentation>
+														</xs:annotation>
+													</xs:element>
+													<xs:element name="Nomenclature" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>1) The combination of a Government assigned type designation and an approved item name; 2) Names assigned to kinds and group of products; or 3) Formal designations assigned to products by customer or supplier.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="250"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="PartNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>[SERIALIZED AND NON-SERIALIZED ITEM LIST ONLY] Part number of the item.  At least one of Part Number, Model Number, National Stock Number, and Part or Identifying Number must be provided.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="PartOrIdentifyingNumber" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>The identifier assigned by the original design activity, or by the controlling nationally recognized standard, that uniquely identifies (relative to that design activity) a specific item, as defined by Military Standard 130, latest version.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="TypeDesignation" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>A combination of letters and numbers arranged in a specific sequence to provide a short, significant method of identification for an item.  See PGI 245.201-70(16) for the list of type designator standards.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="100"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="UniqueItemIdentifier" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>[SERIALIZED ITEM LIST ONLY] Unique Item Identifier (UII). See DFARS 252.211-7003.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:string">
+																<xs:maxLength value="50"/>
+																<xs:minLength value="1"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="UnitAcquisitionCost" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>The acquisition cost per unit of the item.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:float">
+																<xs:minExclusive value="0"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="UseAsIs" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>Denotes whether the item should be used as is (without modificaton) or not.  (see list)</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:token">
+																<xs:enumeration value="NO"/>
+																<xs:enumeration value="YES"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="OtherItemCharacteristics" type="OtherItemCharacteristicsType" minOccurs="0" maxOccurs="unbounded">
+														<xs:annotation>
+															<xs:documentation>Used when additional item characteristics are needed.</xs:documentation>
+														</xs:annotation>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+										<xs:element name="NonUIIDetails" maxOccurs="unbounded">
+											<xs:annotation>
+												<xs:documentation>Details about the quantity and movement of the non-UIIed items identified.</xs:documentation>
+											</xs:annotation>
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="NonUIIAmounts" type="NonUIIAmountsType">
+														<xs:annotation>
+															<xs:documentation>The total amount affected by a particular action such as  being removed or returned to DoD inventory.</xs:documentation>
+														</xs:annotation>
+													</xs:element>
+													<xs:element name="Condition" type="ConditionType" minOccurs="0" maxOccurs="2">
+														<xs:annotation>
+															<xs:documentation>Used to record an item's physical condition, readiness for issue and use, and actions underway to change an item's status.  A combination of a disposal condition code and a supply condition code will constitute the Federal condition codes for utilization program screening and review purposes.</xs:documentation>
+														</xs:annotation>
+													</xs:element>
+													<xs:element name="SentOrReceivedDetails" minOccurs="0" maxOccurs="unbounded">
+														<xs:annotation>
+															<xs:documentation>The details about individual shipments of the non-UIIed items specified under Non UII Amounts.</xs:documentation>
+														</xs:annotation>
+														<xs:complexType>
+															<xs:sequence>
+																<xs:element name="QuantityMoved">
+																	<xs:annotation>
+																		<xs:documentation>The quantity of non-UIIed items contained in the shipment.</xs:documentation>
+																	</xs:annotation>
+																	<xs:simpleType>
+																		<xs:restriction base="xs:float">
+																			<xs:minExclusive value="0"/>
+																		</xs:restriction>
+																	</xs:simpleType>
+																</xs:element>
+																<xs:element name="ShippingDetails" maxOccurs="2">
+																	<xs:annotation>
+																		<xs:documentation>The details about the shipment.</xs:documentation>
+																	</xs:annotation>
+																	<xs:complexType>
+																		<xs:sequence>
+																			<xs:element name="ShippedOrReceived">
+																				<xs:annotation>
+																					<xs:documentation>States whether the non-UIIed items were shipped or received.</xs:documentation>
+																				</xs:annotation>
+																				<xs:simpleType>
+																					<xs:restriction base="xs:token">
+																						<xs:enumeration value="RECEIVED"/>
+																						<xs:enumeration value="SHIPPED"/>
+																					</xs:restriction>
+																				</xs:simpleType>
+																			</xs:element>
+																			<xs:element name="GovernmentOrContractor">
+																				<xs:annotation>
+																					<xs:documentation>The entity that shipped or received the non-UIIed items.</xs:documentation>
+																				</xs:annotation>
+																				<xs:simpleType>
+																					<xs:restriction base="xs:token">
+																						<xs:enumeration value="CONTRACTOR"/>
+																						<xs:enumeration value="GOVERNMENT"/>
+																					</xs:restriction>
+																				</xs:simpleType>
+																			</xs:element>
+																			<xs:element name="ShippedOrReceivedDate" type="EffectiveDateType">
+																				<xs:annotation>
+																					<xs:documentation>The date the non-UIIed items were shipped or received.  If Shipped Or Received contains 'Shipped', this is the date of the shipment.  If Shipped Or Received contains 'Received', this is the date the non-UIIed itemsl arrived at their destination.</xs:documentation>
+																				</xs:annotation>
+																			</xs:element>
+																		</xs:sequence>
+																	</xs:complexType>
+																</xs:element>
+															</xs:sequence>
+														</xs:complexType>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<!--Simple Elements-->
+	<xs:element name="AcceptanceCode">
+		<xs:annotation>
+			<xs:documentation>Department of Defense Activity Address Code (DoDAAC) or  Military Assistance Program Address Code (MAPAC) of the Government entity that accepted the item.  Required from Vendors for new procurement.  Not required when reporting legacy items.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:length value="6"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="AcceptanceDate" type="EffectiveDateType">
+		<xs:annotation>
+			<xs:documentation>The date the items were accepted by a governement entity.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="AcquisitionCost" type="CostType">
+		<xs:annotation>
+			<xs:documentation>The unit cost of the item as defined in the contract or as defined at delivery by the contractor.  Required from Vendors when reporting new procurement.  Not required when reporting legacy items.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="AddedOrRemovedCode">
+		<xs:annotation>
+			<xs:documentation>Code denoting if a relationship is being "A" added, "C" changed, or "R"  removed.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:length value="1"/>
+				<xs:enumeration value="A"/>
+				<xs:enumeration value="C"/>
+				<xs:enumeration value="R"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="BaggedOrTaggedCode">
+		<xs:annotation>
+			<xs:documentation>Code denoting if the UII is placed on some form of packaging containing the item because the item itself cannot be marked with the UII.  'N' if it is not bagged and tagged; 'Y' if is bagged and tagged.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:length value="1"/>
+				<xs:enumeration value="N"/>
+				<xs:enumeration value="Y"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="BatchLot">
+		<xs:annotation>
+			<xs:documentation>The Batch or Lot identification of an item.  Required if UID Type is UID2 and the Batch/Lot was used in the UID.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="20"/>
+				<xs:minLength value="1"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="CAGE">
+		<xs:annotation>
+			<xs:documentation>Commercial and Government Entity code.  Available from Defense Logistics Service Center - FBA.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:length value="5"/>
+				<xs:pattern value="([0-9A-Z]){5}"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="CategoryCode">
+		<xs:annotation>
+			<xs:documentation>Code denoting if a Government Furnished Property Item is 'E' Equipment or 'M' Material.  Equipment is a tangible article of personal property that is complete in-and-of-itself, durable, nonexpendable, and needed for the performance of a contract.  Equipment does not ordinarily lose its identity or become a component part of another article when put into use.  Material is property that may be consumed or expended during the performance of a contract, component parts of a higher assembly, or items that lose their individual identity through incorporation into an end-item.  Material does not include Equipment, Special Tooling, Special Test Equipment, or Unique Federal Property.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:length value="1"/>
+				<xs:enumeration value="E"/>
+				<xs:enumeration value="M"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="City">
+		<xs:annotation>
+			<xs:documentation>City name.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:minLength value="1"/>
+				<xs:maxLength value="50"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="ClinSlinElin">
+		<xs:annotation>
+			<xs:documentation>The Contract Line Item Number (CLIN), Sub-Line Item Number (SLIN) or Exhibit Line Item Number (ELIN) which was used to purchase the item.  Required from Vendors for new procurement.  Not required when reporting legacy items.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:minLength value="4"/>
+				<xs:maxLength value="8"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="Contents" type="ContentsType">
+		<xs:annotation>
+			<xs:documentation>Short description of what has been recorded on or with an item such as "UII", "Serial Number", etc.  When Contents contains "SERVICE", must be populated with "USARMY", "USAF", "USCG", "USMC", or "USN".</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="ContractNumber">
+		<xs:annotation>
+			<xs:documentation>The unique identifier for the contract, purchase order, BOA, Basic Agreement, or BPA and includes the delivery order, task order, and call number as appropriate.  Required when reporting new procurement or moving GFP items.  Not required when reporting legacy items.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:minLength value="1"/>
+				<xs:maxLength value="25"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="Country">
+		<xs:annotation>
+			<xs:documentation>Country.  Must provide if City or State or Province is provided.  Value must be from International Standard Organization (ISO) 3166-1 alpha-2 standard.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="2"/>
+				<xs:minLength value="2"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="CurrentPartNumber" type="PartNumberType">
+		<xs:annotation>
+			<xs:documentation>An item's current part number.  Used only if different from the original part number.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="Description">
+		<xs:annotation>
+			<xs:documentation>Description of the item.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="250"/>
+				<xs:minLength value="1"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="DODAAC" type="DODAACType">
+		<xs:annotation>
+			<xs:documentation>Department of Defense Activity Address Code.   Available from Defense Logistics Management Standards Office.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="DODAACOrMAPAC" type="DODAACType">
+		<xs:annotation>
+			<xs:documentation>Department of Defense Activity Address Code or Military Assistance Program Address Code.   Available from Defense Logistics Management Standards Office.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="DUNS">
+		<xs:annotation>
+			<xs:documentation>Data Universal Numbering System - a Dun and Bradstreet unique identification number</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:int">
+				<xs:pattern value="([0-9]){9}"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="Email">
+		<xs:annotation>
+			<xs:documentation>Electronic address for correspondence.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:whiteSpace value="preserve"/>
+				<xs:maxLength value="80"/>
+				<xs:minLength value="5"/>
+				<xs:pattern value="[a-zA-Z0-9]+([-+_]+[a-zA-Z0-9]+)*(\.?[a-zA-Z0-9]+([-+_]+[a-zA-Z0-9]+)*)*@[a-zA-Z0-9]+([-.][a-zA-Z0-9]+)*\.[a-zA-Z0-9]+([-.][a-zA-Z0-9]+)*"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="EnterpriseIdentifier" type="EntityIdentifierType">
+		<xs:annotation>
+			<xs:documentation>Identifies the Enterprise that marked the item with the UID data elements.  If Issueing Agency Code = "LD", may be DoDAAC or MAPAC.  If UID Type is UID1 or UID2, this is the same Enterprise Identifier that was used in the construct.  Required if UID Type is UID1 or UID2.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="Event">
+		<xs:annotation>
+			<xs:documentation>The type of disposition.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="EventType">
+				<xs:maxLength value="28"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="EventDate" type="EffectiveDateType">
+		<xs:annotation>
+			<xs:documentation>The date the item's dispostion event occurred or was effective.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="ForeignCurrencyCode" type="CurrencyCodeType">
+		<xs:annotation>
+			<xs:documentation>Internal Organizaton of Standardization code from ISO 4217  representing the currency unit of the acquisition cost.  Required from Vendors for new procurement.  Not required when reporting legacy items.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="IssuingAgencyCode" type="EntityCodeType">
+		<xs:annotation>
+			<xs:documentation>Indicates what type of code was used in the Enterprise Identifier.  Required if UID Type is UID1 or UID2.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="LegacyOrNewCode">
+		<xs:annotation>
+			<xs:documentation>Designates whether the transaction contains legacy items ("LEGACY") or new procurement ("NEW").</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="6"/>
+				<xs:enumeration value="LEGACY"/>
+				<xs:enumeration value="NEW"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="ManufacturerCode" type="EntityCodeType">
+		<xs:annotation>
+			<xs:documentation>Indicates what type of code was used in the Manufacturer Identifier.  Required if Manufacturer Identifier  is provided.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="ManufacturerIdentifier" type="EntityIdentifierType">
+		<xs:annotation>
+			<xs:documentation>Identifies the Manufacturer that produced the item if different from the Enterprise Identifier.  If Manufacturer Code = "LD", may be DoDAAC or MAPAC.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="MarkerCode" type="EntityCodeType">
+		<xs:annotation>
+			<xs:documentation>Indicates what type of code was used in the Marker Identifier.  Required if Marker Identifier  is provided.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="MarkerIdentifier" type="EntityIdentifierType">
+		<xs:annotation>
+			<xs:documentation>Identifies the Entity that placed the mark on or associated the mark with an item.  If Marker Code = "LD", may be DoDAAC or MAPAC.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="MediumCode">
+		<xs:annotation>
+			<xs:documentation>Code denoting the medium used to associate a mark with an item.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="25"/>
+				<xs:enumeration value="2D COMPLIANT"/>
+				<xs:enumeration value="BARCODE"/>
+				<xs:enumeration value="CMB"/>
+				<xs:enumeration value="DEFINED"/>
+				<xs:enumeration value="HUMAN READABLE"/>
+				<xs:enumeration value="NONCOMPLIANT DATA MATRIX"/>
+				<xs:enumeration value="PDF417"/>
+				<xs:enumeration value="PROFILE"/>
+				<xs:enumeration value="RFID"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="Name">
+		<xs:annotation>
+			<xs:documentation>Person or office who is the contact for technical issues.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="120"/>
+				<xs:whiteSpace value="preserve"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="Organization" type="OrganizationCodeType">
+		<xs:annotation>
+			<xs:documentation>The 5 digit CAGE, 6 digit DoDAAC/MAPAC, or 9 digit DUNS of the organization submitting the XML document.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="OriginalPartNumber" type="PartNumberType">
+		<xs:annotation>
+			<xs:documentation>The Enterprise assigned Part Number  corresponding to the assigned UID.  Required if  UID Type is UID2 and the Part Number was used within the UID.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="Other">
+		<xs:annotation>
+			<xs:documentation>Used to denote the a location when other information is insufficient.  E.g. Arabian Sea.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:minLength value="1"/>
+				<xs:maxLength value="70"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="ParentUID" type="UIDIdentifierType">
+		<xs:annotation>
+			<xs:documentation>The UID of the item that contains an embedded item.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="Phone">
+		<xs:annotation>
+			<xs:documentation>Phone number as a component of contact information.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="25"/>
+				<xs:whiteSpace value="preserve"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="PostalCode">
+		<xs:annotation>
+			<xs:documentation>US zip code or other country postal code.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="15"/>
+				<xs:whiteSpace value="preserve"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="PrimeContractorIdentifier" type="CageDunsType">
+		<xs:annotation>
+			<xs:documentation>The 9 digit DUNS or the 5 digit CAGE of the contractor that is responsibile for reporting all UIDs of the delivered end items to the Government.  Required from Vendors for new procurement.  Not required when reporting legacy items.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="ReceivedDate" type="EffectiveDateType">
+		<xs:annotation>
+			<xs:documentation>The date a Government owned item was received by the Contractor.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="RecordingEntityCode">
+		<xs:annotation>
+			<xs:documentation>Indicates what type of code was used in the Recording Entity Identifier.  If provided, Recording Entity Identifier must be provided.  If provided, Source Document and System UID should not be provided.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:minLength value="1"/>
+				<xs:maxLength value="3"/>
+				<xs:enumeration value="D"/>
+				<xs:enumeration value="LD"/>
+				<xs:enumeration value="UN"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="RecordingEntityIdentifier">
+		<xs:annotation>
+			<xs:documentation>Identifies the Entity that provided the disposition information.  If Recording Entity Code = "LD", may be DoDAAC or MAPAC.  Used when the entity that provided the disposition information is not an approved system.  If provided, Recording Entity Code must be provided.  If provided, Source Document and System UID should not be provided.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:minLength value="5"/>
+				<xs:maxLength value="9"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="SentDate" type="EffectiveDateType">
+		<xs:annotation>
+			<xs:documentation>The date a Government owned item was sent to the Contractor.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="SerialNumber">
+		<xs:annotation>
+			<xs:documentation>The Enterprise assigned Serial Number  corresponding to the assigned UID.  Required if UID Typeis UID1 or UID2.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="30"/>
+				<xs:minLength value="1"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="Set" type="SetType">
+		<xs:annotation>
+			<xs:documentation>Used to place marks in physical sets.  For example, on a single item there are two data plates.  "SET 1" would be used for the marks on the manufacturer's data plate; "SET 2" would be used for the marks on the government's data plate.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="SourceDocument">
+		<xs:annotation>
+			<xs:documentation>The document number, case number, or other identification number that can be used as a reference to the detailed information about the disposition event in the system identified in System UID.  If provided, System UID must be provided.  If provided, Recording Entity Code and Recording Entity Identifier should not be provided.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="25"/>
+				<xs:minLength value="1"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="StateOrProvince">
+		<xs:annotation>
+			<xs:documentation>State or province of a country.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="50"/>
+				<xs:minLength value="1"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="StatusCode">
+		<xs:annotation>
+			<xs:documentation>"K" - item is Government Furnished Property being delivered to the custody of a contractor.  "G" - Item is Government Furnished Property being delivered to the custody of the government.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:length value="1"/>
+				<xs:enumeration value="G"/>
+				<xs:enumeration value="K"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="SystemUID" type="SystemUIDType">
+		<xs:annotation>
+			<xs:documentation>The system that provided the disposition information and contains the details of the disposition.  If provided, Source Document must also be provided.  If provided, Recording Entity Code and Recording Entity Identifier should not be provided.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="Uid" type="UIDIdentifierType">
+		<xs:annotation>
+			<xs:documentation>The Unique Identifier of an item.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="UidType" type="UIDCodeType">
+		<xs:annotation>
+			<xs:documentation>Designator indicating which method was used to uniquely identify the item.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="UnitOfMeasure">
+		<xs:annotation>
+			<xs:documentation>Unit of Measure associated with the acquisition cost of the item.  Required from Vendors for new procurement.  Not required when reporting legacy items.  Refer to the ANSI ASC X12  Data Element Dictonary, Data Element 355, for list of valid codes.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:length value="2"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="Value">
+		<xs:annotation>
+			<xs:documentation>The string representation of the physical mark.  Not required when the mark is the UID.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:whiteSpace value="preserve"/>
+				<xs:maxLength value="256"/>
+				<xs:minLength value="1"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="Version">
+		<xs:annotation>
+			<xs:documentation>Contains the UID Element Schema Version used to produce the XML transaction. </xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="6"/>
+				<xs:minLength value="3"/>
+				<xs:whiteSpace value="collapse"/>
+				<xs:pattern value="([0-999][.][0-99])"/>
+				<xs:enumeration value="5.1"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<xs:element name="ShipToCode">
+		<xs:annotation>
+			<xs:documentation>DoDAAC or other code representing the location the item was shipped to.  Required from Vendors for new procurement.  Not required when reporting legacy items.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="20"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	<!--Complex Types-->
+	<xs:complexType name="AcquisitionPrimeContractorIdentifierType">
+		<xs:sequence>
+			<xs:element name="PrimeContractorIdentiferDescription">
+				<xs:annotation>
+					<xs:documentation>The type of prime contractor identifier, i.e. CAGE.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="CAGE"/>
+						<xs:enumeration value="DUNS"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="PrimeContractorIdentiferValue">
+				<xs:annotation>
+					<xs:documentation>The value of the prime contractor identifier.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:pattern value="([0-9A-Z]){5}"/>
+						<xs:pattern value="([0-9]){9}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ConditionType">
+		<xs:sequence>
+			<xs:element name="ConditionCodeType">
+				<xs:annotation>
+					<xs:documentation>Denotes whether the condition code is a Supply or Disposal Condition Code as defined in DoD 4000.25-2-M.  (see list)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="SUPPLY"/>
+						<xs:enumeration value="DISPOSAL"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ConditionCode">
+				<xs:annotation>
+					<xs:documentation>The supply or disposal condition code as defined in DoD 4000.15-2-M.  (see list)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="SERVICEABLE (ISSUABLE WITHOUT QUALIFICATION)"/>
+						<xs:enumeration value="SERVICEABLE (ISSUABLE WITH QUALIFICATION)"/>
+						<xs:enumeration value="SERVICEABLE (PRIORITY ISSUE)"/>
+						<xs:enumeration value="SERVICEABLE (TEST/MODIFICATON)"/>
+						<xs:enumeration value="UNSERVICEABLE (LIMITED RESTORATION)"/>
+						<xs:enumeration value="UNSERVICEABLE (REPARABLE)"/>
+						<xs:enumeration value="UNSERVICEABLE (INCOMPLETE)"/>
+						<xs:enumeration value="UNSERVICEABLE (CONDEMNED)"/>
+						<xs:enumeration value="SUSPENDED (IN STOCK)"/>
+						<xs:enumeration value="SUSPENDED (RETURNS)"/>
+						<xs:enumeration value="SUSPENDED (LITIGATION)"/>
+						<xs:enumeration value="SUSPENDED (IN WORK)"/>
+						<xs:enumeration value="SUSPENDED (AMMUNITION SUITABLE FOR EMERGENCY COMBAT USE ONLY)"/>
+						<xs:enumeration value="UNSERVICEABLE (RECLAMATION)"/>
+						<xs:enumeration value="SUSPENDED (PRODUCT QUALITY DEFICIENCY)"/>
+						<xs:enumeration value="SUSPENDED (RECLAIMED ITEMS, AWAITING CONDITION DETERMINATION)"/>
+						<xs:enumeration value="UNSERVICEABLE (SCRAP)"/>
+						<xs:enumeration value="UNSERVICEABLE (WASTE MILITARY MUNITIONS)"/>
+						<xs:enumeration value="NEW"/>
+						<xs:enumeration value="USABLE"/>
+						<xs:enumeration value="REPAIRABLE"/>
+						<xs:enumeration value="SALVAGE"/>
+						<xs:enumeration value="SCRAP"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ConditionCodeEffectiveDate" type="EffectiveDateType">
+				<xs:annotation>
+					<xs:documentation>The date the condition code is effective.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ContractIdentifierType">
+		<xs:choice>
+			<xs:element name="ProcurementInstrumentNumber" type="ContractNumberFormatType">
+				<xs:annotation>
+					<xs:documentation>Procurement Instrument Number defined following the rules of the applicable agency and/or vehicle.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="NonDoDNumber" type="NonDoDNumberType">
+				<xs:annotation>
+					<xs:documentation>Use when the procurement instrument is non-Department of Defense and cannot be mapped using the separate fields under Contract Number.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:choice>
+	</xs:complexType>
+	<xs:complexType name="ContactType">
+		<xs:annotation>
+			<xs:documentation>Contains detail information on a person or office contact.</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element ref="Email" minOccurs="0"/>
+			<xs:element ref="Name"/>
+			<xs:element ref="Organization"/>
+			<xs:element ref="Phone"/>
+			<xs:element name="SystemIdentifier">
+				<xs:annotation>
+					<xs:documentation>Identifies the application or system that generated the XML document.</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:choice>
+						<xs:element name="GovernmentSystem">
+							<xs:annotation>
+								<xs:documentation>Identifies the Government system or application used to generate the XML document.</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="AdministratorDODAAC">
+										<xs:annotation>
+											<xs:documentation>The DoDAAC of the entity that administers the application or system identified by the DITPR Number and/or System Identifier.  This may or may not be the same entity that uses the application or system.</xs:documentation>
+										</xs:annotation>
+										<xs:simpleType>
+											<xs:restriction base="DODAACType">
+												<xs:pattern value="([0-9A-HJ-NP-Z]){6}"/>
+											</xs:restriction>
+										</xs:simpleType>
+									</xs:element>
+									<xs:element name="DITPRNumber" minOccurs="0">
+										<xs:annotation>
+											<xs:documentation>The DoD Information Technology Portfolio Repository (DITPR) Number assigned to the application or system.  Must be provided if System Application Identifier is not provided.</xs:documentation>
+										</xs:annotation>
+										<xs:simpleType>
+											<xs:restriction base="xs:integer">
+												<xs:minInclusive value="1"/>
+												<xs:maxInclusive value="99999999"/>
+											</xs:restriction>
+										</xs:simpleType>
+									</xs:element>
+									<xs:element name="SystemApplicationIdentifier" minOccurs="0">
+										<xs:annotation>
+											<xs:documentation>The name and version of the application or system.  Must be provided if DITPR Number is not provided.</xs:documentation>
+										</xs:annotation>
+										<xs:complexType>
+											<xs:sequence>
+												<xs:element name="SystemName">
+													<xs:annotation>
+														<xs:documentation>The name of the application or system.  </xs:documentation>
+													</xs:annotation>
+													<xs:simpleType>
+														<xs:restriction base="xs:string">
+															<xs:minLength value="1"/>
+															<xs:maxLength value="30"/>
+															<xs:whiteSpace value="preserve"/>
+														</xs:restriction>
+													</xs:simpleType>
+												</xs:element>
+												<xs:element name="SystemVersion">
+													<xs:annotation>
+														<xs:documentation>The version of the application or system.  </xs:documentation>
+													</xs:annotation>
+													<xs:simpleType>
+														<xs:restriction base="xs:string">
+															<xs:minLength value="1"/>
+															<xs:maxLength value="10"/>
+															<xs:whiteSpace value="preserve"/>
+														</xs:restriction>
+													</xs:simpleType>
+												</xs:element>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="ContractorSystem">
+							<xs:annotation>
+								<xs:documentation>Identifies the non-Government system or application used to generate the XML document.</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="ContractorIdentifier" type="CageDunsType">
+										<xs:annotation>
+											<xs:documentation>The 5 digit CAGE or 9 digit DUNS of the organization who administers the application or system.  This may or may not be the same entity that uses the application or system.</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="SystemName">
+										<xs:annotation>
+											<xs:documentation>The name of the application or system.</xs:documentation>
+										</xs:annotation>
+										<xs:simpleType>
+											<xs:restriction base="xs:string">
+												<xs:minLength value="1"/>
+												<xs:maxLength value="30"/>
+												<xs:whiteSpace value="preserve"/>
+											</xs:restriction>
+										</xs:simpleType>
+									</xs:element>
+									<xs:element name="SystemVersion">
+										<xs:annotation>
+											<xs:documentation>The version of the application or system.</xs:documentation>
+										</xs:annotation>
+										<xs:simpleType>
+											<xs:restriction base="xs:string">
+												<xs:minLength value="1"/>
+												<xs:maxLength value="10"/>
+												<xs:whiteSpace value="preserve"/>
+											</xs:restriction>
+										</xs:simpleType>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:choice>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ContractNumberFormatType">
+		<xs:sequence>
+			<xs:element name="EnterpriseIdentifier">
+				<xs:annotation>
+					<xs:documentation>A generic code that identifies the entity that issued the procurement instrument.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:pattern value="([A-Z]){1}([0-9A-Z]){5}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Year">
+				<xs:annotation>
+					<xs:documentation>Code that identifies the year</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:pattern value="([0-9]){2}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ProcurementInstrumentTypeCode" type="ProcurementInstrumentTypeCodeType">
+				<xs:annotation>
+					<xs:documentation>One digit code that identifies the type of procurement instrument.  (see list)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="SerializedIdentifier">
+				<xs:annotation>
+					<xs:documentation>Value that separates this procurement instrument from all other procurement instruments with the same Enterprise Identifier, Year, and Procurement Instrument Type Code.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:pattern value="([1-9A-HJ-NP-Z]){1}([0-9A-HJ-NP-Z]){3}"/>
+						<xs:pattern value="([0-9A-HJ-NP-Z]){1}([1-9A-HJ-NP-Z]){1}([0-9A-HJ-NP-Z]){2}"/>
+						<xs:pattern value="([0-9A-HJ-NP-Z]){2}([1-9A-HJ-NP-Z]){1}([0-9A-HJ-NP-Z]){1}"/>
+						<xs:pattern value="([0-9A-HJ-NP-Z]){3}([1-9A-HJ-NP-Z]){1}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="OrderNumber" type="OrderNumberType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The release, delivery, or task order number.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="CustodyType">
+		<xs:sequence>
+			<xs:element ref="CAGE" minOccurs="0"/>
+			<xs:element ref="CategoryCode" minOccurs="0"/>
+			<xs:element ref="ContractNumber">
+				<xs:annotation>
+					<xs:documentation>The unique identifier for the award instrument document under which the item was provided as governement furnished property.  Does not include the delivery order, task order, or call number.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ContractNumberType" type="ContractType">
+				<xs:annotation>
+					<xs:documentation>The type of award instrument.  Required when ContractNumber is provided.  (see list)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ContractOrderNumber" type="OrderNumberType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The release, delivery, or task order number when applicable.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element ref="DODAAC" minOccurs="0"/>
+			<xs:element ref="DUNS" minOccurs="0"/>
+			<xs:element ref="ReceivedDate" minOccurs="0"/>
+			<xs:element ref="SentDate" minOccurs="0"/>
+			<xs:element ref="StatusCode"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="EffectiveDateType">
+		<xs:annotation>
+			<xs:documentation>The date an event occurred or began.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleContent>
+			<xs:extension base="xs:date"/>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="GFPPrimeContractorIdentifierType">
+		<xs:sequence>
+			<xs:element name="PrimeContractorIdentiferDescription">
+				<xs:annotation>
+					<xs:documentation>The type of prime contractor identifier.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="CAGE"/>
+						<xs:enumeration value="DODAAC"/>
+						<xs:enumeration value="DUNS"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="PrimeContractorIdentiferValue">
+				<xs:annotation>
+					<xs:documentation>The value of the prime contractor identifier.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:pattern value="([0-9A-Z]){5}"/>
+						<xs:pattern value="([0-9A-HJ-NP-Z]){6}"/>
+						<xs:pattern value="([0-9]){9}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ItemOwnerType">
+		<xs:annotation>
+			<xs:documentation>The details about </xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:choice>
+				<xs:element name="DoDEntity">
+					<xs:annotation>
+						<xs:documentation>The owning DoD entity.  (see list)</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:simpleContent>
+							<xs:extension base="DoDEntityType">
+								<xs:attribute name="DoDEntityStatus" use="required">
+									<xs:simpleType>
+										<xs:restriction base="xs:token">
+											<xs:enumeration value="ACTIVE"/>
+											<xs:enumeration value="GUARD"/>
+											<xs:enumeration value="RESERVE"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:attribute>
+							</xs:extension>
+						</xs:simpleContent>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="FederalEntity">
+					<xs:annotation>
+						<xs:documentation>The owning Federal non-DoD entity.  (see list)</xs:documentation>
+					</xs:annotation>
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="ADMINISTRATIVE CONFERENCE OF THE U. S."/>
+							<xs:enumeration value="AGENCY FOR INTERNATIONAL DEVELOPMENT"/>
+							<xs:enumeration value="AMERICAN BATTLE MONUMENTS COMMISSION"/>
+							<xs:enumeration value="ARMED FORCES RETIREMENT HOME"/>
+							<xs:enumeration value="BOARD FOR INTERNATIONAL BROADCASTING"/>
+							<xs:enumeration value="BROADCASTING BOARD OF GOVERNORS"/>
+							<xs:enumeration value="COMMISSION ON CIVIL RIGHTS"/>
+							<xs:enumeration value="COMMITTEE FOR PURCHASE FROM PEOPLE WHO ARE BLIND OR SEVERELY DISABLED"/>
+							<xs:enumeration value="COMMODITY FUTURES TRADING COMMISSION"/>
+							<xs:enumeration value="CONSUMER PRODUCT SAFETY COMMISSION"/>
+							<xs:enumeration value="CORPORATION FOR NATIONAL AND COMMUNITY SERVICE"/>
+							<xs:enumeration value="COURT SERVICES AND OFFENDER SUPERVISION AGENCY"/>
+							<xs:enumeration value="DEFENSE NUCLEAR FACILITIES SAFETY BOARD"/>
+							<xs:enumeration value="DEPARTMENT OF AGRICULTURE"/>
+							<xs:enumeration value="DEPARTMENT OF COMMERCE"/>
+							<xs:enumeration value="DEPARTMENT OF EDUCATION"/>
+							<xs:enumeration value="DEPARTMENT OF ENERGY"/>
+							<xs:enumeration value="DEPARTMENT OF HEALTH AND HUMAN SERVICES"/>
+							<xs:enumeration value="DEPARTMENT OF HOMELAND SECURITY"/>
+							<xs:enumeration value="DEPARTMENT OF HOUSING AND URBAN DEVELOPMENT"/>
+							<xs:enumeration value="DEPARTMENT OF JUSTICE"/>
+							<xs:enumeration value="DEPARTMENT OF LABOR"/>
+							<xs:enumeration value="DEPARTMENT OF STATE"/>
+							<xs:enumeration value="DEPARTMENT OF THE INTERIOR"/>
+							<xs:enumeration value="DEPARTMENT OF THE TREASURY"/>
+							<xs:enumeration value="DEPARTMENT OF TRANSPORTATION"/>
+							<xs:enumeration value="DEPARTMENT OF VETERANS AFFAIRS"/>
+							<xs:enumeration value="ELECTION ASSISTANCE COMMISSION"/>
+							<xs:enumeration value="ENVIRONMENTAL PROTECTION AGENCY"/>
+							<xs:enumeration value="EQUAL EMPLOYMENT OPPORTUNITY COMMISSION"/>
+							<xs:enumeration value="EXECUTIVE OFFICE OF THE PRESIDENT"/>
+							<xs:enumeration value="FEDERAL COMMUNICATIONS COMMISSION"/>
+							<xs:enumeration value="FEDERAL ELECTION COMMISSION"/>
+							<xs:enumeration value="FEDERAL EMERGENCY MANAGEMENT AGENCY"/>
+							<xs:enumeration value="FEDERAL ENERGY REGULATORY COMMISSION"/>
+							<xs:enumeration value="FEDERAL HOUSING FINANCE AGENCY"/>
+							<xs:enumeration value="FEDERAL HOUSING FINANCE BOARD"/>
+							<xs:enumeration value="FEDERAL LABOR RELATIONS AUTHORITY"/>
+							<xs:enumeration value="FEDERAL MARITIME COMMISSION"/>
+							<xs:enumeration value="FEDERAL MEDIATION AND CONCILIATION SERVICE"/>
+							<xs:enumeration value="FEDERAL MINE SAFETY AND HEALTH REVIEW COMMISSION"/>
+							<xs:enumeration value="FEDERAL TRADE COMMISSION"/>
+							<xs:enumeration value="GENERAL SERVICES ADMINISTRATION"/>
+							<xs:enumeration value="INTERNATIONAL BOUNDARY AND WATER COMMISSION: U.S.-MEXICO"/>
+							<xs:enumeration value="INTERNATIONAL TRADE COMMISSION"/>
+							<xs:enumeration value="INTERSTATE COMMERCE COMMISSION"/>
+							<xs:enumeration value="J. F. KENNEDY CENTER FOR THE PERFORMING ARTS"/>
+							<xs:enumeration value="LIBRARY OF CONGRESS"/>
+							<xs:enumeration value="MERIT SYSTEMS PROTECTION BOARD"/>
+							<xs:enumeration value="MILLENIUM CHALLENGE CORPORATION"/>
+							<xs:enumeration value="NATIONAL AERONAUTICS AND SPACE ADMINISTRATION"/>
+							<xs:enumeration value="NATIONAL ARCHIVES AND RECORDS ADMINISTRATION"/>
+							<xs:enumeration value="NATIONAL CAPITAL PLANNING COMMISSION"/>
+							<xs:enumeration value="NATIONAL COMMISSION ON LIBRARIES AND INFORMATION SCIENCE"/>
+							<xs:enumeration value="NATIONAL ENDOWMENT FOR THE ARTS"/>
+							<xs:enumeration value="NATIONAL ENDOWMENT FOR THE HUMANITIES"/>
+							<xs:enumeration value="NATIONAL FOUNDATION ON THE ARTS AND THE HUMANITIES"/>
+							<xs:enumeration value="NATIONAL GALLERY OF ART"/>
+							<xs:enumeration value="NATIONAL LABOR RELATIONS BOARD"/>
+							<xs:enumeration value="NATIONAL MEDIATION BOARD"/>
+							<xs:enumeration value="NATIONAL SCIENCE FOUNDATION"/>
+							<xs:enumeration value="NATIONAL TRANSPORTATION SAFETY BOARD"/>
+							<xs:enumeration value="NUCLEAR REGULATORY COMMISSION"/>
+							<xs:enumeration value="OCCUPATIONAL SAFETY AND HEALTH REVIEW COMMISSION"/>
+							<xs:enumeration value="OFFICE OF PERSONNEL MANAGEMENT"/>
+							<xs:enumeration value="OFFICE OF SPECIAL COUNSEL"/>
+							<xs:enumeration value="OVERSEAS PRIVATE INVESTMENT CORPORATION"/>
+							<xs:enumeration value="PEACE CORPS"/>
+							<xs:enumeration value="PENNSYLVANIA AVENUE DEVELOPMENT CORPORATION"/>
+							<xs:enumeration value="PENSION BENEFIT GUARANTY CORPORATION"/>
+							<xs:enumeration value="RAILROAD RETIREMENT BOARD"/>
+							<xs:enumeration value="RECOVERY ACCOUNTABILITY AND TRANSPARENCY BOARD"/>
+							<xs:enumeration value="SECURITIES AND EXCHANGE COMMISSION"/>
+							<xs:enumeration value="SELECTIVE SERVICE SYSTEM"/>
+							<xs:enumeration value="SMALL BUSINESS ADMINISTRATION"/>
+							<xs:enumeration value="SMITHSONIAN INSTITUTION"/>
+							<xs:enumeration value="SOCIAL SECURITY ADMINISTRATION"/>
+							<xs:enumeration value="TENNESSEE VALLEY AUTHORITY"/>
+							<xs:enumeration value="UNITED STATES ARMS CONTROL AND DISARNAMENT AGENCY"/>
+							<xs:enumeration value="UNITED STATES HOLOCAUST MEMORIAL MUSEUM"/>
+							<xs:enumeration value="UNITED STATES INFORMATION AGENCY"/>
+							<xs:enumeration value="UNITED STATES TRADE AND DEVELOPMENT AGENCY"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:element>
+			</xs:choice>
+			<xs:element name="EffectiveDate" type="EffectiveDateType">
+				<xs:annotation>
+					<xs:documentation>The date the entity took ownership of the item.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="MarkType">
+		<xs:annotation>
+			<xs:documentation>The details about a mark.</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element ref="BaggedOrTaggedCode"/>
+			<xs:element ref="Contents">
+				<xs:annotation>
+					<xs:documentation>Short description of what has been recorded on or with an item such as "UID", "Serial Number", etc.  </xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element ref="EffectiveDate"/>
+			<xs:element ref="AddedOrRemovedCode"/>
+			<xs:element ref="MarkerCode"/>
+			<xs:element ref="MarkerIdentifier"/>
+			<xs:element ref="MediumCode"/>
+			<xs:element ref="Set"/>
+			<xs:element ref="Value" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The string representation of the physical mark.  Not required when the mark is the UID.  When Contents contains "SERVICE/AGENCY/COMMAND", must be populated with "CHEMBIO", "MDA", "SOCOM", "TRANSCOM", "USARMY", "USAF", "USCG", "USMC", or "USN".</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="NonUIIAmountsType">
+		<xs:sequence>
+			<xs:element name="NonUIIAction">
+				<xs:annotation>
+					<xs:documentation>The action performed on the specified non-UIIed items.  (see list)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="PROMISED ON CONTRACT"/>
+						<xs:enumeration value="REMOVE FROM DoD INVENTORY"/>
+						<xs:enumeration value="REMOVE FROM DoD INVENTORY - ASSEMBLED, DISASSEMBLED, MODIFIED, RECLAIMED, CONVERTED"/>
+						<xs:enumeration value="REMOVE FROM DoD INVENTORY - CONSUMABLE"/>
+						<xs:enumeration value="REMOVE FROM DoD INVENTORY - LOAN"/>
+						<xs:enumeration value="REMOVE FROM DoD INVENTORY - REPAIR"/>
+						<xs:enumeration value="REMOVE FROM DoD INVENTORY - TEST/EVALUATION"/>
+						<xs:enumeration value="REQUISITION BY CONTRACTOR"/>
+						<xs:enumeration value="RETURN TO DoD INVENTORY"/>
+						<xs:enumeration value="RETURN TO DoD INVENTORY - ASSEMBLED, DISASSEMBLED, MODIFIED, RECLAIMED, CONVERTED"/>
+						<xs:enumeration value="RETURN TO DoD INVENTORY - CONSUMABLE"/>
+						<xs:enumeration value="RETURN TO DoD INVENTORY - LOAN"/>
+						<xs:enumeration value="RETURN TO DoD INVENTORY - REPAIR"/>
+						<xs:enumeration value="RETURN TO DoD INVENTORY - TEST/EVALUATION"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="NonUIIActionEffectiveDate" type="EffectiveDateType">
+				<xs:annotation>
+					<xs:documentation>The effective date of the action in  CCYY-MM-DD format.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="NonUIIForeignCurrencyCode" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>International Organizationof Standardization code from ISO 4217 representing the currency unit of Current Acquisition Value.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="CurrencyCodeType">
+						<xs:minLength value="1"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="NonUIIQuantity">
+				<xs:annotation>
+					<xs:documentation>The amount of non-UIIed items effected by the action.  Must be greater than zero.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:float">
+						<xs:minExclusive value="0"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="NonUIIUnitPrice" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The acquisition cost per unit of the item.  Must be greater than zero. Required for non-reimbursable non-UIIed items.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:float">
+						<xs:minExclusive value="0"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="NonUIIUnitOfMeasure">
+				<xs:annotation>
+					<xs:documentation>A measurement term, as listed in Table 81, Unit of Measure Designations, Volume 10, DoD 4100.39-M.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="2"/>
+						<xs:maxLength value="2"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ContractLineItem" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The contract line item the non-UIIed item action is associated with.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="4"/>
+						<xs:maxLength value="6"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="DollarLimitAuthorized" type="xs:float" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The maximum amount of dollars a contractor is able to request of the identified item.  May only be provided when Non UII Action contains "REQUISITION BY CONTRACTOR".</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="OtherDocumentIdentifiersType">
+		<xs:sequence>
+			<xs:element name="DocumentIdentifierDescription">
+				<xs:annotation>
+					<xs:documentation>Description of the document identifier.  (see list)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="AERONAUTICAL EQUIPMENT REFERENCE NUMBER (AERNO)"/>
+						<xs:enumeration value="AIR WAYBILL NUMBER"/>
+						<xs:enumeration value="ASSEMBLY CONTROL NUMBER"/>
+						<xs:enumeration value="ASSOCIATED INVOICE"/>
+						<xs:enumeration value="AWARD AUTHORIZATION"/>
+						<xs:enumeration value="BUILD DIRECTIVE NUMBER"/>
+						<xs:enumeration value="CARGO CONTROL NUMBER"/>
+						<xs:enumeration value="CARRIER ASSIGNED PACKAGE IDENTIFICATION NUMBER"/>
+						<xs:enumeration value="CARRIER ASSIGNED REFERENCE NUMBER"/>
+						<xs:enumeration value="CATALOG OF FEDERAL DOMESTIC ASSISTANCE"/>
+						<xs:enumeration value="CERTIFIED MAIL NUMBER"/>
+						<xs:enumeration value="COMMERCIAL BILL OF LADING"/>
+						<xs:enumeration value="CUSTOMER ORDER ACCEPTANCE RECORD"/>
+						<xs:enumeration value="DATA ITEM DESCRIPTION REFERENCE"/>
+						<xs:enumeration value="DEPT OF DEFENSE FORM 250 REQUIREMENT CODE"/>
+						<xs:enumeration value="DEPT OF LABOR WAGE DETERMINATION NUMBER"/>
+						<xs:enumeration value="DEPOT MAINTENANCE INTER-SERVCE SUPPORT AGREEMENT NUMBER"/>
+						<xs:enumeration value="DMISA LINE NUMBER"/>
+						<xs:enumeration value="DISPOSAL TURN-IN DOCUMENT NUMBER"/>
+						<xs:enumeration value="DISTRIBUTION STANDARD SYSTEM OPERATIONS CONTROL NUMBER"/>
+						<xs:enumeration value="DRAWING NUMBER"/>
+						<xs:enumeration value="EXCESS PLANT PROPERTY REFERENCE NUMBER"/>
+						<xs:enumeration value="EXCESS PLANT PROPERTY VOUCHER NUMBER"/>
+						<xs:enumeration value="FOREIGN MILITARY SALES CASE NUMBER"/>
+						<xs:enumeration value="FOREIGN MILITARY SALES NOTICE NUMBER"/>
+						<xs:enumeration value="GOVERNMENT BILL OF LADING"/>
+						<xs:enumeration value="INSURED PARCEL POST NUMBER"/>
+						<xs:enumeration value="INTERNAL ORDER NUMBER"/>
+						<xs:enumeration value="JOB ORDER NUMBER"/>
+						<xs:enumeration value="KEY OPERATION NUMBER"/>
+						<xs:enumeration value="MILITARY INTERDEPARTMENTAL PURCHASE REQUEST NUMBER"/>
+						<xs:enumeration value="MILITARY SPECIFICATION (MILSPEC)"/>
+						<xs:enumeration value="PACKAGE NUMBER"/>
+						<xs:enumeration value="PRIOR SHIPMENT NUMBER"/>
+						<xs:enumeration value="PRODUCT SPECIFICATION DOCUMENT NUMBER"/>
+						<xs:enumeration value="REGISTERED MAIL NUMBER"/>
+						<xs:enumeration value="RELEASE NUMBER"/>
+						<xs:enumeration value="REPAIR CYCLE DOCUMENT NUMBER"/>
+						<xs:enumeration value="REPAIR CYCLE DOCUMENT NUMBER RANGE"/>
+						<xs:enumeration value="REQUISITION ALERT DOCUMENT NUMBER"/>
+						<xs:enumeration value="REQUISITION ALERT DOCUMENT NUMBER SUFFIX"/>
+						<xs:enumeration value="REQUISITON NUMBER (MILSTRIP)"/>
+						<xs:enumeration value="REQUISITION NUMBER SUFFIX (MILSTRIP)"/>
+						<xs:enumeration value="SELLER INVOICE NUMBER"/>
+						<xs:enumeration value="SEQUENTIAL NUMBER (WITHIN CONTROLLING NUMBER)"/>
+						<xs:enumeration value="SHIPMENT UNIT EXPRESS MAIL NUMBER"/>
+						<xs:enumeration value="SHIPMENT UNIT PACKAGE IDENTIFICATION NUMBER"/>
+						<xs:enumeration value="SHIPMENT UNIT SMALL PACKAGE IDENTIFICATION NUMBER"/>
+						<xs:enumeration value="SHIPPER'S IDENTIFYING NUMBER FOR SHIPMENT (SID)"/>
+						<xs:enumeration value="SORT SEQUENCE NUMBER (USAMMA MEDICAL)"/>
+						<xs:enumeration value="SPECIFICATION NUMBER"/>
+						<xs:enumeration value="STANDARD (NON-MILITARY)"/>
+						<xs:enumeration value="STATEMENT OF WORK"/>
+						<xs:enumeration value="TECHNICAL DOCUMENT NUMBER"/>
+						<xs:enumeration value="TECHNICAL ORDER NUMBER"/>
+						<xs:enumeration value="TEST SPECIFICATION NUMBER"/>
+						<xs:enumeration value="TRANSPORTATION CONTROL NUMBER"/>
+						<xs:enumeration value="UNION AGREEMENT NUMBER"/>
+						<xs:enumeration value="VALUE ENGINEERING CHANGE PROPOSAL (VECP)"/>
+						<xs:enumeration value="VENDOR SHIPMENT NUMBER"/>
+						<xs:enumeration value="WAWF INTERNAL DOCUMENT NUMBER"/>
+						<xs:enumeration value="WAYBILL NUMBER"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="DocumentIdentifierValue">
+				<xs:annotation>
+					<xs:documentation>The document identifier value.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="50"/>
+						<xs:minLength value="1"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="DocumentIdentifierDate" type="EffectiveDateType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The date of the document identifier if applicable in CCYY-MM-DD format.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="OtherItemCharacteristicsType">
+		<xs:sequence>
+			<xs:element name="ItemCharacteristicDescription">
+				<xs:annotation>
+					<xs:documentation>The description of the item characteristic.  (see list)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="BATCH NUMBER"/>
+						<xs:enumeration value="COAL AUTHORITY NUMBER"/>
+						<xs:enumeration value="COLOR"/>
+						<xs:enumeration value="DoD IDENTIFICATION CODE (DoDIC)"/>
+						<xs:enumeration value="FEDERAL SUPPLY CLASSIFICATION"/>
+						<xs:enumeration value="FORM STOCK NUMBER"/>
+						<xs:enumeration value="LOCAL CONTROL NUMBER"/>
+						<xs:enumeration value="LOCAL STOCK NUMBER"/>
+						<xs:enumeration value="MANUFACTURER PART NUMBER"/>
+						<xs:enumeration value="MAP EDITION NUMBER"/>
+						<xs:enumeration value="MATERIAL CONTROL TRACKING (MCT) TAG NUMBER"/>
+						<xs:enumeration value="NATIONAL DRUG CODE (5-4-2 FORMAT)"/>
+						<xs:enumeration value="NATIONAL GEOSPATIAL-INTELLIGENCE AGENCY REFERENCE NUMBER"/>
+						<xs:enumeration value="NATIONAL ITEM IDENTIFICATION NUMBER (NIIN)"/>
+						<xs:enumeration value="NEXT HIGHER USED ASSEMBLY"/>
+						<xs:enumeration value="PLANT EQUIPMENT NUMBER"/>
+						<xs:enumeration value="PROCESS NUMBER"/>
+						<xs:enumeration value="PUBLICATION STOCK NUMBER"/>
+						<xs:enumeration value="SERVICES (CDRL)"/>
+						<xs:enumeration value="SUBSISTENCE IDENTIFICATION NUMBER"/>
+						<xs:enumeration value="VENDOR CATALOG NUMBER"/>
+						<xs:enumeration value="VENDOR PART NUMBER"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ItemCharacteristicValue">
+				<xs:annotation>
+					<xs:documentation>The value of the item characteristic.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="50"/>
+						<xs:minLength value="1"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ItemCharacteristicEffectiveDate" type="xs:date" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The effective date of the item characteristic in CCYY-MM-DD format. </xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="SpecialToolingOrTestEquipmentType">
+		<xs:sequence>
+			<xs:element name="SpecialToolingOrTestEquipmentStatus">
+				<xs:annotation>
+					<xs:documentation>Denotes the items's special tooling or special test equipment status.  (see list)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="NOT SPECIAL TOOLING OR TEST EQUIPMENT"/>
+						<xs:enumeration value="SPECIAL TEST EQUIPMENT (STE)"/>
+						<xs:enumeration value="SPECIAL TOOLING (ST)"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="EffectiveDate" type="EffectiveDateType">
+				<xs:annotation>
+					<xs:documentation>The date the Special Tooling Or Test Equipment Status is effective.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="TypeDesignationType">
+		<xs:sequence>
+			<xs:element name="TypeDesignationMethod">
+				<xs:annotation>
+					<xs:documentation>The method used to assign the  type designation.  (see lsit)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="AEROSPACE ENGINES, AIRBREATHING (MIL-HDBK-1812)"/>
+						<xs:enumeration value="AEROSPACE ENGINES, NON-AIRBREATHING (MIL-HDBK-1812)"/>
+						<xs:enumeration value="AEROSPACE EQUIPMENT AND SUPPORT EQUIPMENT (MIL-HDBK-1812)"/>
+						<xs:enumeration value="ARMY NOMENCLATURE SYSTEM (MIL-STD-1464A)"/>
+						<xs:enumeration value="GROUPS AND UNITS (MIL-HDBK-1812)"/>
+						<xs:enumeration value="JOINT ELECTRONICS TYPE DESIGNATION SYSTEM (“A/N”) (MIL-STD-196E)"/>
+						<xs:enumeration value="NAVAL VESSEL REGISTRATION SYSTEM (SECNAV INSTRUCTION 5030.8)"/>
+						<xs:enumeration value="NAVY MARK/MOD NOMENCLATURE SYSTEM (MIL-STD-1661)"/>
+						<xs:enumeration value="PHOTOGRAPHIC EQUIPMENT (MIL-HDBK-1812)"/>
+						<xs:enumeration value="U.S. MILITARY AEROSPACE VEHICLE DESIGNATION - AIRCRAFT (DOD DIRECTIVE 4120.15)"/>
+						<xs:enumeration value="U.S. MILITARY AEROSPACE VEHICLE DESIGNATION - MISSILES, ROCKETS, PROBES AND SATELLITES (DOD DIRECTIVE 4120.15)"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="TypeDesignationValue">
+				<xs:annotation>
+					<xs:documentation>The value of the type designation.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="100"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="EffectiveDate" type="EffectiveDateType">
+				<xs:annotation>
+					<xs:documentation>The date the type designation is effective.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:element name="AddItem">
+		<xs:annotation>
+			<xs:documentation>Used to add information to the UID Registry for items that are not already in the UID Registry.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="NewEmbedded" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="EndProduct" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ContractInfo">
+		<xs:annotation>
+			<xs:documentation>The contract information and the items purchased under the contract information.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="AcceptanceCode" minOccurs="0"/>
+				<xs:element ref="AcceptanceDate" minOccurs="0"/>
+				<xs:element ref="AcquisitionCost" minOccurs="0"/>
+				<xs:element ref="ClinSlinElin" minOccurs="0"/>
+				<xs:element ref="Description" maxOccurs="unbounded"/>
+				<xs:element ref="ForeignCurrencyCode" minOccurs="0"/>
+				<xs:element ref="ShipToCode" minOccurs="0"/>
+				<xs:element ref="UnitOfMeasure" minOccurs="0"/>
+				<xs:element ref="UidList" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="CurrentPartNumberEffectiveDate" type="EffectiveDateType">
+		<xs:annotation>
+			<xs:documentation>The date the item was modified or change to the current part number from the previous part number.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="Custody" type="CustodyType">
+		<xs:annotation>
+			<xs:documentation>Information on Government Furnished Property.  Includes at least one identifier (CAGE, DODAAC, DUNS) of the Contractor involved.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="EffectiveDate" type="EffectiveDateType">
+		<xs:annotation>
+			<xs:documentation>The date a mark was attached to an item whether physically or virtually.</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="EmbeddedInfo">
+		<xs:annotation>
+			<xs:documentation>Details on all items embedded in another item.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="Description" maxOccurs="unbounded"/>
+				<xs:element ref="EmbeddedList" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="EmbeddedList">
+		<xs:annotation>
+			<xs:documentation>List of embedded items.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:group ref="UIDDetailsGroup"/>
+				<xs:element ref="Mark" maxOccurs="unbounded"/>
+				<xs:element name="TypeDesignation" type="TypeDesignationType" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>The type designation of the item.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="EndProduct">
+		<xs:annotation>
+			<xs:documentation>A UID item that is not embedded within another uid item (and is not in the UID Registry).</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="ContractNumber" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>The unique identifier for the award instrument document under which the item was procured.  Does not include the delivery order, task order, or call number. Required when reporting new procurement.  Not required when reporting legacy items.</xs:documentation>
+					</xs:annotation>
+					<xs:simpleType>
+						<xs:restriction base="xs:string">
+							<xs:minLength value="1"/>
+							<xs:maxLength value="25"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:element>
+				<xs:element name="ContractNumberType" type="ContractType" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>The type of award instrument.  Required when acquisition ContractNumber is provided.  (see list)</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="ContractOrderNumber" type="OrderNumberType" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>The release, delivery, or task order number when applicable.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element ref="PrimeContractorIdentifier" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>The 9 digit DUNS or the 5 digit CAGE of the prime contractor that is responsibile for reporting all UIDs of the delivered end items to the Government.  Required from Vendors for new procurement.  Not required when reporting legacy items.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element ref="ContractInfo" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="Mark">
+		<xs:annotation>
+			<xs:documentation>The details about a mark associated with an item.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:complexContent>
+				<xs:extension base="MarkType"/>
+			</xs:complexContent>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="NewEmbedded">
+		<xs:annotation>
+			<xs:documentation>The parent UID and all elements embedded within it.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="ParentUID"/>
+				<xs:element ref="EmbeddedInfo" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="UidList">
+		<xs:annotation>
+			<xs:documentation>List of end items and their associated data  that are being added to the UID Registry.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:group ref="UIDDetailsGroup"/>
+				<xs:element name="Condition" type="ConditionType" minOccurs="0" maxOccurs="2">
+					<xs:annotation>
+						<xs:documentation>The details about an item's physical condition, readiness for issue and use, and actions underway to change an item's status.  A combination of a disposal condition code and a supply condition code will constitute the Federal condition codes for utilization program screening and review purposes.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element ref="Custody" minOccurs="0"/>
+				<xs:element name="ItemOwner" type="ItemOwnerType" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>The entity that maintains the item on its property book.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element ref="Mark" maxOccurs="unbounded"/>
+				<xs:element name="SpecialToolingOrTestEquipment" type="SpecialToolingOrTestEquipmentType" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>The details about an item's special tooling and special test equipment status.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="TypeDesignation" type="TypeDesignationType" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>The type designation of the item.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="UpdateEmbedded">
+		<xs:annotation>
+			<xs:documentation>Used to record information as an item is embedded into or removed from another item.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="AddedOrRemovedCode"/>
+				<xs:element ref="EffectiveDate"/>
+				<xs:element ref="ParentUID" minOccurs="0"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="UpdateItem">
+		<xs:annotation>
+			<xs:documentation>Used  to update information about an item in the UID registry.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="Uid"/>
+				<xs:element name="Condition" type="ConditionType" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>Used to record changes in an item's physical condition, readiness for issue and use, and actions underway to change an item's status.  A combination of a disposal condition code and a supply condition code will constitute the Federal condition codes for utilization program screening and review purposes.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element ref="Custody" minOccurs="0"/>
+				<xs:element name="ItemOwner" type="ItemOwnerType" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>Use to record changes to the entity that maintains the item on its property book.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="LifeCycleEvent" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>The state, condition, or situation of the item.</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element ref="Event">
+								<xs:annotation>
+									<xs:documentation>The type of life cycle event.</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element ref="EventDate">
+								<xs:annotation>
+									<xs:documentation>The date the item's life cycle event occurred or was effective.</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:choice>
+								<xs:sequence>
+									<xs:element ref="RecordingEntityCode">
+										<xs:annotation>
+											<xs:documentation>Indicates what type of code was used in the Recording Entity Identifier.  </xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element ref="RecordingEntityIdentifier">
+										<xs:annotation>
+											<xs:documentation>Identifies the Entity that provided the life cycle information.  If Recording Entity Code = "LD", may be DoDAAC or MAPAC.  Used when the entity that provided the life cycle  information is not an approved system.  </xs:documentation>
+										</xs:annotation>
+									</xs:element>
+								</xs:sequence>
+								<xs:sequence>
+									<xs:element ref="SourceDocument">
+										<xs:annotation>
+											<xs:documentation>The document number, case number, or other identification number that can be used as a reference to the detailed information about the life cycle event in the system identified in System UID. </xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element ref="SystemUID">
+										<xs:annotation>
+											<xs:documentation>The system that provided the life cycle event information and contains the details of the life cycle event. </xs:documentation>
+										</xs:annotation>
+									</xs:element>
+								</xs:sequence>
+							</xs:choice>
+							<xs:element name="Location" minOccurs="0">
+								<xs:complexType>
+									<xs:group ref="LocationGroup"/>
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="Recipient" minOccurs="0">
+								<xs:complexType>
+									<xs:group ref="RecipientGroup"/>
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element ref="Mark" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element name="Rollover" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>The details about changes to descriptive information due to a form, fit, or function change.  For example, a change to the part number or the batch/lot number.</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="RolloverType">
+								<xs:annotation>
+									<xs:documentation>Identifies the type of rollover that is being reported. (see list)</xs:documentation>
+								</xs:annotation>
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:maxLength value="25"/>
+										<xs:enumeration value="BATCH OR LOT NUMBER"/>
+										<xs:enumeration value="NATIONAL STOCK NUMBER"/>
+										<xs:enumeration value="PART NUMBER"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="RolloverValue">
+								<xs:annotation>
+									<xs:documentation>The new value assigned to the item as identified by the Rollover Type.</xs:documentation>
+								</xs:annotation>
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:minLength value="1"/>
+										<xs:maxLength value="32"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="CurrentAcquisitionValue" type="CostType">
+								<xs:annotation>
+									<xs:documentation>The Cost incurred by DoD when a rollover occurs.</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="CurrentForeignCurrencyCode" type="CurrencyCodeType">
+								<xs:annotation>
+									<xs:documentation>International Organizationof Standardization code from ISO 4217 representing the currency unit of Current Acquisition Value.</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="RolloverContractNumber">
+								<xs:annotation>
+									<xs:documentation>The number of the award instrument under which the rollover occurred.</xs:documentation>
+								</xs:annotation>
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:minLength value="1"/>
+										<xs:maxLength value="25"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="RolloverContractNumberType" type="ContractType">
+								<xs:annotation>
+									<xs:documentation>The type of award instrument provided in  Rollover Contract Number.  (see list)</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="RolloverContractOrderNumber" type="OrderNumberType" minOccurs="0">
+								<xs:annotation>
+									<xs:documentation>The release, delivery, or task order number when applicable.</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="RolloverDescription" maxOccurs="unbounded">
+								<xs:annotation>
+									<xs:documentation>The new description of the item that reflects the rollover.</xs:documentation>
+								</xs:annotation>
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:minLength value="1"/>
+										<xs:maxLength value="250"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="RolloverEffectiveDate" type="EffectiveDateType">
+								<xs:annotation>
+									<xs:documentation>The the item incurred the rollover.</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="RolloverWarranty" type="YesOrNoType" minOccurs="0">
+								<xs:annotation>
+									<xs:documentation>Indicates whether or not a new warranty is provided with the item dute to the rollover.  If it is unknown if there is a warranty, do not provided.  (see list)</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="SpecialToolingOrTestEquipment" type="SpecialToolingOrTestEquipmentType" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>Used to record changes to an item's special tooling and special test equipment status.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="TypeDesignation" type="TypeDesignationType" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>Used to record changes to the type designation of the item.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element ref="UpdateEmbedded" minOccurs="0" maxOccurs="2"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<!--Simple Types-->
+	<xs:simpleType name="CageDunsType">
+		<xs:annotation>
+			<xs:documentation>CAGE or DUNS</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:minLength value="5"/>
+			<xs:maxLength value="9"/>
+			<xs:pattern value="([0-9]){9}|([0-9A-Z]){5}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ContentsType">
+		<xs:annotation>
+			<xs:documentation>The list of valid values for the Mark Contents element.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:minLength value="1"/>
+			<xs:maxLength value="25"/>
+			<xs:enumeration value="CONTRACT NUMBER"/>
+			<xs:enumeration value="DATE OF MANUFACTURE"/>
+			<xs:enumeration value="FAA CERTIFICATION"/>
+			<xs:enumeration value="HULL NUMBER"/>
+			<xs:enumeration value="INTERNAL ASSET NUMBER"/>
+			<xs:enumeration value="ITEM NOMENCLATURE"/>
+			<xs:enumeration value="LOT NUMBER"/>
+			<xs:enumeration value="MANUFACTURER CAGE"/>
+			<xs:enumeration value="MANUFACTURER NAME"/>
+			<xs:enumeration value="NATIONAL STOCK NUMBER"/>
+			<xs:enumeration value="PART NUMBER"/>
+			<xs:enumeration value="PROPERTY CONTROL NUMBER"/>
+			<xs:enumeration value="SERIAL NUMBER"/>
+			<xs:enumeration value="SERVICE/AGENCY/COMMAND"/>
+			<xs:enumeration value="SUPPLIER NAME"/>
+			<xs:enumeration value="TAIL NUMBER"/>
+			<xs:enumeration value="TYPE DESIGNATION"/>
+			<xs:enumeration value="UID"/>
+			<xs:enumeration value="USA NUMBER"/>
+			<xs:enumeration value="USAF NUMBER"/>
+			<xs:enumeration value="USMC NUMBER"/>
+			<xs:enumeration value="USN NUMBER"/>
+			<xs:enumeration value="VESSEL CLASS"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ContractType">
+		<xs:annotation>
+			<xs:documentation>The list of valid values for the Contract Number Type element.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="30"/>
+			<xs:enumeration value="DOD CONTRACT (FAR)"/>
+			<xs:enumeration value="DOD CONTRACT (NON-FAR)"/>
+			<xs:enumeration value="GRANT"/>
+			<xs:enumeration value="COOPERATIVE AGREEMENT"/>
+			<xs:enumeration value="OTHER AGREEMENT"/>
+			<xs:enumeration value="INTRAGOVERNMENTAL"/>
+			<xs:enumeration value="INTERGOVERNMENTAL"/>
+			<xs:enumeration value="MICROPURCHASE"/>
+			<xs:enumeration value="NON-DOD CONTRACT (FAR)"/>
+			<xs:enumeration value="NON-DOD CONTRACT (NON-FAR)"/>
+			<xs:enumeration value="INTERNATIONAL AGREEMENT"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CostType">
+		<xs:annotation>
+			<xs:documentation>Currency value.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="18"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CurrencyCodeType">
+		<xs:annotation>
+			<xs:documentation>Internal Organizaton of Standardization code from ISO 4217  representing the currency unit.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DODAACType">
+		<xs:annotation>
+			<xs:documentation>Department of Defense Activity Address Code.   Available from Defense Logistics Management Standards Office.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:length value="6"/>
+			<xs:pattern value="([0-9A-HJ-NP-Z]){6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DoDEntityType">
+		<xs:restriction base="xs:token">
+			<xs:enumeration value="AIR FORCE"/>
+			<xs:enumeration value="AMERICAN FORCES INFORMATION SERVICES (AFIS)"/>
+			<xs:enumeration value="ARMY"/>
+			<xs:enumeration value="COUNTERINTELLIGENCE FIELD ACTIVITY (CIFA)"/>
+			<xs:enumeration value="DEFENSE ACQUISITION UNIVERSITY (DAU)"/>
+			<xs:enumeration value="DEFENSE ADVANCED RESEARCH PROJECTS AGENCY (DARPA)"/>
+			<xs:enumeration value="DEFENSE COMMISSARY AGENCY (DECA)"/>
+			<xs:enumeration value="DEFENSE CONTRACT AUDIT AGENCY (DCAA)"/>
+			<xs:enumeration value="DEFENSE CONTRACT MANAGEMENT AGENCY (DCMA)"/>
+			<xs:enumeration value="DEFENSE FINANCE AND ACCOUNTING SERVICE (DFAS)"/>
+			<xs:enumeration value="DEFENSE INFORMATION SYSTEMS AGENCY (DISA)"/>
+			<xs:enumeration value="DEFENSE LOGISTICS AGENCY (DLA)"/>
+			<xs:enumeration value="DEFENSE MEDIA CENTER (DMC)"/>
+			<xs:enumeration value="DEFENSE MICROELECTRONICS ACTIVITY (DMEA)"/>
+			<xs:enumeration value="DEFENSE PRISONERS OF WAR/MISSING PERSONNEL OFFICE (OSD/DPMO)"/>
+			<xs:enumeration value="DEFENSE SECURITY COOPERATION AGENCY (DSCA)"/>
+			<xs:enumeration value="DEFENSE SECURITY SERVICE (DSS)"/>
+			<xs:enumeration value="DEFENSE TECHNICAL INFORMATION CENTER (DTIC)"/>
+			<xs:enumeration value="DEFENSE THREAT REDUCTION AGENCY (DTRA)"/>
+			<xs:enumeration value="DEPARTMENT OF DEFENSE INSPECTOR GENERAL (DODIG)"/>
+			<xs:enumeration value="DEPT OF DEFENSE EDUCATION ACTIVITY (DODEA)"/>
+			<xs:enumeration value="MARINE CORPS"/>
+			<xs:enumeration value="MISSILE DEFENSE AGENCY (MDA)"/>
+			<xs:enumeration value="NATIONAL GEOSPATIAL-INTELLIGENCE AGENCY (NGA)"/>
+			<xs:enumeration value="NAVY"/>
+			<xs:enumeration value="PENTAGON FORCE PROTECTION AGENCY (PFPA)"/>
+			<xs:enumeration value="TRICARE MANAGEMENT ACTIVITY (TMA)"/>
+			<xs:enumeration value="U.S. SPECIAL OPERATIONS COMMAND (USSOCOM)"/>
+			<xs:enumeration value="U.S. TRANSPORTATION COMMAND (USTRANSCOM)"/>
+			<xs:enumeration value="UNIFORMED SERVICES UNIVERSITY OF THE HEALTH SCIENCES (USUHS)"/>
+			<xs:enumeration value="UNITED STATES MILITARY ENTRANCE PROCESSING COMMAND (USMEPCOM)"/>
+			<xs:enumeration value="WASHINGTON HEADQUARTERS SERVICE (WHS)"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="EntityCodeType">
+		<xs:annotation>
+			<xs:documentation>Specifies the type of code used to identify an entity.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="3"/>
+			<xs:enumeration value="D"/>
+			<xs:enumeration value="LB"/>
+			<xs:enumeration value="LD"/>
+			<xs:enumeration value="LH"/>
+			<xs:enumeration value="UN"/>
+			<xs:enumeration value="0"/>
+			<xs:enumeration value="1"/>
+			<xs:enumeration value="2"/>
+			<xs:enumeration value="3"/>
+			<xs:enumeration value="4"/>
+			<xs:enumeration value="5"/>
+			<xs:enumeration value="6"/>
+			<xs:enumeration value="7"/>
+			<xs:enumeration value="8"/>
+			<xs:enumeration value="9"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="EntityIdentifierType">
+		<xs:annotation>
+			<xs:documentation>Code identifying an entity such as a government agency or a manufacturer.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="13"/>
+			<xs:minLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="EventType">
+		<xs:annotation>
+			<xs:documentation>Specifies the type of code used to identify a disposition event.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:minLength value="4"/>
+			<xs:maxLength value="28"/>
+			<xs:enumeration value="ABANDONED"/>
+			<xs:enumeration value="CONSUMED"/>
+			<xs:enumeration value="DESTROYED-ACCIDENT"/>
+			<xs:enumeration value="DESTROYED-COMBAT"/>
+			<xs:enumeration value="DONATED"/>
+			<xs:enumeration value="EXCHANGED-SOLD"/>
+			<xs:enumeration value="EXCHANGED-REPAIR"/>
+			<xs:enumeration value="EXCHANGED-WARRANTY"/>
+			<xs:enumeration value="EXPENDED-NORMAL USE"/>
+			<xs:enumeration value="EXPENDED-EXPERIMENTAL/TARGET"/>
+			<xs:enumeration value="LEASED"/>
+			<xs:enumeration value="LOANED"/>
+			<xs:enumeration value="LOST"/>
+			<xs:enumeration value="REINTRODUCED"/>
+			<xs:enumeration value="RETIRED"/>
+			<xs:enumeration value="SCRAPPED"/>
+			<xs:enumeration value="SOLD-OTHER FEDERAL"/>
+			<xs:enumeration value="SOLD-STATE/LOCAL"/>
+			<xs:enumeration value="SOLD-FOREIGN GOVT"/>
+			<xs:enumeration value="SOLD-NONGOVT"/>
+			<xs:enumeration value="SOLD-HISTORIC"/>
+			<xs:enumeration value="STOLEN"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="NationalStockNumberType">
+		<xs:annotation>
+			<xs:documentation>13 digit NSN.  Leading zeros preserved.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:minLength value="13"/>
+			<xs:maxLength value="13"/>
+			<xs:pattern value="([0-9]){13}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="NonDoDNumberType">
+		<xs:annotation>
+			<xs:documentation>Four to fifity character non-DoD procurement instrument number.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:minLength value="4"/>
+			<xs:maxLength value="50"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="OrderNumberType">
+		<xs:annotation>
+			<xs:documentation>Four digit Order Number.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="([0-9B-HJ-NQ-Z]){1}([0-9A-HJ-NP-Z]){3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="OrganizationCodeType">
+		<xs:annotation>
+			<xs:documentation>CAGE, DoDAAC, MAPAC, or DUNS</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:minLength value="5"/>
+			<xs:maxLength value="9"/>
+			<xs:pattern value="([0-9A-Z]){5}|([0-9A-HJ-NP-Z]){6}|([0-9]){9}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PartNumberType">
+		<xs:annotation>
+			<xs:documentation>Part number.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="32"/>
+			<xs:minLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ProcurementInstrumentTypeCodeType">
+		<xs:annotation>
+			<xs:documentation>Enumeration list for the Procurement Instrument Type Code</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:enumeration value="A"/>
+			<xs:enumeration value="B"/>
+			<xs:enumeration value="C"/>
+			<xs:enumeration value="D"/>
+			<xs:enumeration value="E"/>
+			<xs:enumeration value="F"/>
+			<xs:enumeration value="G"/>
+			<xs:enumeration value="H"/>
+			<xs:enumeration value="K"/>
+			<xs:enumeration value="L"/>
+			<xs:enumeration value="M"/>
+			<xs:enumeration value="P"/>
+			<xs:enumeration value="Q"/>
+			<xs:enumeration value="R"/>
+			<xs:enumeration value="S"/>
+			<xs:enumeration value="T"/>
+			<xs:enumeration value="U"/>
+			<xs:enumeration value="V"/>
+			<xs:enumeration value="W"/>
+			<xs:enumeration value="Z"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SetType">
+		<xs:annotation>
+			<xs:documentation>List of valid values for the Mark Set element.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:whiteSpace value="preserve"/>
+			<xs:minLength value="1"/>
+			<xs:maxLength value="25"/>
+			<xs:enumeration value="SET 1"/>
+			<xs:enumeration value="SET 2"/>
+			<xs:enumeration value="SET 3"/>
+			<xs:enumeration value="SET 4"/>
+			<xs:enumeration value="SET 5"/>
+			<xs:enumeration value="SET 6"/>
+			<xs:enumeration value="SET 7"/>
+			<xs:enumeration value="SET 8"/>
+			<xs:enumeration value="SET 9"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SystemUIDType">
+		<xs:annotation>
+			<xs:documentation>The list of disposition systems.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="10"/>
+			<xs:minLength value="1"/>
+			<xs:enumeration value="LTDD"/>
+			<xs:enumeration value="PCARSS"/>
+			<xs:enumeration value="DAISY"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="UIDCodeType">
+		<xs:annotation>
+			<xs:documentation>The list of values that describes the type of UID.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="10"/>
+			<xs:minLength value="1"/>
+			<xs:enumeration value="ESN"/>
+			<xs:enumeration value="GIAI"/>
+			<xs:enumeration value="GRAI"/>
+			<xs:enumeration value="UID1"/>
+			<xs:enumeration value="UID2"/>
+			<xs:enumeration value="VIN"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="UIDIdentifierType">
+		<xs:annotation>
+			<xs:documentation>The Unique Identifier (UID) that ensures uniqueness of all items that are listed in the UID Registry.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="50"/>
+			<xs:minLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="YesOrNoType">
+		<xs:annotation>
+			<xs:documentation>Yes or No flag.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:minLength value="2"/>
+			<xs:maxLength value="3"/>
+			<xs:enumeration value="NO"/>
+			<xs:enumeration value="YES"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<!--Groups-->
+	<xs:group name="UIDDetailsGroup">
+		<xs:annotation>
+			<xs:documentation>Information about a specific item.</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element ref="BatchLot" minOccurs="0"/>
+			<xs:element ref="CurrentPartNumber" minOccurs="0"/>
+			<xs:element ref="CurrentPartNumberEffectiveDate" minOccurs="0"/>
+			<xs:element ref="EnterpriseIdentifier" minOccurs="0"/>
+			<xs:element ref="IssuingAgencyCode" minOccurs="0"/>
+			<xs:element ref="ManufacturerCode" minOccurs="0"/>
+			<xs:element ref="ManufacturerIdentifier" minOccurs="0"/>
+			<xs:element name="NationalStockNumber" type="NationalStockNumberType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>A 13 digit stock number used to identify items of supply as defined in DoD 4140.1-R.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element ref="OriginalPartNumber" minOccurs="0"/>
+			<xs:element ref="SerialNumber" minOccurs="0"/>
+			<xs:element ref="Uid"/>
+			<xs:element ref="UidType"/>
+			<xs:element name="Warranty" type="YesOrNoType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Indicates whether or not a warranty accompanies the item.  If it is unknown if there is a warranty, do not provide.  (see list)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:group>
+	<xs:group name="LocationGroup">
+		<xs:annotation>
+			<xs:documentation>The custodian or item location of an item that has been abandoned, consumed, destroyed, expended, lost, or stolen.  If lost or stolen, contains the last known location of the item.</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element ref="CAGE" minOccurs="0"/>
+			<xs:element ref="DODAACOrMAPAC" minOccurs="0"/>
+			<xs:element ref="DUNS" minOccurs="0"/>
+			<xs:element name="Site" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Physical location if custodian or item location cannot be identified with a CAGE, DoDAAC, MAPAC, or DUNS.</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element ref="City" minOccurs="0"/>
+						<xs:element ref="StateOrProvince" minOccurs="0"/>
+						<xs:element ref="Country" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Country.  Must provide if City or 'State or Province' is provided.  Value must be from International Standard Organization (ISO) 3166-1 alpha-2 standard.</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element ref="PostalCode" minOccurs="0"/>
+						<xs:element ref="Other" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:group>
+	<xs:group name="RecipientGroup">
+		<xs:annotation>
+			<xs:documentation>The entity that received the item when the item is donated, exchanged, leased, loaned, or sold.</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element ref="CAGE" minOccurs="0"/>
+			<xs:element ref="DODAACOrMAPAC" minOccurs="0"/>
+			<xs:element ref="DUNS" minOccurs="0"/>
+			<xs:element name="Organization" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Name and location of the receiving entity if it could not be identified with a CAGE, DoDAAC, MAPAC, or DUNS.</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Name">
+							<xs:annotation>
+								<xs:documentation>The entity that recieved the item.</xs:documentation>
+							</xs:annotation>
+							<xs:simpleType>
+								<xs:restriction base="xs:string">
+									<xs:maxLength value="70"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
+						<xs:element ref="City" minOccurs="0"/>
+						<xs:element ref="StateOrProvince" minOccurs="0"/>
+						<xs:element ref="Country"/>
+						<xs:element ref="PostalCode" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>US zip code or other country postal code.  Must be provided if Country is 'US'.</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:group>
+	<!--Attributes-->
+	<xs:attribute name="DoDEntityStatusAttribute">
+		<xs:simpleType>
+			<xs:restriction base="xs:token">
+				<xs:enumeration value="Active"/>
+				<xs:enumeration value="Reserve"/>
+				<xs:enumeration value="Retired"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:attribute>
+</xs:schema>

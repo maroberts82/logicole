@@ -1,0 +1,10 @@
+mongoimport --db dmlesSlep --collection Configuration --file dmlesSlep\Configuration.json --host localhost --port 27017 --drop
+mongoimport --db dmlesSlep --collection SlepCatalog --file dmlesSlep\SlepCatalog.json --host localhost --port 27017 --drop
+mongoimport --db dmlesSlep --collection SlepCustomer --file dmlesSlep\SlepCustomer.json --host localhost --port 27017 --drop
+mongoimport --db dmlesSlep --collection SlepDodaac --file dmlesSlep\SlepDodaac.json --host localhost --port 27017 --drop
+mongoimport --db dmlesSlep --collection SlepInventory --file dmlesSlep\SlepInventory.json --host localhost --port 27017 --drop
+mongoimport --db dmlesSlep --collection SlepLotNumber --file dmlesSlep\SlepLotNumber.json --host localhost --port 27017 --drop
+mongoimport --db dmlesSlep --collection SlepLotStatus --file dmlesSlep\SlepLotStatus.json --host localhost --port 27017 --drop
+mongoimport --db dmlesSlep --collection SlepManufacturerName --file dmlesSlep\SlepManufacturerName.json --host localhost --port 27017 --drop
+mongoimport --db dmlesSlep --collection SlepProject --file dmlesSlep\SlepProject.json --host localhost --port 27017 --drop
+mongoimport --db dmlesSlep --collection SlepProjectStatus --file dmlesSlep\SlepProjectStatus.json --host localhost --port 27017 --drop

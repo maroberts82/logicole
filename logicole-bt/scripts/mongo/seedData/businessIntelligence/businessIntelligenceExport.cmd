@@ -1,0 +1,1 @@
+mongoexport --db businessIntelligence --collection Configuration --sort "{property: 1}" --out businessIntelligence\Configuration_local.json

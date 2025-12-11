@@ -1,0 +1,1 @@
+mongoimport --db dmlesOrganization --collection ArchiveOrganization --mode upsert --file dmlesOrganization\ArchiveOrganization.json

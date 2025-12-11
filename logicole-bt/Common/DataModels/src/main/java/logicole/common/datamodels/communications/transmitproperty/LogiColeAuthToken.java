@@ -1,0 +1,10 @@
+package logicole.common.datamodels.communications.transmitproperty;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class LogiColeAuthToken {
+    public String authctoken;
+}
+
+//{"authctoken":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJDTj1CWUVSUy5TVEVWRU4uSy4xMjE2MzA4NDgwLE9VPUNPTlRSQUNUT1IsT1U9UEtJLE9VPURvRCxPPVUuUy4gR292ZXJubWVudCxDPVVTIiwibmJmIjoxNTY2Mzk2NjU3LCJpc3MiOiJMb2dpQ29sZSIsIlVzZXJQcm9maWxlSWQiOiI1YTRlOGFhMDllNWY4MjJjMjZiYjg0OTEiLCJleHAiOjE1NjY0MjU0NTcsImlhdCI6MTU2NjM5NjY1NywianRpIjoiYzAyZmVlMmYtOWVmNS00MzA2LWFjMmQtN2VkOWQ4NTRmYTcyIn0.45mQT_hqJvo4Y7Q1o9OXLtVLhxG3bNdeABmW6sutVSk"}

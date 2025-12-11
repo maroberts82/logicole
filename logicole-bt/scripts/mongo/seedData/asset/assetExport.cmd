@@ -1,0 +1,2 @@
+call AssetManagementExport.cmd
+call AssetMaintenanceExport.cmd

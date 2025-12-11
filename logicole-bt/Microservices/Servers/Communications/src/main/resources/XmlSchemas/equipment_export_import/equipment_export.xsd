@@ -1,0 +1,746 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:annotation>
+    <xs:documentation>
+      Name:  equipment_export.xsd
+      Interface:  DMLSS Internal transfer of medical_equipment, and related, records.
+      Source System:  DMLSS
+      Target System:  DMLSS
+      Author:  Mark.Stull@amedd.army.mil
+      Date:  04/21/2009
+      Description:  This XML Schema describes the structure of the XML file which is used for transferring
+      medical_equipment records, along with any related records, from one DMLSS system to
+      another.
+
+      Note that the actual "payload," represented by the EquipmentExport tag, is wrapped in a
+      set of DAASC routing tags:  the document-level (root) DaascEnvelope tag, with the
+      DaascRoute element describing the sending and receiving DMLSS systems.
+      
+      Modification Log:
+
+      Name        Date        Reason
+      ----        ----        ------
+      M. Stull    04/13/2011  Added elements to the CatalogRecordType definition to reflect changes in the
+                              GenIV Catalog structure.
+      M. Stull    07/13/2011  Replaced HazmatCd with HazardousMaterialInd in CatalogRecordType (Tracker 76343).
+      M. Stull    10/22/13    Work Order notes are now held in the work order record, and must be handled accordingly (79697).
+      M. Stull    11/15/2013  But we need to make the original WorkOrderNotes element optional, otherwise it fails validation
+                              when you don't have one (or more)  (Tracker 79697).
+      M. Stull    03/11/16    108895:  Added (optional) GUID to MedicalEquipmentRecordType.
+      M. Stull    08/30/16    109722:  Added (optional) LegacyBarcode and DmlssBarcode to MedicalEquipmentRecordType.
+      
+    </xs:documentation>
+  </xs:annotation>
+  
+  <!-- Everything from here to the "End of DAASC routing stuff" comment will be -->
+  <!-- almost identical from file to file, and may be copied to any future file -->
+  <!-- definitions, with only the element in the payload needing to be changed. -->
+  
+  <!-- To getTransmitProperties the DaascRoute tag (and its subtags) from that file -->
+  <xs:include schemaLocation="../DAASC/daasc_route.xsd" />
+
+  <xs:element name="DaascEnvelope">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="DaascRoute" type="DAASCRouteType">
+          <xs:annotation>
+            <xs:documentation>
+              This is defined in DaascEnvelope.xsd, so see that document for further details.
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element name="Payload">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="EquipmentExport" type="EquipmentExportType">
+                <xs:annotation>
+                  <xs:documentation>
+                    This is the actual payload of this file.  Should this be copied to another
+                    file, this is the element that will need to be changed, specifically the
+                    name and type attributes.
+                  </xs:documentation>
+                </xs:annotation>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="RemoveEnvelope" type="xs:boolean" use="optional" default="false"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- End of DAASC routing stuff -->
+  
+  <!-- Complex Type definitions -->
+  <xs:complexType name="EquipmentExportType">
+    <xs:sequence>
+      <xs:element name="OriginatingData" type="OriginatingDataType" />
+      <!-- The following element (DestinationData) will only be present if the exportType attribute = -->
+      <!-- "Work Order Transfer".  -->
+      <xs:element name="DestinationData" type="DestinationDataType" minOccurs="0" />
+      
+      <xs:element name="Catalog" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ROW" type="CatalogRecordType" maxOccurs="unbounded" minOccurs="0">
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="ExternalOrg" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ROW" type="ExternalOrgRecordType" maxOccurs="unbounded" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="MfrDivison" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ROW" type="MfrDivisonRecordType" maxOccurs="unbounded" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="Device" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element type="DeviceRecordType" maxOccurs="unbounded" minOccurs="0" name="ROW" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="DeviceClass" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ROW" type="DeviceClassRecordType" minOccurs="0" maxOccurs="unbounded" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="MaintenancePlan" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ROW" type="MaintenancePlanType" minOccurs="0" maxOccurs="unbounded" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="WOServiceType" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ROW" type="WOServiceTypeRecordType" minOccurs="0" maxOccurs="unbounded" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="WOSrvNounsYype" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ROW" type="WOSrvNounsTypeRecordType" minOccurs="0" maxOccurs="unbounded" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="poc" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ROW" type="PocRecordType" minOccurs="0" maxOccurs="unbounded">
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="MedicalEquipment">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element type="MedicalEquipmentRecordType" maxOccurs="unbounded" name="ROW" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+    </xs:sequence>
+    <xs:attribute name="exportTime" type="xs:dateTime" use="required" />
+    <xs:attribute name="exportHost" type="xs:string" use="required" />
+    <xs:attribute name="exportInstance" type="xs:string" use="required" />
+    <xs:attribute name="exportType" type="ExportFileType" use="optional" default="Equipment Export" />
+  </xs:complexType>
+  
+  <xs:complexType name="CatalogRecordType">
+    <xs:sequence>
+      <xs:element name="ItemID" type="xs:string" />
+      <xs:element name="LongItemDesc" type="xs:string" />
+      <xs:element name="ShortItemDesc" type="xs:string" />
+      <xs:element name="UOPCd" type="xs:string" />
+      <xs:element name="CommodClsSerial" type="SerialType" />
+      <xs:element name="TypeItemID" type="xs:string" />
+      <xs:choice>
+        <xs:annotation>
+          <xs:documentation>
+            This Choice can be removed once the PKI build goes away, and all servers
+            are running GenIV (or beyond); it, in particular the HazmatCd, is here
+            to provide compatibility with previous versions of the XML.
+          </xs:documentation>
+        </xs:annotation>
+        <xs:element name="HazardousMaterialInd" type="xs:string" />
+        <xs:element name="HazmatCd" type="xs:string" />
+      </xs:choice>
+      <xs:element name="COGCd" type="xs:string" minOccurs="0" />
+      <xs:element name="RICC" type="xs:string" minOccurs="0" />
+      <xs:element name="DDaySignificant" type="xs:string" />
+      <xs:element name="CIICd" type="xs:string" minOccurs="0" />
+      <xs:element name="DemilCd" type="xs:string" minOccurs="0" />
+      <xs:element name="AcqAdvCd" type="xs:string" minOccurs="0" />
+      <xs:element name="ManufCatNum" type="xs:string" minOccurs="0" />
+      <xs:element name="ManufacturerNm" type="xs:string" minOccurs="0" />
+      <xs:element name="NSN" type="xs:string" minOccurs="0" />
+      <xs:element name="CommodityClsNm" type="xs:string" />
+      <xs:element name="CommClassCapitalEquip" type="xs:string" />
+      <xs:element name="DeviceCd" type="xs:string" />
+      <xs:element name="EquipItemAEC" type="xs:string" />
+      <xs:element name="EquipItemMRI" type="xs:string" />
+      <xs:element name="EILogsControlCd" type="xs:string" minOccurs="0" />
+      <xs:element name="EiLineItemNum" type="xs:string" minOccurs="0" />
+      <xs:element name="EiVoltageRate" type="xs:string" minOccurs="0" />
+      <xs:element name="EiHertzRate" type="xs:string" minOccurs="0" />
+      <xs:element name="EiPhaseRate" type="xs:string" minOccurs="0" />
+      <xs:element name="SystemTypeCd" type="xs:string" />
+      <xs:element name="EiEqpmtSrc" type="xs:string" minOccurs="0" />
+      <xs:element name="EiTMDEInd" type="xs:string" minOccurs="0" />
+      <xs:element name="EndItemCd" type="xs:string" minOccurs="0" />
+      <xs:element name="EqpmtCategoryCd" type="xs:string" minOccurs="0"/>
+      <xs:element name="EqpmtModelNum" type="xs:string" minOccurs="0" />
+      <xs:element name="SOSCd" type="xs:string" />
+      <xs:element name="SupplierNm" type="xs:string" />
+      <xs:element name="SOSTypeCd" type="xs:string" />
+      <xs:element name="SOSTypeDesc" type="xs:string" />
+      <xs:element name="UOSCd" type="xs:string" />
+      <xs:element name="UOSQty" type="xs:unsignedInt" />
+      <xs:element name="PriceFactor" type="xs:unsignedInt" minOccurs="0" />
+      <xs:element name="SOSCatTypeItemID" type="xs:string" />
+      <xs:element name="DAPANum" type="xs:string" minOccurs="0" />
+      <xs:element name="DMTypeCd" type="xs:string" minOccurs="0" />
+      <xs:element name="IntermedPackQty" type="xs:unsignedInt" minOccurs="0" />
+      <xs:element name="MaxOrderQty" type="xs:unsignedInt" minOccurs="0" />
+      <xs:element name="MinOrderQty" type="xs:unsignedInt" minOccurs="0" />
+      <xs:element name="VendItemNum" type="xs:string" minOccurs="0" />
+      <xs:element name="SupplierID" type="xs:unsignedInt" minOccurs="0" />
+      <xs:element name="CatalogID" type="xs:unsignedInt" minOccurs="0" />
+      <xs:element name="UOPPrice" type="xs:decimal" />
+      <xs:element name="UOPQty" type="xs:unsignedInt" minOccurs="0" />
+      <xs:element name="UOSPrice" type="xs:decimal" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DestinationDataType">
+    <xs:annotation>
+      <xs:documentation>
+        Destination information, intended primarily, and required, for Work Order Transfers,
+        specifically to identify the MA for which the import is destined.  Won't even be 
+        present in any other file type.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="MADoDAAC" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  
+  <xs:complexType name ="DeviceClassRecordType">
+    <xs:annotation>
+      <xs:documentation>
+        Records from the device_class table, for any non-centrally managed device classes referenced by
+        exported medical_equipment records.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="DeviceClsCode" type="xs:string" />
+      <xs:element name="DeviceClsText" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  
+  <xs:complexType name="DeviceRecordType">
+    <xs:annotation>
+      <xs:documentation>
+        Records from the device table, for any non-centrally managed device records referenced by
+        exported medical_equipment records.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="DeviceCd" type="xs:string" />
+      <xs:element name="DeviceText" type="xs:string" />
+      <xs:element name="RLTRiskLevelCd" type="xs:unsignedShort" minOccurs="0" />
+      <xs:element name="SpecialtyCode" type="xs:string" minOccurs="0" />
+      <xs:element name="DeviceClsCode" type="xs:string" />
+      <xs:element name="DeviceAccntblCd" type="xs:string" />
+      <xs:element name="DevcMaintReqrCd" type="xs:string" />
+      <xs:element name="FedrlSuplCode" type="xs:string" minOccurs="0" />
+      <xs:element name="DevcLfExpctnQty" type="xs:unsignedInt" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ExternalOrgRecordType">
+    <xs:annotation>
+      <xs:documentation>
+        Records from the external_org table, for non-centrally managed manufacturer records referenced
+        by exported medical_equipment records.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="ExtOrgSerial" type="SerialType" />
+      <xs:element name="OrgName" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="GenericPartRecordType">
+    <xs:annotation>
+      <xs:documentation>
+        Records from the generic_parts table, and from the work_order parts table, which are being
+        converted to their generic_parts equivalent for the transfer process.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="WorkOrderID" type="SerialType" />
+      <xs:element name="GenPartSer" type="SerialType" />
+      <xs:element name="GenPartTx" type="xs:string" minOccurs="0" />
+      <xs:element name="GenPartQty" type="xs:unsignedShort" minOccurs="0" />
+      <xs:element name="GenPartCostQty" type="xs:decimal" minOccurs="0" />
+      <xs:element name="GenPartDate" type="xs:dateTime" />
+      <xs:element name="PartProviderID" type="xs:unsignedShort" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MaintCostRecordType">
+    <xs:sequence>
+      <xs:element name="MEID" type="SerialType" />
+      <xs:element name="MCFiscalYearTm" type="xs:dateTime" />
+      <xs:element name="MCDownTime" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCUnschdWOQty" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCOPartCostAmt" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCOUTimeQty" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCOULabCstAmt" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCOSTimeQty" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCOSLabCstAmt" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCCPartCostAmt" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCCUTimeQty" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCCULabCstAmt" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCCSTimeQty" minOccurs="0" type="xs:decimal" />
+      <xs:element name="MCCSLabCstAmt" minOccurs="0" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MaintDataRecordType">
+    <xs:sequence>
+      <xs:element name="MEID" type="SerialType" />
+      <xs:element name="MITypeCode" type="xs:unsignedShort" />
+      <xs:element name="MDDueDt" minOccurs="0" type="xs:dateTime" />
+      <xs:element name="MDLastSvcDt" minOccurs="0" type="xs:dateTime" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MaintenanceIntrvlType">
+    <xs:sequence>
+      <xs:element name="MIId" type="SerialType" />
+      <xs:element name="MITypeCode" type="xs:nonNegativeInteger" />
+      <xs:element name="MPId" type="SerialType" />
+      <xs:element name="MIInuseMonthQty" type="xs:nonNegativeInteger" minOccurs="0" />
+      <xs:element name="MIMobltyMonthQty" type="xs:nonNegativeInteger" minOccurs="0" />
+      <xs:element name="MIStoredMonthQty" type="xs:nonNegativeInteger" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+  
+  <xs:complexType name="MaintenancePlanType">
+    <xs:sequence>
+      <xs:element name="MPId" type="SerialType" />
+      <xs:element name="ManufOrgSerial" type="SerialType" minOccurs="0" />
+      <xs:element name="DeviceClsCode" type="xs:string" />
+      <xs:element name="DeviceCd" type="xs:string" />
+      <xs:element name="MEId" type="xs:string" minOccurs="0" />
+      <xs:element name="MPCentrlMgCd" type="xs:string" />
+      <xs:element name="ManufMdlSerId" type="SerialType" minOccurs="0" />
+      <xs:element name="ProcedureId" type="xs:string" minOccurs="0" />
+      <xs:element name="ProcRevisionId" type="xs:nonNegativeInteger" minOccurs="0" />
+      <xs:element name="MPMaintRespbCd" type="xs:string" />
+      <xs:element name="MASerial" type="SerialType" minOccurs="0" />
+      <xs:element name="DeleteInd" type="xs:string" />
+      <xs:element name="MPRevisionDate" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="LocalProcedureId" type="xs:string" minOccurs="0" />
+      <xs:element name="LocalProcRvsnID" type="xs:nonNegativeInteger" minOccurs="0" />
+      <xs:element name="MaintenanceIntervals">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="MaintenanceIntrvl">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element type="MaintenanceIntrvlType" minOccurs="0" maxOccurs="unbounded" name="ROW" />
+                </xs:sequence>
+                <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MedicalEquipmentAdjunctDataType">
+    <xs:sequence>
+      <xs:element name="MENotes">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element type="MENotesRecordType" minOccurs="0" maxOccurs="unbounded" name="ROW">
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="MaintCost">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element type="MaintCostRecordType" minOccurs="0" maxOccurs="unbounded" name="ROW">
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="MaintData">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ROW" minOccurs="0" maxOccurs="unbounded" type="MaintDataRecordType">
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+      <xs:element name="WorkOrderList">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element type="WorkOrderRecordType" name="WorkOrder" minOccurs="0" maxOccurs="unbounded" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MedicalEquipmentRecordType">
+    <xs:sequence>
+      <xs:element name="MEID" type="SerialType" />
+      <xs:element name="MEContrctrIndCd" type="xs:string" minOccurs="0" />
+      <xs:element name="ManufOrgSerial" type="SerialType" minOccurs="0" />
+      <xs:element name="MfrDivSerial" type="SerialType" minOccurs="0" />
+      <xs:element name="DeviceCd" type="xs:string" />
+      <xs:element name="MEEcnID" type="xs:string" />
+      <xs:element name="DeviceClsCode" type="xs:string" />
+      <xs:element name="MEMfgSerialID" type="xs:string" minOccurs="0" />
+      <xs:element name="MESystemID" type="SerialType" minOccurs="0" />
+      <xs:element name="MEManufacturedDt" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="MEWRMPeactmCd" type="xs:string" />
+      <xs:element name="EqpmtOwnerTypCd" type="xs:unsignedInt" />
+      <xs:element name="ERTReadinessCd" type="xs:string" minOccurs="0" />
+      <xs:element name="MEDownStatusCd" type="xs:string" />
+      <xs:element name="MEAcqCostQty" type="xs:decimal" />
+      <xs:element name="MEAcqDt" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="SOSSerial" type="SerialType" minOccurs="0" />
+      <xs:element name="MEModificatnCd" type="xs:unsignedShort" minOccurs="0" />
+      <xs:element name="MEMrlcQty" type="xs:decimal" minOccurs="0" />
+      <xs:element name="CommodClsSer" type="SerialType" minOccurs="0" />
+      <xs:element name="ItemSerial" type="SerialType" minOccurs="0" />
+      <xs:element name="MEManufModelId" type="xs:string" minOccurs="0" />
+      <xs:element name="MEWarntyBegDt" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="MEWarntyLabrEdt" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="MEWarntyPartEdt" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="SystemTypeCd" type="xs:string" />
+      <xs:element name="SupplyCond" type="xs:string" minOccurs="0" />
+      <xs:element name="MaintAssmntTyCd" type="xs:unsignedShort" minOccurs="0" />
+      <xs:element name="MEAcnId" type="xs:string" minOccurs="0" />
+      <xs:element name="AcqSpecialtyCode" type="xs:string" minOccurs="0" />
+      <xs:element name="MEInstallationDt" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="MEAccumDeprtAmt" type="xs:decimal" />
+      <xs:element name="MEDiscountAmt" type="xs:decimal" />
+      <xs:element name="METradeInAmt" type="xs:decimal" />
+      <xs:element name="METransportAmt" type="xs:decimal" />
+      <xs:element name="MEInstalltionAmt" type="xs:decimal" />
+      <xs:element name="MEOtherMiscAmt" type="xs:decimal" />
+      <xs:element name="MEUpgradeCstAmt" type="xs:decimal" />
+      <xs:element name="MELastSvcDt" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="MEFirmwareVerId" type="xs:string" minOccurs="0" />
+      <xs:element name="AcqCommodClsTx" type="xs:string" minOccurs="0" />
+      <xs:element name="MEApprovalRefTx" type="xs:string" minOccurs="0" />
+      <xs:element name="AcqFunctionID" type="xs:string" />
+      <xs:element name="CFOAsstClsTtCd" type="xs:string" minOccurs="0" />
+      <xs:element name="MEIUID" type="xs:string" minOccurs="0" />
+      <xs:element name="UIDTypeCd" type="xs:string" minOccurs="0" />
+      <xs:element name="MEDUIDTypeCd" type="xs:string" minOccurs="0" />
+      <xs:element name="DUIIStatusCd" type="xs:string" />
+      <xs:element name="DateDUIIStatus" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="MEDepRecoveryMonths" type="xs:unsignedShort" />
+      <xs:element name="AssetTypeCd" type="xs:string" minOccurs="0" />
+      <xs:element name="EntityInd" type="xs:string" minOccurs="0" />
+      <xs:element name="MEIUIDAffixedInd" type="xs:string" minOccurs="0" />
+      <xs:element name="MEIUIDAffixedDt" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="MELifeSafetyInd" type="xs:string" minOccurs="0" />
+      <xs:element name="MEPatientDataInd" type="xs:string" minOccurs="0" />
+      <xs:element name="MEClinAlarmInd" type="xs:string" minOccurs="0" />
+      <xs:element name="RcvdFromDocnum" type="xs:string" minOccurs="0" />
+      <xs:element name="MfrDivECRICode" type="xs:string" minOccurs="0" />
+      <xs:element name="ItemId" type="xs:string" />
+      <xs:element name="GUID" type="xs:string" minOccurs="0" />
+      <xs:element name="LegacyBarcode" type="xs:string" minOccurs="0" />
+      <xs:element name="DmlssBarcode" type="xs:string" minOccurs="0" />
+      <xs:element name="MedicalEquipmentAdjunctData" type="MedicalEquipmentAdjunctDataType" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MENotesRecordType">
+    <xs:sequence>
+      <xs:element name="MEID" type="SerialType" />
+      <xs:element name="MENotesID" type="SerialType" />
+      <xs:element name="MENotesDate" minOccurs="0" type="xs:dateTime" />
+      <xs:element name="MENotesText" minOccurs="0" type="xs:string" />
+      <xs:element name="MENoteAuthrNm" minOccurs="0" type="xs:string" />
+      <xs:element name="MENotesTypeCd" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MfrDivisonRecordType">
+    <xs:annotation>
+      <xs:documentation>
+        Record from the mfr_divison (yes, that's the correct spelling; I didn't name the table!) table.  Only
+        those records which are not centrally managed will be exported.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="MfrDivSerial" type="SerialType" />
+      <xs:element name="ManufOrgSerial" type="SerialType" />
+      <xs:element name="MfrDivNameTx" type="xs:string" />
+      <xs:element name="MfrDivDelInd" type="xs:string" minOccurs="0" />
+      <xs:element name="MfrDivCorpInd" type="xs:string" minOccurs="0" default="N" />
+      <xs:element name="ManufOrgName" type="xs:string" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="OriginatingDataType">
+    <xs:annotation>
+      <xs:documentation>
+        The Header information, which identifies the export version, the originating organizaton
+        and customer, etc.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="ExportVersion" type="xs:positiveInteger" />
+      <xs:element name="EMDoDAAC" type="xs:string" minOccurs="0"/>
+      <xs:element name="CustomerName" type="xs:string" minOccurs="0" />
+      <xs:element name="CustomerID" type="xs:string" minOccurs="0" />
+      <xs:element name="OrgName" type="xs:string" />
+      <xs:element name="OrgDoDAAC" type="xs:string" />
+      <xs:element name="OrgMilSvcId" type="xs:string" />
+      <xs:element name="SourceDoDAAC" type="xs:string" />
+      <xs:element name="LeadDocumentNumber" type="xs:string" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PocRecordType">
+    <xs:annotation>
+      <xs:documentation>
+        Records from the poc table to match any poc entries in the work_order_perform table.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="POCSerial" type="SerialType" />
+      <xs:element name="FirstName" minOccurs="0" type="xs:string" />
+      <xs:element name="LastName" minOccurs="0" type="xs:string" />
+      <xs:element name="RankGrade" minOccurs="0" type="xs:string" />
+      <xs:element name="Title" minOccurs="0" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="WorkOrderAdjunctDataType">
+    <xs:sequence>
+      <xs:element name="WorkOrderPerform">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element type="WorkOrderPerformRecordType" minOccurs="0" maxOccurs="unbounded" name="ROW" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="WorkOrderNote" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element type="WorkOrderNoteRecordType" maxOccurs="unbounded" minOccurs="0" name="ROW" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="WOTransaction">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element type="WOTransactionRecordType" maxOccurs="unbounded" minOccurs="0" name="ROW">
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GenericPart">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element type="GenericPartRecordType" minOccurs="0" maxOccurs="unbounded" name="ROW" />
+          </xs:sequence>
+          <xs:attribute name="count" type="xs:nonNegativeInteger" use="optional" />
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+    
+  <xs:complexType name="WorkOrderNoteRecordType">
+    <xs:annotation>
+      <xs:documentation>
+        THis type is obsolete as of the 860 release, as the notes are now integral to the Work Order,
+        rather than being in a separate table.  It is kept around for now because there may be old
+        files, i.e., generated prior to the 860 release, hanging around that will be imported into
+        an 860 server.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="WorkOrderID" type="SerialType" />
+      <xs:element name="WorkOrderNoteID" type="xs:unsignedShort" />
+      <xs:element name="WorkOrderNoteTx" type="xs:string" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="WorkOrderPerformRecordType">
+    <xs:sequence>
+      <xs:element name="WOPerformID" type="SerialType" />
+      <xs:element name="WOTypeCd" type="xs:unsignedShort" minOccurs="0" />
+      <xs:element name="WOServiceCd" type="Number5Type" minOccurs="0" />
+      <xs:element name="WOSrvNounsCd" type="SerialType" minOccurs="0" />
+      <xs:element name="WorkOrderID" type="SerialType" />
+      <xs:element name="POCSerial" type="SerialType" minOccurs="0" />
+      <xs:element name="WOPDayRate" type="xs:decimal" minOccurs="0" />
+      <xs:element name="WOPDayHourQty" type="xs:decimal" minOccurs="0" />
+      <xs:element name="WOSrvResultCd" type="xs:string" minOccurs="0" />
+      <xs:element name="WOPDayDate" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="WOCategoryCd" type="xs:string" />
+      <xs:element name="WOPByOtherInd" type="xs:string" />
+      <xs:element name="WOPSysgenSvcInd" type="xs:string" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="WorkOrderRecordType">
+    <xs:sequence>
+      <xs:element name="WorkOrderID" type="SerialType" />
+      <xs:element name="SourceWorkOrderId" type="SerialType" minOccurs="0" />
+      <xs:element name="WOPriorityCd" type="xs:unsignedShort" minOccurs="0" />
+      <xs:element name="WOCategoryCd" type="xs:string" />
+      <xs:element name="WOStatusCd" type="xs:string" minOccurs="0" />
+      <xs:element name="QATID" type="xs:string" minOccurs="0" />
+      <xs:element name="WORequesterName" type="xs:string" minOccurs="0" />
+      <xs:element name="WOPOCPhoneID" type="xs:string" minOccurs="0" />
+      <xs:element name="WORequestTime" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="WOPOCName" type="xs:string" minOccurs="0" />
+      <xs:element name="WOOnsitInshpInd" type="xs:string" minOccurs="0" />
+      <xs:element name="WOCompletionTime" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="WOContractIndCd" type="xs:string" minOccurs="0" />
+      <xs:element name="MEID" type="SerialType" minOccurs="0" />
+      <xs:element name="WOFailureCd" type="xs:unsignedShort" minOccurs="0" />
+      <xs:element name="WOSvcReqsterTx" type="xs:string" minOccurs="0" />
+      <xs:element name="WOTypeCd" type="xs:unsignedShort" minOccurs="0" />
+      <xs:element name="WONumberId" type="xs:string" />
+      <xs:element name="WODownTmQty" type="xs:unsignedInt" minOccurs="0" />
+      <xs:element name="WODownTime" type="xs:dateTime" minOccurs="0" />
+      <xs:element name="WOResponseTime" type="xs:decimal" minOccurs="0" />
+      <xs:element name="ProcedureID" type="xs:string" minOccurs="0" />
+      <xs:element name="ProcRevisionID" type="xs:unsignedShort" minOccurs="0" />
+      <xs:element name="WODeviceText" type="xs:string" minOccurs="0" />
+      <xs:element name="WOWorkLocTx" type="xs:string" minOccurs="0" />
+      <xs:element name="WORequstrPhonID" type="xs:string" minOccurs="0" />
+      <xs:element name="WOContrRespnTim" type="xs:decimal" minOccurs="0" />
+      <xs:element name="WOCompInactInd" type="xs:string" minOccurs="0" />
+      <xs:element name="WOELaborHourQty" type="xs:decimal" minOccurs="0" />
+      <xs:element name="WOELaborCostAmt" type="xs:decimal" minOccurs="0" />
+      <xs:element name="SupplyCondCd" type="xs:string" minOccurs="0" />
+      <xs:element name="WOMRLCAmt" type="xs:decimal" minOccurs="0" />
+      <xs:element name="WOMELAmt" type="xs:decimal" minOccurs="0" />
+      <xs:element name="MaintAssmntTyCd" type="xs:unsignedShort" minOccurs="0" />
+      <xs:element name="WOJMARTransmInd" type="xs:string" />
+      <xs:element name="WONoteTx" type="xs:string" minOccurs="0" />
+      <xs:element type="WorkOrderAdjunctDataType" name="WorkOrderAdjunctData" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="WOServiceTypeRecordType">
+    <xs:annotation>
+      <xs:documentation>
+        Records from the wo_service_type table.  Only non-centrally managed records are exported, and
+        items are only rarely added to this table, so it will almost always be empty in the file.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="WOServiceCd" type="Number5Type" />
+      <xs:element name="WOServiceTx" type="xs:string" />
+      <xs:element name="WOSvcSchdVrbCd" type="xs:string" minOccurs="0" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="WOSrvNounsTypeRecordType">
+    <xs:annotation>
+      <xs:documentation>
+        Records from the wo_srv_nouns_type table.  Only non-centrally managed records are exported, and
+        items are only rarely added to this table, so it will almost always be empty in the file.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="WOSrvNounsCd" type="SerialType" />
+      <xs:element name="WOSrvNounsTx" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  
+  <xs:complexType name="WOTransactionRecordType">
+    <xs:sequence>
+      <xs:element name="WOTID" type="SerialType" />
+      <xs:element name="WorkOrderID" type="SerialType" />
+      <xs:element name="WOTStatChangeCd" minOccurs="0" type="xs:string" />
+      <xs:element name="WOTChangeDate" type="xs:dateTime" />
+      <xs:element name="WOTUserID" minOccurs="0" type="xs:string" />
+      <xs:element name="WOTNotesText"  minOccurs="0" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  
+  <!-- Simple Type definitions -->
+  <xs:simpleType name="SerialType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0" />
+      <xs:totalDigits value="10" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Number5Type">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0" />
+      <xs:totalDigits value="5" />
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <xs:simpleType name="ExportFileType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Equipment Export" />
+      <xs:enumeration value="Work Order Transfer" />
+      <xs:enumeration value="Work Order Return" />
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

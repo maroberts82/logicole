@@ -1,0 +1,1 @@
+docker run -it logicole_logstash:latest /bin/bash

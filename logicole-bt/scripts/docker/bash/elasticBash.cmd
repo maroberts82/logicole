@@ -1,0 +1,1 @@
+docker run -it wurstmeister/kafka:latest /bin/bash

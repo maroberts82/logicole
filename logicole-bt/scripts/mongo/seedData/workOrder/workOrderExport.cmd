@@ -1,0 +1,12 @@
+mongoexport --db workOrder --collection ClassificationType --sort "{name: 1}" --pretty --out workOrder\ClassificationType.json
+mongoexport --db workOrder --collection CmmsError --sort "{_id: 1}" --pretty --out workOrder\CmmsError.json
+mongoexport --db workOrder --collection CmmsErrorType --sort "{_id: 1}" --pretty --out workOrder\CmmsErrorType.json
+mongoexport --db workOrder --collection Configuration --sort "{name: 1}" --pretty --out workOrder\Configuration.json
+mongoexport --db workOrder --collection ImpactReason --sort "{_id: 1}" --pretty --out workOrder\ImpactReason.json
+mongoexport --db workOrder --collection ImpactType --sort "{_id: 1}" --pretty --out workOrder\ImpactType.json
+mongoexport --db workOrder --collection LaborRateFactor --sort "{_id: 1}" --pretty --out workOrder\LaborRateFactor.json
+mongoexport --db workOrder --collection PriorityGroup --sort "{name: 1}" --pretty --out workOrder\PriorityGroup.json
+mongoexport --db workOrder --collection Severity --sort "{name: 1}" --pretty --out workOrder\Severity.json
+mongoexport --db workOrder --collection WorkflowDefinition --sort "{name: 1}" --pretty --out workOrder\WorkflowDefinition.json
+mongoexport --db workOrder --collection WorkOrder --sort "{_id: 1}" --pretty --out workOrder\WorkOrder.json
+mongoexport --db workOrder --collection WorkOrderType --sort "{name: 1}" --pretty --out workOrder\WorkOrderType.json

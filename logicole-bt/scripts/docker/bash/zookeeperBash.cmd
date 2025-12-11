@@ -1,0 +1,1 @@
+docker run -it wurstmeister/zookeeper:6.7.1 /bin/bash

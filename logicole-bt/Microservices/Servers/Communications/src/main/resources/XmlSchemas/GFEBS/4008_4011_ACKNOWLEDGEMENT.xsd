@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" version="1.0" xml:lang="en">
+	<xs:annotation>
+		<xs:documentation>
+		Name: sc_int_4008.xsd
+         Interface: SC-INT-4008
+         Source System: GFEBS
+         Target System: DMLSS
+         Author: Steven.Doxzen@us.army.mil
+         Date: 03/11/09
+         Description: This XML Schema describes the structure of the SC-INT-4008 interface.
+		</xs:documentation>
+	</xs:annotation>
+	<xs:element name="AcknowledgementDocument">
+		<xs:annotation>
+			<xs:documentation>
+			The Acknowledgement Document consists of a header followed by one to many detail sections.
+            The header section contains information which uniquely identifies the file being acknowledged.
+            The detail section consists of positive or negative acknowledgement message(s).
+			</xs:documentation>
+		</xs:annotation>		
+
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="AcknowledgementHeader" minOccurs="1" maxOccurs="1"/>
+				<xs:element ref="AcknowledgementDetail" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>	
+
+	<xs:element name="AcknowledgementHeader"><xs:annotation><xs:documentation>Header information pertaining to all messages within the document.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="SUID" minOccurs="1"/>
+				<xs:element ref="BlockNumber" minOccurs="1"/>
+				<xs:element ref="DocumentType" minOccurs="0"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+		<xs:element name="SUID">
+		<xs:annotation>
+			<xs:documentation>System Unique Identifier. Identifies DMLSS site the file was sent from.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:minLength value="1"/>
+				<xs:maxLength value="30"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+
+	<xs:element name="BlockNumber">
+		<xs:annotation>
+			<xs:documentation>Uniquely identifies the file per DMLSS site.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:minLength value="1"/>
+				<xs:maxLength value="6"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+
+	<xs:element name="DocumentType">
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="4"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+
+	<xs:element name="AcknowledgementDetail"><xs:annotation><xs:documentation>Detail information pertaining to each message within the document.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:sequence>			
+				<xs:element ref="CreditCardIdentifier" minOccurs="0"/>
+				<xs:element ref="MerchantName" minOccurs="0"/>				
+				<xs:element ref="ErrorTypeCode" minOccurs="1"/>
+				<xs:element ref="StandardReferenceNumber" minOccurs="0"/>
+				<xs:element ref="ErrorCondition" minOccurs="0"/>
+				<xs:element ref="ErrorDetail" minOccurs="1"/>		
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="CreditCardIdentifier">
+		<xs:annotation>
+			<xs:documentation>Restricted to numeric values only max length of 12</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:pattern value="[0-9]{0,12}"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+
+	<xs:element name="MerchantName">
+		<xs:annotation>
+			<xs:documentation></xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="26"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	
+	<xs:element name="ErrorTypeCode">
+		<xs:annotation>
+			<xs:documentation>Required information containing the Error Type Code for the message. Valid values are (Successful) or (Failed).</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+			<xs:enumeration value="Successful">
+				<xs:annotation>
+					<xs:documentation>
+					Positive acknowledgement
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Failed">
+				<xs:annotation>
+					<xs:documentation>
+					Negative acknowledgement
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	
+	<xs:element name="StandardReferenceNumber">
+		<xs:annotation>
+			<xs:documentation>Optional information containing the DMLSS Document Number for the transaction</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="14"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+	
+	<xs:element name="ErrorCondition">
+		<xs:annotation>
+			<xs:documentation>Optional information containing the Error Condition for the message.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="66"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>
+
+	<xs:element name="ErrorDetail">
+		<xs:annotation>
+			<xs:documentation>Required information containing the details for the message. Contains standard or customer SAP messages.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:maxLength value="73"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:element>			
+</xs:schema>

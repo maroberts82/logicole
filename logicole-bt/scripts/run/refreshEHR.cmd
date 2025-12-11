@@ -1,0 +1,19 @@
+pushd c:\workspace\logicole-bt\scripts\mongo\seedData
+call copyCollectionFromDev dmlesCommunications EhrEndpoint
+call copyCollectionFromDev dmlesCommunications EhrPurchaseOrderHistory
+call copyCollectionFromDev dmlesCommunications EhrPurchaseOrderStatusHistory
+call copyCollectionFromDev dmlesCommunications EhrRequestQueueRecord
+call copyCollectionFromDev dmlesCommunications EhrTaskHistoryRecord
+call copyCollectionFromDev dmlesCommunications HttpEndpointLog
+call copyCollectionFromDev dmlesCommunications CommunicationsDmlssHost
+
+call copyCollectionFromDev dmlss DmlssServer
+call copyCollectionFromDev dmlesOrganization DmlssHost
+call copyCollectionFromDev dmlesOrganization EhrSiteCustomer
+
+rem call copyCollectionFromDev dmlesCatalog offer
+rem call copyCollectionFromDev dmlesCatalog product
+rem call copyCollectionFromDev dmlesCatalog siteCatalog
+
+popd
+

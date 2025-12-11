@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:annotation>
+    <xs:documentation>
+      Documentation goes here.
+    </xs:documentation>
+  </xs:annotation>
+  <xs:element name="ATSEquipmentLocation">
+    <xs:annotation>
+      <xs:documentation>
+        Documentation goes here.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="EquipLocation" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="DMLSSMedicalEquipId" type="SerialType" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>
+                    The me_id of the affected medical_equipment record.  Note that the
+                    ATS may not actually send us this field (there are certain situations
+                    where they won't know it until we tell them what it is).
+                  </xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="DMLSSEquipControlNum" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>
+                    The me_ecn_id of the affected medical_equipment record.  Note that
+                    we wil allow ECNs of less than full length (which is six characters);
+                    The package will left-pad the string with zeroes (0) to bring it up
+                    to the necessary length.
+                  </xs:documentation>
+                </xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:minLength value="0" />
+                    <xs:maxLength value="6" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="RFIDTagNum">
+                <xs:annotation>
+                  <xs:documentation>
+                    THE RFID tag number which the ATS is tracking.
+                  </xs:documentation>
+                </xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:minLength value="1" />
+                    <xs:maxLength value="50" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="AssetLocationText">
+                <xs:annotation>
+                  <xs:documentation>
+                    The location where the tracked item was at rest for at least the
+                    minimum time (five minutes).
+                  </xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="LocationDateTime" type="xs:dateTime">
+                <xs:annotation>
+                  <xs:documentation>
+                    The date and time.
+                  </xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              
+              <!-- Fields added for PMI -->
+              
+              <!-- Please note that, although these fields are marked optional, they are    -->
+              <!-- expected for PMI tracking purposes.  They are optional only to provide   -->
+              <!-- backwards compatibility for any existing ATS interface.  The alternative -->
+              <!-- would be to provide a separate .xsd file for PMI.                        -->
+
+              <xs:element name="ATSStatusText" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>
+                    The ATS status of the specific equipment item.  Known values are Ready,
+                    Out, Q/A, but others may be possible.
+                  </xs:documentation>
+                </xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:minLength value="0" />
+                    <xs:maxLength value="100" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+
+              <xs:element name="ATSScannedByText" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>
+                    The name of the ATS that scanned in the equipment.
+                  </xs:documentation>
+                </xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:minLength value="0" />
+                    <xs:maxLength value="100" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              
+              <!-- End of fields added for PMI -->
+              
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Simple types -->
+  
+  <xs:simpleType name="SerialType">
+    <xs:annotation>
+      <xs:documentation>
+        A type which is defined to allow for an empty me_id tag (setting minOccurs to zero does
+        not allow you to have an empty value, i.e., <DMLSSMedicalEquipId></DMLSSMedicalEquipId>,
+        and minLength is not an allowed attribute for a numeric type.  Hence we have to play the
+        Union game below, where we indicate that it's either a zero-length string or an unsignedLong.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:union>
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:length value="0"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:simpleType>
+        <xs:restriction base="xs:unsignedLong" />
+      </xs:simpleType>
+    </xs:union>
+  </xs:simpleType>
+  
+</xs:schema>

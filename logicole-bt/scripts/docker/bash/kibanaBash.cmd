@@ -1,0 +1,1 @@
+docker run -it docker.elastic.co/kibana/kibana:6.7.1 /bin/bash

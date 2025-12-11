@@ -1,0 +1,1 @@
+call ..\..\indexes\databaseX_createIndexes.cmd asset

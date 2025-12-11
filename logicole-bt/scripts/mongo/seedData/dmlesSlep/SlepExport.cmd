@@ -1,0 +1,10 @@
+mongoexport --db dmlesSlep --collection Configuration --sort "{_id: 1}" --pretty --out dmlesSlep\Configuration.json
+mongoexport --db dmlesSlep --collection SlepCatalog --sort "{_id: 1}" --pretty --out dmlesSlep\SlepCatalog.json
+mongoexport --db dmlesSlep --collection SlepCustomer --sort "{_id: 1}" --pretty --out dmlesSlep\SlepCustomer.json
+mongoexport --db dmlesSlep --collection SlepDodaac --sort "{_id: 1}" --pretty --out dmlesSlep\SlepDodaac.json
+mongoexport --db dmlesSlep --collection SlepInventory --sort "{_id: 1}" --pretty --out dmlesSlep\SlepInventory.json
+mongoexport --db dmlesSlep --collection SlepLotNumber --sort "{_id: 1}" --pretty --out dmlesSlep\SlepLotNumber.json
+mongoexport --db dmlesSlep --collection SlepLotStatus --sort "{_id: 1}" --pretty --out dmlesSlep\SlepLotStatus.json
+mongoexport --db dmlesSlep --collection SlepManufacturerName --sort "{_id: 1}" --pretty --out dmlesSlep\SlepManufacturerName.json
+mongoexport --db dmlesSlep --collection SlepProject --sort "{_id: 1}" --pretty --out dmlesSlep\SlepProject.json
+mongoexport --db dmlesSlep --collection SlepProjectStatus --sort "{_id: 1}" --pretty --out dmlesSlep\SlepProjectStatus.json

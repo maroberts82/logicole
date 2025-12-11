@@ -1,0 +1,1 @@
+mongoimport --db businessIntelligence --collection Configuration --mode upsert --file businessIntelligence\Configuration_local.json --host localhost --port 27017 --drop
